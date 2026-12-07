@@ -122,9 +122,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         the matching Material roles, so both sets of components share a palette. The font follows your <C>--font-sans</C>.
       </P>
       <P>
-        To switch the motion engine, add <C>@expressive/motion-adapter-motion</C> or <C>@expressive/motion-adapter-gsap</C> and
-        let it overwrite <C>lib/expressive/tokens/motion.ts</C> (pass <C>--overwrite</C> with <C>-y</C>). For your own seed color, add{" "}
-        <C>@expressive/theme-provider</C> and pass its <C>ThemeProvider</C> a theme from <C>createTheme()</C>.
+        To switch the motion engine, add <C>@expressive/motion-adapter-motion</C> or <C>@expressive/motion-adapter-gsap</C>, then
+        hand its adapter to <C>MotionAdapterContext</C> in a client component that wraps your app:
+      </P>
+      <Code
+        title="app/providers.tsx"
+        code={`"use client";
+
+import { adapter } from "@/lib/expressive/adapters/motion";
+import { MotionAdapterContext } from "@/lib/expressive/use-motion";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return <MotionAdapterContext value={adapter}>{children}</MotionAdapterContext>;
+}`}
+      />
+      <P>
+        Wrap <C>{"{children}"}</C> in <C>app/layout.tsx</C> with <C>&lt;Providers&gt;</C>. Leave{" "}
+        <C>lib/expressive/tokens/motion.ts</C> as it is: shadcn installs it again with every component, so a changed copy turns each
+        later <C>add</C> into an overwrite prompt.
+      </P>
+      <P>
+        For your own seed color, add <C>@expressive/theme-provider</C> and pass its <C>ThemeProvider</C> a theme from{" "}
+        <C>createTheme()</C>.
       </P>
 
       <H2>Dark mode</H2>

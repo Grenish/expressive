@@ -142,7 +142,6 @@ function stylesItem(item: ManifestItem) {
 // ---------------------------------------------------------------------------
 
 const names = new Set(manifest.map((item) => item.name));
-const motionTokens = readFileSync(join(root, "src/tokens/motion.ts"), "utf8");
 
 const items = manifest.map((item) => {
   for (const dep of item.registryDependencies ?? []) {
@@ -150,17 +149,11 @@ const items = manifest.map((item) => {
   }
   if (item.type === "style") return stylesItem(item);
 
+  // Engine adapters ship only their engine file, never a re-pointed tokens/motion.ts:
+  // shadcn re-installs motion.ts with every component that depends on `motion`, so a
+  // changed copy turns each later `add` into an overwrite prompt (and `-y` alone
+  // installs nothing). The project picks the engine with MotionAdapterContext instead.
   const files = item.files.map(({ path, target }) => file(path, target as Exclude<Target, "styles">));
-  // Engine adapters also ship tokens/motion.ts re-pointed at themselves, replacing the CSS engine.
-  const engine = item.name.match(/^motion-adapter-(\w+)$/)?.[1];
-  if (engine) {
-    const switched = motionTokens.replace(
-      /export \{ adapter \} from "[^"]+";/,
-      `export { adapter } from "@/registry/lib/adapters/${engine}";`,
-    );
-    if (switched === motionTokens) throw new Error(`${item.name}: could not find the adapter export in tokens/motion.ts`);
-    files.push(file("tokens/motion.ts", "tokens", switched));
-  }
 
   return {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",

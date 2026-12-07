@@ -18,11 +18,6 @@
           "path": "registry/expressive/lib/adapters/motion.ts",
           "type": "registry:lib",
           "target": "@lib/expressive/adapters/motion.ts"
-        },
-        {
-          "path": "registry/expressive/tokens/motion.ts",
-          "type": "registry:lib",
-          "target": "@lib/expressive/tokens/motion.ts"
         }
       ]
     },
@@ -41,11 +36,6 @@
           "path": "registry/expressive/lib/adapters/gsap.ts",
           "type": "registry:lib",
           "target": "@lib/expressive/adapters/gsap.ts"
-        },
-        {
-          "path": "registry/expressive/tokens/motion.ts",
-          "type": "registry:lib",
-          "target": "@lib/expressive/tokens/motion.ts"
         }
       ]
     },
