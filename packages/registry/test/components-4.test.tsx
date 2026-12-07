@@ -167,6 +167,19 @@ describe("DatePicker", () => {
     await waitFor(() => expect(screen.queryByRole("grid")).not.toBeInTheDocument());
     expect(document.querySelector('input[name="stay"]')).toHaveValue("2026-10-20/2026-10-24");
   });
+
+  it("opens on calendarProps.defaultMonth when nothing is picked yet", async () => {
+    // A month far from today, so the test can't pass by landing on the current month.
+    const month = { defaultMonth: new Date(2020, 0, 1) };
+    const { unmount } = render(<DatePicker label="Departure" locale="en-US" calendarProps={month} />);
+    await userEvent.click(screen.getByRole("button", { name: /Departure/ }));
+    expect(await screen.findByRole("button", { name: /January 15th, 2020/ })).toBeInTheDocument();
+    unmount();
+
+    render(<DateRangePicker label="Stay" locale="en-US" calendarProps={month} />);
+    await userEvent.click(screen.getByRole("button", { name: /Stay/ }));
+    expect(await screen.findByRole("button", { name: /January 15th, 2020/ })).toBeInTheDocument();
+  });
 });
 
 describe("Carousel", () => {
