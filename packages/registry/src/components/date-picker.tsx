@@ -188,7 +188,7 @@ export function DatePicker({ value, defaultValue, onValueChange, format, name, l
         {...(calendarProps as object)}
         mode="single"
         selected={date}
-        defaultMonth={date}
+        defaultMonth={date ?? calendarProps?.defaultMonth}
         onSelect={(next: Date | undefined) => {
           setDate(next);
           if (next) setOpen(false);
@@ -232,7 +232,7 @@ export function DateRangePicker({ value, defaultValue, onValueChange, format, na
         {...(calendarProps as object)}
         mode="range"
         selected={range}
-        defaultMonth={range?.from}
+        defaultMonth={range?.from ?? calendarProps?.defaultMonth}
         onSelect={(next: DateRange | undefined, picked: Date) => {
           // A completed range closes the picker; a click that starts a new range keeps it open.
           const startingOver = Boolean(range?.from && range.to && range.from.getTime() !== range.to.getTime());
