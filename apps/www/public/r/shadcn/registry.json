@@ -1,0 +1,443 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "expressive",
+  "homepage": "https://expressive.grenishrai.pro",
+  "items": [
+    {
+      "name": "motion-adapter-motion",
+      "type": "registry:lib",
+      "description": "Motion (formerly Framer Motion) engine for the motion layer.",
+      "dependencies": [
+        "motion@^12.23.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/lib/adapters/motion.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/adapters/motion.ts"
+        },
+        {
+          "path": "registry/expressive/tokens/motion.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/tokens/motion.ts"
+        }
+      ]
+    },
+    {
+      "name": "motion-adapter-gsap",
+      "type": "registry:lib",
+      "description": "GSAP engine for the motion layer.",
+      "dependencies": [
+        "gsap@^3.13.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/lib/adapters/gsap.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/adapters/gsap.ts"
+        },
+        {
+          "path": "registry/expressive/tokens/motion.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/tokens/motion.ts"
+        }
+      ]
+    },
+    {
+      "name": "theme-provider",
+      "type": "registry:lib",
+      "description": "Apply a theme at runtime (e.g. a user-picked seed color).",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/lib/theme-provider.tsx",
+          "type": "registry:lib",
+          "target": "@lib/expressive/theme-provider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "description": "Filled, tonal, outlined, text and elevated buttons with shape morphing and toggle mode.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/button.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "description": "Icon buttons in four styles and three widths, with toggle mode.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/icon-button.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/icon-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "description": "Elevated, filled and outlined cards, optionally interactive.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/card.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "description": "Modal dialog with focus trapping and spring enter/exit transitions.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/dialog.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/dialog.tsx"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "description": "M3 switch with growing handle and optional icons.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/switch.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "description": "Checkbox with a springy check mark, indeterminate and error states.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/checkbox.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/checkbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "description": "Radio buttons with arrow-key navigation.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/radio-group.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/radio-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "description": "Expressive slider with a bar handle; single value or range.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/slider.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "description": "Filled and outlined text fields with floating labels, icons, supporting and error text.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/text-field.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/text-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "fab",
+      "type": "registry:ui",
+      "description": "Floating action buttons in three sizes, plus the extended FAB.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/fab.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/fab.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chip",
+      "type": "registry:ui",
+      "description": "Assist, suggestion, filter and input chips.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/chip.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/chip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "navigation-bar",
+      "type": "registry:ui",
+      "description": "Bottom navigation bar with a springy active indicator and badges.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/navigation-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/navigation-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "navigation-rail",
+      "type": "registry:ui",
+      "description": "Collapsed or expanded navigation rail for larger screens.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-bar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/navigation-rail.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/navigation-rail.tsx"
+        }
+      ]
+    },
+    {
+      "name": "top-app-bar",
+      "type": "registry:ui",
+      "description": "Small, center-aligned, medium and large top app bars that tint on scroll.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/top-app-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/top-app-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "snackbar",
+      "type": "registry:ui",
+      "description": "One-at-a-time snackbars with an optional action, via useSnackbar().",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/snackbar.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/snackbar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "description": "Linear (including wavy) and circular progress, determinate or indeterminate.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/progress.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "description": "Plain and rich tooltips.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/tooltip.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "shape",
+      "type": "registry:ui",
+      "description": "All 35 Material 3 Expressive shapes (flower, cookies, bursts, clovers…) that morph into each other.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/shape.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/shape.tsx"
+        }
+      ]
+    },
+    {
+      "name": "loading",
+      "type": "registry:ui",
+      "description": "Loading indicators: circular, wavy, the M3 Expressive shape morph, a spinning shape, bouncing dots and a pulse.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/loading.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/loading.tsx"
+        }
+      ]
+    }
+  ]
+}

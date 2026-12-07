@@ -99,6 +99,34 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       />
       <PackageCommand args={`theme --font "var(--font-geist)"`} />
 
+      <H2>With the shadcn CLI</H2>
+      <P>
+        Already using <TextLink href="https://ui.shadcn.com">shadcn/ui</TextLink>? Every component is also published as a shadcn
+        registry, so you can skip <C>init</C> and add components with the CLI you have. Register the namespace once in{" "}
+        <C>components.json</C>:
+      </P>
+      <Code
+        title="components.json"
+        lang="json"
+        code={`{
+  "registries": {
+    "@expressive": "https://expressive.grenishrai.pro/r/shadcn/{name}.json"
+  }
+}`}
+      />
+      <Code lang="bash" code={`npx shadcn@latest add @expressive/button @expressive/switch`} />
+      <P>
+        Files land next to shadcn&apos;s, never over them: components in <C>components/expressive/</C>, tokens and helpers in{" "}
+        <C>lib/expressive/</C>. The first component also merges the default theme (seed <C>#6750A4</C>) and Expressive&apos;s
+        utilities into your global CSS. It points shadcn&apos;s <C>--primary</C>, <C>--secondary</C> and <C>--background</C> at
+        the matching Material roles, so both sets of components share a palette. The font follows your <C>--font-sans</C>.
+      </P>
+      <P>
+        To switch the motion engine, add <C>@expressive/motion-adapter-motion</C> or <C>@expressive/motion-adapter-gsap</C> and
+        let it overwrite <C>lib/expressive/tokens/motion.ts</C> (pass <C>--overwrite</C> with <C>-y</C>). For your own seed color, add{" "}
+        <C>@expressive/theme-provider</C> and pass its <C>ThemeProvider</C> a theme from <C>createTheme()</C>.
+      </P>
+
       <H2>Dark mode</H2>
       <P>
         The dark scheme applies under a <C>.dark</C> class on any ancestor, usually <C>&lt;html&gt;</C>. Toggle it however you like,
