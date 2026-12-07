@@ -36,7 +36,6 @@ export function LinearProgress({ value, wavy = false, className, max = 100, min 
         maskImage: wave(40, height, 4),
         maskSize: `40px ${height}px`,
         maskRepeat: "repeat-x",
-        animation: "ex-progress-wave 1s linear infinite",
       } as React.CSSProperties)
     : {};
 
@@ -58,7 +57,11 @@ export function LinearProgress({ value, wavy = false, className, max = 100, min 
         <>
           {/* Active part, a 4px gap, then the remaining track and its stop dot. */}
           <span
-            className="h-full rounded-shape-full bg-primary transition-[width] spring-spatial-slow"
+            className={cn(
+              "h-full rounded-shape-full bg-primary transition-[width] spring-spatial-slow",
+              // A class rather than inline style, so Tailwind sees the keyframes are used.
+              wavy && "[animation:ex-progress-wave_1s_linear_infinite]",
+            )}
             style={{ width: `${percent}%`, ...activeStyle }}
           />
           <span

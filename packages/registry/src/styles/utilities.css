@@ -22,20 +22,28 @@
     pointer-events: none;
     transition: opacity var(--ex-spring-effects-fast-duration) var(--ex-spring-effects-fast-easing);
   }
+}
+
+/*
+ * State-layer interaction states, outside the utility: the shadcn registry's CSS
+ * format can't nest the hover media query inside @utility. Order matters here,
+ * pressed must win over hover.
+ */
+@layer utilities {
   @media (hover: hover) {
-    &:hover:not(:disabled, [data-disabled])::before {
+    .state-layer:hover:not(:disabled, [data-disabled])::before {
       opacity: var(--ex-state-hover);
     }
   }
-  &:focus-visible::before,
-  &[data-focus-visible]::before {
+  .state-layer:focus-visible::before,
+  .state-layer[data-focus-visible]::before {
     opacity: var(--ex-state-focus);
   }
-  &:active:not(:disabled, [data-disabled])::before,
-  &[data-dragged]::before {
+  .state-layer:active:not(:disabled, [data-disabled])::before,
+  .state-layer[data-dragged]::before {
     opacity: var(--ex-state-pressed);
   }
-  &[data-dragged]::before {
+  .state-layer[data-dragged]::before {
     opacity: var(--ex-state-dragged);
   }
 }
