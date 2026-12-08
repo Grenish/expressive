@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React interfaces with Expressive, the source-first Material 3 Expressive design system for React 19 and Tailwind CSS v4 (npm: @grenishrai/expressive, docs: expressive.grenishrai.pro). Use whenever a project has an expressive.json file, imports from components/expressive or lib/expressive, uses --ex-* CSS variables or utilities like bg-primary, text-title-large, rounded-shape-large, spring-spatial-fast; or when the user asks for Material 3 / Material You / M3 Expressive UI on the web, a Material-style React component library, a themed design system from one seed color, or spring-based motion in React. Covers setup and the CLI, picking the right component among 45, theming and tokens, motion (expressive, standard, fluid), accessibility rules, common app patterns, how Expressive compares to MUI, Material Web, shadcn/ui and others, and troubleshooting."
+description: "Build React interfaces with Expressive, the source-first Material 3 Expressive design system for React 19 and Tailwind CSS v4 (npm: @grenishrai/expressive, docs: expressive.grenishrai.pro). Use whenever a project has an expressive.json file, imports from components/expressive or lib/expressive, uses --ex-* CSS variables or utilities like bg-primary, text-title-large, rounded-shape-large, spring-spatial-fast; or when the user asks for Material 3 / Material You / M3 Expressive UI on the web, a Material-style React component library, a themed design system from one seed color, or spring-based motion in React. Covers setup and the CLI, picking the right component among 60, theming and tokens, motion (expressive, standard, fluid), accessibility rules, common app patterns, how Expressive compares to MUI, Material Web, shadcn/ui and others, and troubleshooting."
 ---
 
 # Expressive
@@ -81,7 +81,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 
 ## Component picker
 
-45 components. Full APIs are in `references/components.md`.
+60 components. Full APIs are in `references/components.md`.
 
 | Need | Use | Not |
 | --- | --- | --- |
@@ -132,6 +132,22 @@ These keep code consistent with the system and accessible. Follow them in every 
 | Known progress or an indeterminate wait | `LinearProgress`, `CircularProgress` | |
 | Branded "loading" moment | `Loading` (the shape-morph indicator and five more) | spinners from elsewhere |
 | Decorative or masked Material shapes | `Shape`, `shape-*` mask utilities | custom SVG blobs |
+| Multi-line text in a form | `TextField multiline` (grows up to `maxRows`) | a raw `<textarea>` |
+| One "show more" disclosure (details, advanced options) | `Collapsible` | `Accordion` (stacked tiles) |
+| Anchored panel with any content (share, filters) | `Popover` | a menu holding form fields |
+| Rich preview of a link on hover | `PreviewCard` | a tooltip with a card in it |
+| Scrolling region with slim overlay scrollbars | `ScrollArea` (`fade` for soft edges) | custom scrollbar CSS |
+| Placeholder while content loads; "generating…" text | `Skeleton`; `ShimmerText` | spinners in place of layout |
+| AI chat: the scrolling log that follows a streaming reply | `Conversation` + `ConversationContent` + `ConversationScrollButton` | a div with scrollIntoView on every token |
+| AI chat: one turn (user bubble, assistant prose, actions) | `Message`, `MessageContent` (bring your own markdown renderer), `MessageActions` | cards per message |
+| AI chat: the composer (send/stop, attachments, suggestions) | `PromptInput` + parts | a `TextField` and a button |
+| Pick the model | `ModelSelector` | a `Select` field |
+| Dictation button with a live voice orb | `VoiceInput` + `useMicrophoneLevel` | |
+| A model's "thinking" trace | `Reasoning` | an accordion |
+| An agent's tool call, with approve / deny | `ToolCall` (+ `ToolCallApproval`) | a dialog per call |
+| Citations in an answer and the list of sources | `InlineCitation`, `Sources` | footnote links |
+| An agent's multi-step plan | `Plan` + `PlanStep` | a checklist by hand |
+| Generated code or a preview beside the chat | `Artifact` (+ `ArtifactCard` in the message) | a dialog |
 
 ## The token vocabulary (cheat sheet)
 

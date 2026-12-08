@@ -51,7 +51,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
 | Motion | Spring tokens, three schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
-| Component count | 45, growing | Very large, plus MUI X |
+| Component count | 60, growing | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `add --overwrite`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
@@ -141,7 +141,7 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and small.** 45 components and growing, maintained by one person.
+- **Young and small.** 60 components and growing, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but

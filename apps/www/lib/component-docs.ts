@@ -255,7 +255,8 @@ export function Actions() {
 
 <TextField label="Email" type="email" supportingText="We'll never share it" />
 <TextField label="Search" variant="outlined" leadingIcon={<SearchIcon />} />
-<TextField label="Name" invalid errorText="Enter your name" />`,
+<TextField label="Name" invalid errorText="Enter your name" />
+<TextField label="Message" multiline rows={3} maxRows={8} />`,
     props: {
       TextField: [
         { name: "label", type: "string", description: "Required visible label, wired to the input." },
@@ -265,6 +266,9 @@ export function Actions() {
         { name: "errorText", type: "ReactNode", description: "Replaces the supporting text while invalid." },
         { name: "leadingIcon / trailingIcon", type: "ReactNode", description: "Icons inside the container." },
         { name: "labelBackground", type: "string", default: "surface", description: "Outlined only: the color behind the field, used for the label's cut-out." },
+        { name: "multiline", type: "boolean", default: "false", description: "Render a textarea that grows with its text (M3's multi-line text field)." },
+        { name: "rows", type: "number", default: "3", description: "Multiline: the lines shown while empty." },
+        { name: "maxRows", type: "number", description: "Multiline: stop growing after this many lines and scroll instead." },
         { name: "…", type: "input props", description: "Everything else (`value`, `onChange`, `type`, `name`…) goes to the input." },
       ],
     },
@@ -1688,6 +1692,733 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       "The wide/narrow switch is Tailwind's `md` breakpoint (768px).",
       "Collapsing never moves an icon: items keep their layout and shrink to a 56px pill around it, labels fade, and group titles and sub-items fold away. Line up your own header and footer icons 40px from the edge (12px of `SidebarHeader` padding plus 12px of your own) to match.",
       "The remembered state is restored after hydration, so a server-rendered page can briefly show the default. Pass `open` from a cookie if you need it exact on first paint.",
+    ],
+  },
+  "scroll-area": {
+    overview:
+      "A scroll area keeps native scrolling (wheel, touch momentum, keyboard, find-in-page) and replaces the browser's scrollbars with slim overlay ones that appear while you scroll or hover, and widen under the pointer. `fade` softens the edges that have more content past them, which suits chat logs, long lists and rows of cards. Give it a height, or let a flex parent size it.",
+    usage: `import { ScrollArea } from "@/components/expressive/scroll-area";
+
+<ScrollArea fade className="h-72 rounded-shape-large bg-surface-container-low">
+  {tracks.map((track) => <TrackRow key={track.id} track={track} />)}
+</ScrollArea>
+
+<ScrollArea orientation="horizontal" fade>
+  <div className="flex w-max gap-3">{cards}</div>
+</ScrollArea>`,
+    props: {
+      ScrollArea: [
+        { name: "orientation", type: '"vertical" | "horizontal" | "both"', default: '"vertical"', description: "Which scrollbars to show." },
+        { name: "fade", type: "boolean", default: "false", description: "Fade the content out at edges with more to scroll to." },
+        { name: "viewportRef", type: "Ref<HTMLDivElement>", description: "The element that scrolls, for `scrollTo()` or scroll listeners." },
+        { name: "contentRef", type: "Ref<HTMLDivElement>", description: "The element wrapping the content, e.g. to observe its size." },
+        { name: "viewportProps", type: "object", description: "Props for the viewport: `role`, `aria-label`, `className`…" },
+        className,
+      ],
+      ScrollBar: [{ name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "For composing Base UI's scroll area parts yourself." }],
+    },
+    accessibility: [
+      "Scrolling is native, so keyboard scrolling, screen reader navigation and find-in-page work as usual.",
+      "The viewport is focusable when it overflows, and the whole area shows the focus ring while it has keyboard focus.",
+      "Name the viewport through `viewportProps` (`aria-label`) when the scrolling region needs a name of its own.",
+    ],
+  },
+  popover: {
+    overview:
+      "A popover is a small surface anchored to a trigger, for content that's more than a tooltip and less than a dialog: a share sheet, a filter panel, details on demand. Unlike a menu it can hold anything, including form fields. Material 3 has no popover of its own, so this one uses the menu's container, corners, elevation and spring motion.",
+    usage: `import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/components/expressive/popover";
+
+<Popover>
+  <PopoverTrigger render={<Button variant="tonal" />}>Share</PopoverTrigger>
+  <PopoverContent>
+    <PopoverTitle>Share this page</PopoverTitle>
+    <PopoverDescription>Anyone with the link can view it.</PopoverDescription>
+    <PopoverClose render={<Button variant="text" />}>Done</PopoverClose>
+  </PopoverContent>
+</Popover>`,
+    props: {
+      Popover: [
+        { name: "open / defaultOpen", type: "boolean", description: "Open state (controlled / uncontrolled)." },
+        { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when it opens or closes." },
+        { name: "modal", type: 'boolean | "trap-focus"', default: "false", description: "Lock scrolling and outside interaction while open." },
+      ],
+      PopoverTrigger: [
+        { name: "render", type: "ReactElement", description: "Render as your own button, e.g. `<Button />` or `<IconButton aria-label=… />`." },
+        { name: "openOnHover", type: "boolean", description: "Also open on hover, after `delay` ms." },
+      ],
+      PopoverContent: [
+        { name: "side", type: '"top" | "bottom" | "left" | "right" | "inline-start" | "inline-end"', default: '"bottom"', description: "Preferred side; it flips when there's no room." },
+        { name: "align", type: '"start" | "center" | "end"', default: '"center"', description: "Alignment along the trigger." },
+        { name: "sideOffset", type: "number", default: "8", description: "Gap to the trigger in px." },
+        motionProp,
+        className,
+      ],
+      "PopoverTitle / PopoverDescription / PopoverClose": [{ name: "…", type: "", description: "Title and description name and describe the popup; Close is a button that closes it (use `render` for your own)." }],
+    },
+    accessibility: [
+      "The popup is a dialog named by `PopoverTitle` and described by `PopoverDescription`.",
+      "Focus moves into the popup when it opens and back to the trigger when it closes; Escape and clicking outside close it.",
+      "The trigger reports `aria-expanded` and `aria-haspopup`.",
+    ],
+  },
+  conversation: {
+    overview:
+      "The conversation is the scrolling log of a chat. It opens at the latest message, sticks to the bottom while a reply streams in, and lets go the moment the reader scrolls up, so they can read back without being pulled down. A button floats in to jump back to the latest message. Before the first message, `ConversationEmptyState` greets people and holds starters or suggestions. Pair it with Message and Prompt input.",
+    usage: `import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/expressive/conversation";
+import { Message, MessageContent } from "@/components/expressive/message";
+
+<div className="flex h-dvh flex-col">
+  <Conversation status={status}>
+    <ConversationContent>
+      {messages.map((message) => (
+        <Message key={message.id} from={message.role}>
+          <MessageContent>{message.text}</MessageContent>
+        </Message>
+      ))}
+    </ConversationContent>
+    <ConversationScrollButton />
+  </Conversation>
+  <PromptInput … />
+</div>`,
+    props: {
+      Conversation: [
+        { name: "status", type: '"submitted" | "streaming" | "ready" | "error"', default: '"ready"', description: "The chat's status (the AI SDK's `useChat().status`). Each change is announced once." },
+        { name: "labels", type: "{ log?, submitted?, streaming?, ready?, error? }", description: "The log's name and the status announcements, for translation." },
+        { name: "threshold", type: "number", default: "48", description: "Distance from the bottom, in px, that still counts as at the latest message." },
+        className,
+      ],
+      ConversationContent: [{ name: "…", type: "div props", description: "A centered column, 48rem wide, that holds the messages." }],
+      ConversationScrollButton: [
+        { name: "label", type: "string", default: '"Scroll to latest message"', description: "Accessible name." },
+        motionProp,
+      ],
+      ConversationEmptyState: [
+        { name: "icon", type: "ReactNode", description: "A mark above the title, e.g. a Material `<Shape>`. Tinted tertiary." },
+        { name: "title / description", type: "ReactNode", description: "The greeting." },
+        { name: "children", type: "ReactNode", description: "Starters or prompt suggestions." },
+      ],
+      ConversationStarter: [
+        { name: "title", type: "ReactNode", description: "The starter's first line." },
+        { name: "description / icon", type: "ReactNode", description: "A second line and a leading icon." },
+        { name: "onClick", type: "() => void", description: "Usually sends a ready-made prompt. Wrap starters in `ConversationStarters` for the grid." },
+      ],
+      "useConversation()": [
+        { name: "atBottom", type: "boolean", description: "Whether the reader is at the latest message." },
+        { name: "scrollToBottom", type: "(behavior?: ScrollBehavior) => void", description: "Jump (or smooth-scroll) to the latest message and stick there again." },
+      ],
+    },
+    accessibility: [
+      "The log is `role=\"log\"` with `aria-live=\"off\"`: streamed tokens aren't read out one by one, which would flood a screen reader.",
+      "Instead, `status` changes are announced once each through a polite live region (\"Thinking\", \"Responding\", \"Response ready\"), and readers move into the log to read the reply.",
+      "Scrolling up with the wheel, touch, the scrollbar or the keyboard (↑, Page Up, Home) stops following; scrolling back to the end resumes.",
+      "The scroll button is `inert` while hidden, so Tab skips it; smooth scrolling turns into a jump under reduced motion.",
+    ],
+    notes: [
+      "Give the conversation a height: it fills its flex parent (`flex-1`), so a full-height column with the prompt below it is the usual layout.",
+      "While following, new content is jumped to rather than smooth-scrolled: replies arrive many times a second and a smooth scroll per chunk rubber-bands.",
+    ],
+  },
+  message: {
+    overview:
+      "A message is one turn in a chat. The person's turns sit in a tonal bubble at the end of the line; the assistant's read as flat prose across the column, so code blocks, tables, reasoning and tool cards aren't squeezed into a bubble. Either can switch with `variant`. `MessageContent` doesn't parse markdown: render the text with the renderer you already use, and it styles the result with Expressive's type scale and colors. While `streaming`, a tertiary caret follows the text.",
+    usage: `import { Message, MessageActions, MessageAvatar, MessageContent, MessageCopyAction } from "@/components/expressive/message";
+
+<Message from="user">
+  <MessageContent>How should a button press feel?</MessageContent>
+</Message>
+
+<Message from="assistant" streaming={status === "streaming"}>
+  <MessageAvatar fallback={<SparkleIcon />} />
+  <MessageContent>
+    <Markdown>{text}</Markdown>
+  </MessageContent>
+  <MessageActions>
+    <MessageCopyAction text={text} />
+  </MessageActions>
+</Message>`,
+    props: {
+      Message: [
+        { name: "from", type: '"user" | "assistant" | "system"', description: "Who's speaking. Sets the side, colors and avatar defaults." },
+        { name: "variant", type: '"bubble" | "flat"', default: "bubble for the user, flat otherwise", description: "A tonal bubble, or prose across the column." },
+        { name: "streaming", type: "boolean", default: "false", description: "The reply is still arriving: shows the caret and sets `aria-busy`." },
+      ],
+      MessageAvatar: [
+        { name: "fallback", type: "ReactNode", description: "Shown without `src`. Pass your assistant's icon." },
+        { name: "shape", type: "MaterialShapeName", default: 'assistant: "soft-burst", user: "circle"', description: "Any of the 35 Material shapes." },
+        { name: "color", type: '"primary" | "secondary" | "tertiary" | "surface"', default: 'assistant: "tertiary"', description: "Fallback colors." },
+        { name: "src / alt / size", type: "", description: "As on Avatar. `alt` defaults to \"Assistant\" or \"You\"; `size` to `sm`." },
+      ],
+      MessageContent: [{ name: "children", type: "ReactNode", description: "Plain text or your renderer's output. Styles paragraphs, headings, lists, links, inline code, quotes, tables and images." }],
+      MessageActions: [{ name: "reveal", type: '"always" | "hover"', default: '"always"', description: "`hover` hides the actions until the message is hovered or focused, on devices with a mouse." }],
+      MessageAction: [
+        { name: "label", type: "string", description: "Accessible name, also shown as a tooltip." },
+        { name: "tooltip", type: "boolean", default: "true", description: "Show the label as a tooltip on hover and focus." },
+        { name: "children", type: "ReactNode", description: "The icon." },
+      ],
+      MessageCopyAction: [
+        { name: "text", type: "string", description: "What to copy, usually the message's markdown." },
+        { name: "labels", type: "{ copy?, copied? }", description: "Labels, for translation." },
+      ],
+    },
+    accessibility: [
+      "A streaming message is `aria-busy`, so assistive tech waits for the whole reply; the caret is decorative.",
+      "The avatar's `alt` names the speaker (\"Assistant\" or \"You\" by default).",
+      "Actions are a labelled group of icon buttons with tooltips; copying announces \"Copied\" through a live region.",
+      "Hover-revealed actions stay visible on touch screens and appear whenever focus is inside the message.",
+    ],
+    guides: [
+      {
+        title: "Rendering markdown",
+        intro: [
+          "MessageContent styles plain HTML elements, so any markdown renderer works. Map fenced code to Expressive's CodeBlock to get the copy button and file header; inline code keeps MessageContent's style.",
+          "While a reply streams, markdown is often half-finished (an unclosed `**` or code fence). streamdown's `<Streamdown>` is a drop-in for react-markdown that repairs it as it goes.",
+        ],
+        code: `import Markdown from "react-markdown"; // or: import { Streamdown as Markdown } from "streamdown";
+import { CodeBlock } from "@/components/expressive/code-block";
+
+export function MessageMarkdown({ children }: { children: string }) {
+  return (
+    <Markdown
+      components={{
+        pre: ({ children }) => {
+          const code = children as React.ReactElement<{ className?: string; children?: string }>;
+          const language = code.props.className?.replace("language-", "");
+          return <CodeBlock code={String(code.props.children ?? "").trimEnd()} language={language} />;
+        },
+      }}
+    >
+      {children}
+    </Markdown>
+  );
+}`,
+      },
+    ],
+  },
+  "prompt-input": {
+    overview:
+      "The prompt input is where a conversation is typed: a textarea that grows with the prompt, a toolbar for attachments, a model picker and voice, and a send button. While the reply is on its way the send button morphs, round to square, into a stop button. Files are accepted when you set `accept`: then the attach button, pasting and dropping files all add them, as removable chips. Suggestions fill the textarea when picked.",
+    usage: `import {
+  PromptInput, PromptInputAttachButton, PromptInputAttachments, PromptInputSubmit,
+  PromptInputTextarea, PromptInputToolbar, PromptInputTools,
+} from "@/components/expressive/prompt-input";
+
+<PromptInput status={status} onStop={stop} accept="image/*,.pdf" onSubmit={({ text, files }) => send(text, files)}>
+  <PromptInputAttachments />
+  <PromptInputTextarea placeholder="Ask anything" />
+  <PromptInputToolbar>
+    <PromptInputTools>
+      <PromptInputAttachButton />
+      <ModelSelector models={models} value={model} onValueChange={setModel} />
+    </PromptInputTools>
+    <PromptInputSubmit />
+  </PromptInputToolbar>
+</PromptInput>`,
+    props: {
+      PromptInput: [
+        { name: "onSubmit", type: "({ text, files }, event) => void", description: "Called on Enter or the send button. Uncontrolled prompts clear themselves afterwards." },
+        { name: "status", type: '"submitted" | "streaming" | "ready" | "error"', default: '"ready"', description: "While submitted or streaming, Enter does nothing and the send button becomes stop." },
+        { name: "onStop", type: "() => void", description: "Called by the stop button." },
+        { name: "value / defaultValue", type: "string", description: "The text (controlled / uncontrolled)." },
+        { name: "onValueChange", type: "(value: string) => void", description: "Called as the text changes." },
+        { name: "accept", type: "string", description: 'File types to accept, as in `<input accept>`: `"image/*"`, `".pdf,.txt"`, `"*"`. Without it, no files.' },
+        { name: "multiple", type: "boolean", default: "true", description: "Allow more than one file." },
+        { name: "disabled", type: "boolean", description: "Disable the whole prompt." },
+      ],
+      PromptInputTextarea: [
+        { name: "minRows / maxRows", type: "number", default: "1 / 8", description: "Grows between these, then scrolls." },
+        { name: "placeholder", type: "string", default: '"Ask anything"', description: "Placeholder. The accessible name defaults to \"Message\"; set `aria-label` to change it." },
+      ],
+      PromptInputSubmit: [
+        { name: "labels", type: "{ send?, stop? }", description: "Accessible names, for translation." },
+        motionProp,
+      ],
+      PromptInputAttachButton: [{ name: "label", type: "string", default: '"Attach files"', description: "Accessible name. Pass children for your own icon." }],
+      PromptInputAttachments: [{ name: "removeLabel", type: "(file: File) => string", description: "Names each chip's remove button. Renders nothing without files." }],
+      "PromptSuggestions / PromptSuggestion": [
+        { name: "wrap", type: "boolean", default: "false", description: "Wrap onto centered lines instead of one row that scrolls sideways." },
+        { name: "suggestion", type: "string", description: "The prompt a chip stands for, and its label unless you pass children." },
+        { name: "onSelect", type: "(suggestion: string) => void", description: "Inside a PromptInput the default fills the textarea and focuses it." },
+      ],
+      "Other parts": [
+        { name: "PromptInputToolbar / PromptInputTools", type: "", description: "The row under the textarea, and its leading group." },
+        { name: "usePromptInput()", type: "", description: "The prompt's `value`, `setValue`, `files`, `status` and more, for your own tools." },
+      ],
+    },
+    accessibility: [
+      "Enter sends and Shift+Enter starts a new line. Enter that confirms an input method composition (Japanese, Chinese, Korean…) never sends.",
+      "The textarea is named \"Message\" by default; the placeholder isn't used as its name.",
+      "The send button's name follows its role: \"Send\", then \"Stop\" while a reply streams.",
+      "Attachments are input chips in a labelled group; removing one returns focus to the textarea.",
+    ],
+    guides: [
+      {
+        title: "With the AI SDK",
+        intro: [
+          "The chat statuses match `useChat()`, so `status` and `stop` plug straight in. `sendMessage` takes files as a `FileList`; build one from the prompt's files with a DataTransfer.",
+        ],
+        code: `"use client";
+import { useChat } from "@ai-sdk/react";
+
+export function Chat() {
+  const { messages, sendMessage, status, stop } = useChat();
+
+  return (
+    <div className="flex h-dvh flex-col">
+      <Conversation status={status}>
+        <ConversationContent>
+          {messages.map((message) => (
+            <Message key={message.id} from={message.role} streaming={status === "streaming" && message === messages.at(-1)}>
+              <MessageContent>
+                {message.parts.map((part, i) => (part.type === "text" ? <MessageMarkdown key={i}>{part.text}</MessageMarkdown> : null))}
+              </MessageContent>
+            </Message>
+          ))}
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
+      <div className="mx-auto w-full max-w-3xl p-4">
+        <PromptInput
+          status={status}
+          onStop={stop}
+          accept="image/*"
+          onSubmit={({ text, files }) => {
+            const list = new DataTransfer();
+            files.forEach((file) => list.items.add(file));
+            sendMessage({ text, files: list.files });
+          }}
+        >
+          <PromptInputAttachments />
+          <PromptInputTextarea />
+          <PromptInputToolbar>
+            <PromptInputTools>
+              <PromptInputAttachButton />
+            </PromptInputTools>
+            <PromptInputSubmit />
+          </PromptInputToolbar>
+        </PromptInput>
+      </div>
+    </div>
+  );
+}`,
+      },
+    ],
+  },
+  "model-selector": {
+    overview:
+      "The model selector is a compact picker for the model behind a chat, made to sit in a prompt toolbar or a top app bar. Each model can carry a description, a leading mark (say, the provider's logo) and capability icons for vision, tools, reasoning, web search, files and audio. Models with a `group` are listed under group headings. By default the list opens upward, which suits a prompt at the bottom of the screen; it flips when there's no room.",
+    usage: `import { ModelSelector, type ModelOption } from "@/components/expressive/model-selector";
+
+const models: ModelOption[] = [
+  { id: "quick", name: "Quick", description: "Fast answers", group: "Everyday", capabilities: ["tools", "web"] },
+  { id: "deep", name: "Deep thinker", description: "Reasons step by step", group: "Advanced", capabilities: ["reasoning", "vision"] },
+];
+
+<ModelSelector models={models} value={model} onValueChange={setModel} />`,
+    props: {
+      ModelSelector: [
+        { name: "models", type: "ModelOption[]", description: "The models, in display order." },
+        { name: "value / defaultValue", type: "string | null", description: "The chosen model's `id` (controlled / uncontrolled)." },
+        { name: "onValueChange", type: "(id: string | null) => void", description: "Called when a model is picked." },
+        { name: "label", type: "string", default: '"Model"', description: "Accessible name of the picker." },
+        { name: "placeholder", type: "ReactNode", default: '"Choose a model"', description: "Shown while nothing is chosen." },
+        { name: "side / align", type: '"top" | "bottom" / "start" | "center" | "end"', default: '"top" / "start"', description: "Where the list opens." },
+        { name: "capabilityLabels", type: "Partial<Record<ModelCapability, string>>", description: "Rename capabilities, e.g. for translation." },
+        { name: "name", type: "string", description: "Submit the chosen id with a form." },
+        motionProp,
+        className,
+      ],
+      ModelOption: [
+        { name: "id / name", type: "string", description: "The value, and the label shown in the trigger and list." },
+        { name: "description", type: "string", description: "A second line in the list." },
+        { name: "group", type: "string", description: "Heading to list it under. Groups appear in order of first use; ungrouped models come first." },
+        { name: "icon", type: "ReactNode", description: "A leading mark, shown in the trigger too." },
+        { name: "capabilities", type: '("vision" | "tools" | "reasoning" | "web" | "files" | "audio")[]', description: "Shown as small icons, and read out in words." },
+        { name: "disabled", type: "boolean", description: "List it, but don't allow picking it." },
+      ],
+    },
+    accessibility: [
+      "Built on Base UI Select: a listbox with arrow keys, typeahead and Home/End, and the selected model checked.",
+      "The trigger is named by `label` (\"Model\"); its text is the chosen model.",
+      "Capability icons are hidden from assistive tech; each option names its capabilities once, in words.",
+    ],
+  },
+  "voice-input": {
+    overview:
+      "Voice input is a mic toggle for dictating a prompt. While listening, a tertiary Material shape swells with the speaker's voice and morphs from a circle to a cookie to a burst as they get louder; while the recording is being transcribed, it shows the morphing loading indicator. It draws the states only: bring your own recognition, such as the Web Speech API or a speech-to-text endpoint. `useMicrophoneLevel` measures loudness with the Web Audio API for the `level` prop.",
+    usage: `import { VoiceInput, useMicrophoneLevel, type VoiceInputState } from "@/components/expressive/voice-input";
+
+const [state, setState] = React.useState<VoiceInputState>("idle");
+const { level } = useMicrophoneLevel(state === "listening");
+
+<VoiceInput state={state} level={level} onStart={startListening} onStop={stopListening} />`,
+    props: {
+      VoiceInput: [
+        { name: "state", type: '"idle" | "listening" | "processing"', default: '"idle"', description: "What the recognizer is doing. The button is pressed while listening." },
+        { name: "level", type: "number", default: "0", description: "Loudness while listening, 0–1. Scales and reshapes the orb." },
+        { name: "onStart / onStop", type: "() => void", description: "Called when pressed while idle, and while listening. Presses while processing are ignored." },
+        { name: "label", type: "string", default: '"Voice input"', description: "Accessible name." },
+        { name: "labels", type: "{ listening?, processing? }", description: "Announcements, for translation." },
+        motionProp,
+        className,
+      ],
+      "useMicrophoneLevel(active, options)": [
+        { name: "active", type: "boolean", description: "Measure while true. Opens the microphone (the browser asks for permission) and releases it when false." },
+        { name: "options.stream", type: "MediaStream | null", description: "Measure a stream you already have (e.g. one you're recording). It's left running." },
+        { name: "options.smoothing", type: "number", default: "0.75", description: "How much the level is smoothed between frames, 0–1." },
+        { name: "returns", type: "{ level: number; error: Error | null }", description: "The level, and the error if the microphone couldn't be opened." },
+      ],
+    },
+    accessibility: [
+      "A toggle button (`aria-pressed`) named \"Voice input\"; pressed means listening.",
+      "\"Listening\" and \"Processing speech\" are announced through a polite live region; the button is `aria-busy` while processing.",
+      "The orb and loading indicator are decorative. Under reduced motion the shape changes without morphing.",
+    ],
+    guides: [
+      {
+        title: "With the Web Speech API",
+        intro: ["Browsers with speech recognition (Chrome, Edge, Safari) can transcribe on the device. Put the transcript in the prompt with `setValue` from `usePromptInput()`, or your own state."],
+        code: `const recognition = React.useRef<SpeechRecognition | null>(null);
+const [state, setState] = React.useState<VoiceInputState>("idle");
+const { level } = useMicrophoneLevel(state === "listening");
+
+function start() {
+  const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
+  const r = new Recognition();
+  r.interimResults = true;
+  r.onresult = (event) => setValue(Array.from(event.results, (result) => result[0].transcript).join(""));
+  r.onend = () => setState("idle");
+  r.start();
+  recognition.current = r;
+  setState("listening");
+}
+
+function stop() {
+  recognition.current?.stop(); // onend sets "idle" once the last words are in
+  setState("processing");
+}
+
+<VoiceInput state={state} level={level} onStart={start} onStop={stop} />`,
+      },
+    ],
+  },
+  collapsible: {
+    overview:
+      "A single expandable disclosure built on Base UI. Unlike Accordion (which renders stacked M3 tiles with tall headers), Collapsible leaves the trigger layout up to you while animating panel height and opacity on Expressive's spatial spring.",
+    usage: `import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/expressive/collapsible";
+
+<Collapsible defaultOpen>
+  <CollapsibleTrigger>Model parameters</CollapsibleTrigger>
+  <CollapsiblePanel>
+    <p>Temperature 0.4 · Max tokens 4,096</p>
+  </CollapsiblePanel>
+</Collapsible>`,
+    props: {
+      Collapsible: [
+        { name: "open / defaultOpen", type: "boolean", default: "false", description: "Whether the panel is expanded (controlled / uncontrolled)." },
+        { name: "onOpenChange", type: "(open: boolean, details) => void", description: "Called when the disclosure toggles." },
+        { name: "disabled", type: "boolean", default: "false", description: "Prevents toggling." },
+        motionProp,
+        className,
+      ],
+      CollapsibleTrigger: [
+        { name: "render", type: "ReactElement", description: "Compose with another button or trigger element." },
+        className,
+      ],
+      CollapsiblePanel: [
+        { name: "hiddenUntilFound", type: "boolean", default: "false", description: "Keeps the panel mounted with `hidden=\"until-found\"` so browser find-in-page can reveal it." },
+        { name: "keepMounted", type: "boolean", default: "false", description: "Keep panel children mounted while closed." },
+        className,
+      ],
+    },
+    accessibility: [
+      "Trigger renders a native `<button>` wired with `aria-expanded` and `aria-controls`.",
+      "Enter and Space toggle the panel; focus ring appears on keyboard focus.",
+      "Respects `prefers-reduced-motion` and `motion=\"none\"`.",
+    ],
+  },
+  "preview-card": {
+    overview:
+      "A hover preview for a link or reference, built on Base UI's PreviewCard. Hovering with a pointer reveals rich context in an elevated M3 container while keyboard and screen-reader users interact with the underlying link normally.",
+    usage: `import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from "@/components/expressive/preview-card";
+
+<PreviewCard>
+  <PreviewCardTrigger href="https://m3.material.io">Material 3</PreviewCardTrigger>
+  <PreviewCardContent>
+    Dynamic color roles, spring motion and 35 morphing shapes.
+  </PreviewCardContent>
+</PreviewCard>`,
+    props: {
+      PreviewCard: [
+        { name: "open / defaultOpen", type: "boolean", description: "Whether the preview popup is visible." },
+        { name: "onOpenChange", type: "(open: boolean, details) => void", description: "Called when visibility changes." },
+        { name: "delay / closeDelay", type: "number", description: "Hover open and close delays in ms." },
+      ],
+      PreviewCardTrigger: [
+        { name: "href", type: "string", description: "Destination URL for the link trigger." },
+        { name: "render", type: "ReactElement", description: "Render as a framework router link." },
+        className,
+      ],
+      PreviewCardContent: [
+        { name: "side", type: '"top" | "bottom" | "left" | "right"', default: '"top"', description: "Preferred side relative to the trigger." },
+        { name: "align", type: '"start" | "center" | "end"', default: '"center"', description: "Alignment along the trigger." },
+        { name: "sideOffset", type: "number", default: "8", description: "Gap in px between the trigger and popup." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Designed for sight-enhanced hover previews: never put essential actions or form inputs exclusively inside the preview.",
+      "Keyboard focus stays on the underlying link without popup traps.",
+    ],
+  },
+  skeleton: {
+    overview:
+      "Calm loading placeholders for layouts (`Skeleton`) and active AI labels (`ShimmerText`). Both read semantic M3 tokens (using the tertiary accent by default for ShimmerText) and fall back to static styling under reduced motion.",
+    usage: `import { ShimmerText, Skeleton } from "@/components/expressive/skeleton";
+
+<div className="flex gap-3">
+  <Skeleton variant="circle" className="size-10" />
+  <Skeleton variant="text" lines={3} />
+</div>
+
+<ShimmerText tone="tertiary">Thinking…</ShimmerText>`,
+    props: {
+      Skeleton: [
+        { name: "variant", type: '"rect" | "text" | "circle"', default: '"rect"', description: "Placeholder silhouette." },
+        { name: "lines", type: "number", description: "With `variant=\"text\"`, renders stacked lines with a 75% final line." },
+        { name: "aria-label", type: "string", description: "Optional status announcement; without it the skeleton is `aria-hidden`." },
+        motionProp,
+        className,
+      ],
+      ShimmerText: [
+        { name: "as", type: '"span" | "p" | "div"', default: '"span"', description: "Rendered HTML tag." },
+        { name: "tone", type: '"tertiary" | "primary" | "neutral"', default: '"tertiary"', description: "Token role for the sweeping highlight." },
+        { name: "active", type: "boolean", default: "true", description: "Turn off once work finishes to leave plain text." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Skeletons are `aria-hidden=\"true\"` by default so screen readers skip decorative bars; pass `aria-label` to expose `role=\"status\"`.",
+      "Under `prefers-reduced-motion: reduce` or `motion=\"none\"`, the shimmer stops and ShimmerText renders solid legible text.",
+    ],
+  },
+  reasoning: {
+    overview:
+      "A collapsible \"Thinking…\" trace for reasoning models. While `streaming` is true it opens automatically, shows Expressive's morphing loader in the tertiary accent role and counts elapsed seconds; when streaming ends it freezes the duration and collapses unless the user already toggled it.",
+    usage: `import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/expressive/reasoning";
+
+<Reasoning streaming={isThinking}>
+  <ReasoningTrigger />
+  <ReasoningContent>{reasoningText}</ReasoningContent>
+</Reasoning>`,
+    props: {
+      Reasoning: [
+        { name: "streaming", type: "boolean", default: "false", description: "Shows the tertiary morphing loader, shimmer label and elapsed timer." },
+        { name: "duration", type: "number", description: "Explicit elapsed duration in seconds; overrides the built-in timer." },
+        { name: "autoCollapse", type: "boolean", default: "true", description: "Opens when streaming starts and collapses when it finishes (respects manual toggles)." },
+        { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "Controlled or uncontrolled disclosure state." },
+        motionProp,
+        className,
+      ],
+      ReasoningTrigger: [
+        { name: "streamingLabel", type: "ReactNode", default: '"Thinking…"', description: "Label shown while streaming." },
+        { name: "completedLabel", type: "ReactNode | ((seconds: number | null) => ReactNode)", description: "Custom label after streaming finishes." },
+        { name: "icon", type: "ReactNode", description: "Replaces the default morphing / soft-burst indicator." },
+        className,
+      ],
+      ReasoningContent: [className],
+    },
+    accessibility: [
+      "Marks the trace container `aria-busy=\"true\"` while streaming without flooding screen readers on every token.",
+      "Announces coarse state transitions (thinking started / thought duration) via a polite live region.",
+      "Keyboard toggling uses Base UI Collapsible (`aria-expanded`, Enter and Space).",
+    ],
+  },
+  "tool-call": {
+    overview:
+      "A compact inline card for an agent tool call. Shows status, tool name and summary, collapsible JSON input and output payloads (on CodeBlock), and Approve / Deny controls when human-in-the-loop confirmation is required.",
+    usage: `import {
+  ToolCall, ToolCallApproval, ToolCallContent, ToolCallSection, ToolCallTrigger,
+} from "@/components/expressive/tool-call";
+
+<ToolCall state={state}>
+  <ToolCallTrigger name="run_sql" summary="SELECT count(*) FROM sessions" />
+  <ToolCallContent>
+    <ToolCallSection label="Input" value={{ query: "SELECT count(*) FROM sessions" }} />
+  </ToolCallContent>
+  <ToolCallApproval onApprove={approve} onDeny={deny} />
+</ToolCall>`,
+    guides: [
+      {
+        title: "Mapping from Vercel AI SDK tool parts",
+        intro: [
+          "ToolCall has no AI SDK dependency; map `ToolUIPart.state` directly to `ToolCallState` with a one-line lookup table.",
+        ],
+        code: `import type { ToolCallState } from "@/components/expressive/tool-call";
+
+const toolStateMap: Record<string, ToolCallState> = {
+  "input-streaming": "pending",
+  "input-available": "running",
+  "approval-requested": "awaiting-approval",
+  "output-available": "done",
+  "output-error": "error",
+  "output-denied": "denied",
+};`,
+      },
+    ],
+    props: {
+      ToolCall: [
+        { name: "state", type: '"pending" | "running" | "awaiting-approval" | "done" | "error" | "denied"', default: '"done"', description: "Lifecycle state of the tool call." },
+        { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "Disclosure state; auto-opens on `awaiting-approval` and `error` by default." },
+        motionProp,
+        className,
+      ],
+      ToolCallTrigger: [
+        { name: "name", type: "ReactNode", description: "Tool identifier." },
+        { name: "summary", type: "ReactNode", description: "Short target or argument preview beside the name." },
+        { name: "duration", type: "ReactNode", description: "Optional runtime shown beside the status pill." },
+        { name: "statusLabels", type: "Partial<Record<ToolCallState, string>>", description: "Override default status badge text." },
+        className,
+      ],
+      ToolCallSection: [
+        { name: "label", type: "ReactNode", description: "Section title, e.g. \"Input\", \"Output\" or \"Error\"." },
+        { name: "value", type: "unknown", description: "JSON or text payload; objects are pretty-printed automatically." },
+        { name: "tone", type: '"default" | "error"', default: '"default"', description: "Use `error` for error output styling." },
+        { name: "language / html / maxHeight", type: "string", description: "Forwarded to CodeBlock for structured payloads." },
+        className,
+      ],
+      ToolCallApproval: [
+        { name: "message", type: "ReactNode", default: '"Allow this tool to run?"', description: "Confirmation prompt." },
+        { name: "approveLabel / denyLabel", type: "string", default: '"Approve" / "Deny"', description: "Button labels." },
+        { name: "onApprove / onDeny", type: "() => void", description: "Handlers invoked when the user responds." },
+        { name: "alwaysShow", type: "boolean", default: "false", description: "Render even when the parent state isn't `awaiting-approval`." },
+      ],
+    },
+    accessibility: [
+      "Automatically opens details on `awaiting-approval` so users can inspect arguments before confirming.",
+      "Approval controls sit in a labelled `role=\"group\"`; status transitions announce politely via `aria-live=\"polite\"`.",
+      "Error and custom payload copy buttons announce \"Copied\" to screen readers.",
+    ],
+  },
+  sources: {
+    overview:
+      "Grounded citations for AI replies. `InlineCitation` places a numbered or named tertiary pill in prose with a PreviewCard hover preview, while `Sources` adds a collapsible tray below the message listing every cited reference.",
+    usage: `import { InlineCitation, SourceItem, Sources, SourcesList, SourcesTrigger } from "@/components/expressive/sources";
+
+<p>
+  Dynamic color derives 49 roles from one seed
+  <InlineCitation index={1} href="https://m3.material.io/styles/color/roles" title="Color roles" excerpt="Each container role pairs with an on-color." />.
+</p>
+
+<Sources count={1}>
+  <SourcesTrigger />
+  <SourcesList>
+    <SourceItem index={1} href="https://m3.material.io/styles/color/roles" title="Color roles" />
+  </SourcesList>
+</Sources>`,
+    props: {
+      InlineCitation: [
+        { name: "href", type: "string", description: "Destination URL of the cited source." },
+        { name: "title", type: "string", description: "Source title shown in the preview card and accessible name." },
+        { name: "index", type: "number | string", description: "Citation number shown inside the pill." },
+        { name: "label", type: "ReactNode", description: "Custom pill label; defaults to `index` or hostname." },
+        { name: "domain / excerpt / meta / icon", type: "ReactNode", description: "Metadata displayed inside the hover preview card." },
+        motionProp,
+      ],
+      Sources: [
+        { name: "count", type: "number", description: "Number of cited sources for the default trigger label (\"3 sources\")." },
+        { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "Disclosure state of the sources tray." },
+        motionProp,
+      ],
+      SourceItem: [
+        { name: "href", type: "string", description: "Source URL." },
+        { name: "title", type: "ReactNode", description: "Display title." },
+        { name: "index / domain / excerpt / icon", type: "ReactNode", description: "Optional citation badge, hostname override and snippet." },
+      ],
+    },
+    accessibility: [
+      "Inline citations are ordinary external links with descriptive `aria-label`s (\"Source 1: Color roles\"), so keyboard and screen-reader navigation is never interrupted.",
+      "SourcesList renders a labelled `<ul>` inside a Base UI Collapsible.",
+    ],
+  },
+  plan: {
+    overview:
+      "A collapsible multi-step execution plan for agentic workflows. Shows a step progress counter, thin progress rail and per-step status (`pending`, `running`, `done`, `error`, `skipped`) with the tertiary morphing loader on active steps.",
+    usage: `import { Plan, PlanList, PlanStep, PlanTrigger } from "@/components/expressive/plan";
+
+<Plan streaming completed={1} total={3}>
+  <PlanTrigger title="Migrate design tokens" />
+  <PlanList>
+    <PlanStep status="done" title="Inspect existing tokens" />
+    <PlanStep status="running" title="Update component imports" />
+    <PlanStep status="pending" title="Run registry build" />
+  </PlanList>
+</Plan>`,
+    props: {
+      Plan: [
+        { name: "streaming", type: "boolean", default: "false", description: "Highlights the plan with the tertiary morphing loader and shimmer title." },
+        { name: "completed / total", type: "number", description: "Shows a `completed / total` badge and thin progress rail on the header." },
+        { name: "defaultOpen / open / onOpenChange", type: "boolean", default: "true", description: "Collapsible state of the step list." },
+        motionProp,
+        className,
+      ],
+      PlanTrigger: [
+        { name: "title", type: "ReactNode", default: '"Plan"', description: "Plan heading." },
+        { name: "icon", type: "ReactNode", description: "Replaces the leading status icon." },
+        className,
+      ],
+      PlanStep: [
+        { name: "status", type: '"pending" | "running" | "done" | "error" | "skipped"', default: '"pending"', description: "Step status." },
+        { name: "title", type: "ReactNode", description: "Step title." },
+        { name: "description / meta", type: "ReactNode", description: "Optional supporting copy and trailing metadata." },
+        className,
+      ],
+      "PlanList / PlanActions": [className],
+    },
+    accessibility: [
+      "Steps render in an ordered `<ol>` with screen-reader status prefixes (\"Completed:\", \"In progress:\", \"Failed:\").",
+      "The running step sets `aria-current=\"step\"`.",
+    ],
+  },
+  artifact: {
+    overview:
+      "A panel for generated code, documents or live previews. On tablet and desktop screens it docks beside a conversation at a fixed `width`; on phones (below 768px) it becomes a modal BottomSheet you can swipe closed. Pair with `ArtifactCard` inside a message to open or focus it.",
+    usage: `import { Artifact, ArtifactCard } from "@/components/expressive/artifact";
+
+<ArtifactCard title="WelcomeCard.tsx" subtitle="React · v1" language="tsx" active={open} onClick={() => setOpen(true)} />
+
+<Artifact
+  open={open}
+  onOpenChange={setOpen}
+  title="WelcomeCard.tsx"
+  language="tsx"
+  code={code}
+  preview={<WelcomeCard />}
+/>`,
+    props: {
+      Artifact: [
+        { name: "open / onOpenChange / onClose", type: "boolean / () => void", default: "true", description: "Controls panel visibility and close actions." },
+        { name: "title / subtitle / icon", type: "ReactNode", description: "Header title, secondary line and optional leading icon." },
+        { name: "code / html / language", type: "string", description: "Source shown in the Code tab (via CodeBlock), copied by Copy and downloaded by Download." },
+        { name: "preview", type: "ReactNode", description: "Live preview shown in the Preview tab (or as the sole body when `code` is omitted)." },
+        { name: "tab / defaultTab / onTabChange", type: '"preview" | "code"', description: "Active tab when both `preview` and `code` are present." },
+        { name: "width", type: "string", default: '"28rem"', description: "Docked desktop width (CSS length)." },
+        { name: "filename / onDownload", type: "string / () => void", description: "File name or custom download handler." },
+        { name: "streaming", type: "boolean", default: "false", description: "Shows the tertiary morphing loader and shimmer title while generating." },
+        motionProp,
+        className,
+      ],
+      ArtifactCard: [
+        { name: "title / subtitle / language / icon", type: "ReactNode", description: "Card metadata." },
+        { name: "active / streaming", type: "boolean", description: "Highlights the open artifact (`aria-pressed`) or shows generation progress." },
+        motionProp,
+      ],
+    },
+    accessibility: [
+      "Desktop panel renders as an `<aside>` landmark; when closed it sets `inert` and `aria-hidden` so Tab skips hidden controls.",
+      "On phones (<768px) it becomes a modal BottomSheet with focus trapping, Escape dismissal and swipe-to-close.",
+      "Copy announces confirmation politely via `aria-live=\"polite\"`; Preview and Code use accessible Base UI Tabs.",
     ],
   },
 };

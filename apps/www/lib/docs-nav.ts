@@ -38,7 +38,11 @@ export const docsNav: NavSection[] = [
   },
   ...groups.map((group) => ({
     title: group.title,
-    links: group.items.map((name) => ({ title: titles[name] ?? name, href: `/docs/components/${name}`, isNew: newComponents.has(name) })),
+    links: [
+      // The AI group opens with its overview and live showcase.
+      ...(group.title === "AI" ? [{ title: "Overview", href: "/docs/ai", isNew: true }] : []),
+      ...group.items.map((name) => ({ title: titles[name] ?? name, href: `/docs/components/${name}`, isNew: newComponents.has(name) })),
+    ],
   })),
 ];
 

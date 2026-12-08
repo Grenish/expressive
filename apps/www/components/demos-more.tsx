@@ -107,6 +107,7 @@ export function TextFieldDemo() {
       />
       <TextField label="Search" variant="outlined" placeholder="Try “springs”" leadingIcon={<Icon name="search" />} />
       <TextField label="Disabled" disabled defaultValue="Can't touch this" />
+      <TextField label="Message" multiline rows={2} maxRows={6} supportingText="Grows as you type, up to six lines" className="sm:col-span-2" />
     </div>
   );
 }

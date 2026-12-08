@@ -206,3 +206,13 @@
     opacity: 0;
   }
 }
+
+/* Shimmer sweep for Skeleton and ShimmerText. */
+@keyframes ex-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}

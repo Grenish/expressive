@@ -420,6 +420,16 @@
   }
 }
 
+/* Shimmer sweep for Skeleton and ShimmerText. */
+@keyframes ex-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
 
 /* Material shapes as masks: `shape-flower`, `shape-cookie-9`, … clip any element. */
 @utility shape-circle {

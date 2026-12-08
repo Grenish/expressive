@@ -956,6 +956,320 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
+    case "scroll-area":
+      return (
+        <div style={row({ width: 460, height: 400, padding: 18, gap: 14, alignItems: "stretch", borderRadius: 32, backgroundColor: c.surfaceContainerLow })}>
+          <div style={col({ flex: 1, gap: 6 })}>
+            {["Track 12", "Track 13", "Track 14", "Track 15", "Track 16"].map((label, i) => (
+              <div key={label} style={row({ gap: 18, height: 64, padding: "0 16px", borderRadius: 16, opacity: i === 0 || i === 4 ? 0.35 : 1, ...body(26), color: c.onSurface })}>
+                <span style={{ ...body(22), color: c.onSurfaceVariant }}>{12 + i}</span>
+                {label}
+              </div>
+            ))}
+          </div>
+          <div style={col({ width: 12, padding: "40px 0", justifyContent: "flex-start" })}>
+            <div style={{ display: "flex", width: 12, height: 140, borderRadius: 6, backgroundColor: c.onSurfaceVariant }} />
+          </div>
+        </div>
+      );
+    case "popover":
+      return (
+        <div style={col({ gap: 18, alignItems: "flex-start" })}>
+          <div style={col({ width: 440, padding: "28px 30px", gap: 12, borderRadius: 28, backgroundColor: c.surfaceContainer, boxShadow: "0 16px 40px rgba(0,0,0,0.18)" })}>
+            <span style={{ ...display(32, 600), color: c.onSurface }}>Share this page</span>
+            <span style={{ ...body(24), color: c.onSurfaceVariant }}>Anyone with the link can view it.</span>
+            <div style={row({ height: 64, marginTop: 8, padding: "0 20px", borderRadius: 8, border: `2px solid ${c.outline}`, ...mono(20), color: c.onSurface })}>expressive.dev/s/a8f2</div>
+          </div>
+          <div style={row({ marginLeft: 40, gap: 12 })}>
+            <Pill label="Share" bg={c.secondaryContainer} fg={c.onSecondaryContainer} height={72} size={28} />
+          </div>
+        </div>
+      );
+    case "conversation":
+      return (
+        <div style={col({ width: 500, gap: 22, padding: 26, borderRadius: 36, backgroundColor: c.surfaceContainerLow })}>
+          <div style={row({ justifyContent: "flex-end" })}>
+            <div style={row({ padding: "18px 24px", borderRadius: "24px 6px 24px 24px", backgroundColor: c.secondaryContainer, ...body(24), color: c.onSecondaryContainer })}>What are springs?</div>
+          </div>
+          <div style={row({ gap: 16, alignItems: "flex-start" })}>
+            <Glyph name="soft-burst" size={44} color={c.tertiaryContainer} />
+            <div style={col({ flex: 1, gap: 10, paddingTop: 6 })}>
+              {[1, 0.92, 0.7].map((w, i) => (
+                <div key={i} style={{ display: "flex", width: `${w * 100}%`, height: 16, borderRadius: 8, backgroundColor: c.onSurfaceVariant, opacity: 0.45 }} />
+              ))}
+            </div>
+          </div>
+          <div style={row({ justifyContent: "center" })}>
+            <div style={row({ justifyContent: "center", width: 64, height: 64, borderRadius: 32, backgroundColor: c.secondaryContainer, boxShadow: "0 8px 20px rgba(0,0,0,0.16)" })}>
+              <Glyph name="triangle" size={26} color={c.onSecondaryContainer} rotate={180} />
+            </div>
+          </div>
+        </div>
+      );
+    case "message":
+      return (
+        <div style={col({ width: 500, gap: 26 })}>
+          <div style={row({ justifyContent: "flex-end" })}>
+            <div style={row({ padding: "20px 26px", borderRadius: "28px 6px 28px 28px", backgroundColor: c.secondaryContainer, ...body(26), color: c.onSecondaryContainer })}>How should a press feel?</div>
+          </div>
+          <div style={row({ gap: 18, alignItems: "flex-start" })}>
+            <Glyph name="soft-burst" size={48} color={c.tertiaryContainer} />
+            <div style={col({ flex: 1, gap: 10, ...body(26), color: c.onSurface })}>
+              <span>Springy, with a little</span>
+              <div style={row({ gap: 10 })}>
+                <span>overshoot</span>
+                <div style={{ display: "flex", width: 18, height: 18, borderRadius: 9, backgroundColor: c.tertiary }} />
+              </div>
+              <div style={row({ gap: 16, marginTop: 10 })}>
+                {(["square", "heart", "circle"] as const).map((shape) => (
+                  <Glyph key={shape} name={shape} size={24} color={c.onSurfaceVariant} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    case "prompt-input":
+      return (
+        <div style={col({ width: 540, gap: 22, padding: "30px 26px 22px", borderRadius: 40, backgroundColor: c.surfaceContainerHigh })}>
+          <span style={{ ...body(30), color: c.onSurfaceVariant, paddingLeft: 8 }}>Ask anything</span>
+          <div style={row({ justifyContent: "space-between" })}>
+            <div style={row({ gap: 12 })}>
+              <div style={row({ justifyContent: "center", width: 56, height: 56, borderRadius: 28 })}>
+                <Glyph name="pill" size={30} color={c.onSurfaceVariant} rotate={45} />
+              </div>
+              <div style={row({ gap: 10, height: 56, padding: "0 20px", borderRadius: 28, backgroundColor: c.secondaryContainer, ...display(22, 600), color: c.onSecondaryContainer })}>
+                Balanced
+                <Glyph name="triangle" size={16} color={c.onSecondaryContainer} rotate={180} />
+              </div>
+            </div>
+            <div style={row({ gap: 14 })}>
+              <div style={row({ justifyContent: "center", width: 64, height: 64, borderRadius: 32, backgroundColor: c.primary })}>
+                <Glyph name="triangle" size={28} color={c.onPrimary} />
+              </div>
+              <div style={row({ justifyContent: "center", width: 64, height: 64, borderRadius: 18, backgroundColor: c.primary })}>
+                <Glyph name="square" size={24} color={c.onPrimary} />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    case "model-selector":
+      return (
+        <div style={col({ gap: 12, alignItems: "flex-start" })}>
+          <div style={col({ width: 460, padding: 10, gap: 4, borderRadius: 24, backgroundColor: c.surfaceContainer, boxShadow: "0 12px 30px rgba(0,0,0,0.14)" })}>
+            {[
+              ["Quick", "Fast answers", ["circle", "sunny"]],
+              ["Deep thinker", "Step by step", ["cookie-9", "gem"]],
+              ["Studio", "Files and audio", ["pill", "clover-4"]],
+            ].map(([name, text, caps], i) => (
+              <div key={name as string} style={row({ gap: 18, padding: "14px 22px", borderRadius: i === 1 ? 18 : 10, backgroundColor: i === 1 ? c.tertiaryContainer : "transparent" })}>
+                <div style={col({ flex: 1, gap: 2 })}>
+                  <span style={{ ...display(26, 600), color: i === 1 ? c.onTertiaryContainer : c.onSurface }}>{name as string}</span>
+                  <span style={{ ...body(20), color: i === 1 ? c.onTertiaryContainer : c.onSurfaceVariant }}>{text as string}</span>
+                </div>
+                {(caps as MaterialShapeName[]).map((shape) => (
+                  <Glyph key={shape} name={shape} size={22} color={i === 1 ? c.onTertiaryContainer : c.onSurfaceVariant} />
+                ))}
+              </div>
+            ))}
+          </div>
+          <div style={row({ gap: 10, height: 60, padding: "0 22px", borderRadius: 30, backgroundColor: c.secondaryContainer, ...display(24, 600), color: c.onSecondaryContainer })}>
+            Deep thinker
+            <Glyph name="triangle" size={16} color={c.onSecondaryContainer} />
+          </div>
+        </div>
+      );
+    case "voice-input":
+      return (
+        <div style={row({ gap: 40 })}>
+          {(["circle", "cookie-9", "soft-burst"] as const).map((shape, i) => (
+            <div key={shape} style={{ display: "flex", position: "relative", width: 150 + i * 20, height: 150 + i * 20, alignItems: "center", justifyContent: "center" }}>
+              <svg width={150 + i * 20} height={150 + i * 20} viewBox="0 0 100 100" style={{ position: "absolute", left: 0, top: 0 }}>
+                <path d={shapePaths[shape]} fill={c.tertiaryContainer} />
+              </svg>
+              <div style={col({ alignItems: "center", gap: 4 })}>
+                <div style={{ display: "flex", width: 26, height: 44, borderRadius: 13, backgroundColor: c.onTertiaryContainer }} />
+                <div style={{ display: "flex", width: 6, height: 14, backgroundColor: c.onTertiaryContainer }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    case "collapsible":
+      return (
+        <div style={col({ width: 470, borderRadius: 28, backgroundColor: c.surfaceContainerLow, border: `2px solid ${c.outlineVariant}`, overflow: "hidden" })}>
+          <div style={row({ justifyContent: "space-between", height: 84, padding: "0 28px" })}>
+            <span style={{ ...display(26, 600), color: c.onSurface }}>Model parameters</span>
+            <span style={{ ...body(22), color: c.primary }}>Hide</span>
+          </div>
+          <div style={col({ gap: 12, padding: "20px 28px 26px", borderTop: `2px solid ${c.outlineVariant}`, ...body(22), color: c.onSurfaceVariant })}>
+            <div style={row({ justifyContent: "space-between" })}>
+              <span>Temperature</span>
+              <span style={{ ...mono(22), color: c.onSurface }}>0.4</span>
+            </div>
+            <div style={row({ justifyContent: "space-between" })}>
+              <span>Max tokens</span>
+              <span style={{ ...mono(22), color: c.onSurface }}>4,096</span>
+            </div>
+          </div>
+        </div>
+      );
+    case "preview-card":
+      return (
+        <div style={col({ width: 460, gap: 18, alignItems: "flex-start" })}>
+          <div style={col({ width: 420, gap: 10, padding: "22px 26px", borderRadius: 28, backgroundColor: c.surfaceContainerHigh, border: `2px solid ${c.outlineVariant}`, boxShadow: "0 16px 40px rgba(0,0,0,0.16)" })}>
+            <div style={row({ gap: 10, ...body(19), color: c.onSurfaceVariant })}>
+              <Glyph name="flower" size={24} color={c.primary} />
+              <span>m3.material.io</span>
+            </div>
+            <span style={{ ...display(26, 600), color: c.onSurface }}>Material 3 Expressive</span>
+            <span style={{ ...body(20), color: c.onSurfaceVariant }}>Dynamic color roles, springs and 35 morphing shapes.</span>
+          </div>
+          <div style={row({ gap: 10, paddingLeft: 18, ...body(26), color: c.onSurface })}>
+            <span>Built on</span>
+            <span style={{ color: c.primary, textDecoration: "underline" }}>Material 3</span>
+          </div>
+        </div>
+      );
+    case "skeleton":
+      return (
+        <div style={col({ width: 480, gap: 24 })}>
+          <div style={row({ gap: 18, padding: 24, borderRadius: 28, backgroundColor: c.surfaceContainerLow, border: `2px solid ${c.outlineVariant}`, alignItems: "flex-start" })}>
+            <div style={{ display: "flex", width: 64, height: 64, borderRadius: 32, backgroundColor: c.surfaceContainerHighest }} />
+            <div style={col({ flex: 1, gap: 12 })}>
+              <div style={{ display: "flex", width: "45%", height: 22, borderRadius: 8, backgroundColor: c.surfaceContainerHighest }} />
+              <div style={{ display: "flex", width: "100%", height: 18, borderRadius: 8, backgroundColor: c.surfaceContainerHighest }} />
+              <div style={{ display: "flex", width: "75%", height: 18, borderRadius: 8, backgroundColor: c.surfaceContainerHighest }} />
+            </div>
+          </div>
+          <div style={row({ gap: 12, padding: "14px 22px", borderRadius: 99, backgroundColor: c.tertiaryContainer })}>
+            <Glyph name="soft-burst" size={26} color={c.onTertiaryContainer} />
+            <span style={{ ...display(24, 600), color: c.onTertiaryContainer }}>Synthesizing tokens…</span>
+          </div>
+        </div>
+      );
+    case "reasoning":
+      return (
+        <div style={col({ width: 480, gap: 16 })}>
+          <div style={row({ gap: 14, padding: "14px 22px", borderRadius: 22, backgroundColor: c.tertiaryContainer, alignSelf: "flex-start" })}>
+            <Glyph name="soft-burst" size={30} color={c.onTertiaryContainer} />
+            <span style={{ ...display(26, 600), color: c.onTertiaryContainer }}>Thinking… 4s</span>
+          </div>
+          <div style={col({ gap: 10, paddingLeft: 24, borderLeft: `5px solid ${c.tertiary}`, ...body(22), color: c.onSurfaceVariant })}>
+            <span>Checking AA contrast across light and dark roles.</span>
+            <span>Mapping active AI states onto the tertiary palette.</span>
+          </div>
+        </div>
+      );
+    case "tool-call":
+      return (
+        <div style={col({ width: 500, borderRadius: 28, backgroundColor: c.surfaceContainerLow, border: `2px solid ${c.tertiary}`, overflow: "hidden" })}>
+          <div style={row({ justifyContent: "space-between", padding: "18px 24px", gap: 12 })}>
+            <div style={row({ gap: 12 })}>
+              <Glyph name="soft-burst" size={28} color={c.tertiary} />
+              <span style={{ ...mono(22), color: c.onSurface }}>generate_theme</span>
+            </div>
+            <div style={row({ padding: "6px 14px", borderRadius: 99, backgroundColor: c.tertiaryContainer, ...body(18), color: c.onTertiaryContainer })}>
+              Needs approval
+            </div>
+          </div>
+          <div style={row({ justifyContent: "space-between", padding: "16px 24px", borderTop: `2px solid ${c.outlineVariant}`, backgroundColor: c.surfaceContainer })}>
+            <span style={{ ...body(20), color: c.onSurface }}>Allow this tool to run?</span>
+            <div style={row({ gap: 10 })}>
+              <Pill label="Deny" bg="transparent" fg={c.onSurfaceVariant} border={c.outlineVariant} height={46} size={20} />
+              <Pill label="Approve" bg={c.primary} fg={c.onPrimary} height={46} size={20} />
+            </div>
+          </div>
+        </div>
+      );
+    case "sources":
+      return (
+        <div style={col({ width: 490, gap: 18 })}>
+          <div style={row({ gap: 10, flexWrap: "wrap", ...body(24), color: c.onSurface })}>
+            <span>Dynamic HCT roles</span>
+            <div style={row({ justifyContent: "center", width: 36, height: 36, borderRadius: 18, backgroundColor: c.tertiaryContainer, ...display(20, 600), color: c.onTertiaryContainer })}>1</div>
+            <span>and Base UI primitives</span>
+            <div style={row({ justifyContent: "center", width: 36, height: 36, borderRadius: 18, backgroundColor: c.tertiaryContainer, ...display(20, 600), color: c.onTertiaryContainer })}>2</div>
+          </div>
+          <div style={row({ gap: 12 })}>
+            {[
+              ["1", "Color roles", "m3.material.io"],
+              ["2", "Preview Card", "base-ui.com"],
+            ].map(([n, title, host]) => (
+              <div key={n} style={col({ flex: 1, gap: 6, padding: "16px 18px", borderRadius: 20, backgroundColor: c.surfaceContainerLow, border: `2px solid ${c.outlineVariant}` })}>
+                <div style={row({ gap: 8 })}>
+                  <div style={row({ justifyContent: "center", width: 26, height: 26, borderRadius: 13, backgroundColor: c.tertiaryContainer, ...display(16, 600), color: c.onTertiaryContainer })}>{n}</div>
+                  <span style={{ ...display(20, 600), color: c.onSurface }}>{title}</span>
+                </div>
+                <span style={{ ...body(17), color: c.onSurfaceVariant }}>{host}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "plan":
+      return (
+        <div style={col({ width: 480, borderRadius: 28, backgroundColor: c.surfaceContainerLow, border: `2px solid ${c.outlineVariant}`, overflow: "hidden" })}>
+          <div style={row({ justifyContent: "space-between", padding: "18px 24px" })}>
+            <span style={{ ...display(24, 600), color: c.onSurface }}>Ship AI components</span>
+            <span style={{ ...mono(19), padding: "4px 12px", borderRadius: 99, backgroundColor: c.surfaceContainerHigh, color: c.onSurfaceVariant }}>2 / 4</span>
+          </div>
+          <div style={{ display: "flex", height: 6, width: "100%", backgroundColor: c.surfaceContainerHighest }}>
+            <div style={{ display: "flex", height: 6, width: "55%", backgroundColor: c.tertiary }} />
+          </div>
+          <div style={col({ gap: 10, padding: "16px 20px" })}>
+            {[
+              ["done", "Audit tokens & primitives"],
+              ["running", "Build Plan and Artifact"],
+              ["pending", "Verify axe-core checks"],
+            ].map(([status, label]) => (
+              <div key={label} style={row({ gap: 14, padding: "10px 14px", borderRadius: 16, backgroundColor: status === "running" ? c.tertiaryContainer : "transparent" })}>
+                {status === "done" ? (
+                  <div style={row({ justifyContent: "center", width: 26, height: 26, borderRadius: 13, backgroundColor: c.primary })}>
+                    <Icon name="mark" size={18} color={c.onPrimary} />
+                  </div>
+                ) : status === "running" ? (
+                  <Glyph name="soft-burst" size={26} color={c.onTertiaryContainer} />
+                ) : (
+                  <div style={{ display: "flex", width: 24, height: 24, borderRadius: 12, border: `3px solid ${c.outlineVariant}` }} />
+                )}
+                <span style={{ ...body(21), color: status === "running" ? c.onTertiaryContainer : status === "pending" ? c.onSurfaceVariant : c.onSurface }}>{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "artifact":
+      return (
+        <div style={col({ width: 490, borderRadius: 28, backgroundColor: c.surfaceContainerLow, border: `2px solid ${c.outlineVariant}`, overflow: "hidden" })}>
+          <div style={row({ justifyContent: "space-between", padding: "16px 22px", borderBottom: `2px solid ${c.outlineVariant}` })}>
+            <div style={row({ gap: 12 })}>
+              <div style={row({ justifyContent: "center", width: 42, height: 42, borderRadius: 14, backgroundColor: c.tertiaryContainer })}>
+                <Glyph name="soft-burst" size={24} color={c.onTertiaryContainer} />
+              </div>
+              <div style={col({ gap: 2 })}>
+                <span style={{ ...display(22, 600), color: c.onSurface }}>WelcomeCard.tsx</span>
+                <span style={{ ...body(16), color: c.onSurfaceVariant }}>React · v1</span>
+              </div>
+            </div>
+            <div style={row({ gap: 8 })}>
+              {["Preview", "Code"].map((tab, i) => (
+                <div key={tab} style={row({ padding: "8px 16px", borderRadius: 99, backgroundColor: i === 0 ? c.secondaryContainer : "transparent", ...body(18), color: i === 0 ? c.onSecondaryContainer : c.onSurfaceVariant })}>
+                  {tab}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={row({ gap: 16, margin: 22, padding: 22, borderRadius: 22, backgroundColor: c.tertiaryContainer })}>
+            <Glyph name="flower" size={48} color={c.onTertiaryContainer} />
+            <div style={col({ gap: 4 })}>
+              <span style={{ ...display(22, 600), color: c.onTertiaryContainer }}>Seed theme ready</span>
+              <span style={{ ...body(17), color: c.onTertiaryContainer }}>All 49 color roles synced.</span>
+            </div>
+          </div>
+        </div>
+      );
     default:
       return <Glyph name="flower" size={320} color={c.primary} />;
   }
@@ -964,6 +1278,29 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
 export function Art({ art, c, p, seed }: ArtProps) {
   if (typeof art === "object") return component(art.component, { c, p });
   switch (art) {
+    case "ai":
+      return (
+        <div style={col({ width: 500, gap: 16 })}>
+          <div style={row({ gap: 12, alignSelf: "flex-end", padding: "14px 22px", borderRadius: 26, backgroundColor: c.primaryContainer, ...body(22), color: c.onPrimaryContainer })}>
+            <span>Generate a theme preview card</span>
+          </div>
+          <div style={row({ gap: 14, alignItems: "flex-start" })}>
+            <div style={row({ justifyContent: "center", width: 44, height: 44, borderRadius: 22, backgroundColor: c.tertiaryContainer })}>
+              <Glyph name="soft-burst" size={26} color={c.onTertiaryContainer} />
+            </div>
+            <div style={col({ flex: 1, gap: 12 })}>
+              <div style={row({ gap: 10, padding: "10px 18px", borderRadius: 18, backgroundColor: c.tertiaryContainer, alignSelf: "flex-start" })}>
+                <Glyph name="soft-burst" size={20} color={c.onTertiaryContainer} />
+                <span style={{ ...display(18, 600), color: c.onTertiaryContainer }}>Thought for 3s</span>
+              </div>
+              <div style={col({ gap: 8, padding: "16px 20px", borderRadius: 22, backgroundColor: c.surfaceContainerLow, border: `2px solid ${c.outlineVariant}` })}>
+                <span style={{ ...display(20, 600), color: c.onSurface }}>SeedThemeCard.tsx</span>
+                <span style={{ ...body(17), color: c.onSurfaceVariant }}>Preview · Code · Copy · Download</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
     case "home":
       return (
         <div style={{ display: "flex", position: "relative", width: 540, height: 560 }}>

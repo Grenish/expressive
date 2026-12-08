@@ -49,6 +49,7 @@ export type OgArt =
   | "accessibility"
   | "why"
   | "agents"
+  | "ai"
   | { component: string };
 
 export interface PageSeo {
@@ -112,6 +113,20 @@ const docs: Array<Omit<PageSeo, "section">> = [
     description:
       "Install Expressive's agent skills so Claude Code, Codex, Cursor and other coding agents use its components, tokens, motion and accessibility rules correctly.",
     og: { seed: "green", art: "agents", eyebrow: "Getting started", headline: "Agent skills", command: "npx skills add Grenish/expressive" },
+  },
+  {
+    path: "/docs/ai",
+    name: "AI components",
+    title: "AI components: Material 3 Expressive chat and agent UI",
+    description:
+      "Material 3 Expressive AI components for React: streaming conversations, reasoning traces, tool approvals, citations, plans, voice input and artifacts.",
+    og: {
+      seed: "rose",
+      art: "ai",
+      eyebrow: "AI",
+      headline: "AI components, in Expressive",
+      subtitle: "Chat, reasoning, tools, citations, plans, voice and artifacts, from one seed color.",
+    },
   },
   {
     path: "/docs/color",
@@ -246,6 +261,36 @@ const componentDescriptions: Record<string, string> = {
   select: "Material 3 select for React: filled and outlined dropdown fields with a floating label, groups and typeahead, built on Base UI.",
   pagination: "Accessible pagination for React with previous and next, collapsing page ranges, and buttons or links, styled with Material 3 tokens.",
   sidebar: "App sidebar for React that collapses to a Material 3 icon rail or off-canvas, becomes a drawer on phones, toggles with ⌘B and remembers its state.",
+  "scroll-area":
+    "Scroll area for React: native scrolling with slim Material 3 overlay scrollbars that appear on scroll or hover, and optional faded edges. Built on Base UI.",
+  popover:
+    "Popover for React: a small anchored Material 3 surface for share sheets, filters and details, with focus management and spring motion. Built on Base UI.",
+  conversation:
+    "AI chat log for React that sticks to the bottom while replies stream, lets go when you scroll up, and announces status changes without flooding screen readers.",
+  message:
+    "AI chat messages for React: Material 3 tonal user bubbles, flat assistant prose for any markdown renderer, a streaming caret, shaped avatars and copy actions.",
+  "prompt-input":
+    "AI prompt input for React: a growing textarea with file attachments, suggestion chips and a send button that morphs into stop while the reply streams.",
+  "model-selector":
+    "Model picker for React AI apps: a compact Material 3 listbox with model descriptions, provider marks, capability icons and groups. Built on Base UI Select.",
+  "voice-input":
+    "Voice input button for React AI apps: a Material 3 Expressive shape that swells and morphs with your voice, plus a Web Audio microphone level hook.",
+  collapsible:
+    "Accessible Material 3 Expressive collapsible disclosure for React with spring height and opacity transitions, built on Base UI and Tailwind CSS v4.",
+  "preview-card":
+    "Accessible hover preview card for links and citations in React, styled with Material 3 Expressive tokens and spring motion on Base UI.",
+  skeleton:
+    "Material 3 Expressive skeleton placeholders and ShimmerText for React loading and active AI states, with reduced-motion support and zero dependencies.",
+  reasoning:
+    "Collapsible AI reasoning trace for React with Expressive's morphing loader in tertiary accent, live elapsed timer, auto-collapse and streaming a11y.",
+  "tool-call":
+    "Compact agent tool call card for React with six lifecycle states, collapsible JSON payloads, copy support and human-in-the-loop Approve / Deny controls.",
+  sources:
+    "Inline AI citation pills with hover preview cards and a collapsible sources tray for React, built on Base UI and Material 3 Expressive tokens.",
+  plan:
+    "Collapsible multi-step AI execution plan for React with pending, running, done, error and skipped states, progress rail and tertiary morph loader.",
+  artifact:
+    "AI artifact side panel for React with Preview and Code tabs, Copy, Download and Close actions; docks on desktop and becomes a bottom sheet on phones.",
 };
 
 /** One short line for each component's social card. */
@@ -295,6 +340,21 @@ const componentTaglines: Record<string, string> = {
   select: "Dropdown fields with a floating label.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",
+  "scroll-area": "Native scrolling with slim overlay scrollbars.",
+  popover: "Anchored surfaces for more than a tooltip.",
+  conversation: "A chat log that follows the reply as it streams.",
+  message: "Tonal bubbles, flat prose and a streaming caret.",
+  "prompt-input": "A growing prompt with a send button that morphs to stop.",
+  "model-selector": "Pick a model, with capabilities at a glance.",
+  "voice-input": "A mic whose shape swells with your voice.",
+  collapsible: "Single expandable disclosure on spatial springs.",
+  "preview-card": "Hover destination previews without disrupting focus.",
+  skeleton: "Calm loading bars and tertiary ShimmerText.",
+  reasoning: "Collapsible \"Thinking…\" trace with morph loader and timer.",
+  "tool-call": "Six tool states, JSON payloads and Approve / Deny.",
+  sources: "Inline citation pills with hover previews and sources tray.",
+  plan: "Multi-step agent progress with tertiary active states.",
+  artifact: "Preview / Code side panel that becomes a sheet on phones.",
 };
 
 const groupSeeds: Record<string, Seed> = {
@@ -303,6 +363,7 @@ const groupSeeds: Record<string, Seed> = {
   Navigation: "blue",
   Containment: "coral",
   Communication: "green",
+  AI: "rose",
 };
 
 function componentTitle(name: string) {

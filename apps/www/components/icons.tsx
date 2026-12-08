@@ -12,6 +12,7 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   BellIcon,
+  CaretDownIcon,
   CalendarBlankIcon,
   CameraIcon,
   ChatCircleIcon,
@@ -22,12 +23,14 @@ import {
   FolderIcon,
   FunnelIcon,
   GearSixIcon,
+  GlobeIcon,
   GithubLogoIcon,
   HeartIcon,
   HouseIcon,
   ImageIcon,
   InfoIcon,
   LightningIcon,
+  LightbulbIcon,
   LinkIcon,
   ListIcon,
   MagnifyingGlassIcon,
@@ -37,12 +40,15 @@ import {
   PencilSimpleIcon,
   PlusIcon,
   ShareNetworkIcon,
+  SparkleIcon,
   StarIcon,
   SunIcon,
   TerminalWindowIcon,
   TextBIcon,
   TextItalicIcon,
   TextUnderlineIcon,
+  ThumbsDownIcon,
+  ThumbsUpIcon,
   TrashIcon,
   TrayIcon,
   UserIcon,
@@ -63,6 +69,7 @@ const icons = {
   sun: SunIcon,
   github: GithubLogoIcon,
   arrow: ArrowRightIcon,
+  caret: CaretDownIcon,
   terminal: TerminalWindowIcon,
   home: HouseIcon,
   inbox: TrayIcon,
@@ -91,9 +98,14 @@ const icons = {
   notifications: BellIcon,
   camera: CameraIcon,
   filter: FunnelIcon,
+  sparkle: SparkleIcon,
+  "thumbs-up": ThumbsUpIcon,
+  "thumbs-down": ThumbsDownIcon,
+  globe: GlobeIcon,
+  lightbulb: LightbulbIcon,
 };
 
-const solid = new Set<IconName>(["favorite", "star", "bolt"]);
+const solid = new Set<IconName>(["favorite", "star", "bolt", "sparkle"]);
 
 export type IconName = keyof typeof icons;
 

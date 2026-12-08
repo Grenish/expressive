@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Expressive has 45 components and counting. Requests for components in the
+        Expressive has 60 components and counting. Requests for components in the
         [Material 3 Expressive guidelines](https://m3.material.io/components) are the most likely to land.
 
   - type: input

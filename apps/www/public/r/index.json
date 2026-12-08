@@ -13,6 +13,32 @@
     ]
   },
   {
+    "name": "use-copy",
+    "type": "lib",
+    "description": "useCopy(): copy text to the clipboard and remember briefly that it worked.",
+    "internal": true,
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "use-copy.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "use-autosize",
+    "type": "lib",
+    "description": "useAutosize(): grow a textarea with its content between a minimum and maximum number of lines.",
+    "internal": true,
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "use-autosize.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
     "name": "motion",
     "type": "token",
     "description": "Motion tokens (expressive, standard, fluid), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
@@ -320,10 +346,12 @@
   {
     "name": "text-field",
     "type": "component",
-    "description": "Filled and outlined text fields with floating labels, icons, supporting and error text.",
+    "description": "Filled and outlined text fields with floating labels, icons, supporting and error text, and a growing multiline mode.",
     "internal": false,
     "registryDependencies": [
       "utils",
+      "motion",
+      "use-autosize",
       "styles"
     ],
     "files": [
@@ -881,6 +909,7 @@
     "internal": false,
     "registryDependencies": [
       "utils",
+      "use-copy",
       "styles"
     ],
     "files": [
@@ -938,6 +967,298 @@
     "files": [
       {
         "path": "sidebar.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "scroll-area",
+    "type": "component",
+    "description": "Native scrolling with slim overlay scrollbars that appear on scroll or hover, and optional faded edges.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "scroll-area.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "popover",
+    "type": "component",
+    "description": "A small anchored surface for content that's more than a tooltip and less than a dialog.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "popover.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "conversation",
+    "type": "component",
+    "description": "Chat log that sticks to the bottom while replies stream, with a scroll-to-latest button, empty state and starters.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "scroll-area",
+      "icon-button",
+      "ripple",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "conversation.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "message",
+    "type": "component",
+    "description": "Chat messages: user bubbles, flat assistant prose for your markdown, a streaming caret, avatars and actions.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "avatar",
+      "icon-button",
+      "tooltip",
+      "use-copy",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "message.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "prompt-input",
+    "type": "component",
+    "description": "Growing chat input with attachments, a toolbar, suggestions and a send button that morphs into stop.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "icon-button",
+      "chip",
+      "scroll-area",
+      "use-autosize",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "prompt-input.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "model-selector",
+    "type": "component",
+    "description": "Compact model picker with descriptions, provider marks, capability icons and groups.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "model-selector.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "voice-input",
+    "type": "component",
+    "description": "Mic toggle whose Material shape swells and morphs with the speaker's voice, plus a microphone level hook.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "shape",
+      "loading",
+      "ripple",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "voice-input.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "collapsible",
+    "type": "component",
+    "description": "Expandable single disclosure with spring height and opacity transitions, built on Base UI.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "collapsible.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "preview-card",
+    "type": "component",
+    "description": "Hover destination preview card for links and citations without disrupting keyboard focus, built on Base UI.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "preview-card.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "skeleton",
+    "type": "component",
+    "description": "Token-driven loading skeletons (rect, text lines, circle) and ShimmerText for active AI states.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "skeleton.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "reasoning",
+    "type": "component",
+    "description": "Collapsible \"Thinking…\" trace with a tertiary morphing loader, live elapsed timer and auto-collapse.",
+    "internal": false,
+    "registryDependencies": [
+      "collapsible",
+      "loading",
+      "shape",
+      "skeleton",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "reasoning.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "tool-call",
+    "type": "component",
+    "description": "Compact inline agent tool call card with six states, collapsible JSON payloads and Approve / Deny controls.",
+    "internal": false,
+    "registryDependencies": [
+      "collapsible",
+      "code-block",
+      "button",
+      "loading",
+      "shape",
+      "skeleton",
+      "use-copy",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "tool-call.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "sources",
+    "type": "component",
+    "description": "Inline citation pills with hover preview cards plus a collapsible sources list for grounded AI answers.",
+    "internal": false,
+    "registryDependencies": [
+      "collapsible",
+      "preview-card",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "sources.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "plan",
+    "type": "component",
+    "description": "Collapsible multi-step agent execution plan with step statuses, tertiary active state and progress rail.",
+    "internal": false,
+    "registryDependencies": [
+      "collapsible",
+      "loading",
+      "skeleton",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "plan.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "artifact",
+    "type": "component",
+    "description": "Side panel for generated code and live previews with Copy, Download, Preview/Code tabs and phone bottom sheet.",
+    "internal": false,
+    "registryDependencies": [
+      "tabs",
+      "code-block",
+      "bottom-sheet",
+      "icon-button",
+      "loading",
+      "shape",
+      "skeleton",
+      "use-copy",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "artifact.tsx",
         "target": "components"
       }
     ]

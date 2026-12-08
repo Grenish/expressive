@@ -28,6 +28,25 @@ import {
 import { Switch } from "@/registry/components/switch";
 import { Icon } from "@/components/icons";
 import {
+  ConversationDemo,
+  MessageDemo,
+  ModelSelectorDemo,
+  PopoverDemo,
+  PromptInputDemo,
+  ScrollAreaDemo,
+  VoiceInputDemo,
+} from "@/components/demos-ai-a";
+import {
+  ArtifactDemo,
+  CollapsibleDemo,
+  PlanDemo,
+  PreviewCardDemo,
+  ReasoningDemo,
+  SkeletonDemo,
+  SourcesDemo,
+  ToolCallDemo,
+} from "@/components/demos-ai-b";
+import {
   CheckboxDemo,
   ChipDemo,
   FabDemo,
@@ -310,6 +329,21 @@ export const demos = {
   select: SelectDemo,
   pagination: PaginationDemo,
   sidebar: SidebarDemo,
+  "scroll-area": ScrollAreaDemo,
+  popover: PopoverDemo,
+  conversation: ConversationDemo,
+  message: MessageDemo,
+  "prompt-input": PromptInputDemo,
+  "model-selector": ModelSelectorDemo,
+  "voice-input": VoiceInputDemo,
+  collapsible: CollapsibleDemo,
+  "preview-card": PreviewCardDemo,
+  skeleton: SkeletonDemo,
+  reasoning: ReasoningDemo,
+  "tool-call": ToolCallDemo,
+  sources: SourcesDemo,
+  plan: PlanDemo,
+  artifact: ArtifactDemo,
 } as const;
 
 export type DemoName = keyof typeof demos;
