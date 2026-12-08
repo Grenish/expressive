@@ -30,14 +30,17 @@ export function DocsPage({
   title,
   lead,
   specs,
+  preview,
   children,
 }: {
   href: string;
   eyebrow?: string;
   title: string;
   lead: React.ReactNode;
-  /** Short facts shown as a ruled strip under the lead, e.g. a component's files and install command. */
+  /** Short facts shown as chips under the lead, e.g. a component's files and install command. */
   specs?: [label: string, value: React.ReactNode][];
+  /** A live example, shown large inside the hero slab. */
+  preview?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { prev, next } = neighbours(href);
@@ -45,51 +48,54 @@ export function DocsPage({
   // Search indexes only the article (data-pagefind-body); the Markdown copy drops anything marked data-md-skip.
   return (
     <article
-      className="flex min-w-0 flex-col pb-24 [counter-reset:section]"
+      className="flex min-w-0 flex-col gap-4"
       data-pagefind-body=""
       data-pagefind-filter={seo?.section ? `section:${seo.section}` : undefined}
     >
       {seo && <JsonLd data={pageJsonLd(href)} />}
-      <header className={cn("flex flex-col", specs ? "pb-6" : "pb-10")}>
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/60 pb-2"
-          data-pagefind-ignore="all"
-          data-md-skip=""
-        >
+      {/* Hero slab: the page's title on a primary-container field, with the live example inset. */}
+      <header className="flex flex-col gap-8 rounded-shape-extra-large bg-primary-container p-6 text-on-primary-container sm:p-10">
+        <div className="flex flex-wrap items-center justify-between gap-2" data-pagefind-ignore="all" data-md-skip="">
           <nav aria-label="Breadcrumb">
-            <ol className={cn(spec, "flex flex-wrap items-center gap-2 text-on-surface-variant")}>
+            <ol className="flex flex-wrap items-center gap-1.5 text-label-large">
               {href !== "/docs" && (
-                <li className="flex items-center gap-2">
-                  <Link href="/docs" className="focus-ring rounded-shape-extra-small hover:text-on-surface">
+                <li className="flex items-center gap-1.5">
+                  <Link href="/docs" className="focus-ring rounded-shape-extra-small opacity-80 hover:opacity-100">
                     Docs
                   </Link>
-                  <span aria-hidden="true" className="text-outline">
-                    /
+                  <span aria-hidden="true" className="opacity-60">
+                    ·
                   </span>
                 </li>
               )}
-              {eyebrow && <li className="text-on-surface">{eyebrow}</li>}
+              {eyebrow && <li>{eyebrow}</li>}
             </ol>
           </nav>
-          {seo && <CopyPage href={markdownPath(href)} />}
+          {seo && <CopyPage href={markdownPath(href)} className="text-on-primary-container" />}
         </div>
-        <h1 className="pt-10 font-display text-[clamp(2.75rem,5.5vw,4.75rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-on-surface">
-          {title}
-        </h1>
-        <p className="max-w-2xl pt-5 text-title-large font-normal text-on-surface-variant">{lead}</p>
+        <div className="flex flex-col gap-4">
+          <h1 className="font-display text-[clamp(2.75rem,6vw,5.25rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-balance">{title}</h1>
+          <p className="max-w-2xl text-title-large font-normal text-pretty opacity-90">{lead}</p>
+        </div>
         {specs && (
-          <dl data-pagefind-ignore="all" data-md-skip="" className="mt-10 grid grid-cols-2 border-y border-outline-variant/60 sm:grid-cols-4">
-            {specs.map(([label, value], i) => (
-              <div key={label} className={cn("flex min-w-0 flex-col gap-1.5 py-4", i % 2 === 1 && "pl-4 max-sm:border-l max-sm:border-outline-variant/60", i > 0 && "sm:border-l sm:border-outline-variant/60 sm:pl-4", i >= 2 && "max-sm:border-t max-sm:border-outline-variant/60")}>
-                <dt className={cn(spec, "text-on-surface-variant")}>{label}</dt>
-                <dd className="truncate font-mono text-[13px] text-on-surface">{value}</dd>
+          <dl data-pagefind-ignore="all" data-md-skip="" className="flex flex-wrap gap-2">
+            {specs.map(([label, value]) => (
+              <div key={label} className="flex max-w-full min-w-0 items-baseline gap-2 rounded-shape-medium bg-on-primary-container/10 px-3 py-1.5">
+                <dt className="shrink-0 text-label-medium whitespace-nowrap opacity-75">{label}</dt>
+                <dd className="truncate font-mono text-[13px]">{value}</dd>
               </div>
             ))}
           </dl>
         )}
+        {preview && (
+          <div data-md-skip="" className="relative rounded-shape-extra-large bg-surface px-4 py-8 text-on-surface sm:p-10">
+            {preview}
+          </div>
+        )}
       </header>
-      <div className="flex flex-col gap-5">{children}</div>
-      <nav aria-label="Pagination" data-pagefind-ignore="all" data-md-skip="" className="mt-20 grid gap-2 sm:grid-cols-2">
+      {/* The article body on its own panel. */}
+      <div className="flex flex-col gap-5 rounded-shape-extra-large bg-surface-container-lowest px-5 pt-8 pb-12 sm:px-10 sm:pt-10">{children}</div>
+      <nav aria-label="Pagination" data-pagefind-ignore="all" data-md-skip="" className="grid gap-2 pb-8 sm:grid-cols-2">
         {prev && <PageLink link={prev} direction="previous" wide={!next} />}
         {next && <PageLink link={next} direction="next" wide={!prev} />}
       </nav>
@@ -120,21 +126,11 @@ function PageLink({ link, direction, wide }: { link: NavLink; direction: "previo
   );
 }
 
-/*
- * Section headings carry a CSS-counter index (01, 02…) on a hairline rule, the
- * same numbering "On this page" shows. The number is a pseudo-element, so it
- * stays out of the heading's text, the search index and the Markdown copy.
- */
+/** Section heading with a hover anchor; "On this page" lists these. */
 export function H2({ children }: { children: string }) {
   const id = slug(children);
   return (
-    <h2
-      id={id}
-      className={cn(
-        "group mt-12 scroll-mt-24 border-t border-outline-variant/60 pt-4 font-display text-headline-medium font-semibold tracking-tight text-on-surface",
-        "[counter-increment:section] before:mb-3 before:block before:font-mono before:text-[11px] before:font-normal before:tracking-[0.12em] before:text-on-surface-variant before:content-[counter(section,decimal-leading-zero)]",
-      )}
-    >
+    <h2 id={id} className="group mt-10 scroll-mt-24 font-display text-headline-medium font-bold tracking-tight text-on-surface first:mt-0">
       <a href={`#${id}`} className="focus-ring rounded-shape-small">
         {children}
         <span aria-hidden="true" data-md-skip="" data-pagefind-ignore="" className="ml-2 text-outline opacity-0 group-hover:opacity-100">
@@ -147,7 +143,7 @@ export function H2({ children }: { children: string }) {
 
 export function H3({ children }: { children: string }) {
   return (
-    <h3 id={slug(children)} className="mt-6 scroll-mt-24 font-display text-title-large font-semibold tracking-tight text-on-surface">
+    <h3 id={slug(children)} className="mt-6 scroll-mt-24 font-display text-title-large font-bold tracking-tight text-on-surface">
       {children}
     </h3>
   );
@@ -198,30 +194,25 @@ export interface PropRow {
   description: string;
 }
 
+/** Props as tonal list rows: name and default on top, the type under it, then what it does. */
 export function PropsTable({ rows }: { rows: PropRow[] }) {
   return (
-    <div className="max-w-full overflow-x-auto">
-      <table className="w-full min-w-[36rem] border-collapse text-left text-body-medium">
-        <thead className={cn(spec, "border-b border-outline-variant text-on-surface-variant")}>
-          <tr>
-            <th scope="col" className="py-2.5 pr-4 font-normal">Prop</th>
-            <th scope="col" className="py-2.5 pr-4 font-normal">Type</th>
-            <th scope="col" className="py-2.5 pr-4 font-normal">Default</th>
-            <th scope="col" className="py-2.5 font-normal">Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.name} className="border-b border-outline-variant/60 align-top">
-              <td className="py-3 pr-4 font-mono text-[13px] font-medium text-primary">{row.name}</td>
-              <td className="py-3 pr-4 font-mono text-[12px] text-on-surface">{row.type}</td>
-              <td className="py-3 pr-4 font-mono text-[12px] text-on-surface-variant">{row.default ?? "—"}</td>
-              <td className="py-3 text-on-surface-variant">{rich(row.description)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ul className="flex flex-col gap-1.5">
+      {rows.map((row) => (
+        <li key={row.name} className="flex flex-col gap-1.5 rounded-shape-large bg-surface-container-low px-5 py-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <code className="font-mono text-[14px] font-medium text-primary">{row.name}</code>
+            {row.default && (
+              <span className="flex items-baseline gap-1.5 text-label-medium text-on-surface-variant">
+                default <code className="font-mono text-[12px] text-on-surface">{row.default}</code>
+              </span>
+            )}
+          </div>
+          {row.type && <code className="font-mono text-[12px] leading-5 text-on-surface">{row.type}</code>}
+          <p className="text-body-medium text-pretty text-on-surface-variant">{rich(row.description)}</p>
+        </li>
+      ))}
+    </ul>
   );
 }
 

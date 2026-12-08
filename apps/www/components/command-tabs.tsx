@@ -94,12 +94,20 @@ export function PackageManagerLogo({ manager }: { manager: PackageManager }) {
 }
 
 /** A one-line command (e.g. in a hero) that follows the visitor's chosen package manager. */
-export function CommandPill({ args, className = "" }: { args: string; className?: string }) {
+export function CommandPill({ args, className = "", copy = false }: { args: string; className?: string; /** Add a copy button after the command. */ copy?: boolean }) {
   const manager = usePackageManager();
+  const command = cliCommand(manager, args);
+  const text = (
+    <>
+      <span className="text-primary">$</span> {command}
+    </>
+  );
+  if (!copy) return <code className={className}>{text}</code>;
   return (
-    <code className={className}>
-      <span className="text-primary">$</span> {cliCommand(manager, args)}
-    </code>
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <code>{text}</code>
+      <CopyButton value={command} className="-me-2" />
+    </span>
   );
 }
 

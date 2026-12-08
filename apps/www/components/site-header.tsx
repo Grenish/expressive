@@ -69,6 +69,7 @@ export function SiteHeader({ menu, wide = false }: { menu?: React.ReactNode; wid
         <nav aria-label="Site" className="ml-4 hidden items-center gap-1 sm:flex">
           {link("/docs", "Docs", pathname.startsWith("/docs") && !pathname.startsWith("/docs/components"))}
           {link("/docs/components/button", "Components", pathname.startsWith("/docs/components"))}
+          {link("/docs/ai", "AI kit", pathname === "/docs/ai")}
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <Search />

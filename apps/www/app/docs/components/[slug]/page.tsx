@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { Code } from "@/components/code";
 import { PackageCommand } from "@/components/package-command";
 import { Demo, type DemoName } from "@/components/demos";
-import { C, DocsPage, H2, H3, LinkTiles, List, P, Preview, PropsTable, rich } from "@/components/docs/prose";
+import { C, DocsPage, H2, H3, LinkTiles, List, P, PropsTable, rich } from "@/components/docs/prose";
 import { componentDocs } from "@/lib/component-docs";
 import { PAGES, pageMetadata } from "@/lib/seo";
 import { components, groups, titles } from "@/lib/site";
@@ -55,15 +55,12 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       title={titles[slug] ?? slug}
       lead={item.description}
       specs={[
-        ["group", group ?? "—"],
         ["files", sources.map((s) => s.path.split("/").pop()).join(", ")],
         ["depends on", npmDeps.length ? npmDeps.join(", ") : "—"],
-        ["add", `add ${slug}`],
+        ["cli", `add ${slug}`],
       ]}
+      preview={<Demo name={slug as DemoName} />}
     >
-      <Preview>
-        <Demo name={slug as DemoName} />
-      </Preview>
       <P>{rich(doc.overview)}</P>
 
       <H2>Installation</H2>

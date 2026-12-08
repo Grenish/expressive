@@ -5,7 +5,7 @@ import { Button } from "@/registry/components/button";
 import { Icon } from "@/components/icons";
 
 /** Copies the page's Markdown copy (written at build time) for pasting into an AI chat or notes. */
-export function CopyPage({ href }: { href: string }) {
+export function CopyPage({ href, className }: { href: string; className?: string }) {
   const [state, setState] = React.useState<"idle" | "copied" | "failed">("idle");
   const copy = async () => {
     try {
@@ -19,7 +19,7 @@ export function CopyPage({ href }: { href: string }) {
     setTimeout(() => setState("idle"), 1800);
   };
   return (
-    <Button variant="text" size="xs" icon={<Icon name={state === "copied" ? "check" : "copy"} />} onClick={copy} aria-live="polite">
+    <Button variant="text" size="xs" icon={<Icon name={state === "copied" ? "check" : "copy"} />} onClick={copy} aria-live="polite" className={className}>
       {state === "copied" ? "Copied" : state === "failed" ? "Not available" : "Copy as Markdown"}
     </Button>
   );

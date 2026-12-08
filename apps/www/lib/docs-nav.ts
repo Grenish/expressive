@@ -48,9 +48,6 @@ export const docsNav: NavSection[] = [
 
 const flat = docsNav.flatMap((section) => section.links);
 
-/** Two-digit index label: 5 → "05". */
-export const pad = (n: number) => String(n).padStart(2, "0");
-
 export function neighbours(href: string) {
   const index = flat.findIndex((link) => link.href === href);
   return { prev: index > 0 ? flat[index - 1] : undefined, next: index >= 0 ? flat[index + 1] : undefined };

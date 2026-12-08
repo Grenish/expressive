@@ -2,16 +2,13 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { spec } from "@/components/landing/tokens";
-import { pad } from "@/lib/docs-nav";
+import { Icon } from "@/components/icons";
 import { cn } from "@/registry/lib/utils";
 
 interface Item {
   id: string;
   text: string;
   level: 2 | 3;
-  /** Section number for H2s, matching the counter printed above each H2. */
-  number?: number;
 }
 
 /** The header offset (sticky header plus breathing room) at which a heading counts as "current". */
@@ -29,7 +26,6 @@ export function OnThisPage() {
   React.useEffect(() => {
     const article = document.querySelector("#content [data-pagefind-body]");
     const headings = article ? [...article.querySelectorAll<HTMLElement>("h2[id], h3[id]")] : [];
-    let section = 0;
     setItems(
       headings.map((heading) => {
         const level = heading.tagName === "H3" ? 3 : 2;
@@ -38,7 +34,6 @@ export function OnThisPage() {
           // H2s end with a hidden "#" anchor glyph.
           text: (heading.textContent ?? "").replace(/#\s*$/, "").trim(),
           level,
-          number: level === 2 ? ++section : undefined,
         };
       }),
     );
@@ -72,9 +67,9 @@ export function OnThisPage() {
   if (!items.length) return null;
 
   return (
-    <nav aria-label="On this page" className="flex flex-col gap-4">
-      <span className={cn(spec, "text-on-surface-variant")}>On this page</span>
-      <ul className="flex flex-col border-l border-outline-variant/70">
+    <nav aria-label="On this page" className="flex flex-col gap-2 rounded-shape-extra-large bg-surface-container-low p-3">
+      <span className="px-3 pt-2 pb-1 text-title-small text-on-surface">On this page</span>
+      <ul className="flex flex-col gap-0.5">
         {items.map((item) => {
           const current = active === item.id;
           return (
@@ -83,24 +78,24 @@ export function OnThisPage() {
                 href={`#${item.id}`}
                 aria-current={current ? "location" : undefined}
                 className={cn(
-                  "focus-ring -ml-px flex gap-3 rounded-r-shape-small border-l-2 py-1.5 pr-2 text-body-medium transition-colors",
-                  item.level === 3 ? "pl-11" : "pl-4",
-                  current ? "border-primary text-primary" : "border-transparent text-on-surface-variant hover:text-on-surface",
+                  "state-layer focus-ring flex rounded-shape-full py-1.5 pe-3 text-body-medium transition-colors",
+                  item.level === 3 ? "ps-7" : "ps-3",
+                  current ? "bg-secondary-container font-medium text-on-secondary-container" : "text-on-surface-variant",
                 )}
               >
-                {item.number !== undefined && (
-                  <span aria-hidden="true" className="w-4 shrink-0 pt-px font-mono text-[11px] tabular-nums opacity-70">
-                    {pad(item.number)}
-                  </span>
-                )}
-                <span>{item.text}</span>
+                {item.text}
               </a>
             </li>
           );
         })}
       </ul>
-      <a href="#" onClick={() => window.scrollTo({ top: 0 })} className={cn(spec, "focus-ring self-start rounded-shape-extra-small text-on-surface-variant hover:text-on-surface")}>
-        Back to top ↑
+      <a
+        href="#"
+        onClick={() => window.scrollTo({ top: 0 })}
+        className="state-layer focus-ring flex items-center gap-1.5 self-start rounded-shape-full px-3 py-1.5 text-label-large text-on-surface-variant"
+      >
+        <Icon name="arrow" className="size-4 -rotate-90" />
+        Back to top
       </a>
     </nav>
   );
