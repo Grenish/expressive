@@ -1,23 +1,37 @@
 "use client";
 
-import { DayPicker, type DayPickerProps } from "react-day-picker";
+import * as React from "react";
+import { type DayButtonProps, DayPicker, type DayPickerProps, type DropdownProps, type MonthCaptionProps, useDayPicker } from "react-day-picker";
+import { Select as BaseSelect } from "@base-ui/react/select";
 import { cn } from "@/registry/lib/utils";
+import { SelectItem } from "@/registry/components/select";
 
 /*
  * Calendar: a month grid for picking a date, several dates or a range. The
  * date logic, keyboard grid (arrows, Home/End, Page Up/Down), localization and
- * ARIA come from react-day-picker; this file gives it the M3 look: circular
- * days, the selected day in primary, today outlined, and ranges joined by a
- * tonal band.
+ * ARIA come from react-day-picker; this file gives it the M3 Expressive look
+ * and motion:
+ *
+ * - Months slide in on the spatial spring as you page, captions cross-fade.
+ * - The selected day's circle springs open; today is outlined; ranges are
+ *   joined by a tonal band.
+ * - The caption opens M3's year picker: a grid of years, the current one
+ *   selected. Pick one to jump straight there (Escape goes back).
  *
  *   <Calendar mode="single" selected={date} onSelect={setDate} />
  *   <Calendar mode="range" selected={range} onSelect={setRange} numberOfMonths={2} />
  *
- * Every react-day-picker prop works: `disabled`, `startMonth`/`endMonth`,
- * `captionLayout="dropdown"`, `locale`, `weekStartsOn`, `timeZone`…
+ * Every react-day-picker prop works: `disabled`, `startMonth`/`endMonth` (they
+ * also bound the year picker), `captionLayout="dropdown"` (month and year
+ * menus in the caption instead of the year picker), `locale`, `weekStartsOn`,
+ * `timeZone`…
  */
 
-export type CalendarProps = DayPickerProps & { className?: string };
+export type CalendarProps = DayPickerProps & {
+  className?: string;
+  /** Open a year grid from the month caption. Ignored with a dropdown `captionLayout`. */
+  yearPicker?: boolean;
+};
 
 function Chevron({ orientation = "left", className }: { orientation?: "up" | "down" | "left" | "right"; className?: string }) {
   const rotate = { left: "rtl:rotate-180", right: "rotate-180 rtl:rotate-0", up: "rotate-90", down: "-rotate-90" }[orientation];
@@ -31,53 +45,260 @@ function Chevron({ orientation = "left", className }: { orientation?: "up" | "do
 const navButton =
   "state-layer focus-ring inline-flex size-10 cursor-pointer items-center justify-center rounded-shape-full text-on-surface-variant disabled:cursor-default disabled:opacity-(--ex-disabled-content)";
 
-export function Calendar({ className, classNames, components, showOutsideDays = true, ...props }: CalendarProps) {
+/** A day: the selection circle sits under the number and springs open when the day is picked. */
+function DayButton({ day, modifiers, children, ...props }: DayButtonProps) {
+  const ref = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    if (modifiers.focused) ref.current?.focus();
+  }, [modifiers.focused]);
+  const filled = Boolean(modifiers.selected) && !modifiers.range_middle;
   return (
-    <DayPicker
-      data-slot="calendar"
-      showOutsideDays={showOutsideDays}
-      className={cn("relative w-fit text-on-surface", className)}
-      classNames={{
-        root: "",
-        months: "relative flex flex-col gap-6 sm:flex-row",
-        month: "flex flex-col gap-2",
-        month_caption: "flex h-10 items-center ps-2 pe-24",
-        caption_label: "inline-flex items-center gap-1 text-title-small text-on-surface-variant [&_svg]:size-5",
-        dropdowns: "flex items-center gap-1",
-        dropdown_root: "state-layer relative inline-flex h-8 items-center rounded-shape-full px-2 has-[select:focus-visible]:[outline:var(--ex-focus-ring-width)_solid_var(--ex-focus-ring-color)]",
-        dropdown: "absolute inset-0 cursor-pointer opacity-0",
-        nav: "absolute end-0 top-0 flex items-center",
-        button_previous: navButton,
-        button_next: navButton,
-        chevron: "",
-        month_grid: "border-collapse",
-        weekdays: "",
-        weekday: "size-10 p-0 text-center text-body-medium text-on-surface",
-        weeks: "",
-        week: "",
-        week_number_header: "size-10 text-label-medium text-on-surface-variant",
-        week_number: "size-10 text-center text-label-medium text-on-surface-variant",
-        day: "relative size-10 p-0 text-center",
-        day_button: cn(
-          "state-layer focus-ring relative z-1 inline-flex size-10 cursor-pointer items-center justify-center rounded-shape-full text-body-large tabular-nums text-on-surface",
-          "transition-[background-color,color] spring-effects-fast disabled:cursor-default",
-        ),
-        // Modifiers land on the day cell; style its button through it.
-        today: "[&>button]:text-primary [&>button]:shadow-[inset_0_0_0_1px_var(--ex-color-primary)]",
-        // Important so a selected today still reads as selected (the modifiers' class order isn't guaranteed).
-        selected: "[&>button]:bg-primary! [&>button]:text-on-primary! [&>button]:shadow-none!",
-        outside: "[&>button]:text-on-surface-variant [&>button]:opacity-60",
-        disabled: "[&>button]:opacity-(--ex-disabled-content)",
-        hidden: "invisible",
-        focused: "",
-        // Ranges: a tonal band behind the days, half-width at the ends.
-        range_start: "bg-linear-to-r from-transparent from-50% to-secondary-container to-50% rtl:bg-linear-to-l",
-        range_end: "bg-linear-to-l from-transparent from-50% to-secondary-container to-50% rtl:bg-linear-to-r",
-        range_middle: "bg-secondary-container [&>button]:bg-transparent! [&>button]:text-on-secondary-container!",
-        ...classNames,
-      }}
-      components={{ Chevron, ...components }}
-      {...props}
-    />
+    <button ref={ref} data-filled={filled ? "" : undefined} {...props}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 -z-2 rounded-shape-full bg-primary transition-[scale,opacity] spring-spatial-fast",
+          filled ? "scale-100 opacity-100" : "scale-50 opacity-0",
+          modifiers.disabled && "bg-on-surface/(--ex-disabled-container)",
+        )}
+      />
+      <span className="relative">{children}</span>
+    </button>
+  );
+}
+
+/*
+ * Caption dropdowns (`captionLayout="dropdown"`): Expressive menus instead of
+ * the browser's native select list. react-day-picker only reads
+ * `event.target.value` from its dropdowns, so a change is handed over in that
+ * shape.
+ */
+function Dropdown({ options = [], value, onChange, disabled, "aria-label": ariaLabel }: DropdownProps) {
+  const current = Number(value);
+  return (
+    <BaseSelect.Root
+      value={current}
+      onValueChange={(next) => onChange?.({ target: { value: String(next) } } as React.ChangeEvent<HTMLSelectElement>)}
+      disabled={disabled}
+      items={options.map((option) => ({ value: option.value, label: option.label }))}
+    >
+      <BaseSelect.Trigger
+        aria-label={ariaLabel}
+        className="group/dropdown state-layer focus-ring inline-flex h-10 cursor-pointer items-center gap-0.5 rounded-shape-full ps-3 pe-2 text-title-small text-on-surface-variant data-disabled:cursor-default data-disabled:opacity-(--ex-disabled-content)"
+      >
+        <BaseSelect.Value />
+        <Chevron orientation="down" className="size-5 transition-transform spring-spatial-fast group-data-popup-open/dropdown:rotate-90" />
+      </BaseSelect.Trigger>
+      <BaseSelect.Portal>
+        <BaseSelect.Positioner alignItemWithTrigger={false} sideOffset={4} collisionPadding={8} className="z-50 outline-none">
+          <BaseSelect.Popup
+            data-slot="calendar-dropdown"
+            className={cn(
+              "flex max-h-[min(20rem,var(--available-height))] min-w-(--anchor-width) flex-col overflow-y-auto overscroll-contain rounded-shape-large bg-surface-container p-1 text-on-surface shadow-elevation-2 outline-none",
+              "origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast",
+              "data-starting-style:scale-y-75 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
+            )}
+          >
+            <BaseSelect.List className="flex flex-col gap-0.5">
+              {options.map((option) => (
+                <SelectItem key={option.value} value={option.value} disabled={option.disabled} className="h-10 tabular-nums">
+                  {option.label}
+                </SelectItem>
+              ))}
+            </BaseSelect.List>
+          </BaseSelect.Popup>
+        </BaseSelect.Positioner>
+      </BaseSelect.Portal>
+    </BaseSelect.Root>
+  );
+}
+
+const YearsContext = React.createContext<{ open: boolean; setOpen: (open: boolean) => void; id: string } | null>(null);
+
+/** The caption as a button that opens the year picker. */
+function MonthCaption({ calendarMonth, displayIndex, children, ...props }: MonthCaptionProps) {
+  const years = React.useContext(YearsContext);
+  const { goToMonth } = useDayPicker();
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  if (!years) return <div {...props}>{children}</div>;
+
+  const close = (refocus: boolean) => {
+    years.setOpen(false);
+    if (refocus) requestAnimationFrame(() => trigger.current?.focus());
+  };
+  const pick = (year: number) => {
+    // Keep the month; the first displayed month moves so this caption lands on `year`.
+    const target = new Date(calendarMonth.date);
+    target.setFullYear(year);
+    target.setMonth(target.getMonth() - displayIndex);
+    close(true);
+    goToMonth(target);
+  };
+
+  return (
+    <div {...props}>
+      <button
+        ref={trigger}
+        type="button"
+        aria-expanded={years.open}
+        aria-controls={years.open ? years.id : undefined}
+        onClick={() => years.setOpen(!years.open)}
+        className="state-layer focus-ring -ms-1 inline-flex h-10 cursor-pointer items-center gap-0.5 rounded-shape-full ps-3 pe-2 text-on-surface-variant"
+      >
+        {children}
+        <Chevron orientation={years.open ? "up" : "down"} className="size-5 transition-transform spring-spatial-fast" />
+      </button>
+      {years.open && displayIndex === 0 && (
+        <YearGrid id={years.id} current={calendarMonth.date.getFullYear()} onPick={pick} onClose={() => close(true)} />
+      )}
+    </div>
+  );
+}
+
+/** M3's year picker: three columns of years, the shown year filled, this year outlined. */
+function YearGrid({ id, current, onPick, onClose }: { id: string; current: number; onPick: (year: number) => void; onClose: () => void }) {
+  const { dayPickerProps } = useDayPicker();
+  const grid = React.useRef<HTMLDivElement>(null);
+  const thisYear = new Date().getFullYear();
+  const from = dayPickerProps.startMonth?.getFullYear() ?? Math.min(thisYear - 100, current);
+  const to = dayPickerProps.endMonth?.getFullYear() ?? Math.max(thisYear + 25, current);
+  const list = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+  // Open centred on the shown year, with focus on it.
+  React.useLayoutEffect(() => {
+    const root = grid.current;
+    const selected = root?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!root || !selected) return;
+    root.scrollTop = selected.offsetTop - root.clientHeight / 2 + selected.offsetHeight / 2;
+    selected.focus({ preventScroll: true });
+  }, []);
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "Escape") {
+      // Close just the years: inside a date picker's popover, the first Escape shouldn't close the whole picker.
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[event.key];
+    if (!step) return;
+    const buttons = Array.from(grid.current?.querySelectorAll<HTMLButtonElement>("button") ?? []);
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const rtl = getComputedStyle(grid.current!).direction === "rtl" && Math.abs(step) === 1 ? -1 : 1;
+    const next = buttons[Math.min(buttons.length - 1, Math.max(0, index + step * rtl))];
+    if (next) {
+      event.preventDefault();
+      next.focus({ preventScroll: true });
+      // Keep it in view by scrolling the grid only, never the page.
+      const root = grid.current!;
+      if (next.offsetTop < root.scrollTop) root.scrollTop = next.offsetTop - 8;
+      else if (next.offsetTop + next.offsetHeight > root.scrollTop + root.clientHeight) root.scrollTop = next.offsetTop + next.offsetHeight - root.clientHeight + 8;
+    }
+  };
+
+  return (
+    <div
+      ref={grid}
+      id={id}
+      role="group"
+      aria-label="Choose a year"
+      onKeyDown={onKeyDown}
+      className="absolute inset-x-0 top-12 bottom-0 z-10 grid animate-fade-in auto-rows-min grid-cols-3 gap-x-2 gap-y-2 overflow-y-auto overscroll-contain px-1 py-2 [scrollbar-width:thin]"
+    >
+      {list.map((year) => (
+        <button
+          key={year}
+          type="button"
+          aria-pressed={year === current}
+          aria-current={year === thisYear ? "date" : undefined}
+          onClick={() => onPick(year)}
+          className={cn(
+            "state-layer focus-ring h-9 cursor-pointer rounded-pill text-body-large tabular-nums text-on-surface-variant [--ex-control-height:2.25rem]",
+            "transition-[background-color,color] spring-effects-fast",
+            "aria-pressed:bg-primary aria-pressed:text-on-primary",
+            year === thisYear && year !== current && "text-primary shadow-[inset_0_0_0_1px_var(--ex-color-primary)]",
+          )}
+        >
+          {year}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Calendar({ className, classNames, components, showOutsideDays = true, animate = true, yearPicker = true, ...props }: CalendarProps) {
+  const [yearsOpen, setYearsOpen] = React.useState(false);
+  const id = React.useId();
+  const dropdowns = Boolean(props.captionLayout?.startsWith("dropdown"));
+  const years = yearPicker && !dropdowns ? { open: yearsOpen, setOpen: setYearsOpen, id: `${id}-years` } : null;
+  // Dropdown captions list 100 years back and, unlike react-day-picker's default (this year), 25 ahead, like the year picker.
+  const [bounds] = React.useState(() => {
+    const year = new Date().getFullYear();
+    return { startMonth: new Date(year - 100, 0, 1), endMonth: new Date(year + 25, 11, 1) };
+  });
+
+  return (
+    <YearsContext value={years}>
+      <DayPicker
+        data-slot="calendar"
+        data-years={years?.open ? "" : undefined}
+        showOutsideDays={showOutsideDays}
+        animate={animate}
+        startMonth={dropdowns ? bounds.startMonth : undefined}
+        endMonth={dropdowns ? bounds.endMonth : undefined}
+        className={cn("group/calendar relative w-fit text-on-surface", className)}
+        classNames={{
+          root: "",
+          months: "relative flex flex-col gap-6 sm:flex-row",
+          month: "flex flex-col gap-2",
+          month_caption: "flex h-10 items-center pe-24",
+          caption_label: "inline-flex items-center gap-1 text-title-small [&_svg]:size-5",
+          dropdowns: "-ms-1 flex items-center",
+          // The year picker covers the grid, so the month arrows and days step aside while it's open.
+          nav: "absolute end-0 top-0 flex items-center transition-opacity spring-effects-fast group-data-years/calendar:invisible group-data-years/calendar:opacity-0",
+          button_previous: navButton,
+          button_next: navButton,
+          chevron: "",
+          month_grid: "border-collapse group-data-years/calendar:invisible",
+          weekdays: "",
+          weekday: "size-10 p-0 text-center text-body-medium text-on-surface",
+          weeks: "",
+          week: "",
+          week_number_header: "size-10 text-label-medium text-on-surface-variant",
+          week_number: "size-10 text-center text-label-medium text-on-surface-variant",
+          day: "relative size-10 p-0 text-center",
+          day_button: cn(
+            "state-layer focus-ring relative z-1 inline-flex size-10 cursor-pointer items-center justify-center rounded-shape-full text-body-large tabular-nums text-on-surface",
+            "transition-[color,box-shadow] spring-effects-fast disabled:cursor-default",
+            // Picked days: the circle (in DayButton) carries the color.
+            "data-filled:text-on-primary data-filled:shadow-none",
+          ),
+          // Modifiers land on the day cell; style its button through it.
+          today: "[&>button]:text-primary [&>button]:shadow-[inset_0_0_0_1px_var(--ex-color-primary)]",
+          selected: "",
+          outside: "[&>button]:text-on-surface-variant [&>button]:opacity-60",
+          disabled: "[&>button]:opacity-(--ex-disabled-content)",
+          hidden: "invisible",
+          focused: "",
+          // Ranges: a tonal band behind the days, half-width at the ends.
+          range_start: "bg-linear-to-r from-transparent from-50% to-secondary-container to-50% rtl:bg-linear-to-l",
+          range_end: "bg-linear-to-l from-transparent from-50% to-secondary-container to-50% rtl:bg-linear-to-r",
+          range_middle: "bg-secondary-container [&>button]:text-on-secondary-container",
+          // Paging: the new month slides in from the side it comes from, the old one slides out the other way.
+          weeks_after_enter: "animate-slide-from-end",
+          weeks_before_enter: "animate-slide-from-start",
+          weeks_before_exit: "animate-slide-to-start",
+          weeks_after_exit: "animate-slide-to-end",
+          caption_after_enter: "animate-fade-in",
+          caption_before_enter: "animate-fade-in",
+          caption_after_exit: "animate-fade-out",
+          caption_before_exit: "animate-fade-out",
+          ...classNames,
+        }}
+        components={{ Chevron, DayButton, Dropdown, ...(years && { MonthCaption }), ...components }}
+        {...props}
+      />
+    </YearsContext>
   );
 }

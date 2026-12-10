@@ -3,7 +3,18 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { Button, ToggleButton } from "@/registry/components/button";
 import { IconButton } from "@/registry/components/icon-button";
-import { Card, CardContent, CardTitle } from "@/registry/components/card";
+import {
+  Card,
+  CardActions,
+  CardBody,
+  CardContent,
+  CardDescription,
+  CardEyebrow,
+  CardHeader,
+  CardMedia,
+  CardTitle,
+  type CardVariant,
+} from "@/registry/components/card";
 import {
   Dialog,
   DialogActions,
@@ -73,7 +84,72 @@ describe("Card", () => {
         <CardContent>Body</CardContent>
       </Card>,
     );
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/post");
+    const link = screen.getByRole("link");
+    expect(link).toHaveAttribute("href", "/post");
+    expect(link).toHaveAttribute("data-interactive", "");
+    await expectNoAxeViolations(container);
+  });
+
+  const variants: CardVariant[] = ["elevated", "filled", "outlined", "tonal", "primary", "tertiary"];
+
+  it.each(variants)("renders %s variant with header slots and actions cleanly", async (variant) => {
+    const { container } = render(
+      <Card variant={variant} shape="large" motion="standard">
+        <CardHeader leading={<span aria-hidden="true">★</span>} action={<Button size="xs">More</Button>}>
+          <CardEyebrow>Category</CardEyebrow>
+          <CardTitle>Card title</CardTitle>
+          <CardDescription>Supporting summary.</CardDescription>
+        </CardHeader>
+        <CardContent>Body text.</CardContent>
+        <CardActions>
+          <Button variant="text" size="sm">
+            Open
+          </Button>
+        </CardActions>
+      </Card>,
+    );
+    const card = container.querySelector('[data-slot="card"]');
+    expect(card).toHaveAttribute("data-variant", variant);
+    expect(card).toHaveAttribute("data-motion", "standard");
+    await expectNoAxeViolations(container);
+  });
+
+  it("supports horizontal inset media, selected and disabled states", async () => {
+    const onSelect = vi.fn();
+    const { container } = render(
+      <>
+        <Card
+          orientation="horizontal"
+          interactive
+          selected
+          render={<button type="button" aria-pressed="true" onClick={onSelect} />}
+        >
+          <CardMedia inset aspect="square" overlay={<span>New</span>}>
+            <img src="/cover.png" alt="Cover" />
+          </CardMedia>
+          <CardBody>
+            <CardHeader>
+              <CardTitle>Selectable card</CardTitle>
+            </CardHeader>
+          </CardBody>
+        </Card>
+        <Card interactive disabled render={<button type="button" />}>
+          <CardHeader>
+            <CardTitle>Disabled card</CardTitle>
+          </CardHeader>
+        </Card>
+      </>,
+    );
+
+    const selectable = screen.getByRole("button", { name: /Selectable card/ });
+    expect(selectable).toHaveAttribute("data-orientation", "horizontal");
+    expect(selectable).toHaveAttribute("data-selected", "");
+    await userEvent.click(selectable);
+    expect(onSelect).toHaveBeenCalledOnce();
+
+    const disabledCard = screen.getByRole("button", { name: "Disabled card" });
+    expect(disabledCard).toHaveAttribute("aria-disabled", "true");
+    expect(disabledCard).toHaveAttribute("data-disabled", "");
     await expectNoAxeViolations(container);
   });
 });

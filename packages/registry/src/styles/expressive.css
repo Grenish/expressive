@@ -387,6 +387,72 @@
   animation: ex-pop var(--ex-spring-spatial-fast-duration) var(--ex-spring-spatial-fast-easing);
 }
 
+/*
+ * Paged content (calendar months): the page slides in from the start or end
+ * edge on the spatial spring while the old one slides away, and labels
+ * cross-fade on the same timing. Start/end flip in right-to-left layouts.
+ */
+@keyframes ex-slide-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ex-slide-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ex-slide-to-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ex-slide-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ex-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ex-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@utility animate-slide-from-start {
+  animation: ex-slide-from-left var(--ex-spring-spatial-default-duration) var(--ex-spring-spatial-default-easing) both;
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-name: ex-slide-from-right;
+  }
+}
+@utility animate-slide-from-end {
+  animation: ex-slide-from-right var(--ex-spring-spatial-default-duration) var(--ex-spring-spatial-default-easing) both;
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-name: ex-slide-from-left;
+  }
+}
+@utility animate-slide-to-start {
+  animation: ex-slide-to-left var(--ex-spring-spatial-default-duration) var(--ex-spring-spatial-default-easing) both;
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-name: ex-slide-to-right;
+  }
+}
+@utility animate-slide-to-end {
+  animation: ex-slide-to-right var(--ex-spring-spatial-default-duration) var(--ex-spring-spatial-default-easing) both;
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    animation-name: ex-slide-to-left;
+  }
+}
+@utility animate-fade-in {
+  animation: ex-fade-in var(--ex-spring-spatial-default-duration) linear both;
+}
+@utility animate-fade-out {
+  animation: ex-fade-out var(--ex-spring-spatial-default-duration) linear both;
+}
+
 /* Loading indicators. */
 @keyframes ex-loading-breathe {
   0%,
@@ -417,6 +483,16 @@
   100% {
     transform: scale(1);
     opacity: 0;
+  }
+}
+
+/* Shimmer sweep for Skeleton and ShimmerText. */
+@keyframes ex-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
   }
 }
 

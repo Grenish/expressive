@@ -25,6 +25,7 @@ import {
   MenuTrigger,
 } from "@/registry/components/menu";
 import { Tab, Tabs, TabsList, TabsPanel } from "@/registry/components/tabs";
+import type { MaterialShapeName } from "@/registry/tokens/material-shapes";
 import { List, ListItem } from "@/registry/components/list";
 import { Badge, BadgeAnchor } from "@/registry/components/badge";
 import { Divider } from "@/registry/components/divider";
@@ -248,47 +249,215 @@ export function MenuDemo() {
   );
 }
 
+const tabShapeChoices: MaterialShapeName[] = ["clover-4", "flower", "sunny", "soft-burst"];
+
 export function TabsDemo() {
+  const [markerShape, setMarkerShape] = React.useState<MaterialShapeName>("clover-4");
+  const heading = "text-label-small uppercase tracking-[0.08em] text-on-surface-variant";
   return (
-    <div className="flex w-full max-w-xl flex-col gap-8">
-      <Tabs defaultValue="photos">
-        <TabsList aria-label="Library">
-          <Tab value="photos" icon={<Icon name="image" />}>
-            Photos
-          </Tab>
-          <Tab value="albums" icon={<Icon name="folder" />}>
-            Albums
-          </Tab>
-          <Tab value="shared" icon={<Icon name="share" />} badge={<Badge count={3} />}>
-            Shared
-          </Tab>
-        </TabsList>
-        <TabsPanel value="photos" className="p-4 text-body-medium text-on-surface-variant">
-          2,417 photos, newest first.
-        </TabsPanel>
-        <TabsPanel value="albums" className="p-4 text-body-medium text-on-surface-variant">
-          12 albums.
-        </TabsPanel>
-        <TabsPanel value="shared" className="p-4 text-body-medium text-on-surface-variant">
-          3 new shared albums.
-        </TabsPanel>
-      </Tabs>
-      <Tabs defaultValue="overview">
-        <TabsList aria-label="Flight" variant="secondary">
-          <Tab value="overview">Overview</Tab>
-          <Tab value="specs">Specifications</Tab>
-          <Tab value="reviews">Reviews</Tab>
-        </TabsList>
-      </Tabs>
-      <Tabs defaultValue="all">
-        <TabsList aria-label="Topics" scrollable>
-          {["All", "Design", "Engineering", "Research", "Motion", "Accessibility", "Typography"].map((topic) => (
-            <Tab key={topic} value={topic.toLowerCase()}>
-              {topic}
+    <div className="flex w-full max-w-xl flex-col gap-9">
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Primary</span>
+        <Tabs defaultValue="photos">
+          <TabsList aria-label="Library">
+            <Tab value="photos" icon={<Icon name="image" />}>
+              Photos
             </Tab>
-          ))}
-        </TabsList>
-      </Tabs>
+            <Tab value="albums" icon={<Icon name="folder" />}>
+              Albums
+            </Tab>
+            <Tab value="shared" icon={<Icon name="share" />} badge={<Badge count={3} />}>
+              Shared
+            </Tab>
+          </TabsList>
+          <TabsPanel value="photos" className="p-4 text-body-medium text-on-surface-variant">
+            2,417 photos, newest first.
+          </TabsPanel>
+          <TabsPanel value="albums" className="p-4 text-body-medium text-on-surface-variant">
+            12 albums.
+          </TabsPanel>
+          <TabsPanel value="shared" className="p-4 text-body-medium text-on-surface-variant">
+            3 new shared albums.
+          </TabsPanel>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Secondary</span>
+        <Tabs defaultValue="overview">
+          <TabsList aria-label="Product" variant="secondary">
+            <Tab value="overview">Overview</Tab>
+            <Tab value="specs">Specs</Tab>
+            <Tab value="reviews">Reviews</Tab>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Pill</span>
+        <Tabs defaultValue="all">
+          <TabsList aria-label="Filter feed" variant="pill" scrollable>
+            <Tab value="all">All</Tab>
+            <Tab value="design">Design</Tab>
+            <Tab value="motion">Motion</Tab>
+            <Tab value="tokens">Tokens</Tab>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Segmented</span>
+        <Tabs defaultValue="week">
+          <TabsList aria-label="Time range" variant="segmented">
+            <Tab value="day">Day</Tab>
+            <Tab value="week">Week</Tab>
+            <Tab value="month">Month</Tab>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Floating dock</span>
+        <Tabs defaultValue="explore">
+          <TabsList aria-label="Mode" variant="floating" scrollable>
+            <Tab value="explore" icon={<Icon name="sparkle" />}>
+              Explore
+            </Tab>
+            <Tab value="saved" icon={<Icon name="star" />}>
+              Saved
+            </Tab>
+            <Tab value="inbox" icon={<Icon name="inbox" />} badge={<Badge count={4} />}>
+              Inbox
+            </Tab>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Morph</span>
+        <Tabs defaultValue="color">
+          <TabsList aria-label="Theme axis" variant="morph">
+            <Tab value="color" icon={<Icon name="palette" />}>
+              Color
+            </Tab>
+            <Tab value="motion" icon={<Icon name="bolt" />}>
+              Motion
+            </Tab>
+            <Tab value="type" icon={<Icon name="document" />}>
+              Type
+            </Tab>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Folder</span>
+        <Tabs defaultValue="preview" className="overflow-hidden rounded-shape-large border border-outline-variant/60 bg-surface">
+          <TabsList aria-label="Workspace" variant="folder" scrollable>
+            <Tab value="preview" icon={<Icon name="image" />}>
+              Preview
+            </Tab>
+            <Tab value="tokens" icon={<Icon name="palette" />}>
+              Tokens
+            </Tab>
+            <Tab value="notes" icon={<Icon name="document" />}>
+              Notes
+            </Tab>
+          </TabsList>
+          <TabsPanel value="preview" className="p-4 text-body-medium text-on-surface-variant">
+            Concave bottom fillets merge the rising tab seamlessly into the panel surface.
+          </TabsPanel>
+          <TabsPanel value="tokens" className="p-4 text-body-medium text-on-surface-variant">
+            Override <code className="font-mono text-on-surface">--ex-folder-bg</code> when pairing with a container surface.
+          </TabsPanel>
+          <TabsPanel value="notes" className="p-4 text-body-medium text-on-surface-variant">
+            Works with scrollable shelves and vertical orientation too.
+          </TabsPanel>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Wavy</span>
+        <Tabs defaultValue="playlists">
+          <TabsList aria-label="Audio" variant="wavy">
+            <Tab value="playlists" icon={<Icon name="sparkle" />}>
+              Playlists
+            </Tab>
+            <Tab value="podcasts" icon={<Icon name="chat" />}>
+              Podcasts
+            </Tab>
+            <Tab value="live" icon={<Icon name="bolt" />}>
+              Live
+            </Tab>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className={heading}>Shape marker</span>
+          <div role="group" aria-label="Marker shape" className="flex items-center gap-1">
+            {tabShapeChoices.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={markerShape === name}
+                onClick={() => setMarkerShape(name)}
+                className="state-layer focus-ring cursor-pointer rounded-shape-full px-2.5 py-1 text-label-small text-on-surface-variant transition-colors spring-effects-fast aria-pressed:bg-secondary-container aria-pressed:text-on-secondary-container"
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <Tabs defaultValue="work">
+          <TabsList aria-label="Editorial sections" variant="shape" shape={markerShape}>
+            <Tab value="work">Work</Tab>
+            <Tab value="studio">Studio</Tab>
+            <Tab value="journal">Journal</Tab>
+            <Tab value="about">About</Tab>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Vertical</span>
+        <Tabs defaultValue="account" orientation="vertical" className="flex items-start gap-4">
+          <TabsList aria-label="Settings" variant="pill" className="w-36">
+            <Tab value="account" icon={<Icon name="person" />} className="justify-start">
+              Account
+            </Tab>
+            <Tab value="alerts" icon={<Icon name="notifications" />} className="justify-start">
+              Alerts
+            </Tab>
+            <Tab value="theme" icon={<Icon name="palette" />} className="justify-start">
+              Theme
+            </Tab>
+          </TabsList>
+          <TabsPanel value="account" className="min-w-0 flex-1 rounded-shape-large bg-surface-container-low p-4 text-body-medium text-on-surface-variant">
+            Manage your profile name, handle and sign-in methods.
+          </TabsPanel>
+          <TabsPanel value="alerts" className="min-w-0 flex-1 rounded-shape-large bg-surface-container-low p-4 text-body-medium text-on-surface-variant">
+            Choose which mentions and digests trigger notifications.
+          </TabsPanel>
+          <TabsPanel value="theme" className="min-w-0 flex-1 rounded-shape-large bg-surface-container-low p-4 text-body-medium text-on-surface-variant">
+            Pick a seed color, scheme variant and motion feel.
+          </TabsPanel>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Scrollable</span>
+        <Tabs defaultValue="all">
+          <TabsList aria-label="Topics" scrollable>
+            {["All", "Design", "Engineering", "Research", "Motion", "Accessibility", "Typography"].map((topic) => (
+              <Tab key={topic} value={topic.toLowerCase()}>
+                {topic}
+              </Tab>
+            ))}
+          </TabsList>
+        </Tabs>
+      </div>
     </div>
   );
 }

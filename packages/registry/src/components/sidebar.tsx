@@ -7,7 +7,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/registry/lib/utils";
 import { useFluidPop } from "@/registry/lib/use-fluid";
-import { IconButton } from "@/registry/components/icon-button";
+import { type ButtonProps, type IconButtonSize, Button } from "@/registry/components/button";
 import { Tooltip } from "@/registry/components/tooltip";
 
 /*
@@ -317,7 +317,7 @@ export interface SidebarGroupProps extends Omit<React.ComponentProps<"div">, "ti
   /** Let the section open and close from its label. The icon rail always shows its items. */
   collapsible?: boolean;
   defaultOpen?: boolean;
-  /** Content after the label, e.g. an "add" IconButton. */
+  /** Content after the label, e.g. an "add" icon button (`<Button size="icon-xs">`). */
   action?: React.ReactNode;
 }
 
@@ -492,17 +492,21 @@ export function SidebarMenuSubButton({ className, active = false, render, ...pro
   });
 }
 
-export interface SidebarTriggerProps extends Omit<React.ComponentProps<typeof IconButton>, "aria-label" | "aria-labelledby" | "children"> {
+export type SidebarTriggerProps = Omit<Extract<ButtonProps, { size: IconButtonSize }>, "size" | "aria-label" | "aria-labelledby" | "children"> & {
+  /** An icon button size. */
+  size?: IconButtonSize;
   "aria-label"?: string;
   children?: React.ReactNode;
-}
+};
 
 /** Opens and closes the sidebar (the drawer on narrow screens). */
-export function SidebarTrigger({ "aria-label": ariaLabel = "Toggle sidebar", onClick, children, ...props }: SidebarTriggerProps) {
+export function SidebarTrigger({ "aria-label": ariaLabel = "Toggle sidebar", size = "icon", variant = "standard", onClick, children, ...props }: SidebarTriggerProps) {
   const { open, toggle } = useSidebar();
   return (
-    <IconButton
+    <Button
       data-slot="sidebar-trigger"
+      size={size}
+      variant={variant}
       aria-label={ariaLabel}
       aria-expanded={open}
       onClick={(event) => {
@@ -517,7 +521,7 @@ export function SidebarTrigger({ "aria-label": ariaLabel = "Toggle sidebar", onC
           <path d="M9 4v16" />
         </svg>
       )}
-    </IconButton>
+    </Button>
   );
 }
 

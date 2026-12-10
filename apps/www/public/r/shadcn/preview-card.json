@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "preview-card",
+  "type": "registry:ui",
+  "description": "Hover destination preview card for links and citations without disrupting keyboard focus, built on Base UI.",
+  "dependencies": [
+    "@base-ui/react@^1.9.0"
+  ],
+  "registryDependencies": [
+    "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+    "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+    "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+  ],
+  "files": [
+    {
+      "path": "registry/expressive/components/preview-card.tsx",
+      "type": "registry:component",
+      "target": "@components/expressive/preview-card.tsx",
+      "content": "\"use client\";\n\nimport { PreviewCard as BasePreviewCard } from \"@base-ui/react/preview-card\";\nimport { cn } from \"@/lib/expressive/utils\";\nimport type { MotionProp } from \"@/lib/expressive/use-motion\";\n\n/*\n * Preview card: a hover preview for a link or reference, built on Base UI.\n * Unlike a tooltip, it shows rich context on pointer hover without interrupting\n * keyboard or screen-reader navigation of the underlying link.\n *\n *   <PreviewCard>\n *     <PreviewCardTrigger href=\"https://m3.material.io\">Material 3</PreviewCardTrigger>\n *     <PreviewCardContent>…</PreviewCardContent>\n *   </PreviewCard>\n */\n\nexport const PreviewCard = BasePreviewCard.Root;\n\nexport interface PreviewCardTriggerProps extends Omit<BasePreviewCard.Trigger.Props, \"className\"> {\n  className?: string;\n}\n\nexport function PreviewCardTrigger({ className, ...props }: PreviewCardTriggerProps) {\n  return (\n    <BasePreviewCard.Trigger\n      data-slot=\"preview-card-trigger\"\n      className={cn(\n        \"focus-ring rounded-shape-extra-small text-primary underline decoration-primary/40 underline-offset-2 transition-colors spring-effects-fast hover:decoration-primary data-popup-open:decoration-primary\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport interface PreviewCardContentProps extends Omit<BasePreviewCard.Popup.Props, \"className\"> {\n  side?: BasePreviewCard.Positioner.Props[\"side\"];\n  align?: BasePreviewCard.Positioner.Props[\"align\"];\n  sideOffset?: number;\n  motion?: MotionProp;\n  className?: string;\n}\n\nexport function PreviewCardContent({\n  className,\n  side = \"top\",\n  align = \"center\",\n  sideOffset = 8,\n  motion,\n  children,\n  ...props\n}: PreviewCardContentProps) {\n  return (\n    <BasePreviewCard.Portal>\n      <BasePreviewCard.Positioner side={side} align={align} sideOffset={sideOffset} collisionPadding={12} className=\"z-50\">\n        <BasePreviewCard.Popup\n          data-slot=\"preview-card-content\"\n          data-motion={motion}\n          className={cn(\n            \"w-72 max-w-[calc(100vw-2rem)] rounded-shape-large border border-outline-variant/60 bg-surface-container-high p-4 text-body-medium text-on-surface shadow-elevation-2 outline-none\",\n            \"origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast\",\n            \"data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0\",\n            className,\n          )}\n          {...props}\n        >\n          {children}\n        </BasePreviewCard.Popup>\n      </BasePreviewCard.Positioner>\n    </BasePreviewCard.Portal>\n  );\n}\n"
+    }
+  ]
+}

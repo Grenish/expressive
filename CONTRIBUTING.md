@@ -9,7 +9,7 @@ By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Ways to help
 
 - **Report a bug** in a component, the CLI, the tokens or the docs, using the bug report form.
-- **Request a component.** There are 45 so far and counting; the component request form asks for the Material 3 Expressive
+- **Request a component.** There are 61 so far and counting; the component request form asks for the Material 3 Expressive
   spec you have in mind.
 - **Fix something.** Issues labeled `good first issue` are a good place to start.
 - **Improve the docs.** Typos, unclear explanations and missing examples are all welcome.
@@ -93,7 +93,7 @@ Everything in "Changing a component", plus the docs site, which needs to know ab
 | `apps/www/lib/seo.ts` | its search description and Open Graph subtitle |
 | `apps/www/lib/og/art.tsx` | the artwork on its social card |
 
-The component count also appears in copy ("45 components and counting") on the landing page (`apps/www/app/page.tsx`), the
+The component count also appears in copy ("61 components and counting") on the landing page (`apps/www/app/page.tsx`), the
 docs introduction (`apps/www/app/docs/page.tsx`) and the CLI README. Bump it in the same PR.
 
 ## Changing tokens

@@ -76,9 +76,9 @@ export function SideSheetContent({ className, motion, children, ...props }: Side
 }
 
 export interface SideSheetHeaderProps extends React.ComponentProps<"div"> {
-  /** Leading slot, e.g. a back IconButton. */
+  /** Leading slot, e.g. a back icon button (`<Button size="icon">`). */
   navigation?: React.ReactNode;
-  /** Trailing slot, usually a close IconButton inside <SideSheetClose render={…} />. */
+  /** Trailing slot, usually a close icon button inside <SideSheetClose render={…} />. */
   action?: React.ReactNode;
 }
 

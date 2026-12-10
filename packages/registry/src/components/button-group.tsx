@@ -12,7 +12,7 @@ import { Ripple } from "@/registry/components/ripple";
 /*
  * Button groups, new in M3 Expressive.
  *
- * <ButtonGroup> lays out Buttons and IconButtons with the standard gap, and
+ * <ButtonGroup> lays out Buttons (labeled or icon) with the standard gap, and
  * makes them react to each other: the pressed button widens while its
  * neighbours make room.
  *
@@ -58,11 +58,11 @@ export function ButtonGroup({ className, size = "sm", ...props }: ButtonGroupPro
         groupPad[size],
         "[&>*]:transition-[border-radius,background-color,color,box-shadow,padding,width] [&>*]:spring-spatial-fast",
         // Buttons: the pressed one gains padding, its neighbours give some up.
-        "[&>[data-slot=button]:active]:px-[calc(var(--ex-group-pad)*1.3)]",
-        "[&>[data-slot=button]:has(+:active)]:px-[calc(var(--ex-group-pad)*0.75)] [&>:active+[data-slot=button]]:px-[calc(var(--ex-group-pad)*0.75)]",
-        // Icon buttons have a fixed width, so scale that instead.
-        "[&>[data-slot=icon-button]:active]:w-[calc(var(--ex-control-height)*1.25)]",
-        "[&>[data-slot=icon-button]:has(+:active)]:w-[calc(var(--ex-control-height)*0.85)] [&>:active+[data-slot=icon-button]]:w-[calc(var(--ex-control-height)*0.85)]",
+        "[&>[data-slot=button]:not([data-icon]):active]:px-[calc(var(--ex-group-pad)*1.3)]",
+        "[&>[data-slot=button]:not([data-icon]):has(+:active)]:px-[calc(var(--ex-group-pad)*0.75)] [&>:active+[data-slot=button]:not([data-icon])]:px-[calc(var(--ex-group-pad)*0.75)]",
+        // Icon buttons (`size="icon…"`) have a fixed width, so scale that instead.
+        "[&>[data-slot=button][data-icon]:active]:w-[calc(var(--ex-control-height)*1.25)]",
+        "[&>[data-slot=button][data-icon]:has(+:active)]:w-[calc(var(--ex-control-height)*0.85)] [&>:active+[data-slot=button][data-icon]]:w-[calc(var(--ex-control-height)*0.85)]",
         className,
       )}
       {...props}

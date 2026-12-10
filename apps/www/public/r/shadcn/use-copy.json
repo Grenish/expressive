@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-copy",
+  "type": "registry:lib",
+  "description": "useCopy(): copy text to the clipboard and remember briefly that it worked.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/expressive/lib/use-copy.ts",
+      "type": "registry:lib",
+      "target": "@lib/expressive/use-copy.ts",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/*\n * Copy text to the clipboard and remember, briefly, that it worked.\n *\n *   const { copied, copy } = useCopy();\n *   <button onClick={() => copy(text)}>{copied ? \"Copied\" : \"Copy\"}</button>\n *\n * `copied` flips back to false after `timeout` ms. Pair it with a polite live\n * region (`<span aria-live=\"polite\" className=\"sr-only\">`) so screen readers\n * hear the confirmation; the icon swap alone is silent.\n */\n\nexport interface UseCopyOptions {\n  /** How long `copied` stays true, in ms. */\n  timeout?: number;\n}\n\nexport function useCopy({ timeout = 2000 }: UseCopyOptions = {}) {\n  const [copied, setCopied] = React.useState(false);\n\n  React.useEffect(() => {\n    if (!copied) return;\n    const id = setTimeout(() => setCopied(false), timeout);\n    return () => clearTimeout(id);\n  }, [copied, timeout]);\n\n  const copy = React.useCallback(async (text: string) => {\n    try {\n      await navigator.clipboard.writeText(text);\n      setCopied(true);\n      return true;\n    } catch {\n      // The clipboard can be unavailable (insecure context, denied permission).\n      return false;\n    }\n  }, []);\n\n  return { copied, copy };\n}\n"
+    }
+  ]
+}

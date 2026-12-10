@@ -170,7 +170,7 @@ export function TableCell({ className, numeric, ...props }: TableCellProps) {
         "px-4 align-middle whitespace-nowrap",
         density === "compact" ? "h-10" : "h-13",
         numeric && "text-end tabular-nums",
-        // A Checkbox or IconButton as the only child sits flush with the padding.
+        // A Checkbox or icon button as the only child sits flush with the padding.
         "has-[>[role=checkbox]]:w-0 has-[>[role=checkbox]]:pe-0",
         className,
       )}

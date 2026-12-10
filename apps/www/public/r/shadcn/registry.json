@@ -58,7 +58,7 @@
     {
       "name": "button",
       "type": "registry:ui",
-      "description": "Filled, tonal, outlined, text and elevated buttons with shape morphing and toggle mode.",
+      "description": "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "class-variance-authority@^0.7.1"
@@ -79,15 +79,10 @@
     {
       "name": "icon-button",
       "type": "registry:ui",
-      "description": "Icon buttons in four styles and three widths, with toggle mode.",
-      "dependencies": [
-        "@base-ui/react@^1.9.0",
-        "class-variance-authority@^0.7.1"
-      ],
+      "description": "Deprecated alias: IconButton and ToggleIconButton rendering Button with an icon size. Use `<Button size=\"icon\">`.",
+      "dependencies": [],
       "registryDependencies": [
-        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
-        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
-        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+        "https://expressive.grenishrai.pro/r/shadcn/button.json"
       ],
       "files": [
         {
@@ -100,13 +95,15 @@
     {
       "name": "card",
       "type": "registry:ui",
-      "description": "Elevated, filled and outlined cards, optionally interactive.",
+      "description": "Elevated, filled, outlined and tonal cards with inset media, horizontal layout, selection and spring press morph.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -220,12 +217,14 @@
     {
       "name": "text-field",
       "type": "registry:ui",
-      "description": "Filled and outlined text fields with floating labels, icons, supporting and error text.",
+      "description": "Modern Material 3 Expressive text fields in five variants (filled, outlined, soft, pill, underlined) with inside or outside labels, sizes, prefix/suffix, clearable action, password toggle, character counter, and growing multiline mode.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-autosize.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -505,7 +504,7 @@
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
-        "https://expressive.grenishrai.pro/r/shadcn/icon-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -539,12 +538,13 @@
     {
       "name": "tabs",
       "type": "registry:ui",
-      "description": "Primary and secondary tabs, fixed or scrollable, with a springy indicator.",
+      "description": "Tabs in nine expressive designs — underline, pill, segmented, floating dock, morphing tiles, concave folders, wavy and shape markers.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
@@ -809,10 +809,12 @@
       "type": "registry:ui",
       "description": "Month grid for single, multiple or range selection, on react-day-picker.",
       "dependencies": [
-        "react-day-picker@^10.0.2"
+        "react-day-picker@^10.0.2",
+        "@base-ui/react@^1.9.0"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/select.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -864,12 +866,32 @@
       ]
     },
     {
+      "name": "chart",
+      "type": "registry:ui",
+      "description": "Zero-dependency Material 3 Expressive charts — area, line, bar (vertical, horizontal, grouped, stacked), gapped donut/pie and sparkline — with HCT color roles, Material shape markers, interactive legends and keyboard scrubbing.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/chart.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "code-block",
       "type": "registry:ui",
       "description": "Copyable code blocks and synced code tabs with icons, file names and line numbers; bring your own highlighter.",
       "dependencies": [],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-copy.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -927,7 +949,7 @@
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
-        "https://expressive.grenishrai.pro/r/shadcn/icon-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
@@ -936,6 +958,339 @@
           "path": "registry/expressive/components/sidebar.tsx",
           "type": "registry:component",
           "target": "@components/expressive/sidebar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "description": "Native scrolling with slim overlay scrollbars that appear on scroll or hover, and optional faded edges.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/scroll-area.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/scroll-area.tsx"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "description": "A small anchored surface for content that's more than a tooltip and less than a dialog.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/popover.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/popover.tsx"
+        }
+      ]
+    },
+    {
+      "name": "conversation",
+      "type": "registry:ui",
+      "description": "Chat log that sticks to the bottom while replies stream, with a scroll-to-latest button, empty state and starters.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/scroll-area.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/conversation.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/conversation.tsx"
+        }
+      ]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "description": "Chat messages: user bubbles, flat assistant prose for your markdown, a streaming caret, avatars and actions.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/avatar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-copy.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/message.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/message.tsx"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input",
+      "type": "registry:ui",
+      "description": "Growing chat input with attachments, a toolbar, suggestions and a send button that morphs into stop.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/scroll-area.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-autosize.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/prompt-input.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/prompt-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "model-selector",
+      "type": "registry:ui",
+      "description": "Compact model picker with descriptions, provider marks, capability icons and groups.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/model-selector.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/model-selector.tsx"
+        }
+      ]
+    },
+    {
+      "name": "voice-input",
+      "type": "registry:ui",
+      "description": "Mic toggle whose Material shape swells and morphs with the speaker's voice, plus a microphone level hook.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/loading.json",
+        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/voice-input.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/voice-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "description": "Expandable single disclosure in filled, outlined, tonal, pill, ghost and plain variants with spring height transitions.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/collapsible.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/collapsible.tsx"
+        }
+      ]
+    },
+    {
+      "name": "preview-card",
+      "type": "registry:ui",
+      "description": "Hover destination preview card for links and citations without disrupting keyboard focus, built on Base UI.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/preview-card.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/preview-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "description": "Token-driven loading skeletons (rect, text lines, circle) and ShimmerText for active AI states.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/skeleton.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "reasoning",
+      "type": "registry:ui",
+      "description": "Collapsible \"Thinking…\" trace with a tertiary morphing loader, live elapsed timer and auto-collapse.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/collapsible.json",
+        "https://expressive.grenishrai.pro/r/shadcn/loading.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/skeleton.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/reasoning.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/reasoning.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "description": "Compact inline agent tool call card with six states, collapsible JSON payloads and Approve / Deny controls.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/collapsible.json",
+        "https://expressive.grenishrai.pro/r/shadcn/code-block.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/loading.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/skeleton.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-copy.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/tool-call.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/tool-call.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sources",
+      "type": "registry:ui",
+      "description": "Inline citation pills with hover preview cards plus a collapsible sources list for grounded AI answers.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/collapsible.json",
+        "https://expressive.grenishrai.pro/r/shadcn/preview-card.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/sources.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/sources.tsx"
+        }
+      ]
+    },
+    {
+      "name": "plan",
+      "type": "registry:ui",
+      "description": "Collapsible multi-step agent execution plan with step statuses, tertiary active state and progress rail.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/collapsible.json",
+        "https://expressive.grenishrai.pro/r/shadcn/loading.json",
+        "https://expressive.grenishrai.pro/r/shadcn/skeleton.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/plan.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/plan.tsx"
+        }
+      ]
+    },
+    {
+      "name": "artifact",
+      "type": "registry:ui",
+      "description": "Side panel for generated code and live previews with Copy, Download, Preview/Code tabs and phone bottom sheet.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/tabs.json",
+        "https://expressive.grenishrai.pro/r/shadcn/code-block.json",
+        "https://expressive.grenishrai.pro/r/shadcn/bottom-sheet.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/loading.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/skeleton.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-copy.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/artifact.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/artifact.tsx"
         }
       ]
     }

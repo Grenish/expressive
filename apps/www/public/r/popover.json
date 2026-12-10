@@ -1,0 +1,22 @@
+{
+  "$schema": "https://expressive.grenishrai.pro/schema/registry-item.json",
+  "name": "popover",
+  "type": "component",
+  "description": "A small anchored surface for content that's more than a tooltip and less than a dialog.",
+  "files": [
+    {
+      "path": "popover.tsx",
+      "target": "components",
+      "content": "\"use client\";\n\nimport { Popover as BasePopover } from \"@base-ui/react/popover\";\nimport { cn } from \"@/registry/lib/utils\";\nimport type { MotionProp } from \"@/registry/lib/use-motion\";\n\n/*\n * Popover: a small surface anchored to a trigger, for content that's more than\n * a tooltip but less than a dialog: a filter panel, a share sheet, details on\n * demand. Unlike a menu it can hold anything, including form fields.\n *\n *   <Popover>\n *     <PopoverTrigger render={<Button variant=\"outlined\" />}>Share</PopoverTrigger>\n *     <PopoverContent>\n *       <PopoverTitle>Share link</PopoverTitle>\n *       <PopoverDescription>Anyone with the link can view.</PopoverDescription>\n *     </PopoverContent>\n *   </Popover>\n *\n * Base UI handles focus (it moves into the popup and back to the trigger on\n * close), Escape and outside-click dismissal. Material 3 has no popover of\n * its own; this one borrows the menu's container, corners and motion.\n */\n\nexport const Popover = BasePopover.Root;\nexport const PopoverTrigger = BasePopover.Trigger;\nexport const PopoverClose = BasePopover.Close;\n\nexport interface PopoverContentProps extends Omit<BasePopover.Popup.Props, \"className\"> {\n  side?: BasePopover.Positioner.Props[\"side\"];\n  align?: BasePopover.Positioner.Props[\"align\"];\n  sideOffset?: number;\n  motion?: MotionProp;\n  className?: string;\n}\n\nexport function PopoverContent({ className, side = \"bottom\", align = \"center\", sideOffset = 8, motion, ...props }: PopoverContentProps) {\n  return (\n    <BasePopover.Portal>\n      <BasePopover.Positioner side={side} align={align} sideOffset={sideOffset} collisionPadding={8} className=\"z-50 outline-none\">\n        <BasePopover.Popup\n          data-slot=\"popover\"\n          data-motion={motion}\n          className={cn(\n            \"flex max-h-(--available-height) w-80 max-w-(--available-width) flex-col gap-2 overflow-y-auto rounded-shape-large bg-surface-container p-4 text-body-medium text-on-surface-variant shadow-elevation-2 outline-none\",\n            \"origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast\",\n            \"data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none\",\n            className,\n          )}\n          {...props}\n        />\n      </BasePopover.Positioner>\n    </BasePopover.Portal>\n  );\n}\n\nexport function PopoverTitle({ className, ...props }: Omit<BasePopover.Title.Props, \"className\"> & { className?: string }) {\n  return <BasePopover.Title data-slot=\"popover-title\" className={cn(\"text-title-medium text-on-surface\", className)} {...props} />;\n}\n\nexport function PopoverDescription({ className, ...props }: Omit<BasePopover.Description.Props, \"className\"> & { className?: string }) {\n  return <BasePopover.Description data-slot=\"popover-description\" className={cn(\"text-body-medium text-on-surface-variant\", className)} {...props} />;\n}\n",
+      "client": true
+    }
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.9.0"
+  ],
+  "registryDependencies": [
+    "utils",
+    "motion",
+    "styles"
+  ]
+}

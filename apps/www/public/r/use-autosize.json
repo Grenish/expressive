@@ -1,0 +1,16 @@
+{
+  "$schema": "https://expressive.grenishrai.pro/schema/registry-item.json",
+  "name": "use-autosize",
+  "type": "lib",
+  "description": "useAutosize(): grow a textarea with its content between a minimum and maximum number of lines.",
+  "files": [
+    {
+      "path": "use-autosize.ts",
+      "target": "lib",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/*\n * Grow a <textarea> with its content, between `minRows` and `maxRows` lines.\n * Past `maxRows` it stops growing and scrolls.\n *\n *   const ref = React.useRef<HTMLTextAreaElement>(null);\n *   useAutosize(ref, { minRows: 1, maxRows: 8, value });\n *\n * Typing is handled through the `input` event, so uncontrolled textareas work\n * as is. Pass `value` for controlled ones: it re-measures when the value\n * changes from outside, e.g. cleared after sending.\n */\n\nexport interface UseAutosizeOptions {\n  minRows?: number;\n  maxRows?: number;\n  /** The controlled value, if any, so outside changes re-measure. */\n  value?: unknown;\n  enabled?: boolean;\n}\n\nexport function useAutosize(\n  ref: React.RefObject<HTMLTextAreaElement | null>,\n  { minRows = 1, maxRows, value, enabled = true }: UseAutosizeOptions = {},\n) {\n  const resize = React.useCallback(() => {\n    const el = ref.current;\n    if (!el || !enabled) return;\n    const style = getComputedStyle(el);\n    // `line-height: normal` (or jsdom) has no pixel value; fall back to body-large's 24px.\n    const line = Number.parseFloat(style.lineHeight) || 24;\n    const padding = (Number.parseFloat(style.paddingTop) || 0) + (Number.parseFloat(style.paddingBottom) || 0);\n    const border = (Number.parseFloat(style.borderTopWidth) || 0) + (Number.parseFloat(style.borderBottomWidth) || 0);\n    const min = minRows * line + padding + border;\n    const max = maxRows ? maxRows * line + padding + border : Number.POSITIVE_INFINITY;\n\n    // Collapse first so scrollHeight measures the content, not the current height.\n    el.style.height = \"auto\";\n    const content = el.scrollHeight + border;\n    el.style.height = `${Math.min(Math.max(content, min), max)}px`;\n    el.style.overflowY = content > max ? \"auto\" : \"hidden\";\n  }, [ref, minRows, maxRows, enabled]);\n\n  // Measure on mount and whenever the controlled value or the limits change.\n  React.useLayoutEffect(resize, [resize, value]);\n\n  React.useEffect(() => {\n    const el = ref.current;\n    if (!el || !enabled) return;\n    el.addEventListener(\"input\", resize);\n\n    // A width change rewraps the text. Only react to width: reacting to our own\n    // height change would loop.\n    let width = el.offsetWidth;\n    const observer =\n      typeof ResizeObserver === \"undefined\"\n        ? null\n        : new ResizeObserver(() => {\n            if (el.offsetWidth === width) return;\n            width = el.offsetWidth;\n            resize();\n          });\n    observer?.observe(el);\n    return () => {\n      el.removeEventListener(\"input\", resize);\n      observer?.disconnect();\n    };\n  }, [ref, resize, enabled]);\n}\n",
+      "client": true
+    }
+  ],
+  "dependencies": [],
+  "registryDependencies": []
+}

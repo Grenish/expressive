@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import { cn } from "@/registry/lib/utils";
+import { useCopy } from "@/registry/lib/use-copy";
 
 /*
  * Code blocks: copyable snippets with a header, icons and line numbers.
@@ -162,25 +163,12 @@ function CodeBody({ code, html, lineNumbers, wrap, maxHeight }: BodyOptions & { 
 type CopyLabels = { copy?: string; copied?: string };
 
 function CopyButton({ code, labels, className }: { code: string; labels?: CopyLabels; className?: string }) {
-  const [copied, setCopied] = React.useState(false);
-  React.useEffect(() => {
-    if (!copied) return;
-    const id = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(id);
-  }, [copied]);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-    } catch {
-      // Clipboard can be unavailable (insecure context, permissions); leave the button as is.
-    }
-  };
+  const { copied, copy } = useCopy();
   return (
     <>
       <button
         type="button"
-        onClick={copy}
+        onClick={() => copy(code)}
         aria-label={copied ? (labels?.copied ?? "Copied") : (labels?.copy ?? "Copy code")}
         className={cn("state-layer focus-ring relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-shape-full text-on-surface-variant", className)}
       >

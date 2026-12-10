@@ -17,7 +17,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/registry/components/menu";
-import { Tab, Tabs, TabsList, TabsPanel } from "@/registry/components/tabs";
+import { Tab, Tabs, TabsList, TabsPanel, type TabsVariant } from "@/registry/components/tabs";
 import { List, ListItem } from "@/registry/components/list";
 import { Badge, BadgeAnchor } from "@/registry/components/badge";
 import { Divider } from "@/registry/components/divider";
@@ -201,6 +201,62 @@ describe("Tabs", () => {
       </Tabs>,
     );
     expect(screen.getByText("3").parentElement).toHaveAttribute("data-slot", "tab-icon");
+  });
+
+  const creativeVariants: TabsVariant[] = ["pill", "segmented", "floating", "morph", "folder", "wavy", "shape"];
+
+  it.each(creativeVariants)("renders %s variant, switches panels, and passes axe", async (variant) => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <Tabs defaultValue="one" onValueChange={onValueChange}>
+        <TabsList aria-label={`Tabs ${variant}`} variant={variant} shape={variant === "shape" ? "flower" : undefined}>
+          <Tab value="one" icon={icon}>
+            One
+          </Tab>
+          <Tab value="two">Two</Tab>
+          <Tab value="three" disabled>
+            Three
+          </Tab>
+        </TabsList>
+        <TabsPanel value="one">Panel one</TabsPanel>
+        <TabsPanel value="two">Panel two</TabsPanel>
+        <TabsPanel value="three">Panel three</TabsPanel>
+      </Tabs>,
+    );
+
+    const list = screen.getByRole("tablist", { name: `Tabs ${variant}` });
+    expect(list).toHaveAttribute("data-variant", variant);
+    if (variant === "shape") expect(list).toHaveAttribute("data-shape", "flower");
+    const indicator = list.querySelector('[data-slot="tabs-indicator"]');
+    if (variant === "morph") expect(indicator).toBeNull();
+    else expect(indicator).not.toBeNull();
+
+    await userEvent.click(screen.getByRole("tab", { name: "Two" }));
+    expect(screen.getByRole("tab", { name: "Two" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Panel two");
+    expect(onValueChange).toHaveBeenCalledWith("two", expect.anything());
+    await expectNoAxeViolations(container);
+  });
+
+  it("navigates vertical tabs with up and down arrows", async () => {
+    const { container } = render(
+      <Tabs defaultValue="account" orientation="vertical">
+        <TabsList aria-label="Settings" variant="pill">
+          <Tab value="account">Account</Tab>
+          <Tab value="theme">Theme</Tab>
+        </TabsList>
+        <TabsPanel value="account">Account settings</TabsPanel>
+        <TabsPanel value="theme">Theme settings</TabsPanel>
+      </Tabs>,
+    );
+    const list = screen.getByRole("tablist", { name: "Settings" });
+    expect(list).toHaveAttribute("aria-orientation", "vertical");
+    const account = screen.getByRole("tab", { name: "Account" });
+    account.focus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(screen.getByRole("tab", { name: "Theme" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Theme settings");
+    await expectNoAxeViolations(container);
   });
 });
 

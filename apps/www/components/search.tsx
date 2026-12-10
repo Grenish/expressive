@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { IconButton } from "@/registry/components/icon-button";
+import { Button } from "@/registry/components/button";
 import { Icon } from "@/components/icons";
 import { cn } from "@/registry/lib/utils";
 
@@ -167,7 +167,7 @@ export function Search() {
         <span className="flex-1">Search docs</span>
         <kbd className="rounded-shape-small bg-surface-container-highest px-1.5 py-0.5 font-mono text-[11px] text-on-surface-variant">{mac ? "⌘K" : "Ctrl K"}</kbd>
       </BaseDialog.Trigger>
-      <BaseDialog.Trigger render={<IconButton aria-label="Search docs" className="lg:hidden" />}>
+      <BaseDialog.Trigger render={<Button size="icon" variant="standard" aria-label="Search docs" className="lg:hidden" />}>
         <Icon name="search" />
       </BaseDialog.Trigger>
       <BaseDialog.Portal>

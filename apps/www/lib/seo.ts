@@ -49,6 +49,8 @@ export type OgArt =
   | "accessibility"
   | "why"
   | "agents"
+  | "changelog"
+  | "ai"
   | { component: string };
 
 export interface PageSeo {
@@ -112,6 +114,34 @@ const docs: Array<Omit<PageSeo, "section">> = [
     description:
       "Install Expressive's agent skills so Claude Code, Codex, Cursor and other coding agents use its components, tokens, motion and accessibility rules correctly.",
     og: { seed: "green", art: "agents", eyebrow: "Getting started", headline: "Agent skills", command: "npx skills add Grenish/expressive" },
+  },
+  {
+    path: "/docs/changelog",
+    name: "Changelog",
+    title: "Changelog: releases and component updates",
+    description:
+      "Release history for Expressive: new Material 3 Expressive components, creative variants, AI kit milestones, shadcn registry support, and bug fixes.",
+    og: {
+      seed: "signature",
+      art: "changelog",
+      eyebrow: "Getting started",
+      headline: "Changelog",
+      subtitle: "New components, expressive variants, registry milestones and fixes.",
+    },
+  },
+  {
+    path: "/docs/ai",
+    name: "AI components",
+    title: "AI components: Material 3 Expressive chat and agent UI",
+    description:
+      "Material 3 Expressive AI components for React: streaming conversations, reasoning traces, tool approvals, citations, plans, voice input and artifacts.",
+    og: {
+      seed: "rose",
+      art: "ai",
+      eyebrow: "AI",
+      headline: "AI components, in Expressive",
+      subtitle: "Chat, reasoning, tools, citations, plans, voice and artifacts, from one seed color.",
+    },
   },
   {
     path: "/docs/color",
@@ -179,7 +209,7 @@ const componentDescriptions: Record<string, string> = {
     "Material 3 Expressive icon buttons for React in four styles and three widths, with toggle mode and press shape morphing. Built on Base UI and Tailwind CSS v4.",
   fab: "Material 3 Expressive floating action buttons for React in three sizes, plus the extended FAB with a label. Accessible, themed from your seed color.",
   chip: "Material 3 chips for React: assist, suggestion, filter and input chips with selected states, styled with Tailwind CSS v4 and Expressive design tokens.",
-  card: "Material 3 cards for React in elevated, filled and outlined styles, optionally interactive with state layers. Source code you copy into your project.",
+  card: "Material 3 Expressive cards for React: elevated, filled, outlined and tonal surfaces with inset media, horizontal layout, selection and spring press morph.",
   dialog:
     "Accessible Material 3 Expressive dialog for React with focus trapping, a scrim and spring enter and exit motion. Built on Base UI; copy it with one command.",
   checkbox:
@@ -191,7 +221,7 @@ const componentDescriptions: Record<string, string> = {
   switch:
     "Material 3 switch for React with the growing handle, optional icons and spring motion. An accessible toggle built on Base UI and Tailwind CSS v4.",
   "text-field":
-    "Material 3 text fields for React, filled and outlined, with floating labels, leading and trailing icons, supporting text and error states.",
+    "Modern Material 3 Expressive text fields for React in five variants (filled, outlined, soft, pill, underlined), with inside or outside labels, prefixes/suffixes, clearable action, password toggle, character counter, and growing multiline mode.",
   "navigation-bar":
     "Material 3 Expressive navigation bar for React: bottom navigation with a springy active indicator, icons, labels and badges. Copy the source in one command.",
   "navigation-rail":
@@ -217,7 +247,7 @@ const componentDescriptions: Record<string, string> = {
   toolbar:
     "Material 3 Expressive toolbars for React: floating and docked, standard or vibrant, horizontal or vertical, with arrow-key navigation from Base UI.",
   menu: "Material 3 Expressive menus for React with icons, shortcuts, checkbox and radio items, groups and submenus. Keyboard accessible, built on Base UI.",
-  tabs: "Material 3 tabs for React: primary and secondary, fixed or scrollable, with a springy indicator and badges. Accessible tabs built on Base UI.",
+  tabs: "Material 3 Expressive tabs for React in nine designs: underline, pill, segmented, floating dock, morph, folder, wavy and shape markers. Built on Base UI.",
   list: "Material 3 Expressive lists for React: one-, two- and three-line items with leading and trailing slots, in standard or segmented style.",
   badge: "Material 3 badges for React: a small dot or a numbered badge, capped at 999+, pinned to icons, tabs and navigation items. Accessible by default.",
   divider: "Material 3 dividers for React, horizontal or vertical, full width or inset. An accessible separator styled with Expressive design tokens.",
@@ -242,10 +272,41 @@ const componentDescriptions: Record<string, string> = {
   "date-picker":
     "Material 3 docked date and date-range pickers for React: a field that opens a calendar, with form support, locales and disabled dates.",
   carousel: "Material 3 carousel for React with scroll snapping, masked edge items and parallax, in multi-browse, hero and uncontained layouts.",
+  chart: "Zero-dependency Material 3 Expressive charts for React: area, line, bar, gapped donut/pie and sparkline with HCT color tokens, shape markers and keyboard scrubbing.",
   "code-block": "Copyable code blocks and tabbed code for React with icons, file names, line numbers and synced tabs. Plain text or Shiki-highlighted HTML.",
   select: "Material 3 select for React: filled and outlined dropdown fields with a floating label, groups and typeahead, built on Base UI.",
   pagination: "Accessible pagination for React with previous and next, collapsing page ranges, and buttons or links, styled with Material 3 tokens.",
   sidebar: "App sidebar for React that collapses to a Material 3 icon rail or off-canvas, becomes a drawer on phones, toggles with ⌘B and remembers its state.",
+  "scroll-area":
+    "Scroll area for React: native scrolling with slim Material 3 overlay scrollbars that appear on scroll or hover, and optional faded edges. Built on Base UI.",
+  popover:
+    "Popover for React: a small anchored Material 3 surface for share sheets, filters and details, with focus management and spring motion. Built on Base UI.",
+  conversation:
+    "AI chat log for React that sticks to the bottom while replies stream, lets go when you scroll up, and announces status changes without flooding screen readers.",
+  message:
+    "AI chat messages for React: Material 3 tonal user bubbles, flat assistant prose for any markdown renderer, a streaming caret, shaped avatars and copy actions.",
+  "prompt-input":
+    "AI prompt input for React: a growing textarea with file attachments, suggestion chips and a send button that morphs into stop while the reply streams.",
+  "model-selector":
+    "Model picker for React AI apps: a compact Material 3 listbox with model descriptions, provider marks, capability icons and groups. Built on Base UI Select.",
+  "voice-input":
+    "Voice input button for React AI apps: a Material 3 Expressive shape that swells and morphs with your voice, plus a Web Audio microphone level hook.",
+  collapsible:
+    "Accessible Material 3 Expressive collapsible disclosure for React in filled, outlined, tonal, pill, ghost and plain variants with spring height transitions.",
+  "preview-card":
+    "Accessible hover preview card for links and citations in React, styled with Material 3 Expressive tokens and spring motion on Base UI.",
+  skeleton:
+    "Material 3 Expressive skeleton placeholders and ShimmerText for React loading and active AI states, with reduced-motion support and zero dependencies.",
+  reasoning:
+    "Collapsible AI reasoning trace for React with Expressive's morphing loader in tertiary accent, live elapsed timer, auto-collapse and streaming a11y.",
+  "tool-call":
+    "Compact agent tool call card for React with six lifecycle states, collapsible JSON payloads, copy support and human-in-the-loop Approve / Deny controls.",
+  sources:
+    "Inline AI citation pills with hover preview cards and a collapsible sources tray for React, built on Base UI and Material 3 Expressive tokens.",
+  plan:
+    "Collapsible multi-step AI execution plan for React with pending, running, done, error and skipped states, progress rail and tertiary morph loader.",
+  artifact:
+    "AI artifact side panel for React with Preview and Code tabs, Copy, Download and Close actions; docks on desktop and becomes a bottom sheet on phones.",
 };
 
 /** One short line for each component's social card. */
@@ -254,13 +315,13 @@ const componentTaglines: Record<string, string> = {
   "icon-button": "Four styles and three widths, with toggle mode.",
   fab: "Three sizes, plus the extended FAB with a label.",
   chip: "Assist, suggestion, filter and input chips.",
-  card: "Elevated, filled and outlined cards, optionally interactive.",
+  card: "Elevated, filled, outlined and tonal cards with inset media and spring press morph.",
   dialog: "Focus trapping, a scrim and spring enter and exit motion.",
   checkbox: "A springy check mark, indeterminate and error states.",
   "radio-group": "Radio buttons with arrow-key navigation.",
   slider: "The new bar handle, with single or range values.",
   switch: "The growing handle, optional icons and spring motion.",
-  "text-field": "Filled and outlined, with floating labels and error states.",
+  "text-field": "Five modern styles with floating or outside labels, adornments, clearable and password toggles.",
   "navigation-bar": "Bottom navigation with a springy indicator and badges.",
   "navigation-rail": "Collapsed or expanded navigation for larger screens.",
   "top-app-bar": "Small, center-aligned, medium and large, tinting on scroll.",
@@ -274,7 +335,7 @@ const componentTaglines: Record<string, string> = {
   "fab-menu": "A FAB that springs open into related actions.",
   toolbar: "Floating and docked toolbars, standard or vibrant.",
   menu: "Icons, shortcuts, checkable items and submenus.",
-  tabs: "Primary and secondary tabs with a springy indicator.",
+  tabs: "Nine expressive tab designs with spring indicators.",
   list: "Standard and segmented lists with leading and trailing slots.",
   badge: "Dots and counts for icons, tabs and navigation.",
   divider: "Full-width and inset lines, horizontal or vertical.",
@@ -291,10 +352,26 @@ const componentTaglines: Record<string, string> = {
   calendar: "Single, multiple and range selection, keyboard first.",
   "date-picker": "A field that opens a calendar, for dates and ranges.",
   carousel: "Snapping items with masked edges and parallax.",
+  chart: "Area, line, bar, donut and sparkline charts from your seed color.",
   "code-block": "Copyable snippets and synced tabs, with icons.",
   select: "Dropdown fields with a floating label.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",
+  "scroll-area": "Native scrolling with slim overlay scrollbars.",
+  popover: "Anchored surfaces for more than a tooltip.",
+  conversation: "A chat log that follows the reply as it streams.",
+  message: "Tonal bubbles, flat prose and a streaming caret.",
+  "prompt-input": "A growing prompt with a send button that morphs to stop.",
+  "model-selector": "Pick a model, with capabilities at a glance.",
+  "voice-input": "A mic whose shape swells with your voice.",
+  collapsible: "Single expandable disclosure in six variants on spatial springs.",
+  "preview-card": "Hover destination previews without disrupting focus.",
+  skeleton: "Calm loading bars and tertiary ShimmerText.",
+  reasoning: "Collapsible \"Thinking…\" trace with morph loader and timer.",
+  "tool-call": "Six tool states, JSON payloads and Approve / Deny.",
+  sources: "Inline citation pills with hover previews and sources tray.",
+  plan: "Multi-step agent progress with tertiary active states.",
+  artifact: "Preview / Code side panel that becomes a sheet on phones.",
 };
 
 const groupSeeds: Record<string, Seed> = {
@@ -303,6 +380,7 @@ const groupSeeds: Record<string, Seed> = {
   Navigation: "blue",
   Containment: "coral",
   Communication: "green",
+  AI: "rose",
 };
 
 function componentTitle(name: string) {

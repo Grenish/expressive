@@ -29,7 +29,7 @@ export function NavigationDrawer({ className, "aria-label": ariaLabel = "Main", 
 }
 
 export interface ModalNavigationDrawerProps extends Omit<BaseDrawer.Root.Props, "swipeDirection" | "children"> {
-  /** The element that opens the drawer, usually a menu IconButton. */
+  /** The element that opens the drawer, usually a menu icon button. */
   trigger?: React.ReactElement;
   "aria-label"?: string;
   motion?: MotionProp;

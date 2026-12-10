@@ -41,7 +41,7 @@ missing import or an override.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| TypeScript error on `IconButton` / `Fab` | Missing `aria-label` / `aria-labelledby` | Add one: icon-only controls need a name |
+| TypeScript error on `Button size="icon…"` / `Fab` | Missing `aria-label` / `aria-labelledby` | Add one: icon-only controls need a name |
 | Link styled as a button breaks navigation or nests `<a>` in `<button>` | Wrapping a component in `<a>` | Use `render={<a href />}` (or `render={<Link href />}`) and `nativeButton={false}` on buttons |
 | Tooltip never shows | Its child doesn't accept a ref or isn't a single element | Pass one element that forwards refs (Expressive components do) |
 | Menu, select or popover opens behind a header | A parent creates a stacking context with a higher `z-index` | Popups portal to `body` with `z-50`; lower the header's z-index or raise the popup with `className` |

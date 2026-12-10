@@ -1,10 +1,11 @@
-import { groups, newComponents, titles } from "@/lib/site";
+import type { MaterialShapeName } from "@/registry/tokens/material-shapes";
+import { componentStatus, groups, titles } from "@/lib/site";
 
 export interface NavLink {
   title: string;
   href: string;
-  /** Recently added: the sidebar shows a "New" label. */
-  isNew?: boolean;
+  /** Shown as a label in the sidebar: recently added ("New") or on its way out ("Deprecated"). */
+  status?: "new" | "deprecated";
 }
 
 export interface NavSection {
@@ -22,6 +23,7 @@ export const docsNav: NavSection[] = [
       { title: "CLI", href: "/docs/cli" },
       { title: "Theming", href: "/docs/theming" },
       { title: "Agent skills", href: "/docs/agent-skills" },
+      { title: "Changelog", href: "/docs/changelog", status: "new" },
     ],
   },
   {
@@ -38,14 +40,32 @@ export const docsNav: NavSection[] = [
   },
   ...groups.map((group) => ({
     title: group.title,
-    links: group.items.map((name) => ({ title: titles[name] ?? name, href: `/docs/components/${name}`, isNew: newComponents.has(name) })),
+    links: [
+      // The AI group opens with its overview and live showcase.
+      ...(group.title === "AI" ? [{ title: "Overview", href: "/docs/ai", status: "new" as const }] : []),
+      ...group.items.map((name) => ({ title: titles[name] ?? name, href: `/docs/components/${name}`, status: componentStatus(name) })),
+    ],
   })),
 ];
 
-const flat = docsNav.flatMap((section) => section.links);
+/**
+ * Each section's mark: a Material shape at rest, and the one it morphs into
+ * while you're inside that section (sidebar heading, page eyebrow).
+ */
+export const sectionShapes: Record<string, readonly [rest: MaterialShapeName, current: MaterialShapeName]> = {
+  "Getting started": ["arrow", "pill"],
+  Foundations: ["square", "cookie-4"],
+  Actions: ["soft-burst", "burst"],
+  "Selection & input": ["diamond", "puffy-diamond"],
+  Navigation: ["fan", "arch"],
+  Containment: ["clam-shell", "bun"],
+  Communication: ["oval", "ghostish"],
+  AI: ["sunny", "very-sunny"],
+};
 
-/** Two-digit index label: 5 → "05". */
-export const pad = (n: number) => String(n).padStart(2, "0");
+export const sectionOf = (href: string) => docsNav.find((section) => section.links.some((link) => link.href === href));
+
+const flat = docsNav.flatMap((section) => section.links);
 
 export function neighbours(href: string) {
   const index = flat.findIndex((link) => link.href === href);

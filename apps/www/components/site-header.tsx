@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/registry/components/button";
-import { IconButton } from "@/registry/components/icon-button";
 import { Dialog, DialogActions, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/registry/components/dialog";
 import { Tooltip } from "@/registry/components/tooltip";
 import { ThemeControls } from "@/components/theme-controls";
@@ -44,8 +43,7 @@ export function CustomizeDialog({ children }: { children: React.ReactElement }) 
   );
 }
 
-/** `wide` aligns the header with full-bleed pages (the landing page) instead of the docs column. */
-export function SiteHeader({ menu, wide = false }: { menu?: React.ReactNode; wide?: boolean }) {
+export function SiteHeader({ menu }: { menu?: React.ReactNode }) {
   const pathname = usePathname();
   const { state, update } = usePlayground();
   const link = (href: string, label: string, active: boolean) => (
@@ -53,7 +51,7 @@ export function SiteHeader({ menu, wide = false }: { menu?: React.ReactNode; wid
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "state-layer focus-ring rounded-shape-full px-3 py-2 text-label-large text-on-surface-variant",
+        "state-layer focus-ring rounded-shape-full px-3 py-2 text-label-large whitespace-nowrap text-on-surface-variant",
         active && "text-on-surface",
       )}
     >
@@ -63,12 +61,21 @@ export function SiteHeader({ menu, wide = false }: { menu?: React.ReactNode; wid
 
   return (
     <header className="sticky top-0 z-40 border-b border-outline-variant/50 bg-surface/85 backdrop-blur-md">
-      <div className={cn("mx-auto flex h-16 items-center gap-2", wide ? "px-4 sm:px-8 lg:px-12" : "max-w-7xl px-4 lg:px-6")}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 lg:px-6">
         {menu}
         <Logo />
         <nav aria-label="Site" className="ml-4 hidden items-center gap-1 sm:flex">
-          {link("/docs", "Docs", pathname.startsWith("/docs") && !pathname.startsWith("/docs/components"))}
+          {link(
+            "/docs",
+            "Docs",
+            pathname.startsWith("/docs") &&
+              !pathname.startsWith("/docs/components") &&
+              pathname !== "/docs/ai" &&
+              pathname !== "/docs/changelog",
+          )}
           {link("/docs/components/button", "Components", pathname.startsWith("/docs/components"))}
+          {link("/docs/ai", "AI kit", pathname === "/docs/ai")}
+          {link("/docs/changelog", "Changelog", pathname === "/docs/changelog")}
         </nav>
         <div className="ml-auto flex items-center gap-1">
           <Search />
@@ -78,15 +85,15 @@ export function SiteHeader({ menu, wide = false }: { menu?: React.ReactNode; wid
             </Button>
           </CustomizeDialog>
           <Tooltip content={state.dark ? "Light theme" : "Dark theme"}>
-            <IconButton aria-label="Toggle dark theme" aria-pressed={state.dark} onClick={() => update({ dark: !state.dark })}>
+            <Button size="icon" variant="standard" aria-label="Toggle dark theme" aria-pressed={state.dark} onClick={() => update({ dark: !state.dark })}>
               <Icon name={state.dark ? "sun" : "moon"} />
-            </IconButton>
+            </Button>
           </Tooltip>
           {/* Hidden on narrow phones so the header fits; GitHub is linked from the landing page and footer too. */}
           <Tooltip content="GitHub">
-            <IconButton aria-label="GitHub repository" render={<a href={GITHUB_URL} />} nativeButton={false} className="max-[420px]:hidden">
+            <Button size="icon" variant="standard" aria-label="GitHub repository" render={<a href={GITHUB_URL} />} nativeButton={false} className="max-[420px]:hidden">
               <Icon name="github" />
-            </IconButton>
+            </Button>
           </Tooltip>
         </div>
       </div>
