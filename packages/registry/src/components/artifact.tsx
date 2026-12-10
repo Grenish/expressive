@@ -3,12 +3,13 @@
 import * as React from "react";
 import { BottomSheet, BottomSheetContent, BottomSheetTitle } from "@/registry/components/bottom-sheet";
 import { CodeBlock, CodeLanguageIcon } from "@/registry/components/code-block";
-import { IconButton } from "@/registry/components/icon-button";
+import { Button } from "@/registry/components/button";
 import { Loading } from "@/registry/components/loading";
 import { Shape } from "@/registry/components/shape";
 import { ShimmerText } from "@/registry/components/skeleton";
 import { Tab, Tabs, TabsList, TabsPanel } from "@/registry/components/tabs";
 import { useCopy } from "@/registry/lib/use-copy";
+import { useComposedRef, useFluidPress } from "@/registry/lib/use-fluid";
 import { cn } from "@/registry/lib/utils";
 import type { MotionProp } from "@/registry/lib/use-motion";
 
@@ -219,41 +220,49 @@ export function Artifact({
           {actions}
           {hasCode && (
             <>
-              <IconButton
-                size="xs"
+              <Button
+                size="icon-xs"
                 variant="standard"
                 motion={motion}
                 aria-label={copyLabel}
+                title={copyLabel}
                 onClick={() => copy(code)}
               >
-                {copied ? (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5 text-primary">
-                    <path d="M9.55 17.65 4.2 12.3l1.43-1.4 3.92 3.92 8.82-8.82 1.43 1.4Z" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5">
-                    <path d="M9 18q-.82 0-1.41-.59Q7 16.83 7 16V4q0-.82.59-1.41Q8.18 2 9 2h9q.82 0 1.41.59Q20 3.18 20 4v12q0 .83-.59 1.41Q18.82 18 18 18Zm0-2h9V4H9v12Zm-4 6q-.82 0-1.41-.59Q3 20.83 3 20V6h2v14h11v2Zm4-6V4v12Z" />
-                  </svg>
-                )}
-              </IconButton>
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="currentColor"
+                  className={cn("size-4.5 transition-[transform,opacity] spring-spatial-fast", copied && "scale-50 opacity-0")}
+                >
+                  <path d="M9 18q-.82 0-1.41-.59Q7 16.83 7 16V4q0-.82.59-1.41Q8.18 2 9 2h9q.82 0 1.41.59Q20 3.18 20 4v12q0 .83-.59 1.41Q18.82 18 18 18Zm0-2h9V4H9v12Zm-4 6q-.82 0-1.41-.59Q3 20.83 3 20V6h2v14h11v2Zm4-6V4v12Z" />
+                </svg>
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="currentColor"
+                  className={cn("absolute size-4.5 text-primary transition-[transform,opacity] spring-spatial-fast", !copied && "scale-50 opacity-0")}
+                >
+                  <path d="M9.55 17.65 4.2 12.3l1.43-1.4 3.92 3.92 8.82-8.82 1.43 1.4Z" />
+                </svg>
+              </Button>
               <span aria-live="polite" className="sr-only">
                 {copied ? (labels?.copied ?? "Copied") : ""}
               </span>
             </>
           )}
           {canDownload && (
-            <IconButton size="xs" variant="standard" motion={motion} aria-label={downloadLabel} onClick={handleDownload}>
+            <Button size="icon-xs" variant="standard" motion={motion} aria-label={downloadLabel} title={downloadLabel} onClick={handleDownload}>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5">
                 <path d="m12 16-5-5 1.4-1.45 2.6 2.6V4h2v8.15l2.6-2.6L17 11Zm-6 4q-.82 0-1.41-.59Q4 18.83 4 18v-3h2v3h12v-3h2v3q0 .83-.59 1.41Q18.83 20 18 20Z" />
               </svg>
-            </IconButton>
+            </Button>
           )}
           {canClose && (
-            <IconButton size="xs" variant="standard" motion={motion} aria-label={closeLabel} onClick={handleClose}>
+            <Button size="icon-xs" variant="standard" motion={motion} aria-label={closeLabel} title={closeLabel} onClick={handleClose}>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5">
                 <path d="M6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6Z" />
               </svg>
-            </IconButton>
+            </Button>
           )}
         </div>
       </div>
@@ -265,10 +274,12 @@ export function Artifact({
           onValueChange={(next) => handleTabChange(String(next))}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <TabsList variant="secondary" motion={motion} aria-label="Artifact view" className="bg-surface-container-low">
-            <Tab value="preview">{previewLabel}</Tab>
-            <Tab value="code">{codeLabel}</Tab>
-          </TabsList>
+          <div className="border-b border-outline-variant/60 bg-surface-container-low px-3 py-2">
+            <TabsList variant="segmented" motion={motion} aria-label="Artifact view" className="w-full">
+              <Tab value="preview">{previewLabel}</Tab>
+              <Tab value="code">{codeLabel}</Tab>
+            </TabsList>
+          </div>
           <TabsPanel value="preview" className="min-h-0 flex-1 overflow-auto p-4">
             {previewNode}
           </TabsPanel>
@@ -333,7 +344,7 @@ export function Artifact({
       inert={!open || undefined}
       style={{ "--ex-artifact-width": width, ...style } as React.CSSProperties}
       className={cn(
-        "flex shrink-0 overflow-hidden rounded-shape-large border border-outline-variant/60 bg-surface-container-low text-on-surface",
+        "flex shrink-0 overflow-hidden rounded-shape-large border border-outline-variant/70 bg-surface-container-low text-on-surface shadow-elevation-1",
         // Width springs on the effects curve so the neighbouring conversation doesn't reflow twice.
         "transition-[width,opacity,border-color] spring-effects-default",
         open ? "w-(--ex-artifact-width) max-w-full opacity-100" : "w-0 border-transparent opacity-0",
@@ -369,23 +380,29 @@ export function ArtifactCard({
   active = false,
   streaming = false,
   motion,
+  disabled,
   className,
+  ref,
   ...props
 }: ArtifactCardProps) {
+  const local = React.useRef<HTMLButtonElement>(null);
+  useFluidPress(local, motion, !disabled);
   return (
     <button
+      ref={useComposedRef(local, ref)}
       type="button"
       data-slot="artifact-card"
       data-active={active ? "" : undefined}
       data-streaming={streaming ? "" : undefined}
       data-motion={motion}
+      disabled={disabled}
       aria-pressed={active}
       className={cn(
         "state-layer focus-ring group flex w-full max-w-sm cursor-pointer items-center gap-3 rounded-shape-large border p-3 text-start",
-        "transition-[background-color,border-color] spring-effects-fast",
+        "transition-[border-radius,background-color,border-color,box-shadow] spring-spatial-fast active:rounded-shape-extra-large",
         active
-          ? "border-tertiary bg-tertiary-container/30 text-on-surface"
-          : "border-outline-variant/60 bg-surface-container-low text-on-surface hover:bg-surface-container",
+          ? "border-tertiary [background:color-mix(in_oklab,var(--ex-color-surface-container-low)_78%,var(--ex-color-tertiary-container))] text-on-surface shadow-elevation-1"
+          : "border-outline-variant/70 bg-surface-container-low text-on-surface hover:border-outline hover:bg-surface-container hover:shadow-elevation-1",
         className,
       )}
       {...props}

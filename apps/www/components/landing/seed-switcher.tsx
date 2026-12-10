@@ -33,7 +33,7 @@ export function SeedSwitcher({ className }: { className?: string }) {
             aria-label={`Seed ${color}`}
             aria-pressed={current === color.toLowerCase()}
             onClick={() => update({ seed: color })}
-            className="focus-ring size-7 cursor-pointer rounded-shape-full ring-inverse-on-surface ring-offset-2 ring-offset-inverse-surface transition-[border-radius] spring-spatial-fast aria-pressed:rounded-shape-small aria-pressed:ring-2 sm:size-8"
+            className="focus-ring size-7 cursor-pointer rounded-pill ring-inverse-on-surface ring-offset-2 ring-offset-inverse-surface transition-[border-radius] spring-spatial-fast [--ex-control-height:1.75rem] aria-pressed:rounded-shape-small aria-pressed:ring-2 sm:size-8 sm:[--ex-control-height:2rem]"
             style={{ backgroundColor: color }}
           />
         ))}

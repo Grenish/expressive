@@ -24,7 +24,7 @@ const className: PropRow = { name: "className", type: "string", description: "Ex
 export const componentDocs: Record<string, ComponentDoc> = {
   button: {
     overview:
-      "Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Corners spring toward square while pressed; as toggles, they swap between round and square.",
+      "Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Icon buttons are the same component with an icon size, the shadcn way: `size=\"icon\"` (or `icon-xs` to `icon-xl`), usually with the `standard` variant. Corners spring toward square while pressed; as toggles, they swap between round and square.",
     usage: `import { Button, ToggleButton } from "@/components/expressive/button";
 
 export function Actions() {
@@ -33,15 +33,22 @@ export function Actions() {
       <Button>Save</Button>
       <Button variant="outlined" icon={<DownloadIcon />}>Export</Button>
       <ToggleButton variant="tonal" defaultPressed>Bold</ToggleButton>
+      <Button size="icon" variant="standard" aria-label="Search">
+        <SearchIcon />
+      </Button>
+      <ToggleButton size="icon" variant="filled" aria-label="Favorite">
+        <HeartIcon />
+      </ToggleButton>
     </div>
   );
 }`,
     props: {
       Button: [
-        { name: "variant", type: '"filled" | "tonal" | "outlined" | "text" | "elevated"', default: '"filled"', description: "Visual emphasis." },
-        { name: "size", type: '"xs" | "sm" | "md" | "lg" | "xl"', default: '"sm"', description: "Height from 32px (xs) to 136px (xl). Type and icon size scale with it." },
+        { name: "variant", type: '"filled" | "tonal" | "outlined" | "text" | "elevated" | "standard"', default: '"filled"', description: "Visual emphasis. `standard` has no container (M3's standard icon button)." },
+        { name: "size", type: '"xs" | "sm" | "md" | "lg" | "xl" | "icon" | "icon-xs" … "icon-xl"', default: '"sm"', description: "Height from 32px (xs) to 136px (xl); type and icon size scale with it. Icon sizes make an icon button: `icon` is 40px, `icon-xs` to `icon-xl` follow the same scale. Icon sizes require `aria-label` (or `aria-labelledby`), enforced by the types." },
+        { name: "width", type: '"narrow" | "default" | "wide"', default: '"default"', description: "Icon sizes only: the container width relative to its height." },
         { name: "shape", type: '"round" | "square"', default: '"round"', description: "Resting corner shape." },
-        { name: "icon", type: "ReactNode", description: "Leading icon, sized automatically." },
+        { name: "icon", type: "ReactNode", description: "Leading icon for labeled sizes, sized automatically. For icon buttons, pass the icon as the child." },
         motionProp,
         { name: "render", type: "ReactElement", description: "Render as another element, e.g. `<a href>` (set `nativeButton={false}`)." },
         className,
@@ -57,6 +64,7 @@ export function Actions() {
       "ToggleButton sets `aria-pressed`, so screen readers announce it as a toggle.",
       "Focus ring only appears for keyboard focus (`:focus-visible`).",
       "Disabled buttons keep their label legible at the disabled-content opacity.",
+      "Icon buttons have no visible text, so the types require an accessible name; pair them with a Tooltip to show it on hover and focus.",
     ],
     notes: [
       "Round buttons use `rounded-pill` (half the control height) so the press morph stays smooth. If you override the height, also set `--ex-control-height`.",
@@ -64,35 +72,43 @@ export function Actions() {
   },
   "icon-button": {
     overview:
-      "Icon buttons perform compact actions where an icon is enough: toolbars, app bars, cards. Choose from four styles and three widths; use the toggle version for on/off actions like favorite.",
-    usage: `import { IconButton, ToggleIconButton } from "@/components/expressive/icon-button";
+      "Icon buttons perform compact actions where an icon is enough: toolbars, app bars, cards. They're part of Button: give it an icon size (`size=\"icon\"` is 40px; `icon-xs` to `icon-xl` span 32–136px), pick a style (`standard`, `filled`, `tonal`, `outlined`) and a width. Use ToggleButton for on/off actions like favorite. `IconButton` and `ToggleIconButton` still work as deprecated aliases that render the same Button.",
+    usage: `import { Button, ToggleButton } from "@/components/expressive/button";
 
-<IconButton aria-label="Search">
+<Button size="icon" variant="standard" aria-label="Search">
   <SearchIcon />
-</IconButton>
+</Button>
 
-<ToggleIconButton aria-label="Favorite" variant="filled">
+<Button size="icon-md" variant="tonal" width="wide" aria-label="Edit">
+  <EditIcon />
+</Button>
+
+<ToggleButton size="icon" variant="filled" aria-label="Favorite">
   <HeartIcon />
-</ToggleIconButton>`,
+</ToggleButton>`,
     props: {
-      IconButton: [
-        { name: "aria-label", type: "string", description: "Required (or `aria-labelledby`): there is no visible text. Enforced by the types." },
-        { name: "variant", type: '"standard" | "filled" | "tonal" | "outlined"', default: '"standard"', description: "Visual emphasis." },
-        { name: "size", type: '"xs" | "sm" | "md" | "lg" | "xl"', default: '"sm"', description: "Container height, 32–136px." },
+      Button: [
+        { name: "size", type: '"icon" | "icon-xs" | "icon-sm" | "icon-md" | "icon-lg" | "icon-xl"', description: "Makes it an icon button. `icon` (= `icon-sm`) is 40px; the others run from 32px to 136px." },
+        { name: "aria-label", type: "string", description: "Required (or `aria-labelledby`) with icon sizes: there is no visible text. Enforced by the types." },
+        { name: "variant", type: '"standard" | "filled" | "tonal" | "outlined"', default: '"filled"', description: "Visual emphasis. Most icon buttons in app bars and toolbars are `standard`." },
         { name: "width", type: '"narrow" | "default" | "wide"', default: '"default"', description: "Container width relative to its height." },
         { name: "shape", type: '"round" | "square"', default: '"round"', description: "Resting corner shape." },
         motionProp,
         className,
       ],
-      ToggleIconButton: [
+      ToggleButton: [
         { name: "pressed / defaultPressed", type: "boolean", description: "Selected state." },
         { name: "onPressedChange", type: "(pressed: boolean) => void", description: "Called when the selection changes." },
+        { name: "…", type: "", description: "Takes every Button prop, icon sizes included." },
       ],
     },
     accessibility: [
       "The accessible name is required at the type level, so icon-only buttons can't ship unlabelled.",
       "Pair with a Tooltip to show the name visually on hover and focus.",
       "Toggle icon buttons expose `aria-pressed`.",
+    ],
+    notes: [
+      "Migrating: `<IconButton size=\"md\">` becomes `<Button size=\"icon-md\" variant=\"standard\">` (IconButton defaulted to `standard`; Button defaults to `filled`). The old exports in `icon-button.tsx` render exactly that, so existing code keeps working.",
     ],
   },
   fab: {
@@ -203,18 +219,28 @@ export function Actions() {
   },
   slider: {
     overview:
-      "Sliders pick a value or range from a continuous scale. The M3 Expressive slider has a thick track and a bar-shaped handle that narrows while you drag it.",
+      "Sliders pick a value or range from a scale. The M3 Expressive slider splits its track into active and inactive segments around a bar-shaped handle that narrows while you drag it. It comes in five sizes, as a standard, centered or range slider, horizontal or vertical, with optional stop dots, a value indicator and an icon inside the track. The gaps around the handle are real gaps, so it sits on any surface. Dragging follows the pointer exactly; track presses and arrow keys glide on the spatial spring.",
     usage: `import { Slider } from "@/components/expressive/slider";
 
-<Slider defaultValue={40} thumbLabels={["Volume"]} />
-<Slider defaultValue={[20, 80]} thumbLabels={["Minimum price", "Maximum price"]} />`,
+<Slider defaultValue={40} thumbLabels={["Volume"]} valueIndicator />
+<Slider defaultValue={[20, 80]} thumbLabels={["Minimum price", "Maximum price"]} />
+<Slider variant="centered" min={-50} max={50} defaultValue={0} thumbLabels={["Balance"]} />
+<Slider size="md" icon={<SunIcon />} defaultValue={60} thumbLabels={["Brightness"]} />
+<Slider step={10} stops defaultValue={60} thumbLabels={["Rating"]} />
+<Slider orientation="vertical" className="h-48" defaultValue={70} thumbLabels={["Bass"]} />`,
     props: {
       Slider: [
         { name: "value / defaultValue", type: "number | number[]", description: "One number for a single thumb, an array for a range." },
         { name: "onValueChange", type: "(value) => void", description: "Called while dragging." },
         { name: "min / max / step", type: "number", default: "0 / 100 / 1", description: "Range and granularity." },
+        { name: "size", type: '"xs" | "sm" | "md" | "lg" | "xl"', default: '"xs"', description: "Track thickness: 16, 24, 40, 56 or 96px. The handle grows with it." },
+        { name: "variant", type: '"standard" | "centered"', default: '"standard"', description: "`centered` fills from the middle of the range (from 0 when the range spans it), for values that go both ways." },
+        { name: "stops", type: "boolean", default: "false", description: "A dot at every step. Without it, the far end of the inactive track still gets one." },
+        { name: "valueIndicator", type: "boolean", default: "false", description: "Shows the value above the handle while it's dragged or focused from the keyboard." },
+        { name: "formatValue", type: "(value: number) => string", description: "Formats the value indicator. Defaults to the slider's `format` and `locale`." },
+        { name: "icon", type: "ReactNode", description: "An icon inside the start of the track (sizes `md` and up); it moves past the handle when the active track gets too short." },
         { name: "thumbLabels", type: "string[]", description: "Accessible names for each thumb." },
-        { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Layout direction." },
+        { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Layout direction. Vertical sliders take their height from `className` (default `h-48`)." },
         { name: "disabled", type: "boolean", description: "Prevents interaction." },
         motionProp,
       ],
@@ -223,9 +249,10 @@ export function Actions() {
       "Each thumb is a `role=\"slider\"` input with `aria-valuenow`, `min` and `max`.",
       "Arrow keys step by `step`; Page Up/Down and Home/End jump.",
       "Name every thumb with `thumbLabels` (or `aria-labelledby` on the slider).",
+      "Stop dots, the value indicator and the inset icon are decorative; the value is always announced from the input.",
     ],
     notes: [
-      "The gap around the handle is a ring in `--ex-slider-gap-color` (default `surface`). Set it to the background color when the slider sits on another surface.",
+      "The track segments and the handle share one position formula, so the gaps stay exactly 6px at any size and on any background.",
     ],
   },
   switch: {
@@ -250,56 +277,88 @@ export function Actions() {
   },
   "text-field": {
     overview:
-      "Text fields let people enter and edit text. Filled fields carry more visual emphasis, outlined fields less; pick one style and use it throughout a form. The label floats up when the field is focused or filled.",
+      "Text fields let people enter and edit text across five distinct modern styles — `filled`, `outlined`, `soft`, `pill` and `underlined` — with floating inside labels or clean stacked outside labels, three sizes, inline prefixes and suffixes, clearable actions, automatic password reveal toggles, live character counters, and auto-growing multiline support.",
     usage: `import { TextField } from "@/components/expressive/text-field";
 
+<TextField label="Workspace" variant="soft" clearable />
 <TextField label="Email" type="email" supportingText="We'll never share it" />
-<TextField label="Search" variant="outlined" leadingIcon={<SearchIcon />} />
-<TextField label="Name" invalid errorText="Enter your name" />
-<TextField label="Message" multiline rows={3} maxRows={8} />`,
+<TextField label="Search" variant="pill" leadingIcon={<SearchIcon />} clearable />
+<TextField label="Password" variant="soft" type="password" />
+<TextField label="Amount" variant="outlined" labelPlacement="outside" prefix="$" suffix="USD" />
+<TextField label="Bio" variant="soft" multiline rows={3} maxRows={8} maxLength={160} showCount />`,
     props: {
       TextField: [
         { name: "label", type: "string", description: "Required visible label, wired to the input." },
-        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Container style." },
+        { name: "variant", type: '"filled" | "outlined" | "soft" | "pill" | "underlined"', default: '"filled"', description: "Container design and focus treatment." },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Field height and typography density." },
+        { name: "labelPlacement", type: '"inside" | "outside"', default: '"inside"', description: "Floating label inside the field, or static label above it." },
         { name: "supportingText", type: "ReactNode", description: "Helper text below the field, announced as its description." },
         { name: "invalid", type: "boolean", description: "Error state." },
-        { name: "errorText", type: "ReactNode", description: "Replaces the supporting text while invalid." },
-        { name: "leadingIcon / trailingIcon", type: "ReactNode", description: "Icons inside the container." },
-        { name: "labelBackground", type: "string", default: "surface", description: "Outlined only: the color behind the field, used for the label's cut-out." },
+        { name: "errorText", type: "ReactNode", description: "Replaces the supporting text while invalid, paired with an error icon." },
+        { name: "leadingIcon / trailingIcon", type: "ReactNode", description: "Icons or inline controls at the start or end of the container." },
+        { name: "prefix / suffix", type: "ReactNode", description: "Static inline text before or after the value (e.g. `$`, `https://`, `USD`)." },
+        { name: "clearable", type: "boolean", default: "false", description: "Show a clear button whenever the field has text." },
+        { name: "onClear", type: "() => void", description: "Called when the clear button is pressed." },
+        { name: "passwordToggle", type: "boolean", default: 'type === "password"', description: "Show a built-in visibility toggle button on password fields." },
+        { name: "showCount", type: "boolean", default: "false", description: "Display a live tabular-numeral character counter opposite supporting text (formats `len / maxLength` when `maxLength` is set)." },
         { name: "multiline", type: "boolean", default: "false", description: "Render a textarea that grows with its text (M3's multi-line text field)." },
         { name: "rows", type: "number", default: "3", description: "Multiline: the lines shown while empty." },
         { name: "maxRows", type: "number", description: "Multiline: stop growing after this many lines and scroll instead." },
-        { name: "…", type: "input props", description: "Everything else (`value`, `onChange`, `type`, `name`…) goes to the input." },
+        motionProp,
+        { name: "…", type: "input props", description: "Everything else (`value`, `onChange`, `type`, `name`, `maxLength`, `readOnly`, `required`…) goes to the input." },
       ],
     },
     accessibility: [
       "Built on Base UI Field: the label, description and error are linked to the input automatically.",
-      "Invalid fields set `aria-invalid` and announce the error text as the description.",
-      "Placeholders only appear on focus, so the label is never replaced by placeholder text.",
+      "Invalid fields set `aria-invalid`, announce the error text as the description, and pair color with an inline error icon.",
+      "Clicking anywhere on the field container (including padding, prefix or leading icon) focuses the control with zero dead zones.",
+      "Clear and password visibility controls are real `<button type=\"button\">` elements with accessible labels and `aria-pressed` state.",
+      "Inside floating labels hide placeholders until focus; outside labels display placeholders immediately.",
+    ],
+    notes: [
+      "`outlined` cuts a genuine transparent notch in its border using an `aria-hidden` `<fieldset>`/`<legend>`, so it works cleanly on tinted cards, popovers, gradients and patterned backgrounds without needing a `labelBackground` override.",
+      "When `clearable` and `showCount` are off, uncontrolled inputs stay completely free of per-keystroke React re-renders.",
     ],
   },
   "navigation-bar": {
     overview:
-      "The navigation bar sits at the bottom of compact screens and switches between three to five top-level destinations. The active indicator springs open from the icon's center.",
+      "The navigation bar switches between three to five top-level destinations. Docked, it spans the bottom of compact screens (padded for the phone's home indicator); floating, it's a pill that hovers above content. Items stack the icon over the label, or, in M3 Expressive's medium-window layout, sit side by side in one pill; `layout=\"auto\"` switches by the bar's own width. Labels can show always, only on the selected item (growing out of its pill on the spring), or not at all. The active indicator springs open from the icon's center.",
     usage: `import Link from "next/link";
 import { NavigationBar, NavigationBarItem } from "@/components/expressive/navigation-bar";
 
-<NavigationBar>
+<NavigationBar layout="auto">
   <NavigationBarItem render={<Link href="/" />} icon={<HomeIcon />} label="Home" active />
   <NavigationBarItem render={<Link href="/inbox" />} icon={<InboxIcon />} label="Inbox" badge={3} />
+</NavigationBar>
+
+<NavigationBar variant="floating" layout="horizontal" labels="selected" className="fixed inset-x-4 bottom-4">
+  …
 </NavigationBar>`,
     props: {
-      NavigationBar: [{ name: "aria-label", type: "string", default: '"Main"', description: "Name of the navigation landmark." }],
+      NavigationBar: [
+        { name: "variant", type: '"docked" | "floating"', default: '"docked"', description: "`docked` spans the width at the bottom; `floating` is a pill sized to its items, with elevation." },
+        { name: "layout", type: '"vertical" | "horizontal" | "auto"', default: '"vertical"', description: "Icon over label, or icon and label in one pill (medium windows). `auto` goes horizontal once a docked bar is 600px wide, by container query, so the server render matches." },
+        { name: "labels", type: '"always" | "selected" | "none"', default: '"always"', description: "Which labels show. Hidden labels still name the link for assistive tech." },
+        { name: "aria-label", type: "string", default: '"Main"', description: "Name of the navigation landmark." },
+      ],
       NavigationBarItem: [
         { name: "icon", type: "ReactNode", description: "Destination icon." },
         { name: "activeIcon", type: "ReactNode", description: "Shown instead of `icon` when active (often the filled version)." },
-        { name: "label", type: "ReactNode", description: "Visible label." },
+        { name: "label", type: "ReactNode", description: "The destination's name: visible per `labels`, always its accessible name." },
         { name: "active", type: "boolean", description: "Marks the current destination (`aria-current=\"page\"`)." },
-        { name: "badge", type: "boolean | number | string", description: "`true` for a dot, or a count." },
+        { name: "badge", type: "boolean | number | string", description: "`true` for a dot, or a count (over 999 shows `999+`)." },
         { name: "render", type: "ReactElement", default: "<a>", description: "Your router's link, e.g. `<Link href />`." },
       ],
     },
-    accessibility: ["Renders a `<nav>` landmark of links.", "The active item has `aria-current=\"page\"`."],
+    accessibility: [
+      "Renders a `<nav>` landmark of links.",
+      "The active item has `aria-current=\"page\"`.",
+      "Each item is named once by its label, in every layout and label mode, including icons-only bars.",
+    ],
+    notes: [
+      "M3 suggests the docked bar for compact windows (phones) and horizontal items for medium ones; past that, switch to a navigation rail.",
+      "A floating bar doesn't position itself: place it with `fixed` or `sticky` and leave room for it at the bottom of your content.",
+    ],
   },
   "navigation-rail": {
     overview:
@@ -308,7 +367,7 @@ import { NavigationBar, NavigationBarItem } from "@/components/expressive/naviga
 
 <NavigationRail
   expanded={expanded}
-  header={<IconButton aria-label="Menu" onClick={toggle}><MenuIcon /></IconButton>}
+  header={<Button size="icon" variant="standard" aria-label="Menu" onClick={toggle}><MenuIcon /></Button>}
 >
   <NavigationRailItem href="/inbox" icon={<InboxIcon />} label="Inbox" active />
   <NavigationRailItem href="/files" icon={<FolderIcon />} label="Files" />
@@ -332,8 +391,8 @@ import { NavigationBar, NavigationBarItem } from "@/components/expressive/naviga
   variant="medium"
   title="Inbox"
   subtitle="3 unread"
-  navigation={<IconButton aria-label="Menu"><MenuIcon /></IconButton>}
-  actions={<IconButton aria-label="Search"><SearchIcon /></IconButton>}
+  navigation={<Button size="icon" variant="standard" aria-label="Menu"><MenuIcon /></Button>}
+  actions={<Button size="icon" variant="standard" aria-label="Search"><SearchIcon /></Button>}
 />`,
     props: {
       TopAppBar: [
@@ -351,32 +410,69 @@ import { NavigationBar, NavigationBarItem } from "@/components/expressive/naviga
   },
   card: {
     overview:
-      "Cards group content and actions about a single subject. Elevated cards separate themselves with a shadow, filled cards with a stronger surface, outlined cards with a border. Make the whole card a link or button with `interactive` and `render`.",
-    usage: `import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/expressive/card";
+      "Cards group content and actions about a single subject. Choose from neutral surfaces (`elevated`, `filled`, `outlined`) or M3 Expressive tonal containers (`tonal`, `primary`, `tertiary`). Media can run edge-to-edge or sit `inset` with concentric corners, cards lay out vertically or horizontally, and `interactive` cards add pointer ripples, fluid press squash, and shape morphing.",
+    usage: `import {
+  Card, CardActions, CardBody, CardContent, CardDescription,
+  CardEyebrow, CardHeader, CardMedia, CardTitle,
+} from "@/components/expressive/card";
 
-<Card variant="outlined">
-  <CardHeader>
+<Card variant="outlined" shape="large">
+  <CardHeader leading={<Avatar alt="Lisbon" />} action={<Button size="icon" variant="standard" aria-label="More"><MoreIcon /></Button>}>
+    <CardEyebrow>May 3–9</CardEyebrow>
     <CardTitle>Trip to Lisbon</CardTitle>
-    <CardDescription>May 3–9</CardDescription>
+    <CardDescription>Flights and hotel are booked.</CardDescription>
   </CardHeader>
-  <CardContent>Flights and hotel are booked.</CardContent>
+  <CardContent>Check-in opens 24 hours before departure.</CardContent>
+  <CardActions>
+    <Button variant="tonal" size="sm">Itinerary</Button>
+  </CardActions>
 </Card>
 
-<Card interactive render={<a href="/trips/lisbon" />}>…</Card>`,
+<Card interactive shape="extra-large" render={<a href="/trips/lisbon" />}>
+  <CardMedia inset aspect="wide"><img src="/lisbon.jpg" alt="Lisbon tram" /></CardMedia>
+  <CardHeader>
+    <CardTitle>Lisbon guide</CardTitle>
+    <CardDescription>Saved places and notes.</CardDescription>
+  </CardHeader>
+</Card>`,
     props: {
       Card: [
-        { name: "variant", type: '"elevated" | "filled" | "outlined"', default: '"elevated"', description: "How the card separates from the page." },
-        { name: "shape", type: '"small" | "medium" | "large" | "extra-large" | "squircle" | "cut"', default: '"medium"', description: "Corner shape." },
-        { name: "interactive", type: "boolean", default: "false", description: "Adds state layer, focus ring and press morph." },
-        { name: "render", type: "ReactElement", description: "Element to render as, e.g. `<a href>` for a clickable card." },
+        {
+          name: "variant",
+          type: '"elevated" | "filled" | "outlined" | "tonal" | "primary" | "tertiary"',
+          default: '"elevated"',
+          description: "Surface role and emphasis.",
+        },
+        {
+          name: "shape",
+          type: '"small" | "medium" | "large" | "extra-large" | "squircle" | "cut"',
+          default: '"medium"',
+          description: "Resting corner shape (inset media computes concentric inner corners from it).",
+        },
+        { name: "orientation", type: '"vertical" | "horizontal"', default: '"vertical"', description: "Stack media above content or dock side-by-side from `sm` up." },
+        { name: "interactive", type: "boolean", default: "false", description: "Adds state layer, pointer ripple, focus ring, fluid press and corner morph." },
+        { name: "selected", type: "boolean", default: "false", description: "Highlights the card with a primary ring and tonal container fill." },
+        { name: "disabled", type: "boolean", default: "false", description: "Dims and disables an interactive card." },
+        { name: "render", type: "ReactElement", description: "Element to render as, e.g. `<a href>` or `<button type=\"button\">`." },
+        motionProp,
       ],
-      "CardHeader, CardTitle, CardDescription, CardMedia, CardContent, CardActions": [
-        { name: "…", type: "div / h3 / p props", description: "Layout parts with the right spacing and type roles." },
+      CardMedia: [
+        { name: "inset", type: "boolean", default: "false", description: "Nest media inside the card with concentric corners." },
+        { name: "aspect", type: '"auto" | "video" | "wide" | "square" | "portrait"', default: '"auto"', description: "Stable aspect ratio for the media frame." },
+        { name: "overlay", type: "ReactNode", description: "Badge, pill or scrim caption layered over the media." },
+      ],
+      CardHeader: [
+        { name: "leading", type: "ReactNode", description: "Avatar, icon or Material shape before the title stack." },
+        { name: "action", type: "ReactNode", description: "Trailing control such as an icon button (`<Button size=\"icon\">`), toggle or status badge." },
+      ],
+      "CardBody, CardEyebrow, CardTitle, CardDescription, CardContent, CardActions": [
+        { name: "…", type: "div / h3 / p props", description: "Layout and typography parts that adapt automatically to neutral and tonal card surfaces." },
       ],
     },
     accessibility: [
       "A plain card is a `<div>`; it adds no semantics.",
       "For a clickable card, render it as a link or button so the whole surface is one focusable target, and avoid nesting other buttons inside it.",
+      "For selectable cards, pair `selected` with `aria-pressed` on a `<button>` or build on a radio group when choices are mutually exclusive.",
     ],
   },
   dialog: {
@@ -476,7 +572,7 @@ snackbar.show({ message: "Photo deleted", action: { label: "Undo", onClick: rest
 
 <TooltipProvider>
   <Tooltip content="Search">
-    <IconButton aria-label="Search"><SearchIcon /></IconButton>
+    <Button size="icon" variant="standard" aria-label="Search"><SearchIcon /></Button>
   </Tooltip>
 </TooltipProvider>`,
     props: {
@@ -609,7 +705,7 @@ import { ButtonGroup, ConnectedButton, ConnectedButtonGroup } from "@/components
       "A single-select group keeps one button selected, as M3 does, unless you pass `deselectable`.",
     ],
     notes: [
-      "The press response in a standard group works by padding (Buttons) or width (IconButtons); keep the group's `size` in step with the buttons inside.",
+      "The press response in a standard group works by padding (labeled buttons) or width (icon buttons); keep the group's `size` in step with the buttons inside.",
     ],
   },
   "split-button": {
@@ -681,13 +777,13 @@ import { MenuItem } from "@/components/expressive/menu";
   toolbar: {
     overview:
       "Toolbars hold actions for the current page. The floating toolbar is a pill that sits over content, horizontally or vertically, often next to a FAB; the docked toolbar spans the bottom of the window. `vibrant` swaps the surface for primary-container colors.",
-    usage: `import { IconButton, ToggleIconButton } from "@/components/expressive/icon-button";
+    usage: `import { Button, ToggleButton } from "@/components/expressive/button";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/expressive/toolbar";
 
 <Toolbar aria-label="Formatting">
-  <ToolbarButton render={<IconButton aria-label="Undo" />}><UndoIcon /></ToolbarButton>
+  <ToolbarButton render={<Button size="icon" variant="standard" aria-label="Undo" />}><UndoIcon /></ToolbarButton>
   <ToolbarSeparator />
-  <ToolbarButton render={<ToggleIconButton aria-label="Bold" />}><BoldIcon /></ToolbarButton>
+  <ToolbarButton render={<ToggleButton size="icon" variant="standard" aria-label="Bold" />}><BoldIcon /></ToolbarButton>
 </Toolbar>`,
     props: {
       Toolbar: [
@@ -697,7 +793,7 @@ import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/expressiv
         { name: "aria-label", type: "string", description: "Name for the toolbar." },
         className,
       ],
-      ToolbarButton: [{ name: "render", type: "ReactElement", description: "The control to use, usually an `IconButton` or `ToggleIconButton`." }],
+      ToolbarButton: [{ name: "render", type: "ReactElement", description: "The control to use, usually an icon button: `<Button size=\"icon\">` or `<ToggleButton size=\"icon\">`." }],
       ToolbarSeparator: [{ name: "orientation", type: '"horizontal" | "vertical"', description: "Defaults to the opposite of the toolbar's." }],
     },
     accessibility: [
@@ -758,7 +854,7 @@ import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/expressiv
   },
   tabs: {
     overview:
-      "Tabs organise content into views at the same level. Primary tabs sit under a top app bar, with an indicator that hugs the label; secondary tabs divide one area further, with an indicator that spans the tab. The indicator springs from tab to tab. Make the row `scrollable` past four or five tabs.",
+      "Tabs organise content into views at the same level, in nine distinct designs: classic `primary` and `secondary` underlines, borderless `pill` capsules, `segmented` recessed tracks, `floating` dock islands, corner-morphing `morph` tiles, sculpted `folder` tabs with concave fillets, M3 Expressive `wavy` underlines, and `shape` markers that glide and roll any Material shape. Every variant supports `scrollable` rows and `orientation=\"vertical\"`.",
     usage: `import { Tab, Tabs, TabsList, TabsPanel } from "@/components/expressive/tabs";
 
 <Tabs defaultValue="photos">
@@ -768,29 +864,53 @@ import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/expressiv
   </TabsList>
   <TabsPanel value="photos">…</TabsPanel>
   <TabsPanel value="albums">…</TabsPanel>
+</Tabs>
+
+{/* Creative variants: pill, segmented, floating, morph, folder, wavy, shape */}
+<Tabs defaultValue="work">
+  <TabsList aria-label="Sections" variant="shape" shape="flower">
+    <Tab value="work">Work</Tab>
+    <Tab value="studio">Studio</Tab>
+    <Tab value="journal">Journal</Tab>
+  </TabsList>
 </Tabs>`,
     props: {
       Tabs: [
         { name: "value / defaultValue", type: "string | number", description: "The active tab (controlled / uncontrolled)." },
         { name: "onValueChange", type: "(value) => void", description: "Called when the active tab changes." },
+        { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Layout flow and arrow-key direction." },
       ],
       TabsList: [
-        { name: "variant", type: '"primary" | "secondary"', default: '"primary"', description: "Label-width or full-width indicator, and the active color." },
-        { name: "scrollable", type: "boolean", default: "false", description: "Scroll sideways, with tabs sized to their labels." },
+        {
+          name: "variant",
+          type: '"primary" | "secondary" | "pill" | "segmented" | "floating" | "morph" | "folder" | "wavy" | "shape"',
+          default: '"primary"',
+          description: "Visual design and indicator geometry for the tab strip.",
+        },
+        {
+          name: "shape",
+          type: "MaterialShapeName",
+          default: '"clover-4"',
+          description: "Which of the 35 Material shapes to glide and roll in `variant=\"shape\"`.",
+        },
+        { name: "scrollable", type: "boolean", default: "false", description: "Scroll along the tab axis, with tabs sized to their labels." },
         { name: "activateOnFocus", type: "boolean", default: "false", description: "Switch tabs as arrow keys move focus, rather than on Enter or Space." },
         motionProp,
       ],
       Tab: [
         { name: "value", type: "string | number", description: "Matches a `TabsPanel`." },
-        { name: "icon", type: "ReactNode", description: "Above the label in primary tabs, beside it in secondary tabs." },
+        { name: "icon", type: "ReactNode", description: "Above the label in `primary` tabs, beside it in every other variant." },
         { name: "badge", type: "ReactNode", description: "A `<Badge>`, pinned to the icon (or after the label without one)." },
         { name: "disabled", type: "boolean", description: "Disables the tab." },
       ],
     },
     accessibility: [
-      "Base UI's tabs: `role=\"tablist\"`, `tab` and `tabpanel`, with `aria-selected` and `aria-controls` wired up.",
-      "Arrow keys move between tabs; Enter or Space activates one (or pass `activateOnFocus`).",
+      "Base UI's tabs: `role=\"tablist\"`, `tab` and `tabpanel`, with `aria-selected`, `aria-orientation` and `aria-controls` wired up.",
+      "Left/Right arrows move between horizontal tabs (Up/Down when `orientation=\"vertical\"`); Enter or Space activates one (or pass `activateOnFocus`).",
       "Give the `TabsList` an `aria-label` when nothing else names it.",
+    ],
+    notes: [
+      "For `variant=\"folder\"`, the rising tab and concave fillets default to `--ex-color-surface`. Set `[--ex-folder-bg:var(--ex-color-surface-container-low)]` on `TabsList` when pairing with a container panel.",
     ],
   },
   list: {
@@ -831,9 +951,9 @@ import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/expressiv
   <ChatIcon />
 </BadgeAnchor>
 
-<IconButton aria-label="Notifications, 8 new">
+<Button size="icon" variant="standard" aria-label="Notifications, 8 new">
   <BadgeAnchor badge={<Badge count={8} />}><BellIcon /></BadgeAnchor>
-</IconButton>`,
+</Button>`,
     props: {
       Badge: [
         { name: "count", type: "number | string", description: "The number to show. Omit it for a small dot." },
@@ -923,7 +1043,7 @@ import { Toolbar, ToolbarButton, ToolbarSeparator } from "@/components/expressiv
 <SideSheet>
   <SideSheetTrigger render={<Button variant="tonal" />}>Filters</SideSheetTrigger>
   <SideSheetContent>
-    <SideSheetHeader action={<SideSheetClose render={<IconButton aria-label="Close" />}><CloseIcon /></SideSheetClose>}>
+    <SideSheetHeader action={<SideSheetClose render={<Button size="icon" variant="standard" aria-label="Close" />}><CloseIcon /></SideSheetClose>}>
       <SideSheetTitle>Filters</SideSheetTitle>
     </SideSheetHeader>
     <SideSheetBody>…</SideSheetBody>
@@ -959,7 +1079,7 @@ import {
   NavigationDrawerItem,
 } from "@/components/expressive/navigation-drawer";
 
-<ModalNavigationDrawer open={open} onOpenChange={setOpen} trigger={<IconButton aria-label="Menu"><MenuIcon /></IconButton>}>
+<ModalNavigationDrawer open={open} onOpenChange={setOpen} trigger={<Button size="icon" variant="standard" aria-label="Menu"><MenuIcon /></Button>}>
   <NavigationDrawerHeadline>Mail</NavigationDrawerHeadline>
   <NavigationDrawerItem render={<Link href="/inbox" />} icon={<InboxIcon />} label="Inbox" badge="24" active />
   <NavigationDrawerItem render={<Link href="/sent" />} icon={<SendIcon />} label="Sent" />
@@ -967,7 +1087,7 @@ import {
     props: {
       NavigationDrawer: [{ name: "aria-label", type: "string", default: '"Main"', description: "Name of the navigation landmark." }],
       ModalNavigationDrawer: [
-        { name: "trigger", type: "ReactElement", description: "The element that opens it, usually a menu IconButton." },
+        { name: "trigger", type: "ReactElement", description: "The element that opens it, usually a menu icon button." },
         { name: "open / defaultOpen / onOpenChange", type: "boolean", description: "Control the drawer; close it when a destination is chosen." },
         { name: "aria-label", type: "string", default: '"Main"', description: "Name for the dialog and its navigation landmark." },
         motionProp,
@@ -1051,7 +1171,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { Checkbox } from "@/components/expressive/checkbox";
-import { IconButton } from "@/components/expressive/icon-button";
+import { Button } from "@/components/expressive/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/expressive/table";
 
 // Let columns ask for numeric alignment.
@@ -1154,12 +1274,12 @@ export function InvoicesTable({ data }: { data: Invoice[] }) {
         <span>
           {total === 0 ? 0 : pageIndex * pageSize + 1}–{Math.min((pageIndex + 1) * pageSize, total)} of {total}
         </span>
-        <IconButton aria-label="Previous page" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
+        <Button size="icon" variant="standard" aria-label="Previous page" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
           <ChevronLeftIcon />
-        </IconButton>
-        <IconButton aria-label="Next page" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>
+        </Button>
+        <Button size="icon" variant="standard" aria-label="Next page" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>
           <ChevronRightIcon />
-        </IconButton>
+        </Button>
       </div>
     </div>
   );
@@ -1376,7 +1496,7 @@ import { Breadcrumb, BreadcrumbItem } from "@/components/expressive/breadcrumb";
   },
   calendar: {
     overview:
-      "The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style: circular days, the selection in primary, today outlined, and ranges joined by a tonal band. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.",
+      "The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style: circular days, today outlined, and ranges joined by a tonal band. It moves like the rest of Expressive: months slide in on the spatial spring as you page, and the selected day's circle springs open. The caption opens M3's year picker, a grid of years to jump straight to. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.",
     usage: `import { Calendar } from "@/components/expressive/calendar";
 
 const [date, setDate] = useState<Date>();
@@ -1397,7 +1517,9 @@ const [date, setDate] = useState<Date>();
         { name: "disabled", type: "Matcher | Matcher[]", description: "Days that can't be picked: dates, ranges, `{ before }`, `{ dayOfWeek }`, functions." },
         { name: "defaultMonth / month", type: "Date", description: "The month shown first (or controlled)." },
         { name: "numberOfMonths", type: "number", default: "1", description: "Months side by side." },
-        { name: "captionLayout", type: '"label" | "dropdown" | …', default: '"label"', description: "Month and year dropdowns in the caption." },
+        { name: "yearPicker", type: "boolean", default: "true", description: "The caption opens a year grid. Bounded by `startMonth` / `endMonth` (default: 100 years back, 25 ahead)." },
+        { name: "animate", type: "boolean", default: "true", description: "Slide months in on the spatial spring when paging. Instant under reduced motion." },
+        { name: "captionLayout", type: '"label" | "dropdown" | …', default: '"label"', description: "`dropdown` swaps the year picker for month and year menus in the caption (Expressive menus, not the browser's select list), spanning 100 years back to 25 ahead unless you set `startMonth` / `endMonth`." },
         { name: "locale / weekStartsOn / timeZone", type: "", description: "Localization, from react-day-picker." },
         { name: "showOutsideDays", type: "boolean", default: "true", description: "Show days from the neighbouring months." },
         { name: "classNames", type: "Partial<ClassNames>", description: "Override any part's classes." },
@@ -1407,8 +1529,12 @@ const [date, setDate] = useState<Date>();
       "A labelled grid: arrow keys move by day and week, Home/End to the week's ends, Page Up/Down by month (with Shift, by year).",
       "Days are buttons announced with the full date; selected and disabled states are exposed.",
       "Month names, weekdays and the first day of the week follow `locale`.",
+      "The caption is a button with `aria-expanded`. In the year grid, arrow keys move by year and row, Enter picks, Escape goes back to the days; focus returns to the caption either way.",
     ],
-    notes: ["Adds `react-day-picker` (and `date-fns`) to your dependencies. Don't import react-day-picker's stylesheet: the classes here replace it."],
+    notes: [
+      "Adds `react-day-picker` (and `date-fns`) to your dependencies. Don't import react-day-picker's stylesheet: the classes here replace it.",
+      "The month slide uses the `animate-slide-from-start` / `-end` and `animate-fade-in` / `-out` utilities from `expressive.css`.",
+    ],
   },
   "date-picker": {
     overview:
@@ -1452,7 +1578,7 @@ const [date, setDate] = useState<Date>();
   },
   carousel: {
     overview:
-      "Carousels show a row of visual items that scroll sideways and snap. In the `multi-browse` and `hero` layouts, items cut off at the edges are masked into rounded tiles and their content shifts as they move, M3's parallax, instead of being sliced by the edge. Native scrolling does the work, so touch, trackpads and the keyboard all feel right, and a mouse can drag the row. Scrolling stays at 60fps: item positions are measured once, and each frame only moves the masks and parallax layers.",
+      "Carousels show a row of visual items that scroll sideways and snap. `multi-browse` and `hero` follow M3's keylines: the row rests as large items, then a medium and a small one (hero: one large and a small), and as you scroll each item swells into focus or shrinks away inside a rounded mask, with its content centered for M3's parallax. Items never get sliced into slivers, and at the end the row flips to small, medium, large so the last item lands large. Native scrolling does the work, so touch, trackpads and the keyboard all feel right; positions and masks come from the same scroll value each frame, so nothing swims. A mouse can drag and fling the row, and releases and the buttons settle on the nearest item with the motion scheme's spatial spring.",
     usage: `import { Carousel, CarouselItem } from "@/components/expressive/carousel";
 
 <Carousel aria-label="Destinations">
@@ -1465,7 +1591,7 @@ const [date, setDate] = useState<Date>();
     props: {
       Carousel: [
         { name: "aria-label", type: "string", description: "Required: names the carousel." },
-        { name: "layout", type: '"multi-browse" | "hero" | "uncontained"', default: '"multi-browse"', description: "Item widths and snapping; `uncontained` skips the edge masking." },
+        { name: "layout", type: '"multi-browse" | "hero" | "uncontained"', default: '"multi-browse"', description: "`multi-browse`: large, medium and small items. `hero`: one large item and a small one. `uncontained`: same-size items that run off the edge." },
         { name: "height", type: "string", default: '"16rem"', description: "Item height." },
         { name: "controls", type: "boolean", default: "true", description: "Previous and next buttons." },
         { name: "labels", type: "{ previous?, next?, slide? }", description: "Button labels and the slide name (\"1 of 6\"), for translation." },
@@ -1479,7 +1605,120 @@ const [date, setDate] = useState<Date>();
       "A region with `aria-roledescription=\"carousel\"`; each item is a group announced as \"slide, 1 of 6\".",
       "The row is focusable, so arrow keys scroll it; the buttons scroll one item and disable at the ends.",
       "Mouse users can drag the row; a drag never activates a link or button inside an item, while a plain click still does.",
-      "No autoplay: content only moves when the user moves it. Button scrolling is instant under reduced motion.",
+      "Tabbing into an item brings it to rest in view.",
+      "No autoplay: content only moves when the user moves it. Under reduced motion, releases and the buttons jump instead of gliding.",
+    ],
+  },
+  chart: {
+    overview:
+      "Zero-dependency Material 3 Expressive charts built as responsive SVG and themed strictly from your dynamic HCT color roles. Ship `AreaChart`, `LineChart`, `BarChart` (vertical or horizontal, grouped or stacked), gapped `DonutChart` / pie, and inline `Sparkline` — paired with a shared `Chart` root, `ChartHeader` and interactive `ChartLegend` with Material 3 shape markers.",
+    usage: `import {
+  AreaChart,
+  Chart,
+  ChartDescription,
+  ChartHeader,
+  ChartLegend,
+  ChartTitle,
+  type ChartConfig,
+} from "@/components/expressive/chart";
+
+const config: ChartConfig = {
+  revenue: { label: "Revenue", color: "primary", shape: "circle" },
+  expenses: { label: "Expenses", color: "tertiary", shape: "clover-4" },
+};
+
+const data = [
+  { month: "Jan", revenue: 28400, expenses: 17200 },
+  { month: "Feb", revenue: 32600, expenses: 18900 },
+  { month: "Mar", revenue: 39800, expenses: 21400 },
+];
+
+<Chart config={config} variant="outlined" valueFormatter={(n) => \`$\${n.toLocaleString()}\`}>
+  <ChartHeader>
+    <div>
+      <ChartTitle>Monthly revenue</ChartTitle>
+      <ChartDescription>Jan – Mar 2026</ChartDescription>
+    </div>
+    <ChartLegend />
+  </ChartHeader>
+  <AreaChart data={data} index="month" aria-label="Monthly revenue and expenses" />
+</Chart>`,
+    guides: [
+      {
+        title: "Bar, donut and inline sparklines",
+        intro: [
+          "Swap `AreaChart` for `LineChart`, `BarChart` or `DonutChart` inside the same `Chart` wrapper and `ChartLegend` toggles series across all of them automatically. `Sparkline` works standalone inside metric cards or `TableCell` rows.",
+        ],
+        code: `import { BarChart, Chart, ChartLegend, DonutChart, Sparkline } from "@/components/expressive/chart";
+
+<Chart config={{ desktop: { label: "Desktop", color: "primary" }, mobile: { label: "Mobile", color: "tertiary" } }}>
+  <ChartLegend />
+  <BarChart data={sessions} index="day" stacked showValues aria-label="Sessions by device" />
+</Chart>
+
+<DonutChart data={channels} centerLabel="Visits" aria-label="Traffic mix" />
+
+<Sparkline data={[12, 18, 15, 24, 30]} variant="area" color="primary" interactive aria-label="Weekly trend" />`,
+      },
+    ],
+    props: {
+      Chart: [
+        { name: "config", type: "ChartConfig", description: "Maps series keys to `{ label, color?, shape?, dashed? }`. Colors accept Expressive roles (`primary`, `tertiary`, `secondary`, `error`, `on-surface-variant`) or any CSS color." },
+        { name: "variant", type: '"plain" | "outlined" | "filled"', default: '"plain"', description: "`plain` sits cleanly inside a Card; `outlined` and `filled` frame standalone charts." },
+        { name: "hiddenSeries / defaultHiddenSeries / onHiddenSeriesChange", type: "string[]", description: "Control which series keys are toggled off via `ChartLegend`." },
+        { name: "valueFormatter / labelFormatter", type: "(v, key?) => string", description: "Format tooltip and screen-reader table numbers and category labels." },
+        motionProp,
+        className,
+      ],
+      ChartLegend: [
+        { name: "keys", type: "string[]", description: "Subset or explicit order of series keys to display. Defaults to all keys in `config`." },
+        { name: "interactive", type: "boolean", default: "true", description: "Clicking a pill hides or reveals that series; hovering isolates it." },
+        { name: "marker", type: '"shape" | "dot" | "line"', default: '"shape"', description: "Swatch style beside each label; `shape` pairs color with a Material 3 shape for color-blind clarity." },
+        { name: "align", type: '"start" | "center" | "end"', default: '"start"', description: "Horizontal alignment." },
+      ],
+      "AreaChart / LineChart": [
+        { name: "data / index", type: "ChartDatum[] / string", description: "Dataset array and the field name holding X-axis category labels." },
+        { name: "series", type: "string[]", description: "Series keys to plot. Defaults to all keys in `Chart`'s `config`." },
+        { name: "height", type: "number", default: "260", description: "Plot height in px." },
+        { name: "curve", type: '"monotone" | "linear" | "step"', default: '"monotone"', description: "Monotone cubic Hermite splines never overshoot local extrema." },
+        { name: "stacked / gradient", type: "boolean", default: "false / true", description: "`AreaChart` only: stack series cumulatively, and fade fills into the surface." },
+        { name: "showDots / marker", type: 'boolean / "dot" | "shape"', default: 'false / "dot"', description: "Render resting point markers (active halos always show on hover or keyboard scrub)." },
+        { name: "showGrid / showXAxis / showYAxis / showTooltip", type: "boolean", default: "true", description: "Toggle chart chrome." },
+        { name: "onPointClick / renderTooltip", type: "function", description: "Handle point activation (click or Enter) or customize tooltip content." },
+        { name: "aria-label", type: "string", description: "Accessible name for the plot and screen-reader table." },
+      ],
+      BarChart: [
+        { name: "layout", type: '"vertical" | "horizontal"', default: '"vertical"', description: "Vertical columns or horizontal bars." },
+        { name: "stacked", type: "boolean", default: "false", description: "Stack segments with a crisp 2px separation gap and rounded outer caps." },
+        { name: "radius / barGap", type: "number", default: "8 / 4", description: "Corner radius on outer bar caps and gap between grouped bars." },
+        { name: "showValues", type: "boolean", default: "false", description: "Show formatted numeric labels beside each bar or stack cap." },
+        { name: "data / index / series / height / …", type: "", description: "Same shared data, axis, formatter and callback props as `AreaChart`." },
+      ],
+      DonutChart: [
+        { name: "data", type: "DonutDatum[]", description: "Array of `{ name, value, key?, color?, shape? }`. Match `key` to `Chart`'s `config` for interactive legend filtering." },
+        { name: "variant", type: '"donut" | "pie"', default: '"donut"', description: "Ring with a center metric readout, or full pie." },
+        { name: "size / thickness", type: "number", default: "220 / 28", description: "Outer diameter and donut ring thickness in px." },
+        { name: "padAngle / cornerRadius", type: "number", default: "4 / 8", description: "Angular gap between segments (degrees) and arc corner rounding (px)." },
+        { name: "centerValue / centerLabel / staticCenter", type: "ReactNode / boolean", description: "Center readout inside the donut hole; switches dynamically to the active slice unless `staticCenter` is set." },
+        { name: "onSliceClick", type: "(item, index) => void", description: "Called when a slice is clicked or activated with Enter." },
+      ],
+      Sparkline: [
+        { name: "data / labels", type: "number[] / string[]", description: "Numeric sequence and optional labels for interactive tooltips." },
+        { name: "variant", type: '"area" | "line" | "bar"', default: '"area"', description: "Inline micro-chart style." },
+        { name: "color / curve", type: "ChartColorRole / ChartCurve", default: '"primary" / "monotone"', description: "Semantic token color and interpolation curve." },
+        { name: "height / width", type: "number", default: "40 / auto", description: "Dimensions in px; defaults to filling its container width." },
+        { name: "interactive", type: "boolean", default: "false", description: "Enable pointer hover and arrow-key scrubbing with a compact value readout." },
+      ],
+    },
+    accessibility: [
+      "Every plot is focusable with a visible `focus-ring`: press `ArrowLeft` / `ArrowRight` (or `ArrowUp` / `ArrowDown` on horizontal bars), `Home`, `End`, `Enter` and `Escape` to inspect and activate points.",
+      "Active values are announced through a polite `aria-live=\"polite\"` status region, and a semantic `sr-only` `<table>` exposes the full underlying dataset to screen readers.",
+      "`ChartLegend` renders real `<button aria-pressed>` controls and pairs color with distinct Material 3 shapes so series remain distinguishable without relying on color alone.",
+      "All transitions read Expressive's spring tokens and collapse to `0ms` under `motion=\"none\"` or `prefers-reduced-motion: reduce`.",
+    ],
+    notes: [
+      "Default series colors are derived from `primary`, `tertiary`, `secondary`, `error` and `oklab` mixes between them, so switching seed colors or toggling dark mode keeps contrast calibrated automatically.",
+      "Inside a `Card`, leave `Chart` at its default `variant=\"plain\"` to avoid nested borders.",
     ],
   },
   "code-block": {
@@ -1676,7 +1915,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         { name: "SidebarHeader / SidebarFooter", type: "", description: "Fixed top and bottom areas." },
         { name: "SidebarContent", type: "", description: "The scrolling middle, rendered as the `<nav>` landmark (`aria-label` defaults to \"Main\")." },
         { name: "SidebarMenuSub / SidebarMenuSubButton", type: "", description: "Nested destinations, hidden in the icon rail." },
-        { name: "SidebarTrigger", type: "", description: "The toggle button (an IconButton)." },
+        { name: "SidebarTrigger", type: "", description: "The toggle button (an icon `Button`; takes its size and variant props)." },
         { name: "SidebarInset", type: "", description: "The `<main>` area beside the sidebar; a raised rounded card with the `inset` variant." },
         { name: "useSidebarRail()", type: "", description: "Whether this sidebar is the icon rail. For header and footer content, prefer fading text with `group-data-[collapsible=icon]/sidebar:opacity-0` and keeping icons 40px from the edge, so nothing jumps." },
       ],
@@ -1743,7 +1982,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         { name: "modal", type: 'boolean | "trap-focus"', default: "false", description: "Lock scrolling and outside interaction while open." },
       ],
       PopoverTrigger: [
-        { name: "render", type: "ReactElement", description: "Render as your own button, e.g. `<Button />` or `<IconButton aria-label=… />`." },
+        { name: "render", type: "ReactElement", description: "Render as your own button, e.g. `<Button />` or `<Button size=\"icon\" aria-label=… />`." },
         { name: "openOnHover", type: "boolean", description: "Also open on hover, after `delay` ms." },
       ],
       PopoverContent: [
@@ -2103,17 +2342,31 @@ function stop() {
   },
   collapsible: {
     overview:
-      "A single expandable disclosure built on Base UI. Unlike Accordion (which renders stacked M3 tiles with tall headers), Collapsible leaves the trigger layout up to you while animating panel height and opacity on Expressive's spatial spring.",
+      "A single expandable disclosure built on Base UI with spatial-spring height and opacity transitions. Pick a styled variant (`filled`, `outlined`, `tonal`, `pill`, or `ghost`) for ready-to-use Material 3 Expressive disclosures with built-in icons, supporting text, metadata pills and animated indicators — or keep the default `plain` variant when composing custom triggers such as AI traces (`Reasoning`, `ToolCall`, `Sources`, `Plan`).",
     usage: `import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/expressive/collapsible";
 
-<Collapsible defaultOpen>
-  <CollapsibleTrigger>Model parameters</CollapsibleTrigger>
+<Collapsible variant="filled" defaultOpen>
+  <CollapsibleTrigger icon={<SettingsIcon />} meta="3 params">
+    Model parameters
+  </CollapsibleTrigger>
   <CollapsiblePanel>
-    <p>Temperature 0.4 · Max tokens 4,096</p>
+    Temperature 0.4 · Max tokens 4,096
   </CollapsiblePanel>
+</Collapsible>
+
+{/* Capsule-to-card morph with a plus → minus indicator */}
+<Collapsible variant="pill">
+  <CollapsibleTrigger>Recovery keys</CollapsibleTrigger>
+  <CollapsiblePanel>amber-cedar-4821</CollapsiblePanel>
 </Collapsible>`,
     props: {
       Collapsible: [
+        {
+          name: "variant",
+          type: '"plain" | "filled" | "outlined" | "tonal" | "pill" | "ghost"',
+          default: '"plain"',
+          description: "Unstyled primitive or one of five styled Material 3 Expressive disclosures.",
+        },
         { name: "open / defaultOpen", type: "boolean", default: "false", description: "Whether the panel is expanded (controlled / uncontrolled)." },
         { name: "onOpenChange", type: "(open: boolean, details) => void", description: "Called when the disclosure toggles." },
         { name: "disabled", type: "boolean", default: "false", description: "Prevents toggling." },
@@ -2121,6 +2374,15 @@ function stop() {
         className,
       ],
       CollapsibleTrigger: [
+        { name: "icon", type: "ReactNode", description: "Leading icon before the trigger label." },
+        { name: "supportingText", type: "ReactNode", description: "Optional secondary line under the trigger label." },
+        { name: "meta", type: "ReactNode", description: "Short trailing badge or summary shown before the indicator." },
+        {
+          name: "indicator",
+          type: '"chevron" | "plus" | "none"',
+          default: '"none" on plain · "plus" on pill · "chevron" otherwise',
+          description: "Animated open/close indicator.",
+        },
         { name: "render", type: "ReactElement", description: "Compose with another button or trigger element." },
         className,
       ],

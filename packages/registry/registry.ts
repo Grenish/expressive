@@ -129,7 +129,7 @@ export const manifest: ManifestItem[] = [
   {
     name: "button",
     type: "component",
-    description: "Filled, tonal, outlined, text and elevated buttons with shape morphing and toggle mode.",
+    description: "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons.",
     files: [{ path: "components/button.tsx", target: "components" }],
     dependencies: [BASE_UI, CVA],
     registryDependencies: ["utils", "ripple", "styles"],
@@ -137,18 +137,17 @@ export const manifest: ManifestItem[] = [
   {
     name: "icon-button",
     type: "component",
-    description: "Icon buttons in four styles and three widths, with toggle mode.",
+    description: "Deprecated alias: IconButton and ToggleIconButton rendering Button with an icon size. Use `<Button size=\"icon\">`.",
     files: [{ path: "components/icon-button.tsx", target: "components" }],
-    dependencies: [BASE_UI, CVA],
-    registryDependencies: ["utils", "ripple", "styles"],
+    registryDependencies: ["button"],
   },
   {
     name: "card",
     type: "component",
-    description: "Elevated, filled and outlined cards, optionally interactive.",
+    description: "Elevated, filled, outlined and tonal cards with inset media, horizontal layout, selection and spring press morph.",
     files: [{ path: "components/card.tsx", target: "components" }],
     dependencies: [BASE_UI, CVA],
-    registryDependencies: ["utils", "styles"],
+    registryDependencies: ["utils", "motion", "ripple", "styles"],
   },
   {
     name: "dialog",
@@ -193,7 +192,8 @@ export const manifest: ManifestItem[] = [
   {
     name: "text-field",
     type: "component",
-    description: "Filled and outlined text fields with floating labels, icons, supporting and error text, and a growing multiline mode.",
+    description:
+      "Modern Material 3 Expressive text fields in five variants (filled, outlined, soft, pill, underlined) with inside or outside labels, sizes, prefix/suffix, clearable action, password toggle, character counter, and growing multiline mode.",
     files: [{ path: "components/text-field.tsx", target: "components" }],
     dependencies: [BASE_UI],
     registryDependencies: ["utils", "motion", "use-autosize", "styles"],
@@ -305,7 +305,7 @@ export const manifest: ManifestItem[] = [
     description: "Floating and docked toolbars, standard or vibrant, with arrow-key navigation.",
     files: [{ path: "components/toolbar.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "icon-button", "styles"],
+    registryDependencies: ["utils", "button", "styles"],
   },
   {
     name: "menu",
@@ -318,10 +318,10 @@ export const manifest: ManifestItem[] = [
   {
     name: "tabs",
     type: "component",
-    description: "Primary and secondary tabs, fixed or scrollable, with a springy indicator.",
+    description: "Tabs in nine expressive designs — underline, pill, segmented, floating dock, morphing tiles, concave folders, wavy and shape markers.",
     files: [{ path: "components/tabs.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "motion", "styles"],
+    registryDependencies: ["utils", "material-shapes", "motion", "styles"],
   },
   {
     name: "list",
@@ -429,8 +429,8 @@ export const manifest: ManifestItem[] = [
     type: "component",
     description: "Month grid for single, multiple or range selection, on react-day-picker.",
     files: [{ path: "components/calendar.tsx", target: "components" }],
-    dependencies: [DAY_PICKER],
-    registryDependencies: ["utils", "styles"],
+    dependencies: [DAY_PICKER, BASE_UI],
+    registryDependencies: ["utils", "select", "styles"],
   },
   {
     name: "date-picker",
@@ -446,6 +446,13 @@ export const manifest: ManifestItem[] = [
     description: "M3 carousel with snapping, masked edge items and parallax, in multi-browse, hero and uncontained layouts.",
     files: [{ path: "components/carousel.tsx", target: "components" }],
     registryDependencies: ["utils", "motion", "styles"],
+  },
+  {
+    name: "chart",
+    type: "component",
+    description: "Zero-dependency Material 3 Expressive charts — area, line, bar (vertical, horizontal, grouped, stacked), gapped donut/pie and sparkline — with HCT color roles, Material shape markers, interactive legends and keyboard scrubbing.",
+    files: [{ path: "components/chart.tsx", target: "components" }],
+    registryDependencies: ["utils", "material-shapes", "motion", "styles"],
   },
   {
     name: "code-block",
@@ -475,7 +482,7 @@ export const manifest: ManifestItem[] = [
     description: "App sidebar that collapses to an icon rail or off-canvas, becomes a drawer on phones, and toggles with ⌘B.",
     files: [{ path: "components/sidebar.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "motion", "icon-button", "tooltip", "styles"],
+    registryDependencies: ["utils", "motion", "button", "tooltip", "styles"],
   },
   {
     name: "scroll-area",
@@ -498,7 +505,7 @@ export const manifest: ManifestItem[] = [
     type: "component",
     description: "Chat log that sticks to the bottom while replies stream, with a scroll-to-latest button, empty state and starters.",
     files: [{ path: "components/conversation.tsx", target: "components" }],
-    registryDependencies: ["utils", "motion", "scroll-area", "icon-button", "ripple", "styles"],
+    registryDependencies: ["utils", "motion", "scroll-area", "button", "ripple", "styles"],
   },
   {
     name: "message",
@@ -506,7 +513,7 @@ export const manifest: ManifestItem[] = [
     description: "Chat messages: user bubbles, flat assistant prose for your markdown, a streaming caret, avatars and actions.",
     files: [{ path: "components/message.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "motion", "avatar", "icon-button", "tooltip", "use-copy", "styles"],
+    registryDependencies: ["utils", "motion", "avatar", "button", "tooltip", "use-copy", "styles"],
   },
   {
     name: "prompt-input",
@@ -514,7 +521,7 @@ export const manifest: ManifestItem[] = [
     description: "Growing chat input with attachments, a toolbar, suggestions and a send button that morphs into stop.",
     files: [{ path: "components/prompt-input.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "motion", "icon-button", "chip", "scroll-area", "use-autosize", "styles"],
+    registryDependencies: ["utils", "motion", "button", "chip", "scroll-area", "use-autosize", "styles"],
   },
   {
     name: "model-selector",
@@ -535,7 +542,7 @@ export const manifest: ManifestItem[] = [
   {
     name: "collapsible",
     type: "component",
-    description: "Expandable single disclosure with spring height and opacity transitions, built on Base UI.",
+    description: "Expandable single disclosure in filled, outlined, tonal, pill, ghost and plain variants with spring height transitions.",
     files: [{ path: "components/collapsible.tsx", target: "components" }],
     dependencies: [BASE_UI],
     registryDependencies: ["utils", "motion", "styles"],
@@ -593,6 +600,6 @@ export const manifest: ManifestItem[] = [
     description: "Side panel for generated code and live previews with Copy, Download, Preview/Code tabs and phone bottom sheet.",
     files: [{ path: "components/artifact.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["tabs", "code-block", "bottom-sheet", "icon-button", "loading", "shape", "skeleton", "use-copy", "motion", "utils", "styles"],
+    registryDependencies: ["tabs", "code-block", "bottom-sheet", "button", "loading", "shape", "skeleton", "use-copy", "motion", "utils", "styles"],
   },
 ];

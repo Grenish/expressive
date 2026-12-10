@@ -14,9 +14,9 @@ export interface TopAppBarProps extends Omit<React.ComponentProps<"header">, "ti
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   variant?: "small" | "center" | "medium" | "large";
-  /** Leading slot, usually a menu or back IconButton. */
+  /** Leading slot, usually a menu or back icon button (`<Button size="icon">`). */
   navigation?: React.ReactNode;
-  /** Trailing slot for up to three IconButtons. */
+  /** Trailing slot for up to three icon buttons. */
   actions?: React.ReactNode;
   /** Force the scrolled look. By default it follows `scrollTarget` (or the window). */
   scrolled?: boolean;

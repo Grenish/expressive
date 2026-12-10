@@ -9,12 +9,15 @@ import {
 import {
   Card,
   CardActions,
+  CardBody,
   CardContent,
   CardDescription,
+  CardEyebrow,
   CardHeader,
   CardMedia,
   CardTitle,
 } from "@/registry/components/card";
+import { Shape } from "@/registry/components/shape";
 import {
   Dialog,
   DialogActions,
@@ -78,6 +81,7 @@ import {
   ToastDemo,
   ToolbarDemo,
 } from "@/components/demos-expressive";
+import { ChartDemo } from "@/components/demos-chart";
 import {
   AccordionDemo,
   AlertDemo,
@@ -185,37 +189,171 @@ export function IconButtonDemo() {
 }
 
 export function CardDemo() {
+  const [selected, setSelected] = React.useState("expressive");
+  const [saved, setSaved] = React.useState(false);
+
   return (
-    <div className="grid w-full gap-4 sm:grid-cols-3">
-      {(["elevated", "filled", "outlined"] as const).map((variant) => (
-        <Card key={variant} variant={variant}>
-          <CardHeader>
-            <CardTitle className="capitalize">{variant}</CardTitle>
-            <CardDescription>
-              Surface container roles create depth.
-            </CardDescription>
-          </CardHeader>
-          <CardActions className="pt-4">
-            <Button variant="text" size="sm">
-              Action
-            </Button>
-          </CardActions>
-        </Card>
-      ))}
+    <div className="flex w-full flex-col gap-6">
+      {/* Core Material 3 surfaces */}
+      <div className="grid w-full gap-4 sm:grid-cols-3">
+        {(
+          [
+            { variant: "elevated", eyebrow: "Shadow", title: "Elevated", body: "Lifts off the canvas with a soft shadow and subtle contour." },
+            { variant: "filled", eyebrow: "Surface", title: "Filled", body: "Uses a stronger container role for clear grouping without elevation." },
+            { variant: "outlined", eyebrow: "Border", title: "Outlined", body: "Quiet hairline frame for lower-emphasis content and dense grids." },
+          ] as const
+        ).map((item) => (
+          <Card key={item.variant} variant={item.variant} shape="large">
+            <CardHeader>
+              <CardEyebrow>{item.eyebrow}</CardEyebrow>
+              <CardTitle>{item.title}</CardTitle>
+              <CardDescription>{item.body}</CardDescription>
+            </CardHeader>
+            <CardActions>
+              <Button variant="text" size="sm">
+                Details
+              </Button>
+            </CardActions>
+          </Card>
+        ))}
+      </div>
+
+      {/* Expressive tonal containers */}
+      <div className="grid w-full gap-4 sm:grid-cols-3">
+        {(
+          [
+            { variant: "tonal", shape: "clover-4", title: "Tonal", body: "Secondary container for warm callouts and supporting cards." },
+            { variant: "primary", shape: "flower", title: "Primary", body: "Brand-tinted emphasis for hero summaries and highlights." },
+            { variant: "tertiary", shape: "sunny", title: "Tertiary", body: "Contrasting accent surface for creative notes and AI insights." },
+          ] as const
+        ).map((item) => (
+          <Card key={item.variant} variant={item.variant} shape="large">
+            <CardHeader
+              leading={
+                <span className="grid size-9 place-items-center rounded-shape-medium bg-surface/35">
+                  <Shape name={item.shape} className="size-5 text-current" />
+                </span>
+              }
+              className="items-center"
+            >
+              <CardTitle>{item.title}</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-2">
+              <CardDescription>{item.body}</CardDescription>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Inset media with interactive press morph */}
       <Card
         interactive
         shape="extra-large"
-        render={<a href="#card" />}
-        className="sm:col-span-3"
+        render={<a href="#card" onClick={(event) => event.preventDefault()} />}
       >
-        <CardMedia className="h-28 bg-linear-to-br from-primary-container via-tertiary-container to-secondary-container" />
-        <CardHeader className="pb-4">
-          <CardTitle>Interactive card</CardTitle>
+        <CardMedia
+          inset
+          aspect="wide"
+          className="flex items-center justify-center bg-primary-container text-on-primary-container"
+          overlay={
+            <span className="absolute top-3 start-3 rounded-shape-full bg-surface/90 px-3 py-1 text-label-small text-on-surface backdrop-blur-xs">
+              Interactive link
+            </span>
+          }
+        >
+          <div className="flex items-center gap-6">
+            <Shape name="cookie-9" className="size-16 text-on-primary-container/25" />
+            <Shape name="flower" className="size-22 text-on-primary-container" />
+            <Shape name="soft-burst" className="size-14 text-on-primary-container/45" />
+          </div>
+        </CardMedia>
+        <CardHeader>
+          <CardEyebrow>Press &amp; hold</CardEyebrow>
+          <CardTitle>Inset media with spring morph</CardTitle>
           <CardDescription>
-            Rendered as a link; corners morph while pressed.
+            Concentric corners match the card radius; pressing ripples and tightens the corners on a spatial spring.
           </CardDescription>
         </CardHeader>
       </Card>
+
+      {/* Horizontal card */}
+      <Card variant="outlined" shape="extra-large" orientation="horizontal">
+        <CardMedia
+          inset
+          aspect="square"
+          className="flex items-center justify-center bg-tertiary-container text-on-tertiary-container sm:w-44"
+        >
+          <Shape name="clover-4" className="size-20 text-on-tertiary-container" />
+        </CardMedia>
+        <CardBody>
+          <CardHeader
+            action={
+              <ToggleIconButton
+                aria-label="Bookmark"
+                pressed={saved}
+                onPressedChange={setSaved}
+                size="sm"
+              >
+                <Icon name="star" />
+              </ToggleIconButton>
+            }
+          >
+            <CardEyebrow>Horizontal</CardEyebrow>
+            <CardTitle>Spring study</CardTitle>
+            <CardDescription>Media stacks on phones and docks beside the body on wider viewports.</CardDescription>
+          </CardHeader>
+          <CardActions className="justify-between">
+            <span className="text-label-medium text-(--ex-card-muted)">14 min read</span>
+            <Button variant="tonal" size="sm">
+              Open
+            </Button>
+          </CardActions>
+        </CardBody>
+      </Card>
+
+      {/* Selectable cards */}
+      <div className="grid w-full gap-4 sm:grid-cols-2" role="group" aria-label="Motion preset">
+        {(
+          [
+            { id: "expressive", title: "Expressive springs", desc: "Lively spatial overshoot with crisp effects curves." },
+            { id: "standard", title: "Standard springs", desc: "Quiet, tightly damped motion for utilitarian views." },
+          ] as const
+        ).map((plan) => {
+          const isSelected = selected === plan.id;
+          return (
+            <Card
+              key={plan.id}
+              variant="outlined"
+              shape="large"
+              interactive
+              selected={isSelected}
+              render={
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelected(plan.id)}
+                />
+              }
+            >
+              <CardHeader
+                action={
+                  <span
+                    aria-hidden="true"
+                    className={`grid size-6 place-items-center rounded-shape-full border transition-colors spring-effects-fast ${
+                      isSelected ? "border-primary bg-primary text-on-primary" : "border-outline-variant text-transparent"
+                    }`}
+                  >
+                    <Icon name="check" className="size-3.5" />
+                  </span>
+                }
+              >
+                <CardTitle>{plan.title}</CardTitle>
+                <CardDescription>{plan.desc}</CardDescription>
+              </CardHeader>
+            </Card>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -325,6 +463,7 @@ export const demos = {
   calendar: CalendarDemo,
   "date-picker": DatePickerDemo,
   carousel: CarouselDemo,
+  chart: ChartDemo,
   "code-block": CodeBlockDemo,
   select: SelectDemo,
   pagination: PaginationDemo,

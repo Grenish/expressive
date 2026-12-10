@@ -6,10 +6,12 @@ import { notFound } from "next/navigation";
 import { Code } from "@/components/code";
 import { PackageCommand } from "@/components/package-command";
 import { Demo, type DemoName } from "@/components/demos";
-import { C, DocsPage, H2, H3, LinkTiles, List, P, PropsTable, rich } from "@/components/docs/prose";
+import { InstallMethods } from "@/components/docs/install-methods";
+import { C, Callout, DocsPage, H2, H3, LinkTiles, List, P, PropsTable, TextLink, rich } from "@/components/docs/prose";
 import { componentDocs } from "@/lib/component-docs";
+import { SITE_URL } from "@/lib/links";
 import { PAGES, pageMetadata } from "@/lib/seo";
-import { components, groups, titles } from "@/lib/site";
+import { componentStatus, components, deprecatedComponents, groups, titles } from "@/lib/site";
 
 export function generateStaticParams() {
   return components.map((item) => ({ slug: item.name }));
@@ -53,32 +55,53 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       href={`/docs/components/${slug}`}
       eyebrow={group}
       title={titles[slug] ?? slug}
-      lead={item.description}
-      specs={[
-        ["files", sources.map((s) => s.path.split("/").pop()).join(", ")],
-        ["depends on", npmDeps.length ? npmDeps.join(", ") : "—"],
-        ["cli", `add ${slug}`],
-      ]}
+      lead={rich(item.description)}
+      status={componentStatus(slug)}
       preview={<Demo name={slug as DemoName} />}
     >
+      {deprecatedComponents[slug] && (
+        <Callout title="Deprecated" tone="warning">
+          {rich(deprecatedComponents[slug])}
+        </Callout>
+      )}
       <P>{rich(doc.overview)}</P>
 
       <H2>Installation</H2>
-      <PackageCommand args={`add ${slug}`} />
-      <P>
-        This copies <C>{sources.map((s) => s.path.split("/").pop()).join(", ")}</C> into your components folder
-        {item.registryDependencies?.length ? (
+      <InstallMethods
+        expressive={
           <>
-            , along with what it needs from Expressive (<C>{item.registryDependencies.join(", ")}</C>)
+            <PackageCommand args={`add ${slug}`} />
+            <P>
+              This copies <C>{sources.map((s) => s.path.split("/").pop()).join(", ")}</C> into your components folder
+              {item.registryDependencies?.length ? (
+                <>
+                  , along with what it needs from Expressive (<C>{item.registryDependencies.join(", ")}</C>)
+                </>
+              ) : null}
+              {npmDeps.length ? (
+                <>
+                  , and installs <C>{npmDeps.join(", ")}</C>
+                </>
+              ) : null}
+              .
+            </P>
           </>
-        ) : null}
-        {npmDeps.length ? (
+        }
+        shadcn={
           <>
-            , and installs <C>{npmDeps.join(", ")}</C>
+            <P>
+              Already on shadcn/ui? Add it from Expressive&apos;s shadcn registry, no <C>init</C> needed:
+            </P>
+            <PackageCommand tool="shadcn" args={`add ${SITE_URL}/r/shadcn/${slug}.json`} />
+            <P>
+              The same files land in <C>components/expressive/</C> and <C>lib/expressive/</C>, next to shadcn&apos;s, never over
+              them. The first Expressive component also adds the theme to your global CSS. Register the <C>@expressive</C> namespace
+              in <C>components.json</C> to shorten this to <C>{`@expressive/${slug}`}</C>; see{" "}
+              <TextLink href="/docs/installation#with-the-shadcn-cli">Installation</TextLink>.
+            </P>
           </>
-        ) : null}
-        .
-      </P>
+        }
+      />
 
       <H2>Usage</H2>
       <Code code={doc.usage} />
@@ -127,7 +150,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       )}
 
       {/* Internal links: kept out of search so they don't add incidental matches. */}
-      <div data-pagefind-ignore="all" className="flex flex-col gap-5">
+      <div data-pagefind-ignore="all" className="mt-7 flex flex-col gap-5">
         <H2>Related components</H2>
         <LinkTiles items={related.map(({ slug: other, name, tagline }) => ({ href: `/docs/components/${other}`, title: name, description: tagline }))} />
       </div>

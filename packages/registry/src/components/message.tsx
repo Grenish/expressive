@@ -3,7 +3,7 @@
 import * as React from "react";
 import type { Button as BaseButton } from "@base-ui/react/button";
 import { Avatar, type AvatarProps } from "@/registry/components/avatar";
-import { IconButton } from "@/registry/components/icon-button";
+import { Button } from "@/registry/components/button";
 import { Tooltip } from "@/registry/components/tooltip";
 import { useCopy } from "@/registry/lib/use-copy";
 import type { MotionProp } from "@/registry/lib/use-motion";
@@ -77,7 +77,11 @@ export function Message({ className, from, variant, streaming = false, children,
         data-variant={resolved}
         data-streaming={streaming ? "" : undefined}
         aria-busy={streaming || undefined}
-        className={cn("group/message grid w-full grid-cols-[minmax(0,1fr)] items-start gap-x-3 gap-y-1", from === "user" ? layout.end : layout.start, className)}
+        className={cn(
+          "group/message grid w-full grid-cols-[minmax(0,1fr)] items-start gap-x-3 gap-y-2.5",
+          from === "user" ? layout.end : layout.start,
+          className,
+        )}
         {...props}
       >
         {children}
@@ -123,11 +127,11 @@ const prose = [
   "[&_h1]:mt-6 [&_h1]:mb-3 [&_h1]:text-headline-small [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:text-title-large",
   "[&_h3]:mt-5 [&_h3]:mb-2 [&_h3]:text-title-medium [&_h4]:mt-4 [&_h4]:mb-2 [&_h4]:text-title-small",
   "[&_ul]:my-3 [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:ps-6 [&_li]:my-1 [&_li]:ps-1 [&_li::marker]:text-on-surface-variant",
-  "[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:decoration-2",
+  "[&_a:not([data-slot=inline-citation])]:text-primary [&_a:not([data-slot=inline-citation])]:underline [&_a:not([data-slot=inline-citation])]:underline-offset-2 [&_a:not([data-slot=inline-citation]):hover]:decoration-2",
   "[&_strong]:font-semibold",
   "[&_blockquote]:my-3 [&_blockquote]:border-s-4 [&_blockquote]:border-outline-variant [&_blockquote]:ps-4 [&_blockquote]:text-on-surface-variant",
   "[&_hr]:my-6 [&_hr]:border-outline-variant",
-  "[&_:not(pre)>code]:rounded-shape-extra-small [&_:not(pre)>code]:bg-surface-container-highest [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.875em]",
+  "[&_:not(pre)>code]:rounded-shape-extra-small [&_:not(pre)>code]:border [&_:not(pre)>code]:border-outline-variant/50 [&_:not(pre)>code]:bg-surface-container-high [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.85em]",
   "[&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_th]:border-b [&_th]:border-outline-variant [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:text-title-small [&_td]:border-b [&_td]:border-outline-variant [&_td]:px-3 [&_td]:py-2",
   "[&_figure]:my-3 [&_img]:my-3 [&_img]:rounded-shape-large",
 ];
@@ -138,18 +142,18 @@ const prose = [
  * it's plain text.
  */
 const caret = [
-  "[&>:last-child]:after:ms-1 [&>:last-child]:after:inline-block [&>:last-child]:after:size-2.5 [&>:last-child]:after:rounded-shape-full [&>:last-child]:after:bg-tertiary [&>:last-child]:after:align-middle [&>:last-child]:after:animate-pulse [&>:last-child]:after:content-['']",
-  "[&:not(:has(>*))]:after:ms-1 [&:not(:has(>*))]:after:inline-block [&:not(:has(>*))]:after:size-2.5 [&:not(:has(>*))]:after:rounded-shape-full [&:not(:has(>*))]:after:bg-tertiary [&:not(:has(>*))]:after:align-middle [&:not(:has(>*))]:after:animate-pulse [&:not(:has(>*))]:after:content-['']",
+  "[&>:last-child]:after:ms-1.5 [&>:last-child]:after:inline-block [&>:last-child]:after:size-2.5 [&>:last-child]:after:-translate-y-[0.06em] [&>:last-child]:after:rounded-shape-full [&>:last-child]:after:bg-tertiary [&>:last-child]:after:shadow-[0_0_0_3px_color-mix(in_oklab,var(--ex-color-tertiary)_24%,transparent)] [&>:last-child]:after:align-middle [&>:last-child]:after:animate-pulse [&>:last-child]:after:content-['']",
+  "[&:not(:has(>*))]:after:ms-1.5 [&:not(:has(>*))]:after:inline-block [&:not(:has(>*))]:after:size-2.5 [&:not(:has(>*))]:after:-translate-y-[0.06em] [&:not(:has(>*))]:after:rounded-shape-full [&:not(:has(>*))]:after:bg-tertiary [&:not(:has(>*))]:after:shadow-[0_0_0_3px_color-mix(in_oklab,var(--ex-color-tertiary)_24%,transparent)] [&:not(:has(>*))]:after:align-middle [&:not(:has(>*))]:after:animate-pulse [&:not(:has(>*))]:after:content-['']",
   "motion-reduce:[&>:last-child]:after:animate-none motion-reduce:[&:not(:has(>*))]:after:animate-none",
 ];
 
 const surfaces = {
   user: {
-    bubble: "w-fit max-w-[min(85%,40rem)] rounded-shape-large rounded-se-shape-extra-small bg-secondary-container px-4 py-2.5 text-on-secondary-container",
+    bubble: "w-fit max-w-[min(85%,40rem)] rounded-shape-large-increased rounded-se-shape-small bg-secondary-container px-4 py-2.5 text-on-secondary-container",
     flat: "w-fit max-w-[min(85%,40rem)] text-on-surface",
   },
   other: {
-    bubble: "w-fit max-w-[min(85%,40rem)] rounded-shape-large rounded-ss-shape-extra-small bg-surface-container-high px-4 py-2.5 text-on-surface",
+    bubble: "w-fit max-w-[min(85%,40rem)] rounded-shape-large-increased rounded-ss-shape-small border border-outline-variant/40 bg-surface-container-low px-4 py-2.5 text-on-surface",
     flat: "w-full text-on-surface",
   },
 };
@@ -179,7 +183,7 @@ export function MessageActions({ className, reveal = "always", ...props }: Messa
       aria-label="Message actions"
       data-slot="message-actions"
       className={cn(
-        "flex items-center gap-0.5 text-on-surface-variant",
+        "-mt-1 flex items-center gap-0.5 text-on-surface-variant",
         from === "user" ? "-me-1" : "-ms-1.5",
         reveal === "hover" &&
           "transition-opacity spring-effects-fast pointer-fine:opacity-0 pointer-fine:group-hover/message:opacity-100 pointer-fine:focus-within:opacity-100",
@@ -202,9 +206,9 @@ export interface MessageActionProps extends Omit<BaseButton.Props, "className"> 
 /** An icon button for <MessageActions>. Pass the icon as children. */
 export function MessageAction({ label, tooltip = true, motion, className, children, ...props }: MessageActionProps) {
   const button = (
-    <IconButton size="xs" aria-label={label} motion={motion} className={className} {...props}>
+    <Button size="icon-xs" variant="standard" aria-label={label} motion={motion} className={className} {...props}>
       {children}
-    </IconButton>
+    </Button>
   );
   return tooltip ? (
     <Tooltip content={label} motion={motion}>

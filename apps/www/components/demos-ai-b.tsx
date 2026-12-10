@@ -26,19 +26,20 @@ const stay = (event: React.MouseEvent) => event.preventDefault();
 /* ------------------------------------------------------------- Collapsible */
 
 export function CollapsibleDemo() {
-  const [open, setOpen] = React.useState(true);
+  const heading = "text-label-small uppercase tracking-[0.08em] text-on-surface-variant";
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
-      <Collapsible open={open} onOpenChange={setOpen} className="rounded-shape-large border border-outline-variant/60 bg-surface-container-low">
-        <CollapsibleTrigger className="state-layer flex min-h-12 w-full items-center justify-between gap-3 rounded-shape-large px-4 py-2.5 text-title-small text-on-surface">
-          <span className="flex items-center gap-2.5">
-            <Icon name="settings" className="size-5 text-on-surface-variant" />
+    <div className="flex w-full max-w-lg flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Filled</span>
+        <Collapsible variant="filled" defaultOpen>
+          <CollapsibleTrigger
+            icon={<Icon name="settings" />}
+            supportingText="Sampling and token limits"
+            meta="3 params"
+          >
             Model parameters
-          </span>
-          <span className="text-label-medium text-on-surface-variant">{open ? "Hide" : "Show"}</span>
-        </CollapsibleTrigger>
-        <CollapsiblePanel>
-          <div className="flex flex-col gap-2 border-t border-outline-variant/60 px-4 py-3 text-body-medium text-on-surface-variant">
+          </CollapsibleTrigger>
+          <CollapsiblePanel className="flex flex-col gap-2">
             <div className="flex justify-between">
               <span>Temperature</span>
               <span className="font-mono text-on-surface">0.4</span>
@@ -51,9 +52,58 @@ export function CollapsibleDemo() {
               <span>Reasoning effort</span>
               <span className="font-mono text-on-surface">medium</span>
             </div>
-          </div>
-        </CollapsiblePanel>
-      </Collapsible>
+          </CollapsiblePanel>
+        </Collapsible>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Pill morph</span>
+        <Collapsible variant="pill">
+          <CollapsibleTrigger icon={<Icon name="bolt" />} meta="3 keys">
+            Recovery keys
+          </CollapsibleTrigger>
+          <CollapsiblePanel className="flex flex-col gap-1.5 font-mono text-body-small text-on-surface">
+            <span>amber-cedar-4821</span>
+            <span>linen-river-9043</span>
+            <span>quartz-harbor-1176</span>
+          </CollapsiblePanel>
+        </Collapsible>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Outlined</span>
+        <Collapsible variant="outlined">
+          <CollapsibleTrigger icon={<Icon name="document" />} meta="Findable">
+            Shipping &amp; returns
+          </CollapsibleTrigger>
+          <CollapsiblePanel hiddenUntilFound>
+            Orders ship within two working days with tracked delivery. Uses <code className="font-mono text-on-surface">hiddenUntilFound</code> so browser find-in-page opens this panel on a match.
+          </CollapsiblePanel>
+        </Collapsible>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Tonal</span>
+        <Collapsible variant="tonal" defaultOpen>
+          <CollapsibleTrigger icon={<Icon name="lightbulb" />}>
+            Why spring height feels better
+          </CollapsibleTrigger>
+          <CollapsiblePanel>
+            Animating panel height on Expressive&apos;s spatial spring preserves layout continuity and lets users interrupt mid-flight without snapping.
+          </CollapsiblePanel>
+        </Collapsible>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className={heading}>Ghost inline</span>
+        <Collapsible variant="ghost" defaultOpen>
+          <CollapsibleTrigger meta="v2.4">Release notes</CollapsibleTrigger>
+          <CollapsiblePanel className="flex flex-col gap-1.5">
+            <span>Added five styled disclosure variants with built-in indicators.</span>
+            <span>Kept the default plain variant unstyled for AI trace primitives.</span>
+          </CollapsiblePanel>
+        </Collapsible>
+      </div>
     </div>
   );
 }
@@ -168,7 +218,7 @@ export function ReasoningDemo() {
 
   return (
     <div className="flex w-full max-w-xl flex-col items-start gap-4">
-      <Reasoning streaming={streaming} duration={duration}>
+      <Reasoning streaming={streaming} duration={duration} defaultOpen>
         <ReasoningTrigger />
         <ReasoningContent>
           <div className="flex flex-col gap-1.5">
@@ -401,7 +451,7 @@ export function ArtifactDemo() {
         title="WelcomeCard.tsx"
         subtitle="React component · v1"
         language="tsx"
-        width="24rem"
+        width="19.5rem"
         code={sampleArtifactCode}
         preview={
           <div className="flex flex-col gap-4">

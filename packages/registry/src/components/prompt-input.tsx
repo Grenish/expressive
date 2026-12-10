@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { Button as BaseButton } from "@base-ui/react/button";
-import { IconButton } from "@/registry/components/icon-button";
+import { Button } from "@/registry/components/button";
 import { InputChip, SuggestionChip, type SuggestionChipProps } from "@/registry/components/chip";
 import { ScrollArea } from "@/registry/components/scroll-area";
 import { useAutosize } from "@/registry/lib/use-autosize";
@@ -206,10 +206,11 @@ export function PromptInput({
         }}
         className={cn(
           // 28px corners on a 56px+ field: a pill while it's one line, a rounded card as it grows.
-          "group/prompt relative flex w-full flex-col rounded-shape-extra-large bg-surface-container-high text-on-surface",
-          "outline-2 outline-offset-2 outline-transparent transition-[background-color,outline-color] spring-effects-fast",
-          "has-[textarea:focus-visible]:bg-surface-container-highest",
-          "data-dragging:bg-primary-container data-dragging:text-on-primary-container data-dragging:outline-dashed data-dragging:outline-primary",
+          "group/prompt relative flex w-full flex-col rounded-shape-extra-large border border-outline-variant/80 bg-surface-container-low text-on-surface shadow-elevation-1",
+          "outline-2 outline-offset-2 outline-transparent transition-[background-color,border-color,box-shadow,outline-color] spring-effects-fast",
+          "hover:border-outline/70",
+          "focus-within:border-primary/70 focus-within:bg-surface-container-lowest focus-within:shadow-elevation-2 focus-within:ring-2 focus-within:ring-primary/12",
+          "data-dragging:border-primary data-dragging:bg-primary-container data-dragging:text-on-primary-container data-dragging:outline-dashed data-dragging:outline-primary",
           "data-disabled:opacity-(--ex-disabled-content)",
           className,
         )}
@@ -301,7 +302,7 @@ export function PromptInputTextarea({
 
 /** The row under the textarea: tools on one side, the send button on the other. */
 export function PromptInputToolbar({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="prompt-input-toolbar" className={cn("flex items-center gap-1 px-2 pb-2", className)} {...props} />;
+  return <div data-slot="prompt-input-toolbar" className={cn("flex items-center gap-1.5 px-2.5 pt-1 pb-2.5", className)} {...props} />;
 }
 
 /** Leading tools in the toolbar: attach, model picker, voice. */
@@ -324,9 +325,10 @@ export function PromptInputSubmit({ labels, motion, className, disabled, onClick
   const { busy, canSubmit, stop, disabled: inputDisabled } = usePromptInput();
   const stopping = busy && Boolean(stop);
   return (
-    <IconButton
+    <Button
       data-slot="prompt-input-submit"
       type={stopping ? "button" : "submit"}
+      size="icon"
       variant="filled"
       shape={busy ? "square" : "round"}
       motion={motion}
@@ -345,7 +347,7 @@ export function PromptInputSubmit({ labels, motion, className, disabled, onClick
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("absolute transition-[transform,opacity] spring-spatial-fast", !busy && "scale-50 opacity-0")}>
         <path d="M7 17V7h10v10Z" />
       </svg>
-    </IconButton>
+    </Button>
   );
 }
 
@@ -359,8 +361,10 @@ export interface PromptInputAttachButtonProps extends Omit<BaseButton.Props, "cl
 export function PromptInputAttachButton({ label = "Attach files", motion, className, disabled, children, ...props }: PromptInputAttachButtonProps) {
   const { openFileDialog, acceptsFiles, disabled: inputDisabled } = usePromptInput();
   return (
-    <IconButton
+    <Button
       data-slot="prompt-input-attach"
+      size="icon"
+      variant="standard"
       aria-label={label}
       motion={motion}
       disabled={disabled || inputDisabled || !acceptsFiles}
@@ -373,7 +377,7 @@ export function PromptInputAttachButton({ label = "Attach files", motion, classN
           <path d="M18 15.75q0 2.6-1.83 4.43Q14.35 22 11.75 22t-4.43-1.82Q5.5 18.35 5.5 15.75V6.5q0-1.88 1.31-3.19Q8.13 2 10 2t3.19 1.31Q14.5 4.63 14.5 6.5v8.75q0 1.15-.8 1.95t-1.95.8q-1.15 0-1.95-.8T9 15.25V6h2v9.25q0 .33.21.54.22.21.54.21t.54-.21q.21-.21.21-.54V6.5q-.02-1.05-.74-1.77Q11.05 4 10 4t-1.77.73Q7.5 5.45 7.5 6.5v9.25q-.02 1.78 1.23 3.01Q9.98 20 11.75 20q1.75 0 2.98-1.24Q15.95 17.5 16 15.75V6h2Z" />
         </svg>
       )}
-    </IconButton>
+    </Button>
   );
 }
 
@@ -454,8 +458,8 @@ export function PromptSuggestions({ className, wrap = false, label = "Suggestion
     );
   }
   return (
-    <ScrollArea orientation="horizontal" fade className={cn("w-full", className)}>
-      <div role="group" aria-label={label} data-slot="prompt-suggestions" className="flex w-max gap-2 p-1" {...props}>
+    <ScrollArea orientation="horizontal" fade className={cn("w-full in-data-[slot=prompt-input]:px-3.5 in-data-[slot=prompt-input]:pt-3", className)}>
+      <div role="group" aria-label={label} data-slot="prompt-suggestions" className="flex w-max gap-2 py-0.5" {...props}>
         {children}
       </div>
     </ScrollArea>
@@ -472,11 +476,15 @@ export interface PromptSuggestionProps extends Omit<SuggestionChipProps, "onClic
   onSelect?: (suggestion: string) => void;
 }
 
-export function PromptSuggestion({ suggestion, onSelect, children, ...props }: PromptSuggestionProps) {
+export function PromptSuggestion({ suggestion, onSelect, className, children, ...props }: PromptSuggestionProps) {
   const prompt = React.useContext(PromptInputContext);
   return (
     <SuggestionChip
       data-slot="prompt-suggestion"
+      className={cn(
+        "rounded-pill! border-outline-variant/70 bg-surface-container/70 text-label-medium text-on-surface [--ex-control-height:2rem] hover:border-outline-variant hover:bg-surface-container",
+        className,
+      )}
       onClick={() => {
         if (onSelect) return onSelect(suggestion);
         if (!prompt) return;

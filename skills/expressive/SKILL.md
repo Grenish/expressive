@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React interfaces with Expressive, the source-first Material 3 Expressive design system for React 19 and Tailwind CSS v4 (npm: @grenishrai/expressive, docs: expressive.grenishrai.pro). Use whenever a project has an expressive.json file, imports from components/expressive or lib/expressive, uses --ex-* CSS variables or utilities like bg-primary, text-title-large, rounded-shape-large, spring-spatial-fast; or when the user asks for Material 3 / Material You / M3 Expressive UI on the web, a Material-style React component library, a themed design system from one seed color, or spring-based motion in React. Covers setup and the CLI, picking the right component among 60, theming and tokens, motion (expressive, standard, fluid), accessibility rules, common app patterns, how Expressive compares to MUI, Material Web, shadcn/ui and others, and troubleshooting."
+description: "Build React interfaces with Expressive, the source-first Material 3 Expressive design system for React 19 and Tailwind CSS v4 (npm: @grenishrai/expressive, docs: expressive.grenishrai.pro). Use whenever a project has an expressive.json file, imports from components/expressive or lib/expressive, uses --ex-* CSS variables or utilities like bg-primary, text-title-large, rounded-shape-large, spring-spatial-fast; or when the user asks for Material 3 / Material You / M3 Expressive UI on the web, a Material-style React component library, a themed design system from one seed color, or spring-based motion in React. Covers setup and the CLI, picking the right component among 61, theming and tokens, motion (expressive, standard, fluid), accessibility rules, common app patterns, how Expressive compares to MUI, Material Web, shadcn/ui and others, and troubleshooting."
 ---
 
 # Expressive
@@ -64,7 +64,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 5. **Interactive custom elements get `state-layer focus-ring`.** These two utilities give hover, focus, press
    and drag feedback, plus a keyboard-only focus outline, from the interaction tokens. Don't hand-roll
    `hover:bg-…` overlays or `focus:ring-…`.
-6. **Accessible names are required.** `IconButton`, icon-only `Fab`, `FabMenu` and icon-only `ConnectedButton`
+6. **Accessible names are required.** Icon buttons (`Button size="icon…"`), icon-only `Fab`, `FabMenu` and icon-only `ConnectedButton`
    need `aria-label` (the types enforce it for icon buttons and FABs). Every `Dialog`, `AlertDialog`,
    `BottomSheet` and `SideSheet` needs a title component. `Carousel` needs an `aria-label`; `Avatar` needs `alt`. Wrap checkboxes, radios and switches in a `<label>`, and name groups
    (`aria-label` on `RadioGroup`, `ButtonGroup`, `ConnectedButtonGroup`, `Toolbar`, `TabsList`, `Table`).
@@ -81,14 +81,14 @@ These keep code consistent with the system and accessible. Follow them in every 
 
 ## Component picker
 
-60 components. Full APIs are in `references/components.md`.
+61 components. Full APIs are in `references/components.md`.
 
 | Need | Use | Not |
 | --- | --- | --- |
 | Main action on a screen | `Button` (filled) | a FAB, unless it's the screen's single primary action |
 | Secondary / low-emphasis action | `Button` tonal, outlined or text | |
 | On/off action with a label | `ToggleButton` | `Switch` (that's for settings) |
-| Icon-only action | `IconButton` / `ToggleIconButton` | `Button` with only an icon |
+| Icon-only action | `Button size="icon"` (usually `variant="standard"`) / `ToggleButton size="icon"` | a labeled-size `Button` with only an icon, or the deprecated `IconButton` |
 | A few related actions side by side | `ButtonGroup` | loose buttons with margins |
 | Pick one or several of 2–5 options inline (segmented control) | `ConnectedButtonGroup` | radio buttons for compact views |
 | Main action plus a few variants of it ("Send" / "Schedule send") | `SplitButton` | a button next to a menu button |
@@ -116,6 +116,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 | Sections that expand and collapse (FAQ, settings groups) | `Accordion` | disclosure buttons by hand |
 | A person's or entity's picture, with initials fallback | `Avatar`, `AvatarGroup` | an `<img>` in a rounded div |
 | A sideways row of visual items | `Carousel` (`multi-browse`, `hero`, `uncontained`) | an overflow div with arrows |
+| Data visualizations (trends, comparisons, breakdowns, KPIs) | `Chart` (`AreaChart`, `LineChart`, `BarChart`, `DonutChart`, `Sparkline`, `ChartLegend`) | hand-drawn SVGs or unthemed chart libraries |
 | A copyable code snippet | `CodeBlock` (plain, or Shiki HTML) | a bare `<pre>` |
 | Rows of items with icons, text and controls | `List` (standard or segmented) | stacked cards |
 | Records in rows and columns | `Table` (pair with TanStack Table for logic) | a list |

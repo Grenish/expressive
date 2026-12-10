@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button } from "@/registry/components/button";
-import { IconButton, ToggleIconButton } from "@/registry/components/icon-button";
+import { Button, ToggleButton } from "@/registry/components/button";
 import { Switch } from "@/registry/components/switch";
 import { TextField } from "@/registry/components/text-field";
 import { ScrollArea } from "@/registry/components/scroll-area";
@@ -36,10 +35,10 @@ import { Icon } from "@/components/icons";
 /* ------------------------------------------------------------ shared bits */
 
 export const demoModels: ModelOption[] = [
-  { id: "quick", name: "Quick", description: "Fast answers for everyday questions", group: "Everyday", capabilities: ["tools", "web"] },
-  { id: "balanced", name: "Balanced", description: "The default: quick, and good at most things", group: "Everyday", capabilities: ["tools", "web", "vision"] },
-  { id: "deep", name: "Deep thinker", description: "Reasons step by step before answering", group: "Advanced", capabilities: ["reasoning", "tools", "vision"] },
-  { id: "studio", name: "Studio", description: "Long documents, files and audio", group: "Advanced", capabilities: ["files", "audio", "vision"] },
+  { id: "quick", name: "Quick", description: "Fast answers for everyday questions", group: "Everyday", icon: <Shape name="clover-4" className="size-4 text-secondary" />, capabilities: ["tools", "web"] },
+  { id: "balanced", name: "Balanced", description: "The default: quick, and good at most things", group: "Everyday", icon: <Shape name="flower" className="size-4 text-primary" />, capabilities: ["tools", "web", "vision"] },
+  { id: "deep", name: "Deep thinker", description: "Reasons step by step before answering", group: "Advanced", icon: <Shape name="soft-burst" className="size-4 text-tertiary" />, capabilities: ["reasoning", "tools", "vision"] },
+  { id: "studio", name: "Studio", description: "Long documents, files and audio", group: "Advanced", icon: <Shape name="cookie-9" className="size-4 text-primary" />, capabilities: ["files", "audio", "vision"] },
 ];
 
 const replies = [
@@ -185,7 +184,7 @@ export function PopoverDemo() {
         </PopoverContent>
       </Popover>
       <Popover>
-        <PopoverTrigger render={<IconButton aria-label="About springs" />}>
+        <PopoverTrigger render={<Button size="icon" variant="standard" aria-label="About springs" />}>
           <Icon name="info" />
         </PopoverTrigger>
         <PopoverContent side="top" className="w-64">
@@ -270,12 +269,12 @@ export function MessageDemo() {
         </MessageContent>
         <MessageActions>
           <MessageCopyAction text={answer} />
-          <ToggleIconButton size="xs" aria-label="Good response" pressed={rating === "up"} onPressedChange={(on) => setRating(on ? "up" : null)}>
+          <ToggleButton size="icon-xs" variant="standard" aria-label="Good response" pressed={rating === "up"} onPressedChange={(on) => setRating(on ? "up" : null)}>
             <Icon name="thumbs-up" />
-          </ToggleIconButton>
-          <ToggleIconButton size="xs" aria-label="Bad response" pressed={rating === "down"} onPressedChange={(on) => setRating(on ? "down" : null)}>
+          </ToggleButton>
+          <ToggleButton size="icon-xs" variant="standard" aria-label="Bad response" pressed={rating === "down"} onPressedChange={(on) => setRating(on ? "down" : null)}>
             <Icon name="thumbs-down" />
-          </ToggleIconButton>
+          </ToggleButton>
           <MessageAction label="Try again">
             <Icon name="redo" />
           </MessageAction>
@@ -316,7 +315,7 @@ export function PromptInputDemo() {
           timer.current = setTimeout(() => setStatus("ready"), 3000);
         }}
       >
-        <PromptSuggestions className="px-3 pt-3">
+        <PromptSuggestions>
           <PromptSuggestion suggestion="Summarize this PDF" />
           <PromptSuggestion suggestion="Theme my app in teal" />
           <PromptSuggestion suggestion="Write a spring for a FAB" />

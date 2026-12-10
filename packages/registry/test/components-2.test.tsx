@@ -1,3 +1,4 @@
+import * as React from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -13,6 +14,103 @@ import { TopAppBar } from "@/registry/components/top-app-bar";
 import { CircularProgress, LinearProgress } from "@/registry/components/progress";
 import { Tooltip } from "@/registry/components/tooltip";
 import { SnackbarProvider, useSnackbar } from "@/registry/components/snackbar";
+import { Button, ToggleButton } from "@/registry/components/button";
+import { IconButton } from "@/registry/components/icon-button";
+import { Calendar } from "@/registry/components/calendar";
+
+describe("NavigationBar variants", () => {
+  it("names each item once in every layout, label mode and variant", async () => {
+    const svg = <svg aria-hidden="true" />;
+    const { container } = render(
+      <>
+        <NavigationBar aria-label="Floating" variant="floating" layout="horizontal" labels="selected">
+          <NavigationBarItem href="/a" icon={svg} label="Home" active />
+          <NavigationBarItem href="/b" icon={svg} label="Inbox" badge={1200} />
+        </NavigationBar>
+        <NavigationBar aria-label="Icons" labels="none" layout="auto">
+          <NavigationBarItem href="/c" icon={svg} label="Files" />
+        </NavigationBar>
+      </>,
+    );
+    const floating = screen.getByRole("navigation", { name: "Floating" });
+    expect(floating).toHaveAttribute("data-variant", "floating");
+    expect(floating).toHaveAttribute("data-layout", "horizontal");
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Inbox" })).toBeInTheDocument();
+    // Large counts cap at 999+.
+    expect(screen.getByText("999+")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Icons" })).toHaveAttribute("data-labels", "none");
+    expect(screen.getByRole("link", { name: "Files" })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe("Calendar year picker", () => {
+  it("opens from the caption, jumps to a year and closes on Escape", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Calendar mode="single" defaultMonth={new Date(2026, 11, 1)} />);
+    const caption = screen.getByRole("button", { name: /December 2026/ });
+    expect(caption).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(caption);
+    const years = screen.getByRole("group", { name: "Choose a year" });
+    expect(screen.getByRole("button", { name: "2026", pressed: true })).toHaveFocus();
+    await user.keyboard("{ArrowDown}{ArrowRight}");
+    expect(screen.getByRole("button", { name: "2030" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(years).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /December 2030/ })).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(screen.getByRole("button", { name: /December 2030/ }));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("group", { name: "Choose a year" })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it("keeps native dropdowns when captionLayout asks for them", () => {
+    render(<Calendar mode="single" captionLayout="dropdown" defaultMonth={new Date(2026, 11, 1)} />);
+    expect(screen.queryByRole("button", { name: /December 2026/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("combobox").length).toBeGreaterThan(0);
+  });
+});
+
+describe("Button icon sizes", () => {
+  it("makes icon buttons from size, and keeps the IconButton alias working", async () => {
+    const { container } = render(
+      <>
+        <Button size="icon" variant="standard" aria-label="Search">
+          <svg aria-hidden="true" />
+        </Button>
+        <ToggleButton size="icon-md" variant="filled" width="wide" aria-label="Favorite">
+          <svg aria-hidden="true" />
+        </ToggleButton>
+        <IconButton size="xs" aria-label="Close">
+          <svg aria-hidden="true" />
+        </IconButton>
+        <Button>Save</Button>
+      </>,
+    );
+    const search = screen.getByRole("button", { name: "Search" });
+    expect(search).toHaveAttribute("data-slot", "button");
+    expect(search).toHaveAttribute("data-icon");
+    expect(search).toHaveAttribute("data-variant", "standard");
+    expect(search.className).toMatch(/\bw-10\b/);
+
+    const favorite = screen.getByRole("button", { name: "Favorite" });
+    expect(favorite).toHaveAttribute("aria-pressed", "false");
+    expect(favorite.className).toMatch(/\bw-18\b/);
+    await userEvent.click(favorite);
+    expect(favorite).toHaveAttribute("aria-pressed", "true");
+
+    // The deprecated alias renders the same Button: icon-xs, standard.
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close).toHaveAttribute("data-size", "icon-xs");
+    expect(close).toHaveAttribute("data-variant", "standard");
+
+    expect(screen.getByRole("button", { name: "Save" })).not.toHaveAttribute("data-icon");
+    await expectNoAxeViolations(container);
+  });
+});
 
 async function expectNoAxeViolations(container: Element) {
   const result = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
@@ -73,6 +171,29 @@ describe("Slider", () => {
     expect(min).toHaveAttribute("aria-valuenow", "21");
     await expectNoAxeViolations(container);
   });
+
+  it("supports centered, stops, the value indicator and vertical", async () => {
+    const { container } = render(
+      <>
+        <Slider variant="centered" min={-50} max={50} defaultValue={-10} thumbLabels={["Balance"]} />
+        <Slider step={25} stops defaultValue={50} valueIndicator formatValue={(v) => `${v}%`} thumbLabels={["Rating"]} />
+        <Slider orientation="vertical" size="md" defaultValue={30} thumbLabels={["Bass"]} />
+      </>,
+    );
+    const [balance, rating, bass] = screen.getAllByRole("slider");
+    expect(balance).toHaveAttribute("aria-valuenow", "-10");
+    // Five stops (0, 25, 50, 75, 100), and the indicator shows the formatted value.
+    const sliders = container.querySelectorAll('[data-slot="slider"]');
+    expect(sliders[1]!.querySelectorAll("span.size-1")).toHaveLength(5);
+    expect(screen.getByText("50%")).toBeInTheDocument();
+    expect(bass).toHaveAttribute("aria-orientation", "vertical");
+    // Uncontrolled sliders keep their segments in step with the value.
+    rating!.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(rating).toHaveAttribute("aria-valuenow", "75");
+    expect(screen.getByText("75%")).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
 });
 
 describe("TextField", () => {
@@ -89,6 +210,96 @@ describe("TextField", () => {
     expect(name).toHaveAccessibleDescription("Required");
     await userEvent.type(screen.getByRole("textbox", { name: "Email" }), "a@b.co");
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("a@b.co");
+    await expectNoAxeViolations(container);
+  });
+
+  for (const variant of ["filled", "outlined", "soft", "pill", "underlined"] as const) {
+    it(`renders ${variant} variant with inside and outside labels cleanly`, async () => {
+      const { container } = render(
+        <>
+          <TextField label="Inside" variant={variant} leadingIcon={icon} prefix="$" suffix="USD" motion="standard" />
+          <TextField label="Outside" variant={variant} size="sm" labelPlacement="outside" required placeholder="Type…" />
+        </>,
+      );
+      const roots = container.querySelectorAll('[data-slot="text-field"]');
+      expect(roots[0]).toHaveAttribute("data-variant", variant);
+      expect(roots[0]).toHaveAttribute("data-label-placement", "inside");
+      expect(roots[0]).toHaveAttribute("data-motion", "standard");
+      expect(roots[1]).toHaveAttribute("data-size", "sm");
+      expect(roots[1]).toHaveAttribute("data-label-placement", "outside");
+      expect(screen.getByRole("textbox", { name: "Inside" })).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: "Outside" })).toBeRequired();
+      await expectNoAxeViolations(container);
+    });
+  }
+
+  it("clears both uncontrolled and controlled inputs and restores focus", async () => {
+    const onClear = vi.fn();
+    function Controlled() {
+      const [val, setVal] = React.useState("hello");
+      return (
+        <TextField
+          label="Controlled"
+          variant="soft"
+          value={val}
+          onChange={(e) => setVal(e.target.value)}
+          clearable
+          onClear={onClear}
+        />
+      );
+    }
+
+    const { container } = render(
+      <>
+        <TextField label="Uncontrolled" variant="pill" defaultValue="springs" clearable />
+        <TextField label="Read only" variant="outlined" defaultValue="locked" readOnly clearable />
+        <Controlled />
+      </>,
+    );
+
+    // Read-only should never show a clear button
+    expect(screen.getAllByRole("button", { name: "Clear" })).toHaveLength(2);
+
+    const uncontrolled = screen.getByRole("textbox", { name: "Uncontrolled" });
+    await userEvent.click(screen.getAllByRole("button", { name: "Clear" })[0]!);
+    expect(uncontrolled).toHaveValue("");
+    expect(uncontrolled).toHaveFocus();
+
+    const controlled = screen.getByRole("textbox", { name: "Controlled" });
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(controlled).toHaveValue("");
+    expect(controlled).toHaveFocus();
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it("toggles password visibility automatically unless opted out", async () => {
+    const { container } = render(
+      <>
+        <TextField label="Password" variant="soft" type="password" defaultValue="secret" />
+        <TextField label="PIN" variant="outlined" type="password" passwordToggle={false} defaultValue="1234" />
+      </>,
+    );
+    const pw = screen.getByLabelText("Password");
+    expect(pw).toHaveAttribute("type", "password");
+    const toggle = screen.getByRole("button", { name: "Show password" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(toggle);
+    expect(pw).toHaveAttribute("type", "text");
+    expect(screen.getByRole("button", { name: "Hide password" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    await expectNoAxeViolations(container);
+  });
+
+  it("tracks character count live with optional maxLength", async () => {
+    const { container } = render(
+      <TextField label="Bio" variant="soft" multiline maxLength={20} showCount supportingText="Short bio" />,
+    );
+    const count = container.querySelector('[data-slot="text-field-count"]');
+    expect(count).toHaveTextContent("0 / 20");
+    await userEvent.type(screen.getByRole("textbox", { name: "Bio" }), "Expressive");
+    expect(count).toHaveTextContent("10 / 20");
     await expectNoAxeViolations(container);
   });
 });

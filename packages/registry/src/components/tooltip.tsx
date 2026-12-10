@@ -14,7 +14,7 @@ import type { MotionProp } from "@/registry/lib/use-motion";
 export const TooltipProvider = BaseTooltip.Provider;
 
 interface TooltipBaseProps {
-  /** The trigger. Must be a single element that accepts a ref, e.g. an IconButton. */
+  /** The trigger. Must be a single element that accepts a ref, e.g. an icon button. */
   children: React.ReactElement;
   side?: BaseTooltip.Positioner.Props["side"];
   align?: BaseTooltip.Positioner.Props["align"];

@@ -88,8 +88,8 @@ export function InlineCitation({
         rel="noopener noreferrer"
         aria-label={ariaLabel}
         className={cn(
-          "mx-0.5 inline-flex h-5 min-w-5 align-baseline items-center justify-center gap-1 rounded-shape-full bg-tertiary-container/80 px-1.5 text-label-small text-on-tertiary-container no-underline",
-          "transition-colors spring-effects-fast hover:bg-tertiary-container hover:no-underline data-popup-open:bg-tertiary-container",
+          "mx-0.5 inline-flex h-5 min-w-5 -translate-y-[0.06em] align-baseline items-center justify-center gap-1 rounded-shape-full bg-tertiary-container px-1.5 text-label-small font-medium tabular-nums text-on-tertiary-container no-underline ring-1 ring-tertiary/25",
+          "transition-[background-color,transform] spring-effects-fast hover:bg-tertiary hover:text-on-tertiary hover:no-underline data-popup-open:bg-tertiary data-popup-open:text-on-tertiary",
           className,
         )}
       >
@@ -157,14 +157,14 @@ export function SourcesTrigger({ label, icon, className, children, ...props }: S
     <CollapsibleTrigger
       data-slot="sources-trigger"
       className={cn(
-        "state-layer inline-flex h-9 max-w-full items-center gap-2 self-start rounded-shape-full bg-surface-container px-3.5 text-label-large text-on-surface-variant",
-        "transition-colors spring-effects-fast hover:text-on-surface",
+        "state-layer inline-flex h-9 max-w-full items-center gap-2 self-start rounded-shape-full border border-outline-variant/60 bg-surface-container-low ps-2 pe-3 text-label-large text-on-surface",
+        "transition-[background-color,border-color] spring-effects-fast hover:border-outline-variant hover:bg-surface-container",
         className,
       )}
       {...props}
     >
-      <span aria-hidden="true" className="flex shrink-0 text-tertiary">
-        {icon ?? <GlobeIcon className="size-4" />}
+      <span aria-hidden="true" className="flex size-5.5 shrink-0 items-center justify-center rounded-shape-full bg-tertiary-container text-on-tertiary-container">
+        {icon ?? <GlobeIcon className="size-3.5" />}
       </span>
       <span className="truncate">{children ?? label ?? defaultLabel}</span>
       <svg
@@ -229,8 +229,8 @@ export function SourceItem({
         target={target}
         rel={rel}
         className={cn(
-          "state-layer focus-ring group flex h-full items-start gap-2.5 rounded-shape-medium border border-outline-variant/60 bg-surface-container-low px-3 py-2.5 text-start",
-          "transition-colors spring-effects-fast hover:bg-surface-container",
+          "state-layer focus-ring group flex h-full items-start gap-2.5 rounded-shape-medium border border-outline-variant/70 bg-surface-container-low px-3 py-2.5 text-start",
+          "transition-[background-color,border-color,box-shadow] spring-effects-fast hover:border-outline hover:bg-surface-container hover:shadow-elevation-1",
           className,
         )}
         {...props}

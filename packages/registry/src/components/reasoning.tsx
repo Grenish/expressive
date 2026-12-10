@@ -167,8 +167,11 @@ export function ReasoningTrigger({
     <CollapsibleTrigger
       data-slot="reasoning-trigger"
       className={cn(
-        "state-layer inline-flex min-h-9 max-w-full items-center gap-2 self-start rounded-shape-medium px-2.5 py-1.5 -ms-2.5 text-label-large text-on-surface-variant",
-        "transition-colors spring-effects-fast hover:text-on-surface",
+        "state-layer inline-flex h-(--ex-control-height) max-w-full items-center gap-2 self-start rounded-pill border px-3 text-label-large [--ex-control-height:2.25rem]",
+        "transition-[background-color,border-color,color] spring-effects-fast",
+        streaming
+          ? "border-tertiary/50 [background:color-mix(in_oklab,var(--ex-color-surface-container-low)_72%,var(--ex-color-tertiary-container))] text-on-surface"
+          : "border-outline-variant/60 bg-surface-container-low text-on-surface-variant hover:border-outline-variant hover:bg-surface-container hover:text-on-surface",
         className,
       )}
       {...props}
@@ -187,7 +190,7 @@ export function ReasoningTrigger({
             <Shape name="soft-burst" className="size-4 text-tertiary" />
           ))}
       </span>
-      <span className="truncate">
+      <span className="truncate tabular-nums">
         {children ??
           (streaming ? (
             <ShimmerText tone="tertiary" active motion={motion}>
@@ -217,7 +220,11 @@ export function ReasoningContent({ className, children, ...props }: ReasoningCon
     <CollapsiblePanel data-slot="reasoning-content" {...props}>
       <div
         aria-busy={streaming || undefined}
-        className={cn("mt-1 mb-2 border-s-2 border-tertiary/35 ps-3.5 text-body-medium text-on-surface-variant", className)}
+        className={cn(
+          "relative mt-2 mb-1 rounded-shape-medium border border-outline-variant/55 bg-surface-container-low py-2.5 pe-3.5 ps-5 text-body-medium text-on-surface-variant",
+          "before:absolute before:inset-y-2.5 before:start-2.5 before:w-0.5 before:rounded-shape-full before:bg-tertiary/60",
+          className,
+        )}
       >
         {children}
       </div>

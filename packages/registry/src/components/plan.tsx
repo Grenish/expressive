@@ -63,8 +63,8 @@ export function Plan({
         defaultOpen={defaultOpen}
         motion={motion}
         className={cn(
-          "w-full overflow-hidden rounded-shape-large border border-outline-variant/60 bg-surface-container-low text-on-surface",
-          streaming && "border-tertiary/40",
+          "w-full overflow-hidden rounded-shape-large border border-outline-variant/70 bg-surface-container-low text-on-surface transition-[border-color,box-shadow] spring-effects-fast",
+          streaming && "border-tertiary/55 shadow-elevation-1",
           className,
         )}
         {...props}
@@ -130,7 +130,14 @@ export function PlanTrigger({ title = "Plan", icon, className, children, ...prop
         {hasCounts && (
           <span
             data-slot="plan-progress"
-            className="shrink-0 rounded-shape-full bg-surface-container-high px-2.5 py-0.5 text-label-small tabular-nums text-on-surface-variant"
+            className={cn(
+              "shrink-0 rounded-shape-full px-2.5 py-0.5 text-label-small font-medium tabular-nums transition-colors spring-effects-fast",
+              streaming
+                ? "bg-tertiary-container text-on-tertiary-container"
+                : allDone
+                  ? "bg-primary-container text-on-primary-container"
+                  : "bg-surface-container-high text-on-surface-variant",
+            )}
           >
             {completed} / {total}
           </span>
@@ -147,11 +154,11 @@ export function PlanTrigger({ title = "Plan", icon, className, children, ...prop
       {percent !== null && (
         <div
           aria-hidden="true"
-          className="h-0.5 w-full bg-surface-container-highest"
+          className="h-1 w-full bg-surface-container-highest"
         >
           <div
             className={cn(
-              "h-full transition-[width,background-color] spring-spatial-slow",
+              "h-full rounded-e-shape-full transition-[width,background-color] spring-spatial-slow",
               streaming ? "bg-tertiary" : "bg-primary",
             )}
             style={{ width: `${percent}%` }}
@@ -168,11 +175,13 @@ export interface PlanListProps extends React.ComponentProps<typeof CollapsiblePa
 }
 
 export function PlanList({ className, children, "aria-label": ariaLabel = "Plan steps", ...props }: PlanListProps) {
+  const { completed, total } = React.useContext(PlanContext);
+  const hasProgressRail = completed !== undefined && total !== undefined && total > 0;
   return (
     <CollapsiblePanel data-slot="plan-list" {...props}>
       <ol
         aria-label={ariaLabel}
-        className={cn("flex flex-col gap-1 border-t border-outline-variant/60 p-2.5", className)}
+        className={cn("flex flex-col gap-1 p-2.5", !hasProgressRail && "border-t border-outline-variant/60", className)}
       >
         {children}
       </ol>
@@ -246,9 +255,11 @@ export function PlanStep({
       data-status={status}
       aria-current={status === "running" ? "step" : undefined}
       className={cn(
-        "flex items-start gap-2.5 rounded-shape-medium px-2.5 py-2 transition-colors spring-effects-fast",
-        status === "running" && "bg-tertiary-container/25",
-        status === "error" && "bg-error-container/20",
+        "flex items-start gap-2.5 rounded-shape-medium px-2.5 py-2 transition-[background-color,box-shadow] spring-effects-fast",
+        status === "running" &&
+          "[background:color-mix(in_oklab,var(--ex-color-surface-container-low)_70%,var(--ex-color-tertiary-container))] ring-1 ring-tertiary/30",
+        status === "error" &&
+          "[background:color-mix(in_oklab,var(--ex-color-surface-container-low)_80%,var(--ex-color-error-container))] ring-1 ring-error/30",
         className,
       )}
       {...props}
@@ -289,7 +300,7 @@ export function PlanActions({ className, ...props }: PlanActionsProps) {
     <div
       data-slot="plan-actions"
       className={cn(
-        "flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant/60 px-3.5 py-2.5",
+        "flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant/60 bg-surface-container/60 px-3.5 py-2.5",
         className,
       )}
       {...props}

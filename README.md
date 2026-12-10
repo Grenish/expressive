@@ -31,7 +31,7 @@ other libraries, see [Why Expressive](https://expressive.grenishrai.pro/docs/why
 | --- | --- |
 | `packages/registry/src/tokens` | `colors` (seed → palettes/roles via material-color-utilities), `typography`, `shape`, `motion`, `elevation`, `spacing`, `interaction`, `theme` (`createTheme`, `themeToCss`) |
 | `packages/registry/src/lib` | spring physics, motion adapters (`css`, `motion`, `gsap`), `useMotion`, `ThemeProvider`, `cn` |
-| `packages/registry/src/components` | the 60 components, on Base UI primitives |
+| `packages/registry/src/components` | the 61 components, on Base UI primitives |
 | `packages/registry/src/styles` | `expressive.css`: Tailwind v4 bridge (generated) + state-layer/focus-ring/spring utilities |
 | `packages/registry/registry.ts` | item manifest → `apps/www/public/r/*.json` |
 | `packages/cli` | the `expressive` CLI |

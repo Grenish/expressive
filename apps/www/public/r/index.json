@@ -211,7 +211,7 @@
   {
     "name": "button",
     "type": "component",
-    "description": "Filled, tonal, outlined, text and elevated buttons with shape morphing and toggle mode.",
+    "description": "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons.",
     "internal": false,
     "registryDependencies": [
       "utils",
@@ -228,12 +228,10 @@
   {
     "name": "icon-button",
     "type": "component",
-    "description": "Icon buttons in four styles and three widths, with toggle mode.",
+    "description": "Deprecated alias: IconButton and ToggleIconButton rendering Button with an icon size. Use `<Button size=\"icon\">`.",
     "internal": false,
     "registryDependencies": [
-      "utils",
-      "ripple",
-      "styles"
+      "button"
     ],
     "files": [
       {
@@ -245,10 +243,12 @@
   {
     "name": "card",
     "type": "component",
-    "description": "Elevated, filled and outlined cards, optionally interactive.",
+    "description": "Elevated, filled, outlined and tonal cards with inset media, horizontal layout, selection and spring press morph.",
     "internal": false,
     "registryDependencies": [
       "utils",
+      "motion",
+      "ripple",
       "styles"
     ],
     "files": [
@@ -346,7 +346,7 @@
   {
     "name": "text-field",
     "type": "component",
-    "description": "Filled and outlined text fields with floating labels, icons, supporting and error text, and a growing multiline mode.",
+    "description": "Modern Material 3 Expressive text fields in five variants (filled, outlined, soft, pill, underlined) with inside or outside labels, sizes, prefix/suffix, clearable action, password toggle, character counter, and growing multiline mode.",
     "internal": false,
     "registryDependencies": [
       "utils",
@@ -592,7 +592,7 @@
     "internal": false,
     "registryDependencies": [
       "utils",
-      "icon-button",
+      "button",
       "styles"
     ],
     "files": [
@@ -622,10 +622,11 @@
   {
     "name": "tabs",
     "type": "component",
-    "description": "Primary and secondary tabs, fixed or scrollable, with a springy indicator.",
+    "description": "Tabs in nine expressive designs — underline, pill, segmented, floating dock, morphing tiles, concave folders, wavy and shape markers.",
     "internal": false,
     "registryDependencies": [
       "utils",
+      "material-shapes",
       "motion",
       "styles"
     ],
@@ -858,6 +859,7 @@
     "internal": false,
     "registryDependencies": [
       "utils",
+      "select",
       "styles"
     ],
     "files": [
@@ -898,6 +900,24 @@
     "files": [
       {
         "path": "carousel.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "chart",
+    "type": "component",
+    "description": "Zero-dependency Material 3 Expressive charts — area, line, bar (vertical, horizontal, grouped, stacked), gapped donut/pie and sparkline — with HCT color roles, Material shape markers, interactive legends and keyboard scrubbing.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "material-shapes",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "chart.tsx",
         "target": "components"
       }
     ]
@@ -960,7 +980,7 @@
     "registryDependencies": [
       "utils",
       "motion",
-      "icon-button",
+      "button",
       "tooltip",
       "styles"
     ],
@@ -1013,7 +1033,7 @@
       "utils",
       "motion",
       "scroll-area",
-      "icon-button",
+      "button",
       "ripple",
       "styles"
     ],
@@ -1033,7 +1053,7 @@
       "utils",
       "motion",
       "avatar",
-      "icon-button",
+      "button",
       "tooltip",
       "use-copy",
       "styles"
@@ -1053,7 +1073,7 @@
     "registryDependencies": [
       "utils",
       "motion",
-      "icon-button",
+      "button",
       "chip",
       "scroll-area",
       "use-autosize",
@@ -1106,7 +1126,7 @@
   {
     "name": "collapsible",
     "type": "component",
-    "description": "Expandable single disclosure with spring height and opacity transitions, built on Base UI.",
+    "description": "Expandable single disclosure in filled, outlined, tonal, pill, ghost and plain variants with spring height transitions.",
     "internal": false,
     "registryDependencies": [
       "utils",
@@ -1247,7 +1267,7 @@
       "tabs",
       "code-block",
       "bottom-sheet",
-      "icon-button",
+      "button",
       "loading",
       "shape",
       "skeleton",

@@ -10,7 +10,7 @@ import { cn } from "@/registry/lib/utils";
  * makes it one tab stop with arrow-key navigation between the items.
  *
  * Make each control a toolbar item with `render`:
- *   <ToolbarButton render={<IconButton aria-label="Bold" />}><BoldIcon /></ToolbarButton>
+ *   <ToolbarButton render={<Button size="icon" variant="standard" aria-label="Bold" />}><BoldIcon /></ToolbarButton>
  */
 
 export interface ToolbarProps extends Omit<BaseToolbar.Root.Props, "className"> {
@@ -35,9 +35,9 @@ export function Toolbar({ className, variant = "floating", color = "standard", o
         variant === "floating" && (vertical ? "flex-col px-2 py-4" : "h-16 px-2"),
         variant === "docked" && "h-16 w-full justify-between px-4",
         // Standard icon buttons pick up the toolbar's colors; filled and tonal ones keep their own.
-        "[&_[data-slot=icon-button][data-variant=standard]]:text-current",
-        "data-[color=vibrant]:[&_[data-slot=icon-button][data-variant=standard][data-pressed]]:bg-surface-container data-[color=vibrant]:[&_[data-slot=icon-button][data-variant=standard][data-pressed]]:text-on-surface",
-        "data-[color=standard]:[&_[data-slot=icon-button][data-variant=standard][data-pressed]]:bg-secondary-container data-[color=standard]:[&_[data-slot=icon-button][data-variant=standard][data-pressed]]:text-on-secondary-container",
+        "[&_[data-slot=button][data-icon][data-variant=standard]]:text-current",
+        "data-[color=vibrant]:[&_[data-slot=button][data-icon][data-variant=standard][data-pressed]]:bg-surface-container data-[color=vibrant]:[&_[data-slot=button][data-icon][data-variant=standard][data-pressed]]:text-on-surface",
+        "data-[color=standard]:[&_[data-slot=button][data-icon][data-variant=standard][data-pressed]]:bg-secondary-container data-[color=standard]:[&_[data-slot=button][data-icon][data-variant=standard][data-pressed]]:text-on-secondary-container",
         className,
       )}
       {...props}

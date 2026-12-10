@@ -15,7 +15,8 @@ import { spec } from "@/components/landing/tokens";
 /*
  * The hero's art: Material shapes, each holding a live component. Point at
  * (or tab into) a tile and its shape morphs on the spatial spring. Every color
- * is a role, so the whole collage follows the seed.
+ * is a role, so the whole collage follows the seed. Two tiles across on phones,
+ * three on tablets, a loose cluster beside the headline on large screens.
  */
 
 function Tile({
@@ -40,7 +41,7 @@ function Tile({
   const [name, setName] = React.useState(rest);
   return (
     <div
-      className={cn("relative grid aspect-square place-items-center", className)}
+      className={cn("relative grid aspect-square place-items-center sm:col-span-2", className)}
       onPointerEnter={() => setName(active)}
       onPointerLeave={() => setName(rest)}
       onFocusCapture={() => setName(active)}
@@ -58,13 +59,13 @@ function Tile({
 export function HeroCollage() {
   const [range, setRange] = React.useState("week");
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:relative lg:block lg:h-[42rem]">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-6 sm:gap-4 lg:relative lg:block lg:h-[32rem] xl:h-[34rem]">
       <Tile
         rest="cookie-4"
         active="cookie-9"
         label="fab"
         fill="text-primary-container" ink="text-on-primary-container"
-        className="lg:absolute lg:top-0 lg:left-0 lg:w-[19rem]"
+        className="lg:absolute lg:top-0 lg:left-0 lg:w-[15rem] xl:w-[17rem]"
       >
         <Fab color="primary" size="medium" icon={<Icon name="edit" />} aria-label="Compose" />
       </Tile>
@@ -73,7 +74,7 @@ export function HeroCollage() {
         active="flower"
         label="loading"
         fill="text-tertiary-container" ink="text-on-tertiary-container"
-        className="lg:absolute lg:top-4 lg:right-8 lg:w-[14rem]"
+        className="lg:absolute lg:top-2 lg:right-[4%] lg:w-[11rem] xl:w-[12.5rem]"
       >
         <Loading variant="morph" size={56} aria-label="Loading" />
       </Tile>
@@ -82,7 +83,7 @@ export function HeroCollage() {
         active="oval"
         label="slider"
         fill="text-surface-container-highest" ink="text-on-surface-variant"
-        className="col-span-2 mx-auto w-full max-w-[13rem] max-lg:order-last sm:max-w-[16rem] lg:absolute lg:top-[36%] lg:left-[34%] lg:mx-0 lg:w-[18rem] lg:max-w-none"
+        className="col-span-2 mx-auto w-full max-w-[13rem] max-lg:order-last sm:max-w-none lg:absolute lg:top-[28%] lg:left-[35%] lg:mx-0 lg:w-[14rem] lg:max-w-none xl:w-[16rem]"
       >
         <Slider defaultValue={62} thumbLabels={["Volume"]} className="w-36 sm:w-44" />
       </Tile>
@@ -91,7 +92,7 @@ export function HeroCollage() {
         active="clover-8"
         label="button"
         fill="text-primary" ink="text-on-primary"
-        className="lg:absolute lg:bottom-0 lg:left-[2%] lg:w-[16rem]"
+        className="lg:absolute lg:bottom-0 lg:left-[3%] lg:w-[13rem] xl:w-[14.5rem]"
       >
         <Button variant="tonal" size="md">
           Press me
@@ -102,7 +103,7 @@ export function HeroCollage() {
         active="gem"
         label="button group"
         fill="text-secondary-container" ink="text-on-secondary-container"
-        className="lg:absolute lg:right-0 lg:bottom-0 lg:w-[17rem]"
+        className="sm:max-lg:col-start-2 lg:absolute lg:right-0 lg:bottom-0 lg:w-[12.5rem] xl:w-[14.5rem]"
       >
         <ConnectedButtonGroup value={[range]} onValueChange={(next) => next[0] && setRange(next[0] as string)} size="xs">
           <ConnectedButton value="day" className="max-sm:px-2.5">Day</ConnectedButton>

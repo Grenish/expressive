@@ -58,7 +58,7 @@
     {
       "name": "button",
       "type": "registry:ui",
-      "description": "Filled, tonal, outlined, text and elevated buttons with shape morphing and toggle mode.",
+      "description": "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "class-variance-authority@^0.7.1"
@@ -79,15 +79,10 @@
     {
       "name": "icon-button",
       "type": "registry:ui",
-      "description": "Icon buttons in four styles and three widths, with toggle mode.",
-      "dependencies": [
-        "@base-ui/react@^1.9.0",
-        "class-variance-authority@^0.7.1"
-      ],
+      "description": "Deprecated alias: IconButton and ToggleIconButton rendering Button with an icon size. Use `<Button size=\"icon\">`.",
+      "dependencies": [],
       "registryDependencies": [
-        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
-        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
-        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+        "https://expressive.grenishrai.pro/r/shadcn/button.json"
       ],
       "files": [
         {
@@ -100,13 +95,15 @@
     {
       "name": "card",
       "type": "registry:ui",
-      "description": "Elevated, filled and outlined cards, optionally interactive.",
+      "description": "Elevated, filled, outlined and tonal cards with inset media, horizontal layout, selection and spring press morph.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -220,7 +217,7 @@
     {
       "name": "text-field",
       "type": "registry:ui",
-      "description": "Filled and outlined text fields with floating labels, icons, supporting and error text, and a growing multiline mode.",
+      "description": "Modern Material 3 Expressive text fields in five variants (filled, outlined, soft, pill, underlined) with inside or outside labels, sizes, prefix/suffix, clearable action, password toggle, character counter, and growing multiline mode.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
@@ -507,7 +504,7 @@
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
-        "https://expressive.grenishrai.pro/r/shadcn/icon-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -541,12 +538,13 @@
     {
       "name": "tabs",
       "type": "registry:ui",
-      "description": "Primary and secondary tabs, fixed or scrollable, with a springy indicator.",
+      "description": "Tabs in nine expressive designs — underline, pill, segmented, floating dock, morphing tiles, concave folders, wavy and shape markers.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
@@ -811,10 +809,12 @@
       "type": "registry:ui",
       "description": "Month grid for single, multiple or range selection, on react-day-picker.",
       "dependencies": [
-        "react-day-picker@^10.0.2"
+        "react-day-picker@^10.0.2",
+        "@base-ui/react@^1.9.0"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/select.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -862,6 +862,25 @@
           "path": "registry/expressive/components/carousel.tsx",
           "type": "registry:component",
           "target": "@components/expressive/carousel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "description": "Zero-dependency Material 3 Expressive charts — area, line, bar (vertical, horizontal, grouped, stacked), gapped donut/pie and sparkline — with HCT color roles, Material shape markers, interactive legends and keyboard scrubbing.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/chart.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/chart.tsx"
         }
       ]
     },
@@ -930,7 +949,7 @@
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
-        "https://expressive.grenishrai.pro/r/shadcn/icon-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
@@ -990,7 +1009,7 @@
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/scroll-area.json",
-        "https://expressive.grenishrai.pro/r/shadcn/icon-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
@@ -1013,7 +1032,7 @@
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/avatar.json",
-        "https://expressive.grenishrai.pro/r/shadcn/icon-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
         "https://expressive.grenishrai.pro/r/shadcn/use-copy.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
@@ -1036,7 +1055,7 @@
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
-        "https://expressive.grenishrai.pro/r/shadcn/icon-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/chip.json",
         "https://expressive.grenishrai.pro/r/shadcn/scroll-area.json",
         "https://expressive.grenishrai.pro/r/shadcn/use-autosize.json",
@@ -1096,7 +1115,7 @@
     {
       "name": "collapsible",
       "type": "registry:ui",
-      "description": "Expandable single disclosure with spring height and opacity transitions, built on Base UI.",
+      "description": "Expandable single disclosure in filled, outlined, tonal, pill, ghost and plain variants with spring height transitions.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
@@ -1258,7 +1277,7 @@
         "https://expressive.grenishrai.pro/r/shadcn/tabs.json",
         "https://expressive.grenishrai.pro/r/shadcn/code-block.json",
         "https://expressive.grenishrai.pro/r/shadcn/bottom-sheet.json",
-        "https://expressive.grenishrai.pro/r/shadcn/icon-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/loading.json",
         "https://expressive.grenishrai.pro/r/shadcn/shape.json",
         "https://expressive.grenishrai.pro/r/shadcn/skeleton.json",

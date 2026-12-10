@@ -15,6 +15,9 @@ export function SiteFooter({ className }: { className?: string }) {
         <Link className={link} href="/docs/components/button">
           Components
         </Link>
+        <Link className={link} href="/docs/changelog">
+          Changelog
+        </Link>
         <a className={link} href="/llms.txt">
           llms.txt
         </a>

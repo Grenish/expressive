@@ -114,12 +114,14 @@ export function ModelSelector({
         data-slot="model-selector"
         data-motion={motion}
         className={cn(
-          "state-layer focus-ring relative inline-flex h-(--ex-control-height) min-w-0 shrink cursor-pointer select-none items-center gap-1.5 rounded-pill ps-3 pe-2 [--ex-control-height:2.5rem]",
-          "text-label-large text-on-surface-variant outline-none",
-          "transition-[background-color,color] spring-effects-fast",
-          "data-popup-open:bg-secondary-container data-popup-open:text-on-secondary-container",
+          "state-layer focus-ring relative inline-flex h-(--ex-control-height) min-w-0 shrink cursor-pointer select-none items-center gap-1.5 rounded-pill border border-outline-variant/60 bg-surface-container-low ps-3 pe-2 [--ex-control-height:2.25rem]",
+          "in-data-[slot=prompt-input-toolbar]:border-transparent in-data-[slot=prompt-input-toolbar]:bg-surface-container/60 in-data-[slot=prompt-input-toolbar]:hover:border-outline-variant/50",
+          "text-label-large text-on-surface outline-none",
+          "transition-[background-color,border-color,color] spring-effects-fast",
+          "hover:border-outline-variant hover:bg-surface-container",
+          "data-popup-open:border-transparent data-popup-open:bg-secondary-container data-popup-open:text-on-secondary-container",
           "data-disabled:cursor-default data-disabled:opacity-(--ex-disabled-content)",
-          "[&_svg]:size-5 [&_svg]:shrink-0",
+          "[&_svg]:size-4.5 [&_svg]:shrink-0",
           className,
         )}
       >
@@ -147,16 +149,16 @@ export function ModelSelector({
             data-slot="model-selector-menu"
             data-motion={motion}
             className={cn(
-              "flex max-h-(--available-height) w-80 max-w-(--available-width) flex-col overflow-y-auto rounded-shape-large bg-surface-container p-1 text-on-surface shadow-elevation-2 outline-none",
+              "flex max-h-(--available-height) w-80 max-w-(--available-width) flex-col overflow-y-auto rounded-shape-large border border-outline-variant/70 bg-surface-container-lowest p-1.5 text-on-surface shadow-elevation-3 outline-none dark:bg-surface-container-high",
               "origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast",
               "data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
             )}
           >
             <BaseSelect.List className="flex flex-col gap-0.5">
               {ungrouped.map(renderItem)}
-              {groups.map(([group, list]) => (
-                <BaseSelect.Group key={group} className="flex flex-col gap-0.5">
-                  <BaseSelect.GroupLabel className="px-3 pt-3 pb-1 text-label-medium text-on-surface-variant">{group}</BaseSelect.GroupLabel>
+              {groups.map(([group, list], idx) => (
+                <BaseSelect.Group key={group} className={cn("flex flex-col gap-0.5", (idx > 0 || ungrouped.length > 0) && "mt-1 border-t border-outline-variant/50 pt-1")}>
+                  <BaseSelect.GroupLabel className="px-3 pt-1.5 pb-1 text-label-small uppercase tracking-[0.06em] text-on-surface-variant">{group}</BaseSelect.GroupLabel>
                   {list.map(renderItem)}
                 </BaseSelect.Group>
               ))}
@@ -189,12 +191,17 @@ function ModelSelectorItem({ model, labels }: { model: ModelOption; labels: Reco
         {model.description && <span className="text-body-small opacity-80">{model.description}</span>}
       </span>
       {model.capabilities?.length ? (
-        <span className="flex items-center gap-1 opacity-80 [&_svg]:size-4">
+        <span className="flex items-center gap-1 [&_svg]:size-3.5">
           {model.capabilities.map((capability) => (
-            <svg key={capability} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-              <title>{labels[capability]}</title>
-              <path d={capabilityIcons[capability]} />
-            </svg>
+            <span
+              key={capability}
+              className="flex size-6 items-center justify-center rounded-shape-extra-small bg-surface-container-high/80 text-on-surface-variant in-data-selected:bg-on-tertiary-container/12 in-data-selected:text-on-tertiary-container"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <title>{labels[capability]}</title>
+                <path d={capabilityIcons[capability]} />
+              </svg>
+            </span>
           ))}
           {/* The icons are hidden from assistive tech; name the capabilities once, in words. */}
           <span className="sr-only">{model.capabilities.map((capability) => labels[capability]).join(", ")}</span>

@@ -875,6 +875,42 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           ))}
         </div>
       );
+    case "chart": {
+      const bars: Array<[number, number]> = [
+        [108, 66],
+        [144, 86],
+        [124, 98],
+        [194, 128],
+        [168, 112],
+      ];
+      return (
+        <div style={col({ width: 520, padding: 30, gap: 22, borderRadius: 32, border: `3px solid ${c.outlineVariant}`, backgroundColor: c.surface })}>
+          <div style={row({ justifyContent: "space-between" })}>
+            <div style={row({ gap: 12 })}>
+              <div style={row({ gap: 8, padding: "8px 16px", borderRadius: 99, backgroundColor: c.surfaceContainerHigh, ...display(20, 600), color: c.onSurface })}>
+                <Glyph name="circle" size={14} color={c.primary} />
+                <span>Revenue</span>
+              </div>
+              <div style={row({ gap: 8, padding: "8px 16px", borderRadius: 99, backgroundColor: c.surfaceContainerHigh, ...display(20, 600), color: c.onSurface })}>
+                <Glyph name="clover-4" size={14} color={c.tertiary} />
+                <span>Expenses</span>
+              </div>
+            </div>
+            <div style={row({ padding: "8px 16px", borderRadius: 16, backgroundColor: c.secondaryContainer, ...mono(18), color: c.onSecondaryContainer })}>
+              +24.8%
+            </div>
+          </div>
+          <div style={row({ alignItems: "flex-end", justifyContent: "space-between", height: 210, padding: "0 10px", borderBottom: `2px solid ${c.outlineVariant}` })}>
+            {bars.map(([a, b], i) => (
+              <div key={i} style={row({ alignItems: "flex-end", gap: 8, height: 210, paddingBottom: 0 })}>
+                <div style={{ display: "flex", width: 32, height: a, borderRadius: "14px 14px 4px 4px", backgroundColor: c.primary, opacity: i === 3 ? 1 : 0.85 }} />
+                <div style={{ display: "flex", width: 32, height: b, borderRadius: "14px 14px 4px 4px", backgroundColor: c.tertiary, opacity: i === 3 ? 1 : 0.85 }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
     case "code-block":
       return (
         <div style={col({ width: 520, borderRadius: 26, backgroundColor: c.surfaceContainerHigh, overflow: "hidden" })}>
@@ -1467,5 +1503,35 @@ export function Art({ art, c, p, seed }: ArtProps) {
           lines={[{ cmd: "npx skills add Grenish/expressive" }, { out: "Found 2 skills" }, { out: "expressive" }, { out: "expressive-contributor" }, { out: "Installed for Claude Code, Codex" }]}
         />
       );
+    case "changelog": {
+      const entries: Array<{ date: string; title: string; shape: MaterialShapeName; active?: boolean }> = [
+        { date: "DEC 10", title: "TextField, Card, Tabs & Collapsible", shape: "flower", active: true },
+        { date: "DEC 08", title: "AI components kit & docs redesign", shape: "sunny" },
+        { date: "DEC 07", title: "shadcn CLI registry", shape: "cookie-9" },
+        { date: "OCT 20", title: "26 new components & skills", shape: "clover-4" },
+      ];
+      return (
+        <div style={col({ width: 470, gap: 18 })}>
+          {entries.map((entry) => (
+            <div
+              key={entry.date}
+              style={row({
+                gap: 18,
+                padding: "18px 24px",
+                borderRadius: 28,
+                backgroundColor: entry.active ? c.primaryContainer : c.surfaceContainerHigh,
+                color: entry.active ? c.onPrimaryContainer : c.onSurface,
+              })}
+            >
+              <Glyph name={entry.shape} size={36} color={entry.active ? c.primary : c.onSurfaceVariant} />
+              <div style={col({ gap: 4 })}>
+                <span style={{ ...mono(15), color: entry.active ? c.primary : c.onSurfaceVariant }}>{entry.date}</span>
+                <span style={{ ...display(22, 600), color: entry.active ? c.onPrimaryContainer : c.onSurface }}>{entry.title}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
   }
 }

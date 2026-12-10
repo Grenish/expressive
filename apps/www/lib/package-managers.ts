@@ -10,3 +10,6 @@ export const RUNNERS: Record<PackageManager, string> = { npm: "npx", pnpm: "pnpm
 
 /** The `expressive` CLI invoked through a package manager; `args` is everything after the package name. */
 export const cliCommand = (manager: PackageManager, args: string) => `${RUNNERS[manager]} @grenishrai/expressive ${args}`;
+
+/** The shadcn CLI invoked through a package manager; `args` is everything after `shadcn@latest`. */
+export const shadcnCommand = (manager: PackageManager, args: string) => `${RUNNERS[manager]} shadcn@latest ${args}`;

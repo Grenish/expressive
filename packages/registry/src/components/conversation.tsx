@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ScrollArea } from "@/registry/components/scroll-area";
-import { IconButton } from "@/registry/components/icon-button";
+import { Button } from "@/registry/components/button";
 import { Ripple } from "@/registry/components/ripple";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 import { useComposedRef, useFluidPress } from "@/registry/lib/use-fluid";
@@ -210,11 +210,18 @@ export function ConversationScrollButton({ label = "Scroll to latest message", m
         className,
       )}
     >
-      <IconButton variant="tonal" motion={motion} aria-label={label} onClick={() => scrollToBottom()} className="shadow-elevation-2">
+      <Button
+        size="icon"
+        variant="tonal"
+        motion={motion}
+        aria-label={label}
+        onClick={() => scrollToBottom()}
+        className="border border-outline-variant/60 shadow-elevation-2"
+      >
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
           <path d="M11 4h2v12.17l5.6-5.58L20 12l-8 8-8-8 1.4-1.41L11 16.17Z" />
         </svg>
-      </IconButton>
+      </Button>
     </div>
   );
 }
@@ -231,8 +238,8 @@ export function ConversationEmptyState({ className, icon, title, description, ch
   return (
     <div data-slot="conversation-empty-state" className={cn("flex flex-1 flex-col items-center justify-center gap-4 px-4 py-12 text-center", className)} {...props}>
       {icon && <div className="flex text-tertiary">{icon}</div>}
-      {title && <h2 className="text-headline-medium text-on-surface">{title}</h2>}
-      {description && <p className="max-w-md text-body-large text-on-surface-variant">{description}</p>}
+      {title && <h2 className="text-headline-medium text-balance text-on-surface">{title}</h2>}
+      {description && <p className="max-w-md text-body-large text-pretty text-on-surface-variant">{description}</p>}
       {children && <div className="mt-4 flex w-full flex-col items-center gap-4">{children}</div>}
     </div>
   );
@@ -262,15 +269,31 @@ export function ConversationStarter({ className, title, description, icon, motio
       data-motion={motion}
       disabled={disabled}
       className={cn(
-        "state-layer focus-ring relative flex cursor-pointer flex-col items-start gap-1 overflow-hidden rounded-shape-large bg-surface-container-low p-4 text-start text-on-surface",
-        "transition-[border-radius,background-color] spring-spatial-fast active:rounded-shape-extra-large",
+        "state-layer focus-ring group/starter relative flex cursor-pointer flex-col items-start gap-1 overflow-hidden rounded-shape-large border border-outline-variant/60 bg-surface-container-low p-4 text-start text-on-surface",
+        "transition-[border-radius,border-color,background-color,box-shadow] spring-spatial-fast hover:border-outline-variant hover:bg-surface-container hover:shadow-elevation-1 active:rounded-shape-extra-large",
         "disabled:cursor-default disabled:opacity-(--ex-disabled-content)",
-        "[&_svg]:size-6 [&_svg]:shrink-0",
+        "[&_svg]:size-5 [&_svg]:shrink-0",
         className,
       )}
       {...props}
     >
-      {icon && <span className="mb-2 flex text-tertiary">{icon}</span>}
+      <div className="flex w-full items-start justify-between gap-2">
+        {icon ? (
+          <span className="mb-2 flex size-9 items-center justify-center rounded-shape-medium bg-tertiary-container/70 text-on-tertiary-container">
+            {icon}
+          </span>
+        ) : (
+          <span />
+        )}
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="currentColor"
+          className="size-4 text-on-surface-variant/60 transition-transform spring-spatial-fast group-hover/starter:translate-x-0.5 group-hover/starter:-translate-y-0.5 group-hover/starter:text-on-surface"
+        >
+          <path d="M6.4 18 5 16.6 14.6 7H6V5h12v12h-2V8.4Z" />
+        </svg>
+      </div>
       <span className="text-title-small">{title}</span>
       {description && <span className="text-body-medium text-on-surface-variant">{description}</span>}
       {children}

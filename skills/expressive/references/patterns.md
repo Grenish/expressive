@@ -68,8 +68,8 @@ prefetching keep working. Pad `main` so the fixed bar doesn't cover content.
   variant="medium"            // "small" for dense apps, "large" for top-level pages
   title="Inbox"
   subtitle="3 unread"
-  navigation={<IconButton aria-label="Back" render={<Link href="/" />} nativeButton={false}><BackIcon /></IconButton>}
-  actions={<IconButton aria-label="Search"><SearchIcon /></IconButton>}
+  navigation={<Button size="icon" variant="standard" aria-label="Back" render={<Link href="/" />} nativeButton={false}><BackIcon /></Button>}
+  actions={<Button size="icon" variant="standard" aria-label="Search"><SearchIcon /></Button>}
 />
 ```
 

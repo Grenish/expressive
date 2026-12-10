@@ -45,12 +45,23 @@ const badgeTone: Record<ToolCallState, string> = {
 };
 
 const containerTone: Record<ToolCallState, string> = {
-  pending: "border-outline-variant/60 bg-surface-container-low",
-  running: "border-tertiary/40 bg-surface-container-low",
-  "awaiting-approval": "border-tertiary/60 bg-tertiary-container/15",
-  done: "border-outline-variant/60 bg-surface-container-low",
-  error: "border-error/50 bg-error-container/15",
-  denied: "border-outline-variant/60 bg-surface-container-low",
+  pending: "border-outline-variant/70 bg-surface-container-low",
+  running: "border-tertiary/50 bg-surface-container-low shadow-elevation-1",
+  "awaiting-approval":
+    "border-tertiary/65 [background:color-mix(in_oklab,var(--ex-color-surface-container-low)_88%,var(--ex-color-tertiary-container))] shadow-elevation-1",
+  done: "border-outline-variant/70 bg-surface-container-low",
+  error:
+    "border-error/55 [background:color-mix(in_oklab,var(--ex-color-surface-container-low)_88%,var(--ex-color-error-container))]",
+  denied: "border-outline-variant/65 bg-surface-container-low",
+};
+
+const iconBadgeTone: Record<ToolCallState, string> = {
+  pending: "bg-surface-container-high text-on-surface-variant",
+  running: "bg-tertiary-container text-on-tertiary-container",
+  "awaiting-approval": "bg-tertiary-container text-on-tertiary-container",
+  done: "bg-primary-container text-on-primary-container",
+  error: "bg-error-container text-on-error-container",
+  denied: "bg-surface-container-high text-on-surface-variant",
 };
 
 interface ToolCallContextValue {
@@ -66,24 +77,24 @@ function StatusIcon({ state }: { state: ToolCallState }) {
       return (
         <Loading
           variant="morph"
-          size={18}
+          size={16}
           role="presentation"
           aria-hidden="true"
-          className="[&_[data-slot=shape]]:text-tertiary"
+          className="[&_[data-slot=shape]]:text-on-tertiary-container"
         />
       );
     case "awaiting-approval":
-      return <Shape name="soft-burst" className="size-4.5 text-tertiary" />;
+      return <Shape name="soft-burst" className="size-4 text-on-tertiary-container" />;
     case "done":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5 text-primary">
-          <path d="m10.6 16.6 7.05-7.05-1.4-1.4-5.65 5.65-2.85-2.85-1.4 1.4ZM12 22q-2.08 0-3.9-.79-1.82-.79-3.17-2.14-1.35-1.35-2.14-3.17Q2 14.08 2 12t.79-3.9q.79-1.82 2.14-3.17Q6.28 3.58 8.1 2.79 9.92 2 12 2t3.9.79q1.82.79 3.17 2.14 1.35 1.35 2.14 3.17Q22 9.92 22 12t-.79 3.9q-.79 1.82-2.14 3.17-1.35 1.35-3.17 2.14Q14.08 22 12 22Z" />
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 text-on-primary-container">
+          <path d="M9.55 17.65 4.2 12.3l1.43-1.4 3.92 3.92 8.82-8.82 1.43 1.4Z" />
         </svg>
       );
     case "error":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5 text-error">
-          <path d="M12 17q.43 0 .71-.29Q13 16.43 13 16t-.29-.71Q12.43 15 12 15t-.71.29Q11 15.57 11 16t.29.71Q11.57 17 12 17Zm-1-4h2V7h-2Zm1 9q-2.08 0-3.9-.79-1.82-.79-3.17-2.14-1.35-1.35-2.14-3.17Q2 14.08 2 12t.79-3.9q.79-1.82 2.14-3.17Q6.28 3.58 8.1 2.79 9.92 2 12 2t3.9.79q1.82.79 3.17 2.14 1.35 1.35 2.14 3.17Q22 9.92 22 12t-.79 3.9q-.79 1.82-2.14 3.17-1.35 1.35-3.17 2.14Q14.08 22 12 22Z" />
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 text-on-error-container">
+          <path d="M12 17q.43 0 .71-.29Q13 16.43 13 16t-.29-.71Q12.43 15 12 15t-.71.29Q11 15.57 11 16t.29.71Q11.57 17 12 17Zm-1-4h2V7h-2Z" />
         </svg>
       );
     case "denied":
@@ -206,7 +217,7 @@ export function ToolCallTrigger({
       )}
       {...props}
     >
-      <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center">
+      <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-shape-small", iconBadgeTone[state])}>
         {icon ?? <StatusIcon state={state} />}
       </span>
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
@@ -297,7 +308,7 @@ export function ToolCallSection({
           html={html}
           language={resolvedLanguage}
           maxHeight={maxHeight}
-          className="rounded-shape-medium bg-surface-container"
+          className="rounded-shape-medium border border-outline-variant/45 bg-surface-container"
         />
       </div>
     );
@@ -327,7 +338,9 @@ export function ToolCallSection({
         <pre
           className={cn(
             "overflow-auto rounded-shape-medium p-3 font-mono text-body-small whitespace-pre-wrap break-words",
-            tone === "error" ? "bg-error-container/50 text-on-error-container" : "bg-surface-container text-on-surface",
+            tone === "error"
+              ? "border border-error/30 [background:color-mix(in_oklab,var(--ex-color-surface-container-low)_60%,var(--ex-color-error-container))] text-on-error-container"
+              : "border border-outline-variant/45 bg-surface-container text-on-surface",
           )}
           style={{ maxHeight }}
           tabIndex={0}
@@ -371,14 +384,14 @@ export function ToolCallApproval({
       role="group"
       aria-label="Tool approval"
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/60 bg-tertiary-container/25 px-3.5 py-2.5",
+        "flex flex-wrap items-center justify-between gap-3 border-t border-tertiary/30 [background:color-mix(in_oklab,var(--ex-color-surface-container)_68%,var(--ex-color-tertiary-container))] px-3.5 py-2.5",
         className,
       )}
       {...props}
     >
-      <span className="text-body-medium text-on-surface">{message}</span>
+      <span className="text-body-medium font-medium text-on-surface">{message}</span>
       <div className="flex items-center gap-2">
-        <Button size="xs" variant="outlined" motion={motion} disabled={disabled} onClick={onDeny}>
+        <Button size="xs" variant="outlined" motion={motion} disabled={disabled} onClick={onDeny} className="bg-surface-container-lowest/75">
           {denyLabel}
         </Button>
         <Button size="xs" variant="filled" motion={motion} disabled={disabled} onClick={onApprove}>

@@ -91,23 +91,38 @@ export function VoiceInput({
         }}
         className={cn(
           "state-layer focus-ring relative inline-flex size-(--ex-control-height) shrink-0 cursor-pointer select-none items-center justify-center rounded-pill [--ex-control-height:2.5rem]",
-          "text-on-surface-variant transition-colors spring-effects-fast",
-          "data-[state=listening]:text-on-tertiary-container",
+          "border border-outline-variant/70 bg-surface-container-low text-on-surface-variant shadow-elevation-1",
+          "in-data-[slot=prompt-input-toolbar]:border-transparent in-data-[slot=prompt-input-toolbar]:bg-transparent in-data-[slot=prompt-input-toolbar]:shadow-none",
+          "transition-[background-color,border-color,color,box-shadow] spring-effects-fast",
+          "hover:border-outline-variant hover:bg-surface-container hover:text-on-surface",
+          "data-[state=listening]:border-transparent data-[state=listening]:bg-transparent data-[state=listening]:text-on-tertiary-container data-[state=listening]:shadow-none",
+          "data-[state=processing]:border-tertiary/40 data-[state=processing]:bg-tertiary-container/30",
           "disabled:cursor-default disabled:text-on-surface/(--ex-disabled-content)",
           className,
         )}
         {...props}
       >
+        {/* Outer reactive aura ring behind the morphing orb while listening. */}
+        <Shape
+          name={listening ? orbShape(loudness) : "circle"}
+          motion={motion}
+          speed="fast"
+          className={cn(
+            "pointer-events-none absolute inset-0 -z-20 size-full text-tertiary/25 transition-[scale,opacity] spring-spatial-fast motion-reduce:scale-100",
+            !listening && "scale-75 opacity-0",
+          )}
+          style={listening ? { scale: String(1.18 + loudness * 0.6) } : undefined}
+        />
         {/* The orb sits under the state layer (z -1) so hover and press still tint it. */}
         <Shape
           name={listening ? orbShape(loudness) : "circle"}
           motion={motion}
           speed="fast"
           className={cn(
-            "absolute inset-0 -z-10 size-full text-tertiary-container transition-[scale,opacity] spring-spatial-fast",
+            "pointer-events-none absolute inset-0 -z-10 size-full text-tertiary-container transition-[scale,opacity] spring-spatial-fast motion-reduce:scale-100",
             !listening && "scale-50 opacity-0",
           )}
-          style={listening ? { scale: String(1 + loudness * 0.4) } : undefined}
+          style={listening ? { scale: String(1 + loudness * 0.36) } : undefined}
         />
         {processing ? (
           <span aria-hidden="true" className="flex">

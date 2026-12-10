@@ -12,7 +12,6 @@ import {
   ConversationStarters,
   type ChatStatus,
 } from "@/registry/components/conversation";
-import { IconButton } from "@/registry/components/icon-button";
 import {
   Message,
   MessageAction,
@@ -267,10 +266,12 @@ export function AiShowcase() {
   const [model, setModel] = React.useState("expressive-pro");
   const [draft, setDraft] = React.useState("");
   const [activeArtifact, setActiveArtifact] = React.useState<ShowcaseArtifact | null>(THEME_CARD_ARTIFACT);
-  // Docked beside the thread on wide screens. On phones the artifact is a bottom sheet, so it starts closed there.
+  // Docked beside the thread when the showcase itself is wide enough to keep the thread readable (the landing
+  // stage, not the docs column). Narrower, it starts closed; on phones the artifact is a bottom sheet.
+  const root = React.useRef<HTMLDivElement>(null);
   const [artifactOpen, setArtifactOpen] = React.useState(false);
   React.useEffect(() => {
-    if (window.matchMedia("(min-width: 768px)").matches) setArtifactOpen(true);
+    if ((root.current?.offsetWidth ?? 0) >= 900) setArtifactOpen(true);
   }, []);
   const [voiceState, setVoiceState] = React.useState<VoiceInputState>("idle");
   const [voiceLevel, setVoiceLevel] = React.useState(0);
@@ -661,7 +662,7 @@ export function AiShowcase() {
 
   return (
     <TooltipProvider>
-      <div className="flex flex-col overflow-hidden rounded-shape-extra-large border border-outline-variant/60 bg-surface shadow-elevation-1">
+      <div ref={root} className="flex flex-col overflow-hidden rounded-shape-extra-large border border-outline-variant/60 bg-surface shadow-elevation-1">
         {/* Workspace bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-low px-4 py-2.5">
           <div className="flex items-center gap-2.5">
@@ -699,9 +700,9 @@ export function AiShowcase() {
                   action={
                     <SideSheetClose
                       render={
-                        <IconButton aria-label="Close assistant sheet" size="xs">
+                        <Button aria-label="Close assistant sheet" size="icon-xs" variant="standard">
                           <Icon name="close" />
-                        </IconButton>
+                        </Button>
                       }
                     />
                   }
@@ -726,7 +727,7 @@ export function AiShowcase() {
               language={activeArtifact.language}
               code={activeArtifact.code}
               width="25rem"
-              className="rounded-none border-y-0 border-e-0"
+              className="rounded-none border-y-0 border-e-0 shadow-none"
               preview={<ArtifactPreviewCard artifact={activeArtifact} />}
             />
           )}

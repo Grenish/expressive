@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { IconButton } from "@/registry/components/icon-button";
+import { Button } from "@/registry/components/button";
 import { Icon } from "@/components/icons";
 
 export function CopyButton({ value, className }: { value: string; className?: string }) {
@@ -14,8 +14,8 @@ export function CopyButton({ value, className }: { value: string; className?: st
     } catch {}
   };
   return (
-    <IconButton aria-label={copied ? "Copied" : "Copy code"} size="xs" className={className} onClick={copy}>
+    <Button aria-label={copied ? "Copied" : "Copy code"} size="icon-xs" variant="standard" className={className} onClick={copy}>
       <Icon name={copied ? "check" : "copy"} />
-    </IconButton>
+    </Button>
   );
 }

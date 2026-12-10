@@ -3,8 +3,11 @@ import { CopyPage } from "@/components/copy-page";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/seo/json-ld";
 import { spec } from "@/components/landing/tokens";
-import { type NavLink, neighbours } from "@/lib/docs-nav";
+import { Specimen } from "@/components/docs/specimen";
+import { type DocStatus, StatusBadge } from "@/components/docs/status-badge";
+import { type NavLink, neighbours, sectionOf, sectionShapes } from "@/lib/docs-nav";
 import { PAGES, markdownPath, pageJsonLd } from "@/lib/seo";
+import { Shape } from "@/registry/components/shape";
 import { cn } from "@/registry/lib/utils";
 
 const slug = (text: string) =>
@@ -13,7 +16,6 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
-/** Render `inline code` spans inside plain strings. */
 /** Inline Markdown for doc strings: `code` and [links](https://…). */
 export function rich(text: string) {
   return text.split(/(`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g).map((part, i) => {
@@ -31,97 +33,111 @@ export function DocsPage({
   lead,
   specs,
   preview,
+  status,
   children,
 }: {
   href: string;
   eyebrow?: string;
   title: string;
+  /** "New" or "Deprecated", shown beside the title. */
+  status?: DocStatus;
   lead: React.ReactNode;
-  /** Short facts shown as chips under the lead, e.g. a component's files and install command. */
+  /** Short facts shown as a spec strip under the lead, e.g. a component's files and install command. */
   specs?: [label: string, value: React.ReactNode][];
-  /** A live example, shown large inside the hero slab. */
+  /** A live example, shown on the specimen canvas under the header. */
   preview?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { prev, next } = neighbours(href);
   const seo = PAGES[href];
+  const section = sectionOf(href);
+  const mark = section ? sectionShapes[section.title]?.[1] : undefined;
   // Search indexes only the article (data-pagefind-body); the Markdown copy drops anything marked data-md-skip.
   return (
     <article
-      className="flex min-w-0 flex-col gap-4"
+      className="flex min-w-0 flex-col"
       data-pagefind-body=""
       data-pagefind-filter={seo?.section ? `section:${seo.section}` : undefined}
     >
       {seo && <JsonLd data={pageJsonLd(href)} />}
-      {/* Hero slab: the page's title on a primary-container field, with the live example inset. */}
-      <header className="flex flex-col gap-8 rounded-shape-extra-large bg-primary-container p-6 text-on-primary-container sm:p-10">
+      <header className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-2" data-pagefind-ignore="all" data-md-skip="">
           <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-1.5 text-label-large">
+            <ol className="flex flex-wrap items-center gap-2 text-label-large text-on-surface-variant">
+              {mark && <Shape name={mark} className="size-4 text-primary" />}
               {href !== "/docs" && (
-                <li className="flex items-center gap-1.5">
-                  <Link href="/docs" className="focus-ring rounded-shape-extra-small opacity-80 hover:opacity-100">
+                <li className="flex items-center gap-2">
+                  <Link href="/docs" className="focus-ring rounded-shape-extra-small hover:text-on-surface">
                     Docs
                   </Link>
-                  <span aria-hidden="true" className="opacity-60">
-                    ·
+                  <span aria-hidden="true" className="text-outline">
+                    /
                   </span>
                 </li>
               )}
-              {eyebrow && <li>{eyebrow}</li>}
+              {eyebrow && <li className="text-on-surface">{eyebrow}</li>}
             </ol>
           </nav>
-          {seo && <CopyPage href={markdownPath(href)} className="text-on-primary-container" />}
+          {seo && <CopyPage href={markdownPath(href)} className="-me-2" />}
         </div>
-        <div className="flex flex-col gap-4">
-          <h1 className="font-display text-[clamp(2.75rem,6vw,5.25rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-balance">{title}</h1>
-          <p className="max-w-2xl text-title-large font-normal text-pretty opacity-90">{lead}</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="font-display text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance text-on-surface">
+            {title}
+          </h1>
+          {status && <StatusBadge status={status} size="md" className="mt-1" data-md-skip="" />}
         </div>
+        <p className="max-w-2xl text-[1.125rem] leading-7 text-pretty text-on-surface-variant">{lead}</p>
         {specs && (
-          <dl data-pagefind-ignore="all" data-md-skip="" className="flex flex-wrap gap-2">
+          <dl
+            data-pagefind-ignore="all"
+            data-md-skip=""
+            className="mt-1 grid divide-outline-variant/60 border-y border-outline-variant/60 max-sm:divide-y sm:grid-flow-col sm:auto-cols-fr sm:divide-x"
+          >
             {specs.map(([label, value]) => (
-              <div key={label} className="flex max-w-full min-w-0 items-baseline gap-2 rounded-shape-medium bg-on-primary-container/10 px-3 py-1.5">
-                <dt className="shrink-0 text-label-medium whitespace-nowrap opacity-75">{label}</dt>
-                <dd className="truncate font-mono text-[13px]">{value}</dd>
+              <div key={label} className="flex min-w-0 items-baseline gap-4 py-2.5 sm:flex-col sm:gap-1 sm:px-4 sm:py-3 sm:first:ps-0 sm:last:pe-0">
+                <dt className={cn(spec, "w-24 shrink-0 text-on-surface-variant sm:w-auto")}>{label}</dt>
+                <dd className="font-mono text-[13px] leading-5 break-words text-on-surface">{value}</dd>
               </div>
             ))}
           </dl>
         )}
-        {preview && (
-          <div data-md-skip="" className="relative rounded-shape-extra-large bg-surface px-4 py-8 text-on-surface sm:p-10">
-            {preview}
-          </div>
-        )}
       </header>
-      {/* The article body on its own panel. */}
-      <div className="flex flex-col gap-5 rounded-shape-extra-large bg-surface-container-lowest px-5 pt-8 pb-12 sm:px-10 sm:pt-10">{children}</div>
-      <nav aria-label="Pagination" data-pagefind-ignore="all" data-md-skip="" className="grid gap-2 pb-8 sm:grid-cols-2">
-        {prev && <PageLink link={prev} direction="previous" wide={!next} />}
-        {next && <PageLink link={next} direction="next" wide={!prev} />}
+      {preview && (
+        <div className="mt-8">
+          <Specimen>{preview}</Specimen>
+        </div>
+      )}
+      <div className="flex flex-col gap-5 pt-10">{children}</div>
+      <nav
+        aria-label="Pagination"
+        data-pagefind-ignore="all"
+        data-md-skip=""
+        className="mt-16 grid gap-3 border-t border-outline-variant/60 pt-8 pb-12 sm:grid-cols-2"
+      >
+        {prev && <PageLink link={prev} direction="previous" />}
+        {next && <PageLink link={next} direction="next" />}
       </nav>
     </article>
   );
 }
 
-/** A previous/next tile: its direction and title. The next one is the tinted, heavier of the two. */
-function PageLink({ link, direction, wide }: { link: NavLink; direction: "previous" | "next"; wide: boolean }) {
+/** A previous/next link: a hairline card with its direction and title. */
+function PageLink({ link, direction }: { link: NavLink; direction: "previous" | "next" }) {
   const isNext = direction === "next";
   return (
     <Link
       href={link.href}
       className={cn(
-        "state-layer focus-ring group flex min-h-36 flex-col justify-between gap-8 rounded-shape-extra-large p-6",
-        isNext ? "bg-secondary-container text-on-secondary-container sm:items-end sm:text-right" : "bg-surface-container-low text-on-surface",
-        wide && "sm:col-span-2",
-        isNext && wide && "sm:items-start sm:text-left",
+        "focus-ring group flex flex-col gap-1 rounded-shape-medium border border-outline-variant/70 px-4 py-3.5 transition-colors hover:border-outline hover:bg-surface-container-low",
+        isNext && "sm:col-start-2 sm:items-end sm:text-right",
       )}
     >
-      <span className={cn(spec, "flex items-center gap-2 opacity-75")}>
-        {!isNext && <Icon name="arrow" className="size-4 rotate-180" />}
-        {direction}
-        {isNext && <Icon name="arrow" className="size-4" />}
+      <span className="flex items-center gap-1.5 text-label-medium text-on-surface-variant">
+        {!isNext && <Icon name="arrow" className="size-3.5 rotate-180 transition-transform spring-spatial-fast group-hover:-translate-x-0.5" />}
+        {isNext ? "Next" : "Previous"}
+        {isNext && <Icon name="arrow" className="size-3.5 transition-transform spring-spatial-fast group-hover:translate-x-0.5" />}
       </span>
-      <span className="font-display text-headline-medium font-semibold tracking-tight">{link.title}</span>
+      <span className="text-title-medium text-on-surface">{link.title}</span>
     </Link>
   );
 }
@@ -130,10 +146,15 @@ function PageLink({ link, direction, wide }: { link: NavLink; direction: "previo
 export function H2({ children }: { children: string }) {
   const id = slug(children);
   return (
-    <h2 id={id} className="group mt-10 scroll-mt-24 font-display text-headline-medium font-bold tracking-tight text-on-surface first:mt-0">
-      <a href={`#${id}`} className="focus-ring rounded-shape-small">
+    <h2 id={id} className="group mt-12 scroll-mt-24 font-display text-headline-small font-bold tracking-[-0.02em] text-on-surface first:mt-0">
+      <a href={`#${id}`} className="focus-ring relative rounded-shape-small">
         {children}
-        <span aria-hidden="true" data-md-skip="" data-pagefind-ignore="" className="ml-2 text-outline opacity-0 group-hover:opacity-100">
+        <span
+          aria-hidden="true"
+          data-md-skip=""
+          data-pagefind-ignore=""
+          className="ml-2 font-sans text-title-medium text-outline opacity-0 transition-opacity group-hover:opacity-100"
+        >
           #
         </span>
       </a>
@@ -143,7 +164,7 @@ export function H2({ children }: { children: string }) {
 
 export function H3({ children }: { children: string }) {
   return (
-    <h3 id={slug(children)} className="mt-6 scroll-mt-24 font-display text-title-large font-bold tracking-tight text-on-surface">
+    <h3 id={slug(children)} className="mt-4 scroll-mt-24 font-display text-title-large font-semibold tracking-tight text-on-surface">
       {children}
     </h3>
   );
@@ -158,15 +179,22 @@ export function C({ children }: { children: React.ReactNode }) {
 }
 
 export function List({ children }: { children: React.ReactNode }) {
-  return <ul className="flex max-w-3xl list-disc flex-col gap-2 pl-6 text-body-large text-on-surface-variant marker:text-primary [&_strong]:text-on-surface">{children}</ul>;
+  return <ul className="flex max-w-3xl list-disc flex-col gap-2 pl-6 text-body-large text-on-surface-variant marker:text-outline [&_strong]:text-on-surface">{children}</ul>;
 }
 
-export function Callout({ title, children }: { title?: string; children: React.ReactNode }) {
+export function Callout({ title, tone = "info", children }: { title?: string; tone?: "info" | "warning"; children: React.ReactNode }) {
+  const warning = tone === "warning";
   return (
-    <aside className="flex max-w-3xl gap-3 rounded-shape-large bg-secondary-container p-4 text-body-medium text-on-secondary-container">
-      <Icon name="info" className="mt-0.5 size-5 shrink-0" />
+    <aside
+      className={cn(
+        "flex max-w-3xl gap-3 rounded-shape-medium border px-4 py-3.5 text-body-medium",
+        "border-outline-variant/70 bg-surface-container-low",
+        warning ? "text-on-surface" : "text-on-surface-variant",
+      )}
+    >
+      <Icon name="info" className={cn("mt-0.5 size-5 shrink-0", warning ? "text-error" : "text-primary")} />
       <div className="flex flex-col gap-1">
-        {title && <strong className="text-title-small">{title}</strong>}
+        {title && <strong className="text-title-small text-on-surface">{title}</strong>}
         <div>{children}</div>
       </div>
     </aside>
@@ -194,51 +222,71 @@ export interface PropRow {
   description: string;
 }
 
-/** Props as tonal list rows: name and default on top, the type under it, then what it does. */
+/** Props as a reference table: the name, its type with what it does underneath, and the default. */
 export function PropsTable({ rows }: { rows: PropRow[] }) {
   return (
-    <ul className="flex flex-col gap-1.5">
-      {rows.map((row) => (
-        <li key={row.name} className="flex flex-col gap-1.5 rounded-shape-large bg-surface-container-low px-5 py-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <code className="font-mono text-[14px] font-medium text-primary">{row.name}</code>
-            {row.default && (
-              <span className="flex items-baseline gap-1.5 text-label-medium text-on-surface-variant">
-                default <code className="font-mono text-[12px] text-on-surface">{row.default}</code>
-              </span>
-            )}
-          </div>
-          {row.type && <code className="font-mono text-[12px] leading-5 text-on-surface">{row.type}</code>}
-          <p className="text-body-medium text-pretty text-on-surface-variant">{rich(row.description)}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Component example, on a flat tonal tile like the landing page's component grid. */
-export function Preview({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div data-md-skip="" className={cn("relative rounded-shape-extra-large bg-surface-container-low px-6 py-8 sm:p-10", className)}>
-      {children}
+    <div className="overflow-x-auto rounded-shape-medium border border-outline-variant/70">
+      <table className="w-full min-w-[34rem] border-collapse text-left">
+        <thead className="bg-surface-container-low">
+          <tr className={cn(spec, "text-on-surface-variant")}>
+            <th scope="col" className="w-[28%] px-4 py-2.5 font-normal">
+              Prop
+            </th>
+            <th scope="col" className="px-4 py-2.5 font-normal">
+              Type
+            </th>
+            <th scope="col" className="w-[18%] px-4 py-2.5 font-normal">
+              Default
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-outline-variant/60 border-t border-outline-variant/70">
+          {rows.map((row) => (
+            <tr key={row.name} className="align-top">
+              <th scope="row" className="px-4 py-3.5 font-normal">
+                <code className="font-mono text-[13px] font-medium break-words text-primary">{row.name}</code>
+              </th>
+              <td className="px-4 py-3.5">
+                <div className="flex flex-col gap-1.5">
+                  {row.type && <code className="font-mono text-[12.5px] leading-5 break-words text-on-surface">{row.type}</code>}
+                  <p className="text-body-medium text-pretty text-on-surface-variant">{rich(row.description)}</p>
+                </div>
+              </td>
+              <td className="px-4 py-3.5">
+                {row.default ? <code className="font-mono text-[12.5px] leading-5 break-words text-on-surface">{row.default}</code> : <span className="text-outline">—</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-/** A grid of flat link tiles: index number, title, one line of description. */
+/** An inline example on the specimen canvas (dot grid, light/dark toggle). */
+export function Preview({ children, className, label }: { children: React.ReactNode; className?: string; label?: string }) {
+  return (
+    <Specimen label={label} className={className}>
+      {children}
+    </Specimen>
+  );
+}
+
+/** A grid of hairline link cards: title, one line of description, an arrow that nudges on hover. */
 export function LinkTiles({ items }: { items: { href: string; title: string; description: string }[] }) {
   return (
-    <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
         <li key={item.href}>
           <Link
             href={item.href}
-            className="state-layer focus-ring flex h-full flex-col rounded-shape-extra-large bg-surface-container-low p-5"
+            className="focus-ring group flex h-full flex-col gap-1 rounded-shape-medium border border-outline-variant/70 px-4 py-3.5 transition-colors hover:border-outline hover:bg-surface-container-low"
           >
-            <span className="flex flex-col gap-1">
-              <span className="font-display text-title-large font-semibold tracking-tight text-on-surface">{item.title}</span>
-              <span className="text-body-medium text-on-surface-variant">{item.description}</span>
+            <span className="flex items-center justify-between gap-2 text-title-medium text-on-surface">
+              {item.title}
+              <Icon name="arrow" className="size-4 shrink-0 text-on-surface-variant transition-transform spring-spatial-fast group-hover:translate-x-0.5" />
             </span>
+            <span className="text-body-small text-pretty text-on-surface-variant">{item.description}</span>
           </Link>
         </li>
       ))}

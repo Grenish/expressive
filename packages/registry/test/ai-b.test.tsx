@@ -2,7 +2,7 @@ import * as React from "react";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/registry/components/collapsible";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger, type CollapsibleVariant } from "@/registry/components/collapsible";
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from "@/registry/components/preview-card";
 import { ShimmerText, Skeleton } from "@/registry/components/skeleton";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/registry/components/reasoning";
@@ -61,6 +61,45 @@ describe("Collapsible", () => {
     expect(screen.getByText("Controlled body")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Toggle details" }));
     expect(screen.getByRole("button", { name: "Toggle details" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  const styledVariants: CollapsibleVariant[] = ["filled", "outlined", "tonal", "pill", "ghost"];
+
+  it.each(styledVariants)("renders %s variant with slots, toggles open, and passes axe", async (variant) => {
+    const { container } = render(
+      <Collapsible variant={variant} motion="standard">
+        <CollapsibleTrigger icon={<svg aria-hidden="true" />} supportingText="Extra info" meta="2 items">
+          Section {variant}
+        </CollapsibleTrigger>
+        <CollapsiblePanel>Panel content for {variant}</CollapsiblePanel>
+      </Collapsible>,
+    );
+    const root = container.querySelector('[data-slot="collapsible"]');
+    expect(root).toHaveAttribute("data-variant", variant);
+    expect(root).toHaveAttribute("data-motion", "standard");
+    expect(root?.querySelector('[data-slot="collapsible-indicator"]')).not.toBeNull();
+
+    const trigger = screen.getByRole("button", { name: new RegExp(`Section ${variant}`) });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(`Panel content for ${variant}`)).toBeVisible();
+    await expectNoAxeViolations(container);
+  });
+
+  it("keeps plain variant unstyled with no default indicator and respects disabled", async () => {
+    const { container } = render(
+      <Collapsible disabled>
+        <CollapsibleTrigger>Locked section</CollapsibleTrigger>
+        <CollapsiblePanel>Locked body</CollapsiblePanel>
+      </Collapsible>,
+    );
+    const root = container.querySelector('[data-slot="collapsible"]');
+    expect(root).toHaveAttribute("data-variant", "plain");
+    expect(root?.querySelector('[data-slot="collapsible-indicator"]')).toBeNull();
+    const trigger = screen.getByRole("button", { name: "Locked section" });
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 });
 
