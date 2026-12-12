@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "model-arena",
+  "type": "registry:ui",
+  "description": "Send a shared prompt, compare streaming responses side by side and choose a winner.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://expressive.grenishrai.pro/r/shadcn/button.json",
+    "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+    "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+    "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+  ],
+  "files": [
+    {
+      "path": "registry/expressive/components/model-arena.tsx",
+      "type": "registry:component",
+      "target": "@components/expressive/model-arena.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Button } from \"@/components/expressive/button\";\nimport { Shape } from \"@/components/expressive/shape\";\nimport { cn } from \"@/lib/expressive/utils\";\n\nexport interface ArenaResponse {\n  id: string;\n  name: string;\n  content: React.ReactNode;\n  status: \"idle\" | \"streaming\" | \"done\" | \"error\" | \"stopped\";\n}\n\nexport interface ModelArenaProps {\n  responses: readonly ArenaResponse[];\n  defaultPrompt?: string;\n  onSend: (prompt: string) => void;\n  onStop?: () => void;\n  winner?: string;\n  onChoose: (response: ArenaResponse) => void;\n  className?: string;\n}\n\nexport function ModelArena({ responses, defaultPrompt = \"\", onSend, onStop, winner, onChoose, className }: ModelArenaProps) {\n  const [draft, setDraft] = React.useState(defaultPrompt);\n  const busy = responses.some((response) => response.status === \"streaming\");\n  return (\n    <div data-slot=\"model-arena\" className={cn(\"space-y-3 text-on-surface\", className)}>\n      <form className=\"flex flex-wrap items-center gap-2 rounded-shape-large bg-surface-container-high p-2\"\n        onSubmit={(event) => {\n          event.preventDefault();\n          if (!busy && responses.length && draft.trim()) onSend(draft.trim());\n        }}>\n        <input aria-label=\"Shared prompt\" placeholder=\"Ask every model\" value={draft} onChange={(e) => setDraft(e.target.value)}\n          className=\"focus-ring min-w-0 flex-[1_1_12rem] rounded-shape-medium bg-surface px-3 py-2 text-body-medium\" />\n        {busy && onStop ? <Button type=\"button\" onClick={onStop}>Stop</Button> :\n          <Button type=\"submit\" disabled={busy || !draft.trim() || !responses.length}>{busy ? \"Comparing…\" : \"Compare\"}</Button>}\n      </form>\n      <div className=\"grid grid-cols-[repeat(auto-fit,minmax(min(13rem,100%),1fr))] gap-2\">\n        {responses.map((response, i) => (\n          <div key={response.id} className={cn(\"flex min-w-0 flex-col gap-3 rounded-shape-large bg-surface-container-low p-4\",\n            winner === response.id && \"bg-tertiary-container text-on-tertiary-container ring-2 ring-tertiary\")}>\n            <div className=\"flex items-center gap-2 text-title-medium wrap-anywhere\">\n              <Shape className=\"size-7 shrink-0 text-tertiary\" name={i % 2 ? \"clover-4\" : \"sunny\"} />{response.name}\n            </div>\n            <div aria-busy={response.status === \"streaming\"} className=\"min-h-20 flex-1 text-body-medium whitespace-pre-wrap wrap-anywhere\">\n              {response.content}\n              {response.status === \"streaming\" && <span className=\"ms-1 inline-block h-4 w-1 rounded-full bg-tertiary motion-safe:animate-pulse\" />}\n            </div>\n            <span role=\"status\" className=\"text-label-small capitalize\">{response.status}</span>\n            <Button size=\"xs\" variant={winner === response.id ? \"filled\" : \"outlined\"} disabled={busy || response.status !== \"done\"}\n              aria-pressed={winner === response.id} aria-label={`Choose ${response.name}`} onClick={() => onChoose(response)}>\n              {winner === response.id ? \"Winner\" : \"Choose answer\"}\n            </Button>\n          </div>\n        ))}\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ]
+}

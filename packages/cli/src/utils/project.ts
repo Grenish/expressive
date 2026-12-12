@@ -5,9 +5,11 @@ import { parse } from "jsonc-parser";
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 
 export interface ProjectInfo {
-  framework: "next" | "remix" | "react-router" | "tanstack-start" | "astro" | "vite" | "unknown";
+  framework: "next" | "remix" | "react-router" | "tanstack-start" | "laravel" | "astro" | "vite" | "unknown";
   rsc: boolean;
   srcDir: boolean;
+  /** Default source root when tsconfig defines no path alias (e.g. `"src/"`, `"resources/js/"`, `""`). */
+  defaultDir: string;
   packageManager: PackageManager;
   tailwindV4: boolean;
   css?: string;
@@ -39,7 +41,7 @@ export function detectPackageManager(cwd: string): PackageManager {
   return "npm";
 }
 
-const IGNORED = new Set(["node_modules", ".next", ".git", "dist", "build", ".output", ".vercel", ".turbo"]);
+const IGNORED = new Set(["node_modules", ".next", ".git", "dist", "build", ".output", ".vercel", ".turbo", "vendor", "storage"]);
 
 function findCssFiles(dir: string, depth = 0, found: string[] = []): string[] {
   if (depth > 4) return found;
@@ -81,12 +83,19 @@ export function detectProject(cwd: string): ProjectInfo {
   let framework: ProjectInfo["framework"] = "unknown";
   if (has("next")) framework = "next";
   else if (has("@tanstack/react-start")) framework = "tanstack-start";
+  else if (has("laravel-vite-plugin") || existsSync(join(cwd, "artisan"))) framework = "laravel";
   else if (has("@remix-run/react")) framework = "remix";
   else if (has("@react-router/dev")) framework = "react-router";
   else if (has("astro")) framework = "astro";
   else if (has("vite")) framework = "vite";
 
   const srcDir = existsSync(join(cwd, "src"));
+  const defaultDir =
+    framework === "laravel" && existsSync(join(cwd, "resources/js"))
+      ? "resources/js/"
+      : srcDir
+        ? "src/"
+        : "";
   const rsc = framework === "next" && (existsSync(join(cwd, "app")) || existsSync(join(cwd, "src/app")));
   const css = detectCssEntry(cwd);
   const tailwindVersion = deps.tailwindcss?.replace(/^[^\d]*/, "");
@@ -95,6 +104,7 @@ export function detectProject(cwd: string): ProjectInfo {
     framework,
     rsc,
     srcDir,
+    defaultDir,
     packageManager: detectPackageManager(cwd),
     tailwindV4: Boolean(css) || Boolean(tailwindVersion && Number.parseInt(tailwindVersion, 10) >= 4),
     css,

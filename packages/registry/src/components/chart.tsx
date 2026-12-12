@@ -1352,12 +1352,18 @@ function XYChartBase({
             data.map((datum, i) => {
               const isLast = i === data.length - 1;
               if (i % xTickStep !== 0 && !isLast) return null;
-              // Avoid cramming the penultimate label against the final label
-              if (isLast && i % xTickStep !== 0 && data.length - 1 - Math.floor((data.length - 2) / xTickStep) * xTickStep < xTickStep * 0.6) {
-                return null;
-              }
               const raw = String(datum[index] ?? "");
               const text = xAxisFormatter ? xAxisFormatter(raw) : raw;
+              // The last label always shows (it is the latest point); drop the regular tick before it when the two would collide.
+              const lastTick = Math.floor((data.length - 1) / xTickStep) * xTickStep;
+              if (i === lastTick && i !== 0 && !isLast) {
+                const label = (at: number) => {
+                  const value = String(data[at]?.[index] ?? "");
+                  return (xAxisFormatter ? xAxisFormatter(value) : value).length * 6.5;
+                };
+                // The last label is end-anchored, this one centered.
+                if (xAt(data.length - 1) - label(data.length - 1) < xAt(i) + label(i) / 2 + 8) return null;
+              }
               const isActive = activeIndex === i;
               return (
                 <text

@@ -942,7 +942,7 @@
   {
     "name": "select",
     "type": "component",
-    "description": "Filled and outlined dropdown fields with a floating label and a Material menu.",
+    "description": "Choose one or more options from a dropdown with icons, groups, and selection chips.",
     "internal": false,
     "registryDependencies": [
       "utils",
@@ -1025,6 +1025,178 @@
     ]
   },
   {
+    "name": "voice-orb",
+    "type": "component",
+    "description": "An audio-reactive orb with swirling fog, custom colors and five voice states.",
+    "internal": false,
+    "registryDependencies": [
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "voice-orb.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "context-meter",
+    "type": "component",
+    "description": "Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "context-meter.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "agent-swarm",
+    "type": "component",
+    "description": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently.",
+    "internal": false,
+    "registryDependencies": [
+      "shape",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "agent-swarm.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "generative-diff",
+    "type": "component",
+    "description": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "generative-diff.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "conversation-branch",
+    "type": "component",
+    "description": "Explore alternate replies in a conversation tree and fork a new path from any message.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "conversation-branch.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "checkpoint",
+    "type": "component",
+    "description": "Preview saved versions, compare an earlier draft with the current one and restore a checkpoint.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "checkpoint.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "model-arena",
+    "type": "component",
+    "description": "Send a shared prompt, compare streaming responses side by side and choose a winner.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "shape",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "model-arena.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "inline-assistant",
+    "type": "component",
+    "description": "Edit a draft, request a change to a selection, review the replacement in context and undo it.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "inline-assistant.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "ai-memory",
+    "type": "component",
+    "description": "Choose which preferences an assistant uses. Add, edit, temporarily exclude or forget individual memories.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "shape",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "ai-memory.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "live-transcript",
+    "type": "component",
+    "description": "Follow a conversation with timed word highlights, speaker labels and a waveform you can scrub.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "live-transcript.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "conversation",
     "type": "component",
     "description": "Chat log that sticks to the bottom while replies stream, with a scroll-to-latest button, empty state and starters.",
@@ -1089,7 +1261,7 @@
   {
     "name": "model-selector",
     "type": "component",
-    "description": "Compact model picker with descriptions, provider marks, capability icons and groups.",
+    "description": "Pick a model and set its reasoning effort in a compact chat toolbar.",
     "internal": false,
     "registryDependencies": [
       "utils",
@@ -1170,6 +1342,27 @@
     "files": [
       {
         "path": "skeleton.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "chain-of-thought",
+    "type": "component",
+    "description": "Show the searches, tool calls and sources behind a reply in a collapsible timeline with live updates.",
+    "internal": false,
+    "registryDependencies": [
+      "collapsible",
+      "shape",
+      "skeleton",
+      "sources",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "chain-of-thought.tsx",
         "target": "components"
       }
     ]
@@ -1279,6 +1472,484 @@
     "files": [
       {
         "path": "artifact.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "shader",
+    "type": "lib",
+    "description": "Shared plumbing for the SVG shaders: theme colors, filter ids, seeded layouts and a frame loop that pauses off screen.",
+    "internal": true,
+    "registryDependencies": [
+      "motion"
+    ],
+    "files": [
+      {
+        "path": "shader.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "scenery",
+    "type": "lib",
+    "description": "Responsive SVG landscape layout, texture and pointer tracking.",
+    "internal": true,
+    "registryDependencies": [
+      "shader",
+      "grain",
+      "utils",
+      "motion"
+    ],
+    "files": [
+      {
+        "path": "scenery.tsx",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "ascii-peaks",
+    "type": "component",
+    "description": "An arch of ASCII strokes over drifting mountain ranges, with layered parallax and a starry sky.",
+    "internal": false,
+    "registryDependencies": [
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-peaks.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "echo",
+    "type": "component",
+    "description": "Grainy bands of light rise and expand like a heat wave, with optional pointer parallax.",
+    "internal": false,
+    "registryDependencies": [
+      "scenery",
+      "shader",
+      "grain",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/echo.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "neon-script",
+    "type": "component",
+    "description": "Handwritten neon lettering with a moving reflection, optional underline and a pen-stroke reveal.",
+    "internal": false,
+    "registryDependencies": [
+      "shader",
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/neon-script.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "silk",
+    "type": "component",
+    "description": "Iridescent folds of light drift around a quiet area for text, with optional pointer parallax.",
+    "internal": false,
+    "registryDependencies": [
+      "scenery",
+      "shader",
+      "grain",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/silk.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "sunset",
+    "type": "component",
+    "description": "Move the sun over a mountain lake and watch the ripples catch its reflection.",
+    "internal": false,
+    "registryDependencies": [
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/sunset.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "aurora",
+    "type": "component",
+    "description": "Bend the northern lights across a starlit sky above a pine forest.",
+    "internal": false,
+    "registryDependencies": [
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/aurora.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "meadow",
+    "type": "component",
+    "description": "Brush through a field of wildflowers as a windmill turns on the hill.",
+    "internal": false,
+    "registryDependencies": [
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/meadow.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "mesh-gradient",
+    "type": "component",
+    "description": "A drifting multi-color gradient from your theme's color roles, with optional warp, grain and a blob that follows the pointer.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "shader",
+      "grain",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/mesh-gradient.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "topo-waves",
+    "type": "component",
+    "description": "A living topographic map: nested contours over a shifting height field, as paper-cut terrain or survey lines, with a hill that rises under your pointer.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "shader",
+      "grain",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/topo-waves.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "dot-field",
+    "type": "component",
+    "description": "Kinetic vector matrix of dots, diamonds or crosses with traveling wave crests and a magnetic cursor spotlight.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "shader",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/dot-field.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "warp-grid",
+    "type": "component",
+    "description": "Fly a wireframe valley between rolling hills toward a setting sun, steering with your pointer.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "shader",
+      "grain",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/warp-grid.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "grain",
+    "type": "component",
+    "description": "Film grain over anything: one tileable SVG noise texture, static or flickering, blended into what's under it.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "shader",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/grain.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "liquid",
+    "type": "component",
+    "description": "Warps whatever it wraps like moving water: always on, on hover, or as a liquid lens that follows the pointer.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "shader",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/liquid.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "goo",
+    "type": "component",
+    "description": "Gooey metaballs: a wrapper that melts overlapping children together, and Material shapes that drift, merge and morph.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "shader",
+      "material-shapes",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/goo.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "halftone",
+    "type": "component",
+    "description": "Print-style halftone over photos, gradients or text: dot or line screens at 0° or 45°, in a theme ink or the content's own colors.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/halftone.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "chromatic",
+    "type": "component",
+    "description": "Chromatic aberration that splits content into color fringes with pointer speed, hover, scroll or an ambient wobble, then springs back.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "shader",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/chromatic.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "sign-in",
+    "type": "block",
+    "description": "Split-canvas sign-in page with password and magic-link modes, social OAuth, passkey action, inline validation and an expressive brand panel.",
+    "internal": false,
+    "registryDependencies": [
+      "alert",
+      "button",
+      "button-group",
+      "checkbox",
+      "divider",
+      "progress",
+      "shape",
+      "text-field",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/sign-in.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "sign-up",
+    "type": "block",
+    "description": "Account creation screen with Personal/Team workspace setup, live password strength meter and checklist, OAuth, validation and inbox verification state.",
+    "internal": false,
+    "registryDependencies": [
+      "alert",
+      "button",
+      "button-group",
+      "checkbox",
+      "divider",
+      "progress",
+      "shape",
+      "text-field",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/sign-up.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "ai-chatbox",
+    "type": "block",
+    "description": "Full-featured conversational AI chatbox with frontier model switching, starters, reasoning traces, inline citations, file attachments and voice input.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "conversation",
+      "message",
+      "model-selector",
+      "prompt-input",
+      "reasoning",
+      "shape",
+      "sources",
+      "tooltip",
+      "voice-input",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/ai-chatbox.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "ai-copilot",
+    "type": "block",
+    "description": "Compact agentic copilot side panel with removable file context chips, Ask/Agent mode toggle, multi-step Plan progress and interactive ToolCall approvals.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "button-group",
+      "chip",
+      "conversation",
+      "message",
+      "model-selector",
+      "plan",
+      "prompt-input",
+      "reasoning",
+      "shape",
+      "tool-call",
+      "tooltip",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/ai-copilot.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "analytics-dashboard",
+    "type": "block",
+    "description": "Adaptive analytics app shell: navigation rail or bar by width, KPI cards with sparklines, revenue, device and channel charts, a 7/30/90-day range, CSV export and a searchable, sortable orders table.",
+    "internal": false,
+    "registryDependencies": [
+      "avatar",
+      "badge",
+      "button",
+      "button-group",
+      "chart",
+      "fab",
+      "menu",
+      "navigation-bar",
+      "navigation-rail",
+      "shape",
+      "table",
+      "text-field",
+      "material-shapes",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/analytics-dashboard.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "music-player",
+    "type": "block",
+    "description": "Studio-grade audio player with track-reactive ambient tinting, spinning morphing vinyl artwork, interactive waveform and split-track slider, ButtonGroup transport, live 5-band Web Audio equalizer, sleep timer, filterable Up Next queue, and cinema synced lyrics.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "button-group",
+      "chip",
+      "list",
+      "menu",
+      "scroll-area",
+      "shape",
+      "slider",
+      "tabs",
+      "tooltip",
+      "material-shapes",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/music-player.tsx",
         "target": "components"
       }
     ]

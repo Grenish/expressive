@@ -4,7 +4,8 @@ import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/seo/json-ld";
 import { spec } from "@/components/landing/tokens";
 import { Specimen } from "@/components/docs/specimen";
-import { type DocStatus, StatusBadge } from "@/components/docs/status-badge";
+import { StatusBadge } from "@/components/docs/status-badge";
+import type { DocStatus } from "@/lib/site";
 import { type NavLink, neighbours, sectionOf, sectionShapes } from "@/lib/docs-nav";
 import { PAGES, markdownPath, pageJsonLd } from "@/lib/seo";
 import { Shape } from "@/registry/components/shape";
@@ -39,7 +40,7 @@ export function DocsPage({
   href: string;
   eyebrow?: string;
   title: string;
-  /** "New" or "Deprecated", shown beside the title. */
+  /** Shown beside the title. */
   status?: DocStatus;
   lead: React.ReactNode;
   /** Short facts shown as a spec strip under the lead, e.g. a component's files and install command. */
@@ -108,15 +109,17 @@ export function DocsPage({
         </div>
       )}
       <div className="flex flex-col gap-5 pt-10">{children}</div>
-      <nav
-        aria-label="Pagination"
-        data-pagefind-ignore="all"
-        data-md-skip=""
-        className="mt-16 grid gap-3 border-t border-outline-variant/60 pt-8 pb-12 sm:grid-cols-2"
-      >
-        {prev && <PageLink link={prev} direction="previous" />}
-        {next && <PageLink link={next} direction="next" />}
-      </nav>
+      {(prev || next) && (
+        <nav
+          aria-label="Pagination"
+          data-pagefind-ignore="all"
+          data-md-skip=""
+          className="mt-16 grid gap-3 border-t border-outline-variant/60 pt-8 pb-12 sm:grid-cols-2"
+        >
+          {prev && <PageLink link={prev} direction="previous" />}
+          {next && <PageLink link={next} direction="next" />}
+        </nav>
+      )}
     </article>
   );
 }

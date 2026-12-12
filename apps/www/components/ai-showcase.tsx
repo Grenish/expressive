@@ -20,7 +20,7 @@ import {
   MessageContent,
   MessageCopyAction,
 } from "@/registry/components/message";
-import { ModelSelector, type ModelOption } from "@/registry/components/model-selector";
+import { ModelSelector, resolveModelEffort } from "@/registry/components/model-selector";
 import { Plan, PlanList, PlanStep, PlanTrigger, type PlanStepStatus } from "@/registry/components/plan";
 import {
   PromptInput,
@@ -57,33 +57,8 @@ import {
 import { TooltipProvider } from "@/registry/components/tooltip";
 import { VoiceInput, type VoiceInputState } from "@/registry/components/voice-input";
 import { Icon } from "@/components/icons";
-
-const MODELS: ModelOption[] = [
-  {
-    id: "expressive-pro",
-    name: "Gemini 2.5 Pro",
-    description: "Deep reasoning, tools and long-context UI generation",
-    group: "Reasoning",
-    icon: <Shape name="soft-burst" className="size-4 text-tertiary" />,
-    capabilities: ["reasoning", "tools", "vision", "web"],
-  },
-  {
-    id: "expressive-fast",
-    name: "Claude Sonnet",
-    description: "Fast everyday coding and component composition",
-    group: "General",
-    icon: <Shape name="flower" className="size-4 text-primary" />,
-    capabilities: ["tools", "vision", "files"],
-  },
-  {
-    id: "expressive-voice",
-    name: "Realtime Audio",
-    description: "Low-latency speech and multimodal chat",
-    group: "Multimodal",
-    icon: <Shape name="cookie-9" className="size-4 text-secondary" />,
-    capabilities: ["audio", "vision", "web"],
-  },
-];
+import { AI_MODELS } from "@/lib/ai-models";
+import { cn } from "@/registry/lib/utils";
 
 interface ShowcaseArtifact {
   id: string;
@@ -260,19 +235,19 @@ function ArtifactPreviewCard({ artifact }: { artifact: ShowcaseArtifact }) {
 
 const stay = (event: React.MouseEvent) => event.preventDefault();
 
-export function AiShowcase() {
-  const [turns, setTurns] = React.useState<ShowcaseTurn[]>(INITIAL_TURNS);
+export function AiShowcase({ landing = false }: { landing?: boolean }) {
+  const [turns, setTurns] = React.useState<ShowcaseTurn[]>(landing ? [] : INITIAL_TURNS);
   const [status, setStatus] = React.useState<ChatStatus>("ready");
-  const [model, setModel] = React.useState("expressive-pro");
+  const [model, setModel] = React.useState("gemini-4-carbon");
+  const [effort, setEffort] = React.useState<string>();
   const [draft, setDraft] = React.useState("");
-  const [activeArtifact, setActiveArtifact] = React.useState<ShowcaseArtifact | null>(THEME_CARD_ARTIFACT);
-  // Docked beside the thread when the showcase itself is wide enough to keep the thread readable (the landing
-  // stage, not the docs column). Narrower, it starts closed; on phones the artifact is a bottom sheet.
+  const [activeArtifact, setActiveArtifact] = React.useState<ShowcaseArtifact | null>(landing ? null : THEME_CARD_ARTIFACT);
+  // Only dock the initial preview when both the thread and the preview fit.
   const root = React.useRef<HTMLDivElement>(null);
   const [artifactOpen, setArtifactOpen] = React.useState(false);
   React.useEffect(() => {
-    if ((root.current?.offsetWidth ?? 0) >= 900) setArtifactOpen(true);
-  }, []);
+    if (!landing && (root.current?.offsetWidth ?? 0) >= 900) setArtifactOpen(true);
+  }, [landing]);
   const [voiceState, setVoiceState] = React.useState<VoiceInputState>("idle");
   const [voiceLevel, setVoiceLevel] = React.useState(0);
   const [sheetOpen, setSheetOpen] = React.useState(false);
@@ -389,6 +364,9 @@ export function AiShowcase() {
         ? "Expressive collapses every spring duration to 0ms under prefers-reduced-motion or motion=\"none\". ShimmerText stops sweeping and renders solid readable text, while loading indicators calm their motion without disappearing."
         : "Every AI component reads Material 3 Expressive semantic tokens—surface containers for depth, tertiary for assistant identity and active work, and Base UI primitives for keyboard and screen-reader behavior.";
 
+      const selection = AI_MODELS.find((m) => m.id === model);
+      const level = resolveModelEffort(selection, effort);
+      const activeModel = selection?.name ?? "Gemini 4 Carbon";
       const words = fullReply.split(" ");
       const assistantSeed: ShowcaseTurn = {
         id: aid,
@@ -398,7 +376,7 @@ export function AiShowcase() {
         reasoning: {
           text: isReducedMotion
             ? "Checking tokens/theme.ts reduced-motion block and skeleton.tsx ShimmerText fallbacks…"
-            : "Reviewing active model capabilities, M3 Expressive token rules and accessible streaming patterns…",
+            : `Running with ${activeModel}${level ? ` at ${level} effort` : ""}. Reviewing M3 Expressive token rules and accessible streaming patterns…`,
           streaming: true,
         },
         tool: needsApproval
@@ -484,7 +462,7 @@ export function AiShowcase() {
         }, 1450),
       );
     },
-    [clearTimers],
+    [clearTimers, model, effort],
   );
 
   const handleSubmit = ({ text, files }: PromptInputMessage) => {
@@ -492,9 +470,37 @@ export function AiShowcase() {
   };
 
   const renderThread = (compact = false) => (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", landing && artifactOpen && !compact && "md:hidden")}>
       <Conversation status={status}>
-        {turns.length === 0 ? (
+        {turns.length === 0 && landing ? (
+          <ConversationEmptyState
+            className="gap-2 px-3 py-5 [&>h2]:font-display max-sm:[&>h2]:text-xl [&>h2]:font-bold [&>h2]:tracking-tight"
+            icon={<Shape name="soft-burst" className="size-12 text-[#8660eb]" />}
+            title="What shall we design?"
+          >
+            <div className="grid w-full max-w-[21rem] gap-2">
+              <Button
+                variant="standard"
+                className="justify-start bg-[#e9e1ff] text-[#37266d]"
+                icon={<Icon name="palette" />}
+                onClick={() => {
+                  setTurns(INITIAL_TURNS);
+                  setActiveArtifact(THEME_CARD_ARTIFACT);
+                  if (compact) setSheetOpen(false);
+                  setArtifactOpen(true);
+                }}
+              >
+                Preview a theme card
+              </Button>
+              <Button variant="standard" className="justify-start bg-[#ccf5e6] text-[#004e3c]" icon={<Icon name="bolt" />} onClick={() => runPrompt("How does Expressive handle reduced motion?")}>
+                Explore reduced motion
+              </Button>
+              <Button variant="standard" className="justify-start bg-[#ffdfeb] text-[#7e173e]" icon={<Icon name="terminal" />} onClick={() => runPrompt("Write a tool call that asks for approval")}>
+                Try a tool approval
+              </Button>
+            </div>
+          </ConversationEmptyState>
+        ) : turns.length === 0 ? (
           <ConversationEmptyState
             icon={<Shape name="soft-burst" className="size-12 text-tertiary" />}
             title="What shall we design?"
@@ -639,11 +645,11 @@ export function AiShowcase() {
               ))}
             </PromptSuggestions>
           )}
-          <PromptInputTextarea placeholder="Ask about Expressive tokens, motion, or components…" />
+          <PromptInputTextarea placeholder={landing ? "Ask about Expressive…" : "Ask about Expressive tokens, motion, or components…"} />
           <PromptInputToolbar>
             <PromptInputTools>
               <PromptInputAttachButton />
-              {!compact && <ModelSelector models={MODELS} value={model} onValueChange={(next) => next && setModel(next)} />}
+              {!compact && <ModelSelector className={landing ? "max-[400px]:[&_.truncate_.truncate]:sr-only" : undefined} models={AI_MODELS} value={model} effort={effort} onEffortChange={setEffort} onValueChange={(next) => next && setModel(next)} />}
             </PromptInputTools>
             <div className="flex items-center gap-1.5">
               <VoiceInput
@@ -662,26 +668,35 @@ export function AiShowcase() {
 
   return (
     <TooltipProvider>
-      <div ref={root} className="flex flex-col overflow-hidden rounded-shape-extra-large border border-outline-variant/60 bg-surface shadow-elevation-1">
+      <div ref={root} className={landing
+        ? "flex flex-col overflow-hidden rounded-[1.85rem] bg-surface-container-lowest dark:bg-surface [&_[data-slot=prompt-input]]:bg-on-surface/4 [&_[data-slot=prompt-input]]:shadow-none"
+        : "flex flex-col overflow-hidden rounded-shape-extra-large border border-outline-variant/60 bg-surface shadow-elevation-1"
+      }>
         {/* Workspace bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-low px-4 py-2.5">
+        <div className={landing
+          ? "flex flex-wrap items-center justify-between gap-2 border-b border-on-surface/10 px-4 py-3"
+          : "flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/60 bg-surface-container-low px-4 py-2.5"
+        }>
           <div className="flex items-center gap-2.5">
             <Shape name="soft-burst" className="size-5 text-tertiary" />
             <span className="text-title-small text-on-surface">Expressive Assistant</span>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              size="xs"
-              variant="text"
-              icon={<Icon name="add" />}
-              onClick={() => {
-                stopStream();
-                setTurns([]);
-                setArtifactOpen(false);
-              }}
-            >
-              New chat
-            </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {(!landing || turns.length > 0) && (
+              <Button
+                size="xs"
+                variant="text"
+                icon={<Icon name="add" />}
+                onClick={() => {
+                  stopStream();
+                  setTurns([]);
+                  if (landing) setActiveArtifact(null);
+                  setArtifactOpen(false);
+                }}
+              >
+                New chat
+              </Button>
+            )}
             {activeArtifact && (
               <Button
                 size="xs"
@@ -692,8 +707,11 @@ export function AiShowcase() {
               </Button>
             )}
             <SideSheet open={sheetOpen} onOpenChange={setSheetOpen}>
-              <SideSheetTrigger render={<Button size="xs" variant="outlined" />}>
-                Try in side sheet
+              <SideSheetTrigger render={landing
+                ? <Button size="icon-xs" variant="standard" aria-label="Try in side sheet" />
+                : <Button size="xs" variant="outlined" />
+              }>
+                {landing ? <Icon name="arrow" className="-rotate-45" /> : "Try in side sheet"}
               </SideSheetTrigger>
               <SideSheetContent>
                 <SideSheetHeader
@@ -716,7 +734,7 @@ export function AiShowcase() {
         </div>
 
         {/* Full-page assistant + docked Artifact panel */}
-        <div className="flex h-[42rem] min-h-0 w-full gap-0 md:gap-0">
+        <div className={cn("flex min-h-0 w-full", landing ? "h-[30rem]" : "h-[42rem]")}>
           {renderThread(false)}
           {activeArtifact && (
             <Artifact
@@ -726,8 +744,8 @@ export function AiShowcase() {
               subtitle={activeArtifact.subtitle}
               language={activeArtifact.language}
               code={activeArtifact.code}
-              width="25rem"
-              className="rounded-none border-y-0 border-e-0 shadow-none"
+              width={landing ? "100%" : "25rem"}
+              className="relative rounded-none border-y-0 border-e-0 shadow-none"
               preview={<ArtifactPreviewCard artifact={activeArtifact} />}
             />
           )}

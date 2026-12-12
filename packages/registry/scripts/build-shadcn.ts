@@ -17,6 +17,8 @@ import { createTheme, themeToCss } from "../src/tokens/theme";
  *   for the project's alias.
  * - The `styles` item carries expressive.css and the default theme as shadcn
  *   `cssVars` / `css`, which shadcn merges into the project's Tailwind CSS file.
+ * - Items marked `cliOnly` in the manifest are skipped: they install with the
+ *   Expressive CLI only.
  */
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -33,6 +35,7 @@ const dirs: Record<Exclude<Target, "styles">, { imports: string; target: string 
 
 const itemTypes: Record<ManifestItem["type"], string> = {
   component: "registry:ui",
+  block: "registry:block",
   lib: "registry:lib",
   token: "registry:lib",
   style: "registry:style",
@@ -141,10 +144,14 @@ function stylesItem(item: ManifestItem) {
 
 // ---------------------------------------------------------------------------
 
-const names = new Set(manifest.map((item) => item.name));
+// Items marked `cliOnly` (the shaders, in preview) are served to the Expressive CLI only.
+const published = manifest.filter((item) => !item.cliOnly);
+const names = new Set(published.map((item) => item.name));
+const cliOnly = new Set(manifest.filter((item) => item.cliOnly).map((item) => item.name));
 
-const items = manifest.map((item) => {
+const items = published.map((item) => {
   for (const dep of item.registryDependencies ?? []) {
+    if (cliOnly.has(dep)) throw new Error(`${item.name}: depends on "${dep}", which is CLI-only; mark ${item.name} cliOnly too`);
     if (!names.has(dep)) throw new Error(`${item.name}: unknown registry dependency "${dep}"`);
   }
   if (item.type === "style") return stylesItem(item);
@@ -173,7 +180,7 @@ const index = {
   name: "expressive",
   homepage: "https://expressive.grenishrai.pro",
   // Internal items stay installable (as dependencies) but out of `shadcn search`, like `expressive list`.
-  items: items.filter((_, i) => !manifest[i]?.internal).map(({ $schema, ...item }) => ({
+  items: items.filter((_, i) => !published[i]?.internal).map(({ $schema, ...item }) => ({
     ...item,
     ...("files" in item ? { files: item.files.map(({ content, ...rest }) => rest) } : {}),
   })),

@@ -7,7 +7,13 @@ import { join } from "node:path";
  * `rounded-pill` (half of --ex-control-height) instead.
  */
 const root = join(import.meta.dirname, "..");
-const dirs = ["src/components", "../../apps/www/components", "../../apps/www/components/landing", "../../apps/www/components/docs"];
+const dirs = [
+  "src/components",
+  "src/components/blocks",
+  "../../apps/www/components",
+  "../../apps/www/components/landing",
+  "../../apps/www/components/docs",
+];
 const files = dirs.flatMap((dir) =>
   readdirSync(join(root, dir))
     .filter((name) => name.endsWith(".tsx"))

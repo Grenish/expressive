@@ -7,7 +7,7 @@ let highlighter: Promise<Highlighter> | undefined;
 export async function highlight(code: string, lang: BundledLanguage = "tsx") {
   highlighter ??= createHighlighter({
     themes: ["github-light", "github-dark"],
-    langs: ["tsx", "ts", "bash", "css", "json"],
+    langs: ["tsx", "ts", "js", "bash", "css", "json", "html", "astro"],
   });
   return (await highlighter).codeToHtml(code.trimEnd(), {
     lang,

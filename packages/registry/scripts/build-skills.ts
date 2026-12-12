@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { manifest } from "../registry";
 import { componentDocs } from "../../../apps/www/lib/component-docs";
-import { groups, titles } from "../../../apps/www/lib/site";
+import { groups as docsGroups, shaders, titles } from "../../../apps/www/lib/site";
 
 /**
  * Writes skills/expressive/references/components.md, the per-component API
@@ -16,7 +16,7 @@ const root = fileURLToPath(new URL("../../..", import.meta.url));
 const out = join(root, "skills/expressive/references/components.md");
 
 const components = manifest.filter((item) => item.type === "component" && !item.internal);
-const groupOf = (name: string) => groups.find((group) => group.items.includes(name))?.title ?? "Other";
+const groups = [...docsGroups, { title: "Shaders", items: shaders }];
 const cell = (text: string) => text.replaceAll("|", "\\|").replaceAll("\n", " ");
 
 const lines: string[] = [
@@ -52,11 +52,11 @@ for (const group of groups) {
       `${item.description}`,
       "",
       `- Install: \`npx @grenishrai/expressive add ${name}\``,
-      `- Group: ${groupOf(name)}`,
+      `- Group: ${group.title}`,
       `- Files: ${item.files.map((file) => `\`${file.path}\``).join(", ")}`,
       `- Expressive dependencies: ${item.registryDependencies?.length ? item.registryDependencies.map((dep) => `\`${dep}\``).join(", ") : "none"}`,
       `- npm dependencies: ${npm.length ? npm.map((dep) => `\`${dep}\``).join(", ") : "none"}`,
-      `- Docs: https://expressive.grenishrai.pro/docs/components/${name}`,
+      `- Docs: https://expressive.grenishrai.pro/${shaders.includes(name) ? "shaders" : "docs/components"}/${name}`,
       "",
       doc.overview,
       "",

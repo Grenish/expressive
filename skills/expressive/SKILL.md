@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React interfaces with Expressive, the source-first Material 3 Expressive design system for React 19 and Tailwind CSS v4 (npm: @grenishrai/expressive, docs: expressive.grenishrai.pro). Use whenever a project has an expressive.json file, imports from components/expressive or lib/expressive, uses --ex-* CSS variables or utilities like bg-primary, text-title-large, rounded-shape-large, spring-spatial-fast; or when the user asks for Material 3 / Material You / M3 Expressive UI on the web, a Material-style React component library, a themed design system from one seed color, or spring-based motion in React. Covers setup and the CLI, picking the right component among 61, theming and tokens, motion (expressive, standard, fluid), accessibility rules, common app patterns, how Expressive compares to MUI, Material Web, shadcn/ui and others, and troubleshooting."
+description: "Build React interfaces with Expressive, the source-first Material 3 Expressive design system for React 19 and Tailwind CSS v4 (npm: @grenishrai/expressive, docs: expressive.grenishrai.pro). Use whenever a project has an expressive.json file, imports from components/expressive or lib/expressive, uses --ex-* CSS variables or utilities like bg-primary, text-title-large, rounded-shape-large, spring-spatial-fast; or when the user asks for Material 3 / Material You / M3 Expressive UI on the web, a Material-style React component library, a themed design system from one seed color, or spring-based motion in React. Covers setup and the CLI, picking the right component among 72, theming and tokens, motion (expressive, standard, fluid), accessibility rules, common app patterns, how Expressive compares to MUI, Material Web, shadcn/ui and others, and troubleshooting."
 ---
 
 # Expressive
@@ -81,7 +81,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 
 ## Component picker
 
-61 components. Full APIs are in `references/components.md`.
+72 components. Full APIs are in `references/components.md`.
 
 | Need | Use | Not |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 | A list of choices from a button | `Menu` (+ `MenuCheckboxItem`, `MenuRadioItem`, submenus) | a popover with buttons |
 | Boolean setting | `Switch` (instant) or `Checkbox` (in forms, multi-select) | |
 | One of several, all visible | `RadioGroup` | `Menu` (hides the options) |
-| One of many options in a form field | `Select` (filled or outlined, like `TextField`) | a `Menu` from a button |
+| One or more choices in a dropdown field | `Select` (use `multiple` for chips) | a `Menu` from a button |
 | A date or a date range in a form | `DatePicker` / `DateRangePicker` | a raw `<input type="date">` |
 | An always-visible month grid | `Calendar` (react-day-picker underneath) | a hand-built grid |
 | A value in a range | `Slider` | |
@@ -142,8 +142,14 @@ These keep code consistent with the system and accessible. Follow them in every 
 | AI chat: the scrolling log that follows a streaming reply | `Conversation` + `ConversationContent` + `ConversationScrollButton` | a div with scrollIntoView on every token |
 | AI chat: one turn (user bubble, assistant prose, actions) | `Message`, `MessageContent` (bring your own markdown renderer), `MessageActions` | cards per message |
 | AI chat: the composer (send/stop, attachments, suggestions) | `PromptInput` + parts | a `TextField` and a button |
-| Pick the model | `ModelSelector` | a `Select` field |
+| Pick a model and reasoning effort | `ModelSelector` | a `Select` field |
 | Dictation button with a live voice orb | `VoiceInput` + `useMicrophoneLevel` | |
+| Show voice activity or follow timed words | `VoiceOrb`, `LiveTranscript` | |
+| Inspect context usage and stored preferences | `ContextMeter`, `AiMemory` | |
+| Follow parallel agents or compare answers | `AgentSwarm`, `ModelArena` | |
+| Fork a thread or restore a snapshot | `ConversationBranch`, `Checkpoint` | |
+| Request a rewrite or approve individual changes | `InlineAssistant`, `GenerativeDiff` | |
+| A reply's searches, tool results and sources | `ChainOfThought` | |
 | A model's "thinking" trace | `Reasoning` | an accordion |
 | An agent's tool call, with approve / deny | `ToolCall` (+ `ToolCallApproval`) | a dialog per call |
 | Citations in an answer and the list of sources | `InlineCitation`, `Sources` | footnote links |

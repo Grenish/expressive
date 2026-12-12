@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { Code } from "@/components/code";
+import { FrameworkCards } from "@/components/docs/framework-cards";
 import { C, DocsPage, H2, List, P, TextLink } from "@/components/docs/prose";
 import { PackageCommand } from "@/components/package-command";
 
@@ -20,8 +21,15 @@ export default function Installation() {
         <li>
           Tailwind CSS v4, with a CSS file that contains <C>@import &quot;tailwindcss&quot;</C>.
         </li>
-        <li>Next.js, Vite, React Router / Remix, TanStack Start or Astro (with React islands).</li>
+        <li>Next.js, Vite, TanStack Start, Laravel (React + Inertia), React Router / Remix, Astro (React islands), or any manual setup.</li>
       </List>
+
+      <H2>Choose your framework</H2>
+      <P>
+        Pick your framework for a step-by-step setup guide, or jump straight to manual installation. For Laravel, start with{" "}
+        <C>laravel new --react</C> before running <C>expressive init</C> or <C>shadcn add</C>.
+      </P>
+      <FrameworkCards />
 
       <H2>1. Initialize</H2>
       <P>Run this in your project root:</P>

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { Hct, argbFromHex, hexFromArgb } from "@material/material-color-utilities";
 import type { ColorRoles, generateScheme } from "@/registry/tokens/colors";
 import { type MaterialShapeName, shapePaths } from "@/registry/tokens/material-shapes";
@@ -938,16 +940,21 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
       );
     case "select":
       return (
-        <div style={col({ width: 440, gap: 10 })}>
-          <div style={col({ height: 96, padding: "14px 24px", justifyContent: "center", borderRadius: "12px 12px 0 0", backgroundColor: c.surfaceContainerHighest, borderBottom: `4px solid ${c.primary}` })}>
-            <span style={{ ...body(20), color: c.primary }}>Country</span>
-            <span style={{ ...body(30), color: c.onSurface }}>Portugal</span>
+        <div style={col({ width: 440, gap: 12, color: c.onSurface })}>
+          <span style={display(25, 600)}>Labels</span>
+          <div style={row({ gap: 10, padding: "16px 20px", borderRadius: 22, backgroundColor: c.surfaceContainer, border: `3px solid ${c.primary}` })}>
+            {["Design", "Frontend"].map((label) => (
+              <span key={label} style={{ ...body(24), padding: "6px 16px", borderRadius: 14, backgroundColor: c.secondaryContainer, color: c.onSecondaryContainer }}>{label}</span>
+            ))}
+            <svg width="30" height="30" viewBox="0 0 24 24" style={{ marginLeft: "auto" }}>
+              <path d="m6 15 6-6 6 6" stroke={c.primary} strokeWidth={2} strokeLinecap="round" fill="none" />
+            </svg>
           </div>
           <div style={col({ padding: 10, gap: 4, borderRadius: 24, backgroundColor: c.surfaceContainer, boxShadow: "0 12px 30px rgba(0,0,0,0.14)" })}>
-            {["Nepal", "Portugal", "Japan"].map((label, i) => (
-              <div key={label} style={row({ height: 66, padding: "0 22px", justifyContent: "space-between", borderRadius: i === 1 ? 18 : 10, backgroundColor: i === 1 ? c.tertiaryContainer : "transparent", ...body(28), color: i === 1 ? c.onTertiaryContainer : c.onSurface })}>
+            {["Design", "Frontend", "Mobile"].map((label, i) => (
+              <div key={label} style={row({ height: 66, padding: "0 22px", justifyContent: "space-between", borderRadius: 18, backgroundColor: i < 2 ? c.secondaryContainer : "transparent", ...body(28), color: i < 2 ? c.onSecondaryContainer : c.onSurface })}>
                 <span>{label}</span>
-                {i === 1 && <Icon name="mark" size={30} color={c.onTertiaryContainer} />}
+                {i < 2 && <Icon name="mark" size={30} color={c.onSecondaryContainer} />}
               </div>
             ))}
           </div>
@@ -1075,7 +1082,7 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
                 <Glyph name="pill" size={30} color={c.onSurfaceVariant} rotate={45} />
               </div>
               <div style={row({ gap: 10, height: 56, padding: "0 20px", borderRadius: 28, backgroundColor: c.secondaryContainer, ...display(22, 600), color: c.onSecondaryContainer })}>
-                Balanced
+                Gemini 4 Neon
                 <Glyph name="triangle" size={16} color={c.onSecondaryContainer} rotate={180} />
               </div>
             </div>
@@ -1090,32 +1097,107 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
-    case "model-selector":
+    case "model-selector": {
+      const bars = (level: number) => (
+        <div style={row({ gap: 3, alignItems: "flex-end" })}>
+          {[7, 13, 19, 25].map((height, i) => (
+            <div key={height} style={{ width: 5, height, borderRadius: 4, backgroundColor: c.onSurface, opacity: i <= level ? 1 : 0.22 }} />
+          ))}
+        </div>
+      );
       return (
-        <div style={col({ gap: 12, alignItems: "flex-start" })}>
-          <div style={col({ width: 460, padding: 10, gap: 4, borderRadius: 24, backgroundColor: c.surfaceContainer, boxShadow: "0 12px 30px rgba(0,0,0,0.14)" })}>
-            {[
-              ["Quick", "Fast answers", ["circle", "sunny"]],
-              ["Deep thinker", "Step by step", ["cookie-9", "gem"]],
-              ["Studio", "Files and audio", ["pill", "clover-4"]],
-            ].map(([name, text, caps], i) => (
-              <div key={name as string} style={row({ gap: 18, padding: "14px 22px", borderRadius: i === 1 ? 18 : 10, backgroundColor: i === 1 ? c.tertiaryContainer : "transparent" })}>
-                <div style={col({ flex: 1, gap: 2 })}>
-                  <span style={{ ...display(26, 600), color: i === 1 ? c.onTertiaryContainer : c.onSurface }}>{name as string}</span>
-                  <span style={{ ...body(20), color: i === 1 ? c.onTertiaryContainer : c.onSurfaceVariant }}>{text as string}</span>
-                </div>
-                {(caps as MaterialShapeName[]).map((shape) => (
-                  <Glyph key={shape} name={shape} size={22} color={i === 1 ? c.onTertiaryContainer : c.onSurfaceVariant} />
-                ))}
+        <div style={col({ gap: 14, alignItems: "flex-end", color: c.onSurface })}>
+          <div style={col({ width: 310, padding: 10, gap: 4, borderRadius: 24, backgroundColor: c.surfaceContainer, boxShadow: "0 12px 30px rgba(0,0,0,0.14)" })}>
+            <span style={{ padding: "12px 18px", ...body(20), color: c.onSurfaceVariant }}>Reasoning effort</span>
+            {["Low", "Medium", "High", "Max"].map((label, i) => (
+              <div key={label} style={row({ gap: 18, padding: "12px 18px", borderRadius: 16, backgroundColor: i === 2 ? c.secondaryContainer : "transparent" })}>
+                {bars(i)}
+                <span style={{ flex: 1, ...display(24, 600) }}>{label}</span>
+                {i === 2 && <svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke={c.onSecondaryContainer} strokeWidth={3} fill="none" /></svg>}
               </div>
             ))}
           </div>
-          <div style={row({ gap: 10, height: 60, padding: "0 22px", borderRadius: 30, backgroundColor: c.secondaryContainer, ...display(24, 600), color: c.onSecondaryContainer })}>
-            Deep thinker
-            <Glyph name="triangle" size={16} color={c.onSecondaryContainer} />
+          <div style={row({ gap: 14, height: 68, padding: "0 24px", borderRadius: 34, backgroundColor: c.surfaceContainer, ...display(24, 600) })}>
+            <Glyph name="flower" size={28} color={c.primary} />
+            Claude Opus 5.5
+            <div style={{ width: 2, height: 26, backgroundColor: c.onSurfaceVariant, opacity: 0.35 }} />
+            {bars(2)}
+            High
           </div>
         </div>
       );
+    }
+    case "voice-orb": {
+      const fog = readFileSync(join(process.cwd(), "lib/og/voice-orb.png"), "base64");
+      return (
+        <div style={row({ width: 430, height: 430, borderRadius: 72, backgroundColor: "#0a0b10" })}>
+          <img alt="" src={`data:image/png;base64,${fog}`} width={430} height={430} />
+        </div>
+      );
+    }
+    case "agent-swarm":
+    case "conversation-branch":
+      return (
+        <div style={row({ width: 500 })}>
+          <Glyph name="sunny" size={88} color={c.primary} />
+          <svg width="100" height="300" viewBox="0 0 100 300">
+            {[45, 150, 255].map((y) => <path key={y} d={`M0 150C64 150 36 ${y} 100 ${y}`} stroke={c.tertiary} strokeWidth={5} fill="none" />)}
+          </svg>
+          <div style={col({ gap: 15 })}>
+            {(name === "agent-swarm" ? ["Types", "Tests", "Accessibility"] : ["First reply", "New branch", "Alternative"]).map((label, i) => (
+              <div key={label} style={row({ width: 295, height: 90, padding: 18, gap: 16, borderRadius: 28, backgroundColor: i === 1 ? c.tertiaryContainer : c.surfaceContainerHigh })}>
+                <Glyph name={i === 0 ? "flower" : i === 1 ? "clover-4" : "gem"} size={42} color={c.tertiary} />
+                <span style={{ ...display(26), color: i === 1 ? c.onTertiaryContainer : c.onSurface }}>{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "context-meter":
+      return (
+        <div style={col({ width: 470, gap: 22, padding: 36, borderRadius: 32, backgroundColor: c.surfaceContainerLow })}>
+          <span style={{ ...display(44), color: c.onSurface }}>Context</span>
+          <div style={row({ height: 32, gap: 4 })}>
+            {[c.primary, c.tertiary, c.secondary, c.outlineVariant].map((color, i) => (
+              <div key={i} style={{ width: [90, 155, 55, 86][i], height: 32, borderRadius: 8, backgroundColor: color }} />
+            ))}
+          </div>
+          <span style={{ ...body(26), color: c.onSurfaceVariant }}>8,750 tokens left</span>
+        </div>
+      );
+    case "live-transcript":
+      return (
+        <div style={col({ width: 474, gap: 18, borderRadius: 36, padding: 22, backgroundColor: c.surfaceContainerLow })}>
+          <div style={row({ gap: 4, height: 120 })}>
+            {Array.from({ length: 39 }, (_, i) => (
+              <div key={i} style={{ width: 7, borderRadius: 6, height: 14 + Math.abs(Math.sin(i * .72) * Math.cos(i * .13)) * 106, backgroundColor: i < 17 ? c.primary : c.outlineVariant }} />
+            ))}
+          </div>
+          <span style={{ ...mono(19), color: c.primary }}>Ari · 0:04</span>
+          <span style={{ ...display(26), color: c.onSurface }}>Listen for the ferry bell.</span>
+        </div>
+      );
+    case "model-arena":
+    case "checkpoint":
+    case "generative-diff":
+    case "inline-assistant":
+    case "ai-memory": {
+      const [heading, first, second, action] = ({
+        "model-arena": ["Choose an answer", "Atlas · The Salt Path", "Cove · Between the Bells", "Choose"],
+        checkpoint: ["Version history", "09:15   First draft", "10:04   Audio edition", "Restore"],
+        "generative-diff": ["Suggested edits", "−  A walk by the sea", "+  From pier to lighthouse", "Accept"],
+        "inline-assistant": ["Select a passage", "The ferry leaves at dawn.", "It sets off at first light.", "Apply edit"],
+        "ai-memory": ["Memory", "Use a warm tone", "Show distances in km", "Edit"],
+      } as const)[name];
+      return (
+        <div style={col({ width: 480, gap: 12, borderRadius: 36, padding: 24, backgroundColor: c.surfaceContainerLow })}>
+          <span style={{ ...display(29), color: c.onSurface, marginBottom: 8 }}>{heading}</span>
+          <span style={{ ...body(24), padding: 18, borderRadius: 20, color: c.onSurface, backgroundColor: c.surfaceContainerHighest }}>{first}</span>
+          <span style={{ ...body(24), padding: 18, borderRadius: 20, color: c.onTertiaryContainer, backgroundColor: c.tertiaryContainer }}>{second}</span>
+          <div style={row({ justifyContent: "flex-end" })}><Pill label={action} bg={c.primary} fg={c.onPrimary} /></div>
+        </div>
+      );
+    }
     case "voice-input":
       return (
         <div style={row({ gap: 40 })}>
@@ -1183,6 +1265,25 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
             <Glyph name="soft-burst" size={26} color={c.onTertiaryContainer} />
             <span style={{ ...display(24, 600), color: c.onTertiaryContainer }}>Synthesizing tokens…</span>
           </div>
+        </div>
+      );
+    case "chain-of-thought":
+      return (
+        <div style={col({ width: 460, padding: 32, borderRadius: 36, backgroundColor: c.surfaceContainerLowest })}>
+          <div style={row({ justifyContent: "space-between", marginBottom: 12 })}>
+            <span style={{ ...display(30), color: c.onSurface }}>Research activity</span>
+            <span style={{ ...mono(20), color: c.onSurfaceVariant }}>4.2s</span>
+          </div>
+          {["Searched the docs", "Read 2 sources", "Checked the API"].map((text, i) => (
+            <div key={text} style={row({ gap: 20 })}>
+              <div style={col({ alignItems: "center" })}>
+                <div style={{ display: "flex", height: 20, width: 3, backgroundColor: i ? c.outlineVariant : "transparent" }} />
+                <Glyph name={i === 2 ? "soft-burst" : "cookie-4"} size={34} color={i === 2 ? c.tertiary : c.primary} />
+                <div style={{ display: "flex", height: 20, width: 3, backgroundColor: i === 2 ? "transparent" : c.outlineVariant }} />
+              </div>
+              <span style={{ ...body(26), color: c.onSurface }}>{text}</span>
+            </div>
+          ))}
         </div>
       );
     case "reasoning":
@@ -1306,6 +1407,267 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
+    case "ascii-peaks": {
+      const rows = Array.from({ length: 54 }, (_, i) => {
+        const y = i * 8;
+        let line = "";
+        for (let x = 0; x < 480; x += 5) {
+          const radius = Math.hypot(x - 240, y - 292);
+          const hash = Math.abs(Math.sin(x * 27 + y * 0.72));
+          const crest = 218 + 21 * Math.sin(x * 0.061) + 13 * Math.cos(x * 0.16) + hash * 14;
+          if (y > crest) {
+            if (hash > 0.82) continue;
+            if (y - crest < 25 && hash < 0.45) line += `M${x} ${y}h4m-2 -2v4`;
+            else if (hash < 0.32 || y > 340) line += `M${x} ${y}h1`;
+            else line += `M${x} ${y}l4 ${Math.sin(x * 0.08 + y * 0.02) > 0 ? 6 : -6}`;
+          } else if (radius < 283 && radius > 162) line += `M${x} ${y + (x % 10 ? 0 : 7)}l4 ${x % 10 ? 7 : -7}`;
+          else if (radius >= 283 && radius < 318 && x % 15 === 0) line += `M${x} ${y}l4 -7`;
+          else if (hash < 0.04) line += `M${x} ${y}h2`;
+        }
+        return <path key={i} d={line} stroke="#faf9fa" strokeWidth="1" opacity={y < 320 ? 0.8 : 0.5} fill="none" />;
+      });
+      return (
+        <div style={{ display: "flex", width: 480, height: 432, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={432} viewBox="0 0 480 432">
+            <rect width={480} height={432} fill="#201f20" />
+            {rows}
+          </svg>
+        </div>
+      );
+    }
+    case "echo":
+    case "neon-script":
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            <rect width={480} height={460} fill="#110e16" />
+            {name === "echo" ? [1.2, 0.95, 0.67, 0.43, 0.23, 0.09].map((scale) => (
+              <g key={scale} transform={`translate(240 ${418 - scale * 372}) scale(${scale})`}>
+                {["#2b215c", "#5742ae", "#abc9ff", "#85994f", "#e0f9fa", "#ffdc99"].map((fill, i) => (
+                  <path key={fill} fill={fill} transform={`scale(${1 - i * 0.135})`} d="M-320 138Q0 -256 320 138Q0 -63 -320 138Z" />
+                ))}
+              </g>
+            )) : ["#e967c3", "#ae93ff", "#73e5ff"].map((stroke, i) => (
+              <path key={stroke} stroke={stroke} fill="none" strokeWidth={20 - i * 4} strokeLinecap="round" strokeLinejoin="round"
+                d="M136 185C135 128 20 246 90 222C-5 331 114 286 155 232Q186 116 146 270C190 140 200 215 212 146Q228 86 184 252C284 74 175 307 283 195C340 70 305 183 282 184C256 268 372 152 390 122M105 335Q436 208 411 278" />
+            ))}
+          </svg>
+        </div>
+      );
+    case "silk":
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            <defs>
+              <linearGradient id="silk" x2="0.35" y2="1">
+                <stop stopColor="#201345" />
+                <stop offset=".38" stopColor="#5b40eb" />
+                <stop offset=".56" stopColor="#72e8ff" />
+                <stop offset=".61" stopColor="#fff3fb" />
+                <stop offset=".68" stopColor="#f496e7" />
+                <stop offset="1" stopColor="#140c33" />
+              </linearGradient>
+            </defs>
+            <rect width={480} height={460} fill="#09071c" />
+            <path fill="url(#silk)" d="M0 0H316C134 11 139 218 0 132Z" />
+            <path fill="url(#silk)" d="M0 409C321 510 228 120 480 58V460H0Z" />
+            <path fill="url(#silk)" d="M0 396C218 302 347 515 480 147V460H0Z" />
+          </svg>
+        </div>
+      );
+    case "sunset":
+    case "aurora":
+    case "meadow": {
+      const night = name === "aurora";
+      const day = name === "meadow";
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1">
+                <stop stopColor={day ? "#3986ee" : night ? "#040629" : "#6452b8"} />
+                <stop offset="0.65" stopColor={day ? "#c4f7ff" : night ? "#247caa" : "#ffac72"} />
+                <stop offset="1" stopColor="#622558" />
+              </linearGradient>
+            </defs>
+            <rect width="480" height="460" fill="url(#sky)" />
+            <circle cx={night ? 130 : 240} cy={night ? 104 : 188} r={night ? 22 : 80} fill="#fff5c4" />
+            {night && Array.from({ length: 15 }, (_, i) => (
+              <path key={i} d={`M0 ${107 + i * 7}q88 102 200 0t280 34`} stroke="#5effbb" strokeWidth={10} opacity={(i + 1) / 24} fill="none" />
+            ))}
+            <path d="M0 192L80 265L147 225L246 310L370 211L409 236L480 178V460H0Z" fill={day ? "#48ad70" : night ? "#383966" : "#b45870"} />
+            <path d="M0 244Q150 222 214 322Q374 311 480 242V460H0Z" fill={day ? "#88cd38" : night ? "#12173b" : "#673364"} />
+            {day && Array.from({ length: 15 }, (_, i) => (
+              <circle key={i} cx={28 + i * 30} cy={320 + ((i * 73) % 111)} r={13} fill={i % 2 ? "#fff9df" : "#ff7a3c"} />
+            ))}
+            {name === "sunset" && <path d="M0 313H480V460H0Z" fill="#ef7781" />}
+            {name === "sunset" && <path d="M160 325h160m-148 16h110m-88 20h113m-120 22h76m-43 20h70" stroke="#fff5c4" strokeWidth={6} />}
+          </svg>
+        </div>
+      );
+    }
+    case "mesh-gradient": {
+      const blobs: Array<[number, number, number, string]> = [
+        [120, 110, 220, p.tertiary[80]!],
+        [360, 140, 240, c.primary],
+        [140, 330, 230, p.secondary[70]!],
+        [380, 360, 210, c.tertiary],
+        [250, 230, 160, p.primary[90]!],
+      ];
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            <defs>
+              {blobs.map(([, , , color], i) => (
+                <radialGradient key={i} id={`m${i}`}>
+                  <stop offset="0" stopColor={color} stopOpacity={1} />
+                  <stop offset="0.5" stopColor={color} stopOpacity={0.5} />
+                  <stop offset="1" stopColor={color} stopOpacity={0} />
+                </radialGradient>
+              ))}
+            </defs>
+            <rect width={480} height={460} fill={c.primaryContainer} />
+            {blobs.map(([x, y, r], i) => (
+              <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.8} fill={`url(#m${i})`} />
+            ))}
+          </svg>
+        </div>
+      );
+    }
+    case "topo-waves":
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden", backgroundColor: c.surfaceContainerLow }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            {Array.from({ length: 12 }, (_, i) => {
+              const y = 70 + i * 30;
+              return (
+                <path
+                  key={i}
+                  d={`M-20 ${y} Q 120 ${y - 44 + (i % 3) * 14} 240 ${y + 12} T 500 ${y - 10}`}
+                  fill="none"
+                  stroke={i % 2 === 0 ? c.primary : c.tertiary}
+                  strokeWidth={2 + i * 0.25}
+                  opacity={0.3 + i * 0.055}
+                />
+              );
+            })}
+          </svg>
+        </div>
+      );
+    case "dot-field":
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden", backgroundColor: c.surfaceContainerLow }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            {Array.from({ length: 11 }, (_, r) =>
+              Array.from({ length: 12 }, (_, col) => {
+                const x = 36 + col * 37;
+                const y = 36 + r * 39;
+                const d = Math.hypot(x - 260, y - 210);
+                const k = Math.max(0, 1 - d / 190);
+                return <circle key={`${r}-${col}`} cx={x} cy={y} r={3.2 + k * 7.5} fill={k > 0.25 ? c.primary : c.outlineVariant} opacity={0.45 + k * 0.55} />;
+              }),
+            )}
+          </svg>
+        </div>
+      );
+    case "warp-grid":
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            <rect width="480" height="460" fill={p.primary[10]} />
+            <ellipse cx="240" cy="190" rx="220" ry="110" fill={p.tertiary[60]} opacity="0.32" />
+            {Array.from({ length: 13 }, (_, i) => {
+              const norm = (i - 6) / 6;
+              return <line key={`m${i}`} x1="240" y1="190" x2={240 + norm * 520} y2="460" stroke={p.primary[80]} strokeWidth="2" opacity="0.55" />;
+            })}
+            {Array.from({ length: 8 }, (_, i) => {
+              const z = (i + 1) / 8;
+              const y = 190 + 270 * z * z;
+              return <line key={`d${i}`} x1="0" x2="480" y1={y} y2={y} stroke={p.primary[80]} strokeWidth="2" opacity={0.2 + z * 0.7} />;
+            })}
+            <line x1="0" x2="480" y1="190" y2="190" stroke={p.tertiary[80]} strokeWidth="3" opacity="0.85" />
+          </svg>
+        </div>
+      );
+    case "grain":
+      return (
+        <div style={{ display: "flex", position: "relative", width: 480, height: 460, borderRadius: 48, overflow: "hidden", backgroundImage: `linear-gradient(135deg, ${c.primary}, ${c.tertiary} 55%, ${p.secondary[80]})` }}>
+          <svg width={480} height={460} viewBox="0 0 480 460" style={{ position: "absolute", left: 0, top: 0, opacity: 0.38 }}>
+            <filter id="g" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={3} stitchTiles="stitch" />
+              <feColorMatrix values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1" />
+            </filter>
+            <rect width={480} height={460} filter="url(#g)" />
+          </svg>
+        </div>
+      );
+    case "liquid":
+      return (
+        <svg width={480} height={460} viewBox="0 0 100 96">
+          <filter id="w" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves={2} seed={3} />
+            <feDisplacementMap in="SourceGraphic" scale={9} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <g filter="url(#w)">
+            {[44, 36, 28].map((r, i) => (
+              <circle key={r} cx={50} cy={48} r={r} fill="none" stroke={[p.primary[90], p.primary[80], p.tertiary[80]][i]} strokeWidth={2.4} />
+            ))}
+            <path d={shapePaths.flower} transform="translate(26 24) scale(0.48)" fill={c.primary} />
+          </g>
+        </svg>
+      );
+    case "goo": {
+      const blobs: Array<[MaterialShapeName, number, number, number, string]> = [
+        ["cookie-9", 8, 14, 46, c.primary],
+        ["circle", 42, 30, 30, c.tertiary],
+        ["flower", 54, 8, 40, p.secondary[60]!],
+        ["soft-burst", 20, 54, 40, p.tertiary[70]!],
+        ["circle", 58, 56, 28, c.primary],
+      ];
+      return (
+        <svg width={480} height={460} viewBox="0 0 100 96">
+          <filter id="goo" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation={3} result="blur" />
+            <feColorMatrix in="blur" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -10" />
+          </filter>
+          <g filter="url(#goo)">
+            {blobs.map(([name, x, y, size, color], i) => (
+              <path key={i} d={shapePaths[name]} transform={`translate(${x} ${y}) scale(${size / 100})`} fill={color} />
+            ))}
+          </g>
+        </svg>
+      );
+    }
+    case "halftone": {
+      // The dots are the screen itself: radius grows toward a dark center, on a 45° grid.
+      const dots: Array<[number, number, number]> = [];
+      for (let row = 0; row < 17; row++) {
+        for (let col = 0; col < 17; col++) {
+          const x = col * 28 + (row % 2 ? 14 : 0) + 8;
+          const y = row * 27 + 8;
+          const d = Math.hypot(x - 240, y - 230) / 260;
+          const r = Math.max(0, 13 * (1 - d * d) + 1.5 * Math.sin(x / 40));
+          if (r > 0.8) dots.push([x, y, r]);
+        }
+      }
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden", backgroundColor: c.surfaceContainerLowest }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            {dots.map(([x, y, r], i) => (
+              <circle key={i} cx={x} cy={y} r={r} fill={c.primary} />
+            ))}
+          </svg>
+        </div>
+      );
+    }
+    case "chromatic":
+      return (
+        <div style={{ display: "flex", position: "relative", width: 440, height: 440 }}>
+          <Shape name="soft-burst" size={360} color={p.tertiary[70]!} x={20} y={52} opacity={0.9} />
+          <Shape name="soft-burst" size={360} color={p.primary[70]!} x={60} y={28} opacity={0.9} />
+          <Shape name="soft-burst" size={360} color={c.onSurface} x={40} y={40} />
+        </div>
+      );
     default:
       return <Glyph name="flower" size={320} color={c.primary} />;
   }
@@ -1314,6 +1676,33 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
 export function Art({ art, c, p, seed }: ArtProps) {
   if (typeof art === "object") return component(art.component, { c, p });
   switch (art) {
+    case "blocks":
+      return (
+        <div style={col({ width: 510, gap: 16 })}>
+          <div style={row({ gap: 16 })}>
+            <div style={col({ flex: 1, gap: 10, padding: 20, borderRadius: 24, backgroundColor: c.surfaceContainerLow, border: `2px solid ${c.outlineVariant}` })}>
+              <div style={row({ gap: 8 })}>
+                <Glyph name="flower" size={22} color={c.primary} />
+                <span style={{ ...display(20, 600), color: c.onSurface }}>Sign in</span>
+              </div>
+              <div style={{ display: "flex", height: 34, borderRadius: 12, border: `2px solid ${c.outlineVariant}`, backgroundColor: c.surface }} />
+              <div style={{ display: "flex", height: 34, borderRadius: 17, backgroundColor: c.primary }} />
+            </div>
+            <div style={col({ flex: 1, gap: 10, padding: 20, borderRadius: 24, backgroundColor: c.tertiaryContainer })}>
+              <div style={row({ gap: 8 })}>
+                <Glyph name="soft-burst" size={22} color={c.onTertiaryContainer} />
+                <span style={{ ...display(20, 600), color: c.onTertiaryContainer }}>AI chatbox</span>
+              </div>
+              <div style={{ display: "flex", height: 22, width: "75%", borderRadius: 11, backgroundColor: c.surface, opacity: 0.7 }} />
+              <div style={{ display: "flex", height: 36, borderRadius: 18, backgroundColor: c.surface }} />
+            </div>
+          </div>
+          <div style={row({ justifyContent: "space-between", padding: "14px 22px", borderRadius: 22, backgroundColor: c.surfaceContainer, border: `2px solid ${c.outlineVariant}` })}>
+            <span style={{ ...mono(19), color: c.onSurface }}>npx @grenishrai/expressive add sign-in</span>
+            <Glyph name="sunny" size={24} color={c.primary} />
+          </div>
+        </div>
+      );
     case "ai":
       return (
         <div style={col({ width: 500, gap: 16 })}>
@@ -1505,10 +1894,10 @@ export function Art({ art, c, p, seed }: ArtProps) {
       );
     case "changelog": {
       const entries: Array<{ date: string; title: string; shape: MaterialShapeName; active?: boolean }> = [
-        { date: "DEC 10", title: "TextField, Card, Tabs & Collapsible", shape: "flower", active: true },
+        { date: "DEC 12", title: "Blocks, SVG shaders & landing refresh", shape: "gem", active: true },
+        { date: "DEC 10", title: "Component craft & creative variants", shape: "flower" },
         { date: "DEC 08", title: "AI components kit & docs redesign", shape: "sunny" },
         { date: "DEC 07", title: "shadcn CLI registry", shape: "cookie-9" },
-        { date: "OCT 20", title: "26 new components & skills", shape: "clover-4" },
       ];
       return (
         <div style={col({ width: 470, gap: 18 })}>

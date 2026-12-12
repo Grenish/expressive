@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { docsNav } from "@/lib/docs-nav";
 import { SITE_SEED } from "@/lib/brand";
+import { FRAMEWORK_GUIDES } from "@/lib/install-guides";
 import { GITHUB_URL, NPM_URL, SITE_URL } from "@/lib/links";
-import { groups, titles } from "@/lib/site";
+import { groups, shaders, titles } from "@/lib/site";
 
 /*
  * Single source of truth for search and social metadata: titles,
@@ -51,6 +52,7 @@ export type OgArt =
   | "agents"
   | "changelog"
   | "ai"
+  | "blocks"
   | { component: string };
 
 export interface PageSeo {
@@ -88,7 +90,7 @@ const docs: Array<Omit<PageSeo, "section">> = [
     name: "Installation",
     title: "Install Material 3 Expressive in React",
     description:
-      "Set up Expressive in Next.js, Vite, React Router, TanStack Start or Astro with Tailwind CSS v4. One command with npm, pnpm, Yarn or Bun, then add components.",
+      "Set up Expressive in Next.js, Vite, TanStack Start, Laravel, React Router, Astro, or manually with Tailwind CSS v4. One command with npm, pnpm, Yarn or Bun, then add components.",
     og: { seed: "amber", art: "install", eyebrow: "Getting started", headline: "Installation", command: "npx @grenishrai/expressive init" },
   },
   {
@@ -120,13 +122,13 @@ const docs: Array<Omit<PageSeo, "section">> = [
     name: "Changelog",
     title: "Changelog: releases and component updates",
     description:
-      "Release history for Expressive: new Material 3 Expressive components, creative variants, AI kit milestones, shadcn registry support, and bug fixes.",
+      "Release history for Expressive: ready-to-use blocks, SVG shaders, Material 3 Expressive components, AI kit milestones, shadcn registry support, and bug fixes.",
     og: {
       seed: "signature",
       art: "changelog",
       eyebrow: "Getting started",
       headline: "Changelog",
-      subtitle: "New components, expressive variants, registry milestones and fixes.",
+      subtitle: "Blocks, shaders, expressive components, registry milestones and fixes.",
     },
   },
   {
@@ -203,6 +205,17 @@ const docs: Array<Omit<PageSeo, "section">> = [
 
 /** Handwritten so each component page has a unique, specific search snippet. */
 const componentDescriptions: Record<string, string> = {
+  "chain-of-thought": "Build a chain of thought (CoT) timeline in React with streaming activity, expandable tool results, source previews and per-step timing.",
+  "voice-orb": "An audio-reactive orb with swirling fog, custom colors and five voice states. Built for React with Material 3 Expressive.",
+  "context-meter": "Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit. Built for React with Material 3 Expressive.",
+  "agent-swarm": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently. Built for React with Material 3 Expressive.",
+  "generative-diff": "Review suggested changes to prose or code with per-edit accept, reject and undo actions. Built for React with Material 3 Expressive.",
+  "conversation-branch": "Explore alternate replies in a conversation tree and fork a new path from any message. Built for React with Material 3 Expressive.",
+  "checkpoint": "Preview saved versions, compare an earlier draft with the current one and restore a checkpoint. Built for React with Material 3 Expressive.",
+  "model-arena": "Send a shared prompt, compare streaming responses side by side and choose a winner. Built for React with Material 3 Expressive.",
+  "inline-assistant": "Edit a draft, request a change to a selection, review the replacement in context and undo it. Built for React with Material 3 Expressive.",
+  "ai-memory": "Choose which preferences an assistant uses. Add, edit, temporarily exclude or forget individual memories. Built for React with Material 3 Expressive.",
+  "live-transcript": "Follow a conversation with timed word highlights, speaker labels and a waveform you can scrub. Built for React with Material 3 Expressive.",
   button:
     "Material 3 Expressive buttons for React: filled, tonal, outlined, text and elevated, with shape morphing on press and toggle mode. Copy it in one command.",
   "icon-button":
@@ -274,7 +287,7 @@ const componentDescriptions: Record<string, string> = {
   carousel: "Material 3 carousel for React with scroll snapping, masked edge items and parallax, in multi-browse, hero and uncontained layouts.",
   chart: "Zero-dependency Material 3 Expressive charts for React: area, line, bar, gapped donut/pie and sparkline with HCT color tokens, shape markers and keyboard scrubbing.",
   "code-block": "Copyable code blocks and tabbed code for React with icons, file names, line numbers and synced tabs. Plain text or Shiki-highlighted HTML.",
-  select: "Material 3 select for React: filled and outlined dropdown fields with a floating label, groups and typeahead, built on Base UI.",
+  select: "A Material 3 React select with single and multiple selection, wrapping chips, option icons, keyboard navigation, and five field styles.",
   pagination: "Accessible pagination for React with previous and next, collapsing page ranges, and buttons or links, styled with Material 3 tokens.",
   sidebar: "App sidebar for React that collapses to a Material 3 icon rail or off-canvas, becomes a drawer on phones, toggles with ⌘B and remembers its state.",
   "scroll-area":
@@ -288,7 +301,7 @@ const componentDescriptions: Record<string, string> = {
   "prompt-input":
     "AI prompt input for React: a growing textarea with file attachments, suggestion chips and a send button that morphs into stop while the reply streams.",
   "model-selector":
-    "Model picker for React AI apps: a compact Material 3 listbox with model descriptions, provider marks, capability icons and groups. Built on Base UI Select.",
+    "Choose an AI model and set its reasoning effort with a searchable React model selector built on Base UI.",
   "voice-input":
     "Voice input button for React AI apps: a Material 3 Expressive shape that swells and morphs with your voice, plus a Web Audio microphone level hook.",
   collapsible:
@@ -307,10 +320,45 @@ const componentDescriptions: Record<string, string> = {
     "Collapsible multi-step AI execution plan for React with pending, running, done, error and skipped states, progress rail and tertiary morph loader.",
   artifact:
     "AI artifact side panel for React with Preview and Code tabs, Copy, Download and Close actions; docks on desktop and becomes a bottom sheet on phones.",
+  "ascii-peaks": "A monochrome ASCII mountain landscape for React with a striped arch, drifting stars and pointer parallax in pure SVG.",
+  echo: "A rising heat wave of luminous SVG arches for React with adjustable curvature, grain, color and pointer parallax.",
+  "neon-script": "Create a custom neon sign in React with hand-drawn SVG letters, shifting glass highlights and a replayable writing animation.",
+  silk: "A flowing iridescent SVG background for React. Shift the folds with your pointer and keep the space behind your headline clear.",
+  sunset: "Sunset is an interactive SVG background for React. Move the sun over a mountain lake and watch the ripples catch its reflection.",
+  aurora: "Aurora is an interactive SVG background for React. Bend the northern lights across a starlit sky above a pine forest.",
+  meadow: "Meadow is an interactive SVG background for React. Brush through a field of wildflowers as a windmill turns on the hill.",
+  "mesh-gradient":
+    "Animated mesh gradient for React in pure SVG: drifting blobs from your Material 3 color roles, with grain, warp and a pointer-following blob. No WebGL.",
+  "topo-waves":
+    "Topographic map background for React in pure SVG: paper-cut terrain bands or contour lines that drift, with a hill that rises under your pointer.",
+  "dot-field":
+    "Kinetic dot-matrix background for React in pure SVG: dots, diamonds or crosses with traveling wave crests and a magnetic cursor spotlight.",
+  "warp-grid":
+    "Retro perspective grid background for React in pure SVG: fly a wireframe valley between rolling hills toward a setting sun, steered by your pointer.",
+  grain:
+    "Film grain overlay for React from one tileable SVG noise texture: static or flickering, blended over gradients and photos, cheap even full screen.",
+  liquid:
+    "Liquid distortion for React with SVG filters: ripple text, images or cards like water, always on, on hover, or as a lens that follows the pointer.",
+  goo:
+    "Gooey metaball effects for React in SVG: Material 3 shapes that drift, merge and morph, plus a wrapper that melts your own elements together.",
+  halftone:
+    "Halftone filter for React in pure SVG: dot or line screens over photos, gradients and text, in a theme ink color or the content's own colors.",
+  chromatic:
+    "Chromatic aberration for React with SVG filters: text and images split into color fringes with pointer speed, hover or scroll, then spring back.",
 };
 
 /** One short line for each component's social card. */
 const componentTaglines: Record<string, string> = {
+  "voice-orb": "An audio-reactive orb with swirling fog, custom colors and five voice states.",
+  "context-meter": "Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit.",
+  "agent-swarm": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently.",
+  "generative-diff": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
+  "conversation-branch": "Explore alternate replies in a conversation tree and fork a new path from any message.",
+  "checkpoint": "Preview saved versions, compare an earlier draft with the current one and restore a checkpoint.",
+  "model-arena": "Send a shared prompt, compare streaming responses side by side and choose a winner.",
+  "inline-assistant": "Edit a draft, request a change to a selection, review the replacement in context and undo it.",
+  "ai-memory": "Choose which preferences an assistant uses. Add, edit, temporarily exclude or forget individual memories.",
+  "live-transcript": "Follow a conversation with timed word highlights, speaker labels and a waveform you can scrub.",
   button: "Five styles, with shape morphing on press and toggle mode.",
   "icon-button": "Four styles and three widths, with toggle mode.",
   fab: "Three sizes, plus the extended FAB with a label.",
@@ -354,7 +402,7 @@ const componentTaglines: Record<string, string> = {
   carousel: "Snapping items with masked edges and parallax.",
   chart: "Area, line, bar, donut and sparkline charts from your seed color.",
   "code-block": "Copyable snippets and synced tabs, with icons.",
-  select: "Dropdown fields with a floating label.",
+  select: "Pick one option or choose several with chips.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",
   "scroll-area": "Native scrolling with slim overlay scrollbars.",
@@ -362,16 +410,33 @@ const componentTaglines: Record<string, string> = {
   conversation: "A chat log that follows the reply as it streams.",
   message: "Tonal bubbles, flat prose and a streaming caret.",
   "prompt-input": "A growing prompt with a send button that morphs to stop.",
-  "model-selector": "Pick a model, with capabilities at a glance.",
+  "model-selector": "Pick a model and set its reasoning effort.",
   "voice-input": "A mic whose shape swells with your voice.",
   collapsible: "Single expandable disclosure in six variants on spatial springs.",
   "preview-card": "Hover destination previews without disrupting focus.",
   skeleton: "Calm loading bars and tertiary ShimmerText.",
+  "chain-of-thought": "Inspect the searches, tools and sources behind an AI reply.",
   reasoning: "Collapsible \"Thinking…\" trace with morph loader and timer.",
   "tool-call": "Six tool states, JSON payloads and Approve / Deny.",
   sources: "Inline citation pills with hover previews and sources tray.",
   plan: "Multi-step agent progress with tertiary active states.",
   artifact: "Preview / Code side panel that becomes a sheet on phones.",
+  "ascii-peaks": "Drift past mountains drawn in ASCII under an arch of light.",
+  echo: "Grainy arches of light rise like heat waves.",
+  "neon-script": "Your words in neon, stroke by stroke.",
+  silk: "Iridescent folds with room for a headline.",
+  sunset: "A mountain lake at golden hour.",
+  aurora: "Ribbons of light over a midnight forest.",
+  meadow: "A breeze through the wildflowers.",
+  "mesh-gradient": "Drifting gradients from your color roles.",
+  "topo-waves": "A living topographic map, cut from paper.",
+  "dot-field": "A kinetic matrix that blooms under your cursor.",
+  "warp-grid": "Fly a wireframe valley toward the setting sun.",
+  grain: "Film grain from one SVG noise tile.",
+  liquid: "Ripple anything like it's under water.",
+  goo: "Material shapes that melt into each other.",
+  halftone: "Print-style dots over photos and gradients.",
+  chromatic: "Color fringes that follow your pointer.",
 };
 
 const groupSeeds: Record<string, Seed> = {
@@ -408,6 +473,54 @@ const componentPages: Array<Omit<PageSeo, "section">> = groups.flatMap((group) =
   }),
 );
 
+/**
+ * The shader gallery and viewers (/shaders). Shaders are in preview and live outside the docs, so
+ * these pages stay out of the sitemap, search and Markdown copies: this is only for their social cards.
+ */
+const shaderPages: Array<Omit<PageSeo, "section">> = [
+  {
+    path: "/shaders",
+    name: "Shaders",
+    title: "Shaders: live SVG effects for React",
+    description:
+      "Explore interactive SVG scenery, gradients, film grain, liquid ripples, goo, halftone and chromatic aberration for React.",
+    og: { seed: "amber", art: { component: "mesh-gradient" }, eyebrow: "Shaders · Preview", headline: "Shaders", subtitle: "Interactive scenery and effects in pure SVG." },
+  },
+  ...shaders.map((slug) => {
+    const name = titles[slug] ?? slug;
+    return {
+      path: `/shaders/${slug}`,
+      name,
+      title: `${name} shader for React`,
+      description: componentDescriptions[slug] ?? "",
+      og: {
+        seed: "amber" as const,
+        art: { component: slug },
+        eyebrow: "Shader · Preview",
+        headline: name,
+        subtitle: componentTaglines[slug],
+        command: `npx @grenishrai/expressive add ${slug}`,
+      },
+    };
+  }),
+];
+
+const installGuidePages: PageSeo[] = FRAMEWORK_GUIDES.map((guide) => ({
+  path: `/docs/installation/${guide.slug}`,
+  name: guide.name,
+  title: guide.slug === "manual" ? "Manual installation" : `Install Expressive in ${guide.name}`,
+  description: guide.description,
+  section: "Getting started",
+  og: {
+    seed: "amber",
+    art: "install",
+    eyebrow: "Installation",
+    headline: guide.name,
+    subtitle: guide.tagline,
+    command: guide.slug === "manual" ? "npm install @base-ui/react" : "npx @grenishrai/expressive init",
+  },
+}));
+
 const sectionOf = (path: string) => docsNav.find((section) => section.links.some((link) => link.href === path))?.title;
 
 export const PAGES: Record<string, PageSeo> = Object.fromEntries(
@@ -419,13 +532,45 @@ export const PAGES: Record<string, PageSeo> = Object.fromEntries(
       description: SITE.description,
       og: { seed: "signature", art: "home", eyebrow: "Material 3 Expressive for React", headline: "One color. A whole design system." },
     } satisfies PageSeo,
+    {
+      path: "/blocks",
+      name: "Blocks",
+      title: "Blocks: Ready-to-use Material 3 Expressive screens & AI blocks",
+      description:
+        "Ready-to-use Material 3 Expressive blocks for React and Tailwind CSS: sign-in, sign-up, AI chatbox and copilot panels you copy or install with the CLI.",
+      og: {
+        seed: "signature",
+        art: "blocks",
+        eyebrow: "Blocks",
+        headline: "Ready-to-use Expressive blocks",
+        subtitle: "Sign-in, sign-up, AI chatbox and copilot panels — one seed, copy or install.",
+      },
+    } satisfies PageSeo,
     ...docs,
+    ...installGuidePages,
     ...componentPages,
-  ].map((page) => [page.path, { ...page, section: page.path === "/" ? undefined : sectionOf(page.path) }]),
+    ...shaderPages,
+  ].map((page): [string, PageSeo] => [
+    page.path,
+    {
+      ...page,
+      section: page.path === "/" ? undefined : ("section" in page && typeof page.section === "string" ? page.section : sectionOf(page.path)),
+    },
+  ]),
 );
 
 /** Every indexable path, in navigation order. */
-export const PATHS = ["/", ...docsNav.flatMap((section) => section.links.map((link) => link.href))];
+export const PATHS = [
+  "/",
+  "/blocks",
+  ...docsNav.flatMap((section) =>
+    section.links.flatMap((link) =>
+      link.href === "/docs/installation"
+        ? [link.href, ...installGuidePages.map((guide) => guide.path)]
+        : [link.href],
+    ),
+  ),
+];
 
 /** Absolute URL; the root has no trailing slash, matching the canonical Next.js emits. */
 export const absoluteUrl = (path: string) => (path === "/" ? SITE.url : new URL(path, SITE.url).toString());

@@ -27,19 +27,15 @@ import {
   PromptSuggestion,
   PromptSuggestions,
 } from "@/registry/components/prompt-input";
-import { type ModelOption, ModelSelector } from "@/registry/components/model-selector";
+import { ModelSelector, resolveModelEffort } from "@/registry/components/model-selector";
 import { VoiceInput, type VoiceInputState, useMicrophoneLevel } from "@/registry/components/voice-input";
 import { Shape } from "@/registry/components/shape";
 import { Icon } from "@/components/icons";
+import { AI_MODELS } from "@/lib/ai-models";
 
 /* ------------------------------------------------------------ shared bits */
 
-export const demoModels: ModelOption[] = [
-  { id: "quick", name: "Quick", description: "Fast answers for everyday questions", group: "Everyday", icon: <Shape name="clover-4" className="size-4 text-secondary" />, capabilities: ["tools", "web"] },
-  { id: "balanced", name: "Balanced", description: "The default: quick, and good at most things", group: "Everyday", icon: <Shape name="flower" className="size-4 text-primary" />, capabilities: ["tools", "web", "vision"] },
-  { id: "deep", name: "Deep thinker", description: "Reasons step by step before answering", group: "Advanced", icon: <Shape name="soft-burst" className="size-4 text-tertiary" />, capabilities: ["reasoning", "tools", "vision"] },
-  { id: "studio", name: "Studio", description: "Long documents, files and audio", group: "Advanced", icon: <Shape name="cookie-9" className="size-4 text-primary" />, capabilities: ["files", "audio", "vision"] },
-];
+export const demoModels = AI_MODELS;
 
 const replies = [
   "Springs make motion feel physical. Instead of a fixed duration and curve, a spring has **stiffness** and **damping**, so an interrupted animation keeps its momentum and settles naturally.",
@@ -197,6 +193,7 @@ export function PopoverDemo() {
 }
 
 export function ConversationDemo() {
+  const [model, setModel] = React.useState<string | null>("gemini-4-neon");
   const { messages, status, send, stop } = useDemoChat([
     { id: 1, from: "user", text: "What makes Material 3 Expressive different?" },
     { id: 2, from: "assistant", text: replies[2]! },
@@ -213,7 +210,9 @@ export function ConversationDemo() {
         <PromptInput status={status} onStop={stop} onSubmit={({ text }) => send(text)}>
           <PromptInputTextarea placeholder="Ask about springs, shapes or color" />
           <PromptInputToolbar>
-            <PromptInputTools />
+            <PromptInputTools>
+              <ModelSelector models={demoModels} value={model} onValueChange={setModel} />
+            </PromptInputTools>
             <PromptInputSubmit />
           </PromptInputToolbar>
         </PromptInput>
@@ -295,7 +294,8 @@ export function MessageDemo() {
 
 export function PromptInputDemo() {
   const [status, setStatus] = React.useState<ChatStatus>("ready");
-  const [model, setModel] = React.useState<string | null>("balanced");
+  const [model, setModel] = React.useState<string | null>("gpt-6-3-astra");
+  const [effort, setEffort] = React.useState<string>();
   const [sent, setSent] = React.useState<string | null>(null);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(timer.current), []);
@@ -310,7 +310,11 @@ export function PromptInputDemo() {
           setStatus("ready");
         }}
         onSubmit={({ text, files }) => {
-          setSent(`Sent “${text || "(no text)"}”${files.length ? ` with ${files.length} file${files.length > 1 ? "s" : ""}` : ""}.`);
+          const active = demoModels.find((m) => m.id === model);
+          const level = resolveModelEffort(active, effort);
+          setSent(
+            `Sent “${text || "(no text)"}”${files.length ? ` with ${files.length} file${files.length > 1 ? "s" : ""}` : ""}${active ? ` via ${active.name}` : ""}${level ? ` at ${level} effort` : ""}.`,
+          );
           setStatus("streaming");
           timer.current = setTimeout(() => setStatus("ready"), 3000);
         }}
@@ -326,7 +330,7 @@ export function PromptInputDemo() {
         <PromptInputToolbar>
           <PromptInputTools>
             <PromptInputAttachButton />
-            <ModelSelector models={demoModels} value={model} onValueChange={setModel} />
+            <ModelSelector models={demoModels} value={model} onValueChange={setModel} effort={effort} onEffortChange={setEffort} />
           </PromptInputTools>
           <PromptInputSubmit />
         </PromptInputToolbar>
@@ -339,12 +343,10 @@ export function PromptInputDemo() {
 }
 
 export function ModelSelectorDemo() {
-  const [model, setModel] = React.useState<string | null>("deep");
-  const current = demoModels.find((m) => m.id === model);
+  const container = React.useRef<HTMLDivElement>(null);
   return (
-    <div className="flex flex-col items-start gap-3">
-      <ModelSelector models={demoModels} value={model} onValueChange={setModel} side="bottom" />
-      <p className="px-3 text-body-medium text-on-surface-variant">{current ? `${current.name}: ${current.description}` : "No model chosen"}</p>
+    <div ref={container} className="flex w-full justify-center">
+      <ModelSelector models={demoModels} defaultValue="claude-opus-5-5" side="bottom" align="center" portalContainer={container} />
     </div>
   );
 }

@@ -1,0 +1,84 @@
+.scene {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 92rem;
+  z-index: -1;
+}
+
+.scene img {
+  position: absolute;
+  height: auto;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.sun {
+  width: 16%;
+  top: 10%;
+  left: 4%;
+}
+
+.star {
+  width: 15%;
+  right: 5%;
+  top: 8%;
+}
+
+.spring {
+  width: 16%;
+  right: max(69%, calc(50% + 17rem));
+  bottom: 3%;
+}
+
+.heart {
+  width: 11.5%;
+  left: max(73%, calc(50% + 18rem));
+  bottom: 10%;
+}
+
+.bead {
+  width: 3.2%;
+  top: 7%;
+  left: 65%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene img {
+    transition: transform 550ms var(--ex-easing-emphasized);
+    animation: arrive 700ms cubic-bezier(.2, .8, .25, 1.2) backwards;
+  }
+
+  .scene img:hover {
+    transform: translateY(-5%) rotate(14deg) scale(1.07);
+  }
+
+  .scene .spring:hover {
+    transform: rotate(-18deg) scale(1.14);
+  }
+
+  .scene .spring, .scene .heart { animation-delay: 100ms; }
+  .scene .bead { animation-delay: 180ms; }
+
+  @keyframes arrive {
+    from { transform: scale(.65) rotate(-24deg); opacity: 0; }
+  }
+}
+
+@media (max-width: 56rem) {
+  .spring { right: 83%; bottom: 7%; }
+  .heart { left: 85%; bottom: 10%; }
+  .sun { left: 2%; top: 13%; }
+  .star { right: 2%; top: 12%; }
+  .bead { left: 67%; }
+}
+
+@media (width < 40rem) {
+  .sun { width: min(24%, 6.5rem); left: 1%; top: 6%; }
+  .star { width: min(22%, 6rem); right: 1%; top: 5%; }
+  .spring { width: 5.75rem; left: 12%; right: auto; bottom: 3%; }
+  .heart { width: 4.25rem; left: auto; right: 13%; bottom: 5%; }
+  .bead { width: 1.25rem; left: 51%; top: auto; bottom: 10%; }
+}

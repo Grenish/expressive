@@ -259,23 +259,184 @@ describe("PromptInput", () => {
 
 describe("ModelSelector", () => {
   const models = [
-    { id: "fast", name: "Fast", description: "Quick answers", capabilities: ["tools" as const] },
-    { id: "deep", name: "Deep", group: "Pro models", capabilities: ["reasoning" as const, "vision" as const] },
+    { id: "gemini-4-neon", name: "Gemini 4 Neon", description: "Fast multimodal coding", capabilities: ["tools" as const] },
+    { id: "claude-opus-5-5", name: "Claude Opus 5.5", group: "Anthropic", capabilities: ["reasoning" as const, "vision" as const] },
   ];
 
   it("shows the chosen model and lists models by group", async () => {
     const onValueChange = vi.fn();
-    render(<ModelSelector models={models} defaultValue="fast" onValueChange={onValueChange} />);
+    const { container } = render(<ModelSelector showDetails models={models} defaultValue="gemini-4-neon" onValueChange={onValueChange} />);
     const trigger = screen.getByRole("combobox", { name: "Model" });
-    expect(trigger).toHaveTextContent("Fast");
+    expect(trigger).toHaveTextContent("Gemini 4 Neon");
     await userEvent.click(trigger);
     const listbox = await screen.findByRole("listbox");
-    expect(within(listbox).getByRole("group", { name: "Pro models" })).toBeInTheDocument();
-    const deep = within(listbox).getByRole("option", { name: /Deep/ });
-    expect(deep).toHaveTextContent("Reasoning, Vision");
-    await userEvent.click(deep);
-    expect(onValueChange).toHaveBeenCalledWith("deep", expect.anything());
-    await waitFor(() => expect(trigger).toHaveTextContent("Deep"));
+    expect(within(listbox).getByRole("group", { name: "Anthropic" })).toBeInTheDocument();
+    const opus = within(listbox).getByRole("option", { name: /Claude Opus 5\.5/ });
+    expect(opus).toHaveTextContent("Reasoning, Vision");
+    await userEvent.click(opus);
+    expect(onValueChange).toHaveBeenCalledWith("claude-opus-5-5", expect.anything());
+    await waitFor(() => expect(trigger).toHaveTextContent("Claude Opus 5.5"));
+    await expectNoAxeViolations(container);
+  });
+
+  it("searches across providers, labels, descriptions and IDs without changing the submitted value", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form>
+        <ModelSelector showDetails models={models} name="model" defaultValue={models[0]!.id} onValueChange={onValueChange}
+          capabilityLabels={{ vision: "Images" }} searchPlaceholder="Find an assistant" />
+      </form>,
+    );
+    const form = container.querySelector("form")!;
+    const trigger = screen.getByRole("combobox", { name: "Model" });
+    await user.click(trigger);
+    const input = await screen.findByRole("combobox", { name: "Find an assistant" });
+    await user.type(input, "ANTHROPIC  images");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(screen.getByRole("option")).toHaveTextContent("Claude Opus");
+    expect(new FormData(form).get("model")).toBe("gemini-4-neon");
+    await user.clear(input);
+    await user.type(input, "multimodal gemini-4");
+    expect(screen.getByRole("option")).toHaveTextContent("Gemini");
+    expect(screen.queryByRole("group", { name: "Anthropic" })).toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
+    await user.clear(input);
+    await user.type(input, "opus");
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(trigger).toHaveTextContent("Claude Opus"));
+    expect(new FormData(form).get("model")).toBe("claude-opus-5-5");
+    expect(onValueChange).toHaveBeenCalledOnce();
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("combines capability filters with search and clears only transient filters", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<ModelSelector showDetails models={[...models, { id: "shared", name: "Shared", capabilities: ["vision", "tools"] }]}
+      value="gemini-4-neon" onValueChange={onValueChange} />);
+    const trigger = screen.getByRole("combobox", { name: "Model" });
+    await user.click(trigger);
+    await user.click(await screen.findByRole("button", { name: "Filter by capability" }));
+    const tools = screen.getByRole("button", { name: "Tools" });
+    await user.click(tools);
+    expect(tools).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: "Vision" }));
+    expect(screen.getByRole("option")).toHaveTextContent("Shared");
+    const input = screen.getByRole("combobox", { name: /Search models/ });
+    await user.type(input, "wrong");
+    expect(screen.getByText("No matching models")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("");
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+    await user.click(tools);
+    await user.click(input);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(trigger).toHaveTextContent("Gemini");
+    expect(onValueChange).not.toHaveBeenCalled();
+    await user.click(trigger);
+    expect(await screen.findAllByRole("option")).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Filter by capability" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("explains unavailable models and prevents selection by keyboard or pointer", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<ModelSelector models={[...models, { id: "offline", name: "Local", badge: "Private", disabled: true, disabledReason: "Server offline" }]}
+      placeholder="Pick one" onValueChange={onValueChange} />);
+    const trigger = screen.getByRole("combobox", { name: "Model" });
+    trigger.focus();
+    await user.keyboard("L");
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(trigger).toHaveTextContent("Pick one");
+    await user.click(trigger);
+    const input = await screen.findByRole("combobox", { name: /Search models/ });
+    await user.type(input, "Private");
+    const option = screen.getByRole("option");
+    expect(option).toHaveAttribute("aria-disabled", "true");
+    expect(option).toHaveTextContent("Server offline");
+    await user.keyboard("{Enter}");
+    await user.click(option);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(trigger).toHaveTextContent("Pick one");
+  });
+
+  it("handles an empty catalog and a controlled selection that changes while open", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<ModelSelector models={[]} value={null} emptyMessage="No models configured" />);
+    const trigger = screen.getByRole("combobox", { name: "Model" });
+    await user.click(trigger);
+    expect(await screen.findByText("No models configured")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Filter by capability" })).toBeNull();
+    rerender(<ModelSelector models={models} value="claude-opus-5-5" />);
+    expect(trigger).toHaveTextContent("Claude Opus");
+    expect(screen.getByRole("option", { name: /Claude/ })).toHaveAttribute("aria-selected", "true");
+    await expectNoAxeViolations(screen.getByRole("dialog"));
+  });
+
+  it("keeps details and filters out of the compact menu by default", async () => {
+    render(<ModelSelector models={models} defaultValue={models[0]!.id} />);
+    await userEvent.click(screen.getByRole("combobox", { name: "Model" }));
+    expect(await screen.findByRole("option", { name: "Gemini 4 Neon" })).toHaveTextContent(/^Gemini 4 Neon$/);
+    expect(screen.queryByText("Fast multimodal coding")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Filter by capability" })).toBeNull();
+  });
+
+  it("submits the supported effort and restores the preference after switching models", async () => {
+    const user = userEvent.setup();
+    const onEffortChange = vi.fn();
+    const { container } = render(
+      <form>
+        <ModelSelector models={[
+          { id: "a", name: "Alpha", efforts: ["low", "high", "max"], defaultEffort: "high" },
+          { id: "b", name: "Beta", efforts: ["low", "high"] },
+          { id: "c", name: "Gamma" },
+        ]} defaultValue="a" name="model" effortName="reasoning" onEffortChange={onEffortChange} />
+      </form>,
+    );
+    const values = () => Object.fromEntries(new FormData(container.querySelector("form")!));
+    const effort = () => screen.queryByRole("combobox", { name: "Reasoning effort" });
+    const switchTo = async (name: string) => {
+      await user.click(screen.getByRole("combobox", { name: "Model" }));
+      await user.click(await screen.findByRole("option", { name }));
+      await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    };
+    expect(effort()).toHaveTextContent("High");
+    await user.click(effort()!);
+    await user.click(await screen.findByRole("option", { name: "Max" }));
+    await waitFor(() => expect(values()).toEqual({ model: "a", reasoning: "max" }));
+    await switchTo("Beta");
+    expect(effort()).toHaveTextContent("Low");
+    expect(values()).toEqual({ model: "b", reasoning: "low" });
+    await switchTo("Gamma");
+    expect(effort()).toBeNull();
+    expect(values()).toEqual({ model: "c" });
+    await switchTo("Alpha");
+    expect(effort()).toHaveTextContent("Max");
+    expect(onEffortChange).toHaveBeenCalledExactlyOnceWith("max");
+    await expectNoAxeViolations(container);
+  });
+
+  it("supports controlled effort with custom labels and a model-specific fallback", async () => {
+    const user = userEvent.setup();
+    const onEffortChange = vi.fn();
+    const props = {
+      models: [{ id: "a", name: "Alpha", efforts: ["low", "high"], defaultEffort: "high" }],
+      value: "a", effortLabels: { low: "Light" }, onEffortChange,
+    };
+    const { rerender } = render(<ModelSelector {...props} effort="max" />);
+    const trigger = screen.getByRole("combobox", { name: "Reasoning effort" });
+    expect(trigger).toHaveTextContent("High");
+    await user.click(trigger);
+    await user.click(await screen.findByRole("option", { name: "Light" }));
+    expect(onEffortChange).toHaveBeenCalledWith("low");
+    expect(trigger).toHaveTextContent("High");
+    rerender(<ModelSelector {...props} effort="low" disabled />);
+    expect(trigger).toHaveTextContent("Light");
+    expect(trigger).toHaveAttribute("data-disabled");
   });
 });
 
