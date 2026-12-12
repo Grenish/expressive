@@ -1,0 +1,72 @@
+name: Block request
+description: Ask for a ready-to-use screen or multi-component block built with Expressive.
+title: "Block: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Blocks are ready-to-use screens and multi-component compositions built strictly from
+        Expressive components and Material 3 tokens — browse what's already available at
+        [expressive.grenishrai.pro/blocks](https://expressive.grenishrai.pro/blocks).
+
+  - type: input
+    id: block
+    attributes:
+      label: Block
+      description: Short name for the screen or composition you'd like to see.
+      placeholder: Workspace settings & billing
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Authentication
+        - AI
+        - Dashboard
+        - Media
+        - Settings & billing
+        - Marketing & pricing
+        - E-commerce
+        - Something else
+    validations:
+      required: true
+
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Layout
+      description: Should this fill a full page canvas or drop into an existing view as a contained panel?
+      options:
+        - Full page / app shell
+        - Contained panel or card
+        - Not sure
+    validations:
+      required: false
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What screen or flow are you building?
+      description: Describe the goal of the block and the key interactions or states (empty, loading, validation, mobile vs desktop) it should handle.
+    validations:
+      required: true
+
+  - type: textarea
+    id: components
+    attributes:
+      label: Expressive components & references
+      description: Optional — list any Expressive components you'd expect it to compose, or paste links / screenshots for visual reference.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to build this block myself (see CONTRIBUTING.md).
+          required: false

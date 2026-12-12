@@ -12,7 +12,7 @@ export interface RegistryFile {
 
 export interface RegistryItem {
   name: string;
-  type: "lib" | "token" | "component" | "style";
+  type: "lib" | "token" | "component" | "block" | "style";
   description: string;
   files: RegistryFile[];
   dependencies: string[];

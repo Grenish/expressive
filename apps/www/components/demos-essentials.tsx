@@ -22,7 +22,7 @@ import { Carousel, CarouselItem } from "@/registry/components/carousel";
 import { CodeBlock, CodeTabs } from "@/registry/components/code-block";
 import { PackageManagerLogo } from "@/components/command-tabs";
 import { MANAGERS, cliCommand } from "@/lib/package-managers";
-import { Select, SelectGroup, SelectGroupLabel, SelectItem, SelectSeparator } from "@/registry/components/select";
+import { Select } from "@/registry/components/select";
 import { Pagination } from "@/registry/components/pagination";
 import { Shape } from "@/registry/components/shape";
 import type { MaterialShapeName } from "@/registry/tokens/material-shapes";
@@ -326,43 +326,50 @@ export function CodeBlockDemo() {
   );
 }
 
+const assignees = [
+  { value: "maya", label: "Maya Chen", icon: <Avatar alt="Maya Chen" size="xs" color="tertiary" /> },
+  { value: "sana", label: "Sana Rai", icon: <Avatar alt="Sana Rai" size="xs" color="primary" /> },
+  { value: "nico", label: "Nico Silva", icon: <Avatar alt="Nico Silva" size="xs" color="secondary" /> },
+  { value: "none", label: "Unassigned", icon: <Icon name="person" /> },
+];
+
+const priorities = ["Low", "Medium", "High", "Urgent"].map((label, i) => ({
+  value: label.toLowerCase(),
+  label,
+  icon: (
+    <svg viewBox="0 0 20 20" fill="currentColor" className={["text-on-surface-variant", "text-primary", "text-tertiary", "text-error"][i]}>
+      {[5, 9, 13, 17].map((height, bar) => (
+        <rect key={height} x={1 + bar * 5} y={19 - height} width={3} height={height} rx={1.5} opacity={bar <= i ? 1 : 0.2} />
+      ))}
+    </svg>
+  ),
+}));
+
+const taskLabels = [
+  { value: "design", label: "Design", icon: <Icon name="palette" /> },
+  { value: "frontend", label: "Frontend", icon: <Icon name="code" /> },
+  { value: "mobile", label: "Mobile", icon: <Icon name="mobile" /> },
+  { value: "performance", label: "Performance", icon: <Icon name="bolt" /> },
+  { value: "docs", label: "Documentation", icon: <Icon name="document" /> },
+];
+
 export function SelectDemo() {
-  const [country, setCountry] = React.useState<string | null>("np");
+  const container = React.useRef<HTMLDivElement>(null);
   return (
-    <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
+    <div ref={container} className="grid w-full max-w-xl gap-5 sm:grid-cols-2">
+      <Select label="Assignee" variant="soft" defaultValue="maya" items={assignees} portalContainer={container} />
+      <Select label="Priority" variant="outlined" className="[&_[data-slot=select-container]]:bg-surface" defaultValue="high" items={priorities} portalContainer={container} />
       <Select
-        label="Country"
-        value={country}
-        onValueChange={(value) => setCountry(value as string | null)}
-        items={[
-          { value: "np", label: "Nepal" },
-          { value: "pt", label: "Portugal" },
-          { value: "jp", label: "Japan" },
-          { value: "is", label: "Iceland" },
-          { value: "mx", label: "Mexico" },
-        ]}
-      />
-      <Select label="Size" variant="outlined" labelBackground="var(--ex-color-surface-container-low)" supportingText="Fits true to size" items={["XS", "S", "M", "L", "XL"].map((size) => ({ value: size, label: size }))} />
-      <Select
-        label="Font"
+        label="Labels"
         className="sm:col-span-2"
-        items={[
-          { value: "roboto-flex", label: "Roboto Flex" },
-          { value: "inter", label: "Inter" },
-          { value: "jetbrains", label: "JetBrains Mono" },
-        ]}
-      >
-        <SelectGroup>
-          <SelectGroupLabel>Sans serif</SelectGroupLabel>
-          <SelectItem value="roboto-flex">Roboto Flex</SelectItem>
-          <SelectItem value="inter">Inter</SelectItem>
-        </SelectGroup>
-        <SelectSeparator />
-        <SelectGroup>
-          <SelectGroupLabel>Monospace</SelectGroupLabel>
-          <SelectItem value="jetbrains">JetBrains Mono</SelectItem>
-        </SelectGroup>
-      </Select>
+        labelPlacement="outside"
+        variant="outlined"
+        placeholder="Add labels"
+        multiple
+        defaultValue={["design", "frontend"]}
+        items={taskLabels}
+        portalContainer={container}
+      />
     </div>
   );
 }

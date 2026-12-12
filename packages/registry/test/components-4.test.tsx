@@ -18,7 +18,7 @@ import { Calendar } from "@/registry/components/calendar";
 import { DatePicker, DateRangePicker } from "@/registry/components/date-picker";
 import { Carousel, CarouselItem } from "@/registry/components/carousel";
 import { CodeBlock, CodeTabs } from "@/registry/components/code-block";
-import { Select } from "@/registry/components/select";
+import { Select, SelectGroup, SelectGroupLabel, SelectItem } from "@/registry/components/select";
 import { Pagination, paginationRange } from "@/registry/components/pagination";
 
 async function expectNoAxeViolations(container: Element) {
@@ -268,6 +268,103 @@ describe("Select", () => {
     await userEvent.click(await screen.findByRole("option", { name: "Pear" }));
     expect(onValueChange).toHaveBeenCalledWith("pear", expect.anything());
     await waitFor(() => expect(trigger).toHaveTextContent("Pear"));
+  });
+
+  it("toggles multiple values without closing, submits each value and restores keyboard focus", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form>
+        <Select
+          label="Labels"
+          labelPlacement="outside"
+          variant="soft"
+          placeholder="Add labels"
+          name="labels"
+          multiple
+          defaultValue={["design"]}
+          onValueChange={onValueChange}
+          items={[
+            { value: "design", label: "Design", icon: <span>D</span> },
+            { value: "web", label: "Frontend" },
+            { value: "old", label: "Archived", disabled: true },
+          ]}
+        />
+      </form>,
+    );
+    const trigger = screen.getByRole("combobox", { name: "Labels" });
+    const values = () => new FormData(container.querySelector("form")!).getAll("labels");
+    await user.tab();
+    expect(trigger).toHaveFocus();
+    await user.keyboard("{Enter}");
+    const list = await screen.findByRole("listbox");
+    expect(list).toHaveAttribute("aria-multiselectable", "true");
+    const design = within(list).getByRole("option", { name: "Design" });
+    expect(design).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onValueChange).toHaveBeenCalledWith(["design", "web"], expect.anything());
+    expect(trigger).toHaveTextContent("Frontend");
+    expect(values()).toEqual(["design", "web"]);
+    await user.click(within(list).getByRole("option", { name: "Archived" }));
+    expect(onValueChange).toHaveBeenCalledOnce();
+    await user.click(design);
+    expect(values()).toEqual(["web"]);
+    await user.click(within(list).getByRole("option", { name: "Frontend" }));
+    expect(values()).toEqual([]);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(trigger).toHaveTextContent("Add labels");
+    await expectNoAxeViolations(container);
+  });
+
+  it("keeps grouped options searchable by typeahead and respects a controlled selection", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const props = {
+      label: "Team",
+      variant: "outlined" as const,
+      items: [{ value: 1, label: "Product" }, { value: 2, label: "Design" }],
+      onValueChange,
+      children: (
+        <SelectGroup>
+          <SelectGroupLabel>Teams</SelectGroupLabel>
+          <SelectItem value={1}>Product</SelectItem>
+          <SelectItem value={2}>Design</SelectItem>
+        </SelectGroup>
+      ),
+    };
+    const { rerender } = render(<Select {...props} value={1} />);
+    const trigger = screen.getByRole("combobox", { name: "Team" });
+    await user.click(trigger);
+    expect(await screen.findByRole("group", { name: "Teams" })).toBeVisible();
+    await user.keyboard("d{Enter}");
+    expect(onValueChange).toHaveBeenCalledWith(2, expect.anything());
+    expect(trigger).toHaveTextContent("Product");
+    rerender(<Select {...props} value={2} disabled />);
+    expect(trigger).toHaveTextContent("Design");
+    expect(trigger).toHaveAttribute("data-disabled");
+  });
+
+  it("associates help and errors with the trigger and keeps the popup inside a scoped theme", async () => {
+    const portal = document.createElement("div");
+    document.body.appendChild(portal);
+    const props = {
+      label: "Priority", portalContainer: portal, supportingText: "Pick one", errorText: "Required",
+      items: [{ value: "low", label: "Low", icon: <span>Signal</span> }],
+    };
+    try {
+      const { rerender } = render(<Select {...props} />);
+      const trigger = screen.getByRole("combobox", { name: "Priority" });
+      expect(trigger).toHaveAccessibleDescription("Pick one");
+      rerender(<Select {...props} invalid />);
+      expect(trigger).toHaveAttribute("aria-invalid", "true");
+      expect(trigger).toHaveAccessibleDescription("Required");
+      await userEvent.click(trigger);
+      await userEvent.click(await within(portal).findByRole("option", { name: "Low" }));
+      expect(trigger).toHaveTextContent("SignalLow");
+    } finally {
+      portal.remove();
+    }
   });
 });
 

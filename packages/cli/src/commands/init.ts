@@ -126,7 +126,7 @@ export async function init(options: InitOptions) {
   if (!(variant in schemeVariants)) throw new CliError(`Unknown scheme "${variant}".`);
   const font: string = options.font ?? answers.font ?? "Roboto Flex";
 
-  const base = project.alias?.dir ?? (project.srcDir ? "src/" : "");
+  const base = project.alias?.dir ?? project.defaultDir;
   const prefix = project.alias?.prefix;
   const config: Config = {
     $schema: "https://expressive.grenishrai.pro/schema.json",

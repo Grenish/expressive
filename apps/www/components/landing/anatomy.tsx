@@ -1,101 +1,68 @@
 "use client";
 
-import * as React from "react";
+import { useState } from "react";
+import { Icon } from "@/components/icons";
+import { Shape } from "@/registry/components/shape";
 import { cn } from "@/registry/lib/utils";
-import { spec } from "@/components/landing/tokens";
 
-/*
- * Anatomy of a button, drawn like an annotated hardware diagram: every part of
- * the button is a token. Point at a callout and the button demonstrates it.
- * The button here is a diagram (states are forced on), not an interactive one.
- */
+const parts = [
+  { id: "container", label: "Container", token: "Primary", icon: "palette" },
+  { id: "label", label: "Label", token: "On primary", icon: "bold" },
+  { id: "shape", label: "Shape", token: "Full to large", icon: "favorite" },
+  { id: "state", label: "State layer", token: "8% on hover", icon: "sun" },
+  { id: "focus", label: "Focus ring", token: "3px secondary", icon: "search" },
+  { id: "motion", label: "Motion", token: "Fast spring", icon: "bolt" },
+] as const;
 
-type Part = "container" | "label" | "shape" | "state" | "focus" | "motion";
-
-const CALLOUTS: Array<{ part: Part; name: string; token: string; side: "left" | "right" }> = [
-  { part: "container", name: "container", token: "color · primary", side: "left" },
-  { part: "label", name: "label", token: "on-primary · title-large", side: "left" },
-  { part: "shape", name: "shape", token: "full → large on press", side: "left" },
-  { part: "state", name: "state layer", token: "8% hover · 10% press", side: "right" },
-  { part: "focus", name: "focus ring", token: "3 px secondary · 2 px out", side: "right" },
-  { part: "motion", name: "motion", token: "spring · spatial-fast", side: "right" },
-];
-
-function Callout({ part, name, token, side, active, onActive }: (typeof CALLOUTS)[number] & { active: boolean; onActive: (part: Part | null) => void }) {
-  return (
-    <li>
-      <button
-        type="button"
-        onPointerEnter={() => onActive(part)}
-        onPointerLeave={() => onActive(null)}
-        onFocus={() => onActive(part)}
-        onBlur={() => onActive(null)}
-        aria-pressed={active}
-        className={cn(
-          "focus-ring group flex w-full cursor-default items-center gap-3 rounded-shape-small py-2 text-left",
-          side === "right" ? "lg:flex-row-reverse lg:text-right" : "",
-        )}
-      >
-        <span className="flex min-w-0 flex-col">
-          <span className={cn("text-title-medium transition-colors", active ? "text-primary" : "text-on-surface")}>{name}</span>
-          <span className={cn(spec, "text-on-surface-variant")}>{token}</span>
-        </span>
-        {/* Leader line toward the button (desktop) */}
-        <span aria-hidden="true" className={cn("hidden h-px flex-1 transition-colors lg:block", active ? "bg-primary" : "bg-outline-variant")} />
-        <span aria-hidden="true" className={cn("hidden size-2 shrink-0 rounded-full transition-colors lg:block", active ? "bg-primary" : "bg-outline")} />
-      </button>
-    </li>
-  );
-}
+type Part = (typeof parts)[number]["id"];
 
 export function Anatomy() {
-  const [active, setActive] = React.useState<Part | null>(null);
-  const [pulse, setPulse] = React.useState(false);
+  const [active, setActive] = useState<Part>("container");
+  const [pressed, setPressed] = useState(false);
 
-  // "motion": press and release on a loop, so the spring is visible.
-  React.useEffect(() => {
-    if (active !== "motion") return setPulse(false);
-    const id = setInterval(() => setPulse((p) => !p), 700);
-    return () => clearInterval(id);
-  }, [active]);
-
-  const pressed = active === "shape" || (active === "motion" && pulse);
-  const left = CALLOUTS.filter((c) => c.side === "left");
-  const right = CALLOUTS.filter((c) => c.side === "right");
+  function show(id: Part) {
+    setActive(id);
+    setPressed(id === "motion");
+  }
 
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-6">
-      <ul className="order-2 flex flex-col gap-2 lg:order-1">
-        {left.map((c) => (
-          <Callout key={c.part} {...c} active={active === c.part} onActive={setActive} />
-        ))}
-      </ul>
-
-      <div className="order-1 flex justify-center px-6 py-10 lg:order-2" aria-hidden="true">
+    <div className="grid gap-7 md:grid-cols-[2fr_3fr] lg:gap-14">
+      <div className="relative isolate grid min-h-56 place-items-center overflow-hidden rounded-[2rem] bg-primary-container/50 md:min-h-[26rem]" aria-hidden="true">
+        <Shape name="soft-burst" className="absolute -top-8 -left-7 -z-10 size-32 rotate-12 text-tertiary-container sm:size-44" />
+        <Shape name="clover-4" className="absolute -right-6 -bottom-7 -z-10 size-32 -rotate-12 text-primary/25 sm:size-44" />
         <div
+          onTransitionEnd={(event) => {
+            if (event.propertyName === "scale") setPressed(false);
+          }}
           className={cn(
-            "relative flex h-32 items-center px-16 text-headline-medium outline-offset-[6px] outline-secondary",
-            "bg-primary text-on-primary transition-[border-radius,scale,box-shadow] spring-spatial-fast",
-            pressed ? "scale-[0.97] rounded-shape-extra-large" : "rounded-pill [--ex-control-height:8rem]",
-            active === "focus" && "outline-[6px] outline-solid",
-            active === "container" && "shadow-[0_0_0_10px_color-mix(in_oklab,var(--ex-color-primary)_22%,transparent)]",
+            "relative flex h-22 items-center bg-primary px-9 text-title-large text-on-primary outline-offset-4 outline-secondary transition-[border-radius,scale,box-shadow] spring-spatial-fast",
+            active === "shape" || pressed ? "rounded-shape-large" : "rounded-[2.75rem]",
+            pressed && "motion-safe:scale-90",
+            active === "focus" && "outline-3 outline-solid",
+            active === "container" && "ring-8 ring-primary/20",
           )}
         >
-          <span
-            className={cn(
-              "pointer-events-none absolute inset-0 rounded-[inherit] bg-on-primary transition-opacity",
-              active === "state" ? "opacity-(--ex-state-hover)" : pressed ? "opacity-(--ex-state-pressed)" : "opacity-0",
-            )}
-          />
-          <span className={cn("relative transition-[letter-spacing] spring-spatial-fast", active === "label" && "underline decoration-2 underline-offset-8")}>Get started</span>
+          {active === "state" && <span className="absolute inset-0 rounded-[inherit] bg-on-primary opacity-(--ex-state-hover)" />}
+          <span className={cn(active === "label" && "underline underline-offset-4")}>Get started</span>
         </div>
       </div>
-
-      <ul className="order-3 flex flex-col gap-2">
-        {right.map((c) => (
-          <Callout key={c.part} {...c} active={active === c.part} onActive={setActive} />
+      <div role="group" aria-label="Button parts" className="grid grid-cols-2 gap-2 sm:gap-3">
+        {parts.map(({ id, label, token, icon }) => (
+          <button
+            type="button"
+            key={id}
+            aria-pressed={id === active}
+            onPointerEnter={(e) => { if (e.pointerType === "mouse") show(id); }}
+            onFocus={() => show(id)}
+            onClick={() => show(id)}
+            className="focus-ring flex cursor-pointer flex-col items-start justify-center rounded-3xl bg-on-surface/5 p-4 text-left transition-colors spring-effects-fast aria-pressed:bg-primary aria-pressed:text-on-primary sm:px-6"
+          >
+            <Icon name={icon} className="mb-3 size-5" />
+            <span className="font-display text-base font-semibold sm:text-xl">{label}</span>
+            <span className="text-sm opacity-80">{token}</span>
+          </button>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

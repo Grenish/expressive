@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { components } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import { C, Callout, DocsPage, H2, H3, LinkTiles, List, P, TextLink } from "@/components/docs/prose";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/components/table";
@@ -111,7 +112,7 @@ export default function Why() {
           ["Motion", "Spring tokens, three schemes, swappable engine", "Duration and easing transitions", "Material motion (baseline)", "Per-component CSS animations"],
           ["Behavior", "Base UI", "MUI's own", "Lit components", "Radix-based"],
           ["Frameworks", "React 19", "React", "Any (web components)", "React"],
-          ["Maturity", "Young; 61 components", "Very large; MUI X add-ons", "Maintenance mode since 2024", "Large ecosystem"],
+          ["Maturity", `${components.length} components`, "Very large; MUI X add-ons", "Maintenance mode since 2024", "Large ecosystem"],
         ]}
       />
 
@@ -268,7 +269,7 @@ export default function Why() {
         items={[
           { href: "/docs/installation", title: "Install", description: "Set up Expressive in a React project with one command." },
           { href: "/docs/agent-skills", title: "Agent skills", description: "Teach your coding agent to build with Expressive." },
-          { href: "/docs/components/button", title: "Components", description: "Sixty-one and counting, each with a working demo." },
+          { href: "/docs/components/button", title: "Components", description: `${components.length} components, each with a working demo.` },
         ]}
       />
     </DocsPage>

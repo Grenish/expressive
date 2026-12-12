@@ -21,6 +21,20 @@ const motionProp: PropRow = {
 
 const className: PropRow = { name: "className", type: "string", description: "Extra classes, merged with tailwind-merge." };
 
+const landscapeProps: PropRow[] = [
+  { name: "seed", type: "number", default: "1", description: "Choose a repeatable arrangement of landscape details." },
+  { name: "interactive", type: "boolean", default: "false", description: "Respond to a pointer or touch. The scene eases back when the pointer leaves." },
+  { name: "speed", type: "number", default: "1", description: "Rate of ambient movement. Set to 0 for pointer interaction alone." },
+  { name: "playing", type: "boolean", default: "true", description: "Set to false to pause both ambient and pointer motion." },
+  motionProp,
+  className,
+];
+
+const landscapeAccessibility = [
+  "The SVG is decorative and hidden from assistive technology. Children remain accessible, so you can place a heading or link over the scene. Give text a solid backdrop for reliable contrast.",
+  "Reduced motion or `motion=\"none\"` keeps the scenery still. For continuous motion, provide a pause control wired to `playing`.",
+];
+
 export const componentDocs: Record<string, ComponentDoc> = {
   button: {
     overview:
@@ -1780,43 +1794,73 @@ const html = await codeToHtml(source, { lang: "tsx", theme: "github-dark" });
   },
   select: {
     overview:
-      "Select (M3's exposed dropdown menu) is a field that opens a menu of options. It matches the text field, filled or outlined with a floating label, and its menu matches Expressive's menus. Use it for choosing one option from a list too long for radio buttons.",
+      "Use Select for a fixed list of choices. Pass `multiple` to keep the menu open while people toggle options. Selected labels wrap onto a new line as the field fills up.",
     usage: `import { Select } from "@/components/expressive/select";
 
-<Select
-  label="Country"
-  name="country"
-  value={country}
-  onValueChange={setCountry}
-  items={[
-    { value: "np", label: "Nepal" },
-    { value: "pt", label: "Portugal" },
-  ]}
-/>`,
+export function TaskFields() {
+  return (
+    <div className="grid gap-5">
+      <Select
+        label="Priority"
+        name="priority"
+        variant="soft"
+        defaultValue="high"
+        items={[
+          { value: "low", label: "Low" },
+          { value: "medium", label: "Medium" },
+          { value: "high", label: "High" },
+        ]}
+      />
+      <Select
+        label="Labels"
+        name="labels"
+        variant="outlined"
+        labelPlacement="outside"
+        placeholder="Add labels"
+        multiple
+        defaultValue={["design", "frontend"]}
+        items={[
+          { value: "design", label: "Design" },
+          { value: "frontend", label: "Frontend" },
+          { value: "mobile", label: "Mobile" },
+        ]}
+      />
+    </div>
+  );
+}`,
     props: {
       Select: [
-        { name: "label", type: "string", description: "Required visible label." },
-        { name: "items", type: "{ value, label, disabled? }[]", description: "The options; lets the field show the chosen label." },
-        { name: "value / defaultValue", type: "unknown", description: "The chosen value (controlled / uncontrolled)." },
-        { name: "onValueChange", type: "(value) => void", description: "Called when an option is chosen." },
-        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style." },
-        { name: "multiple", type: "boolean", default: "false", description: "Choose several options." },
-        { name: "name / required", type: "", description: "Form submission, through Base UI." },
-        { name: "supportingText / errorText / invalid", type: "", description: "Helper and error text, as on TextField." },
-        { name: "leadingIcon", type: "ReactNode", description: "Icon in the field." },
-        { name: "children", type: "ReactNode", description: "Custom options: `SelectItem`, `SelectGroup`, `SelectGroupLabel`, `SelectSeparator`. Keep `items` too, for the field text." },
+        { name: "label", type: "string", description: "Visible name for the field." },
+        { name: "items", type: "readonly SelectItemData<Value>[]", description: "Each option has a unique value, a label and optional icon and disabled fields." },
+        { name: "multiple", type: "boolean", default: "false", description: "Toggle several options. With items, selections appear as chips." },
+        { name: "value / defaultValue", type: "Value | null or readonly Value[]", description: "Controlled or initial selection. Use an array for multiple selection." },
+        { name: "onValueChange", type: "(value, eventDetails) => void", description: "Receives a single value or null, or an array in multiple mode." },
+        { name: "variant", type: '"filled" | "outlined" | "soft" | "pill" | "underlined"', default: '"filled"', description: "Surface and outline style, matching TextField." },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Field height and spacing." },
+        { name: "labelPlacement", type: '"inside" | "outside"', default: '"inside"', description: "Float the label inside the field or keep it above the control." },
+        { name: "placeholder", type: "ReactNode", description: "Hint for an empty value. Inside labels reveal it on keyboard focus or when opened." },
+        { name: "leadingIcon", type: "ReactNode", description: "Fixed icon in the field. Overrides the selected option’s icon in single mode." },
+        { name: "name / required", type: "string / boolean", description: "Form field name and required constraint." },
+        { name: "disabled / readOnly", type: "boolean", description: "Disable interaction or prevent changes while keeping the value in form submissions." },
+        { name: "supportingText / errorText / invalid", type: "ReactNode / ReactNode / boolean", description: "Show helper text or replace it with an error when invalid." },
+        { name: "children", type: "ReactNode", description: "Compose SelectItem, SelectGroup, SelectGroupLabel and SelectSeparator. Keep items for the labels shown in the field." },
+        { name: "portalContainer", type: "HTMLElement | ShadowRoot | ref", default: "document.body", description: "Mount the menu inside a scoped theme or dialog." },
         motionProp,
+        className,
       ],
       SelectItem: [
         { name: "value", type: "unknown", description: "The option's value." },
-        { name: "icon", type: "ReactNode", description: "Leading icon." },
+        { name: "icon", type: "ReactNode", description: "Decorative icon beside the menu label." },
         { name: "disabled", type: "boolean", description: "Disables the option." },
       ],
     },
+    notes: [
+      "Read multiple selections with `formData.getAll(\"labels\")`. Each selection submits under the same field name.",
+      "The outlined variant leaves a gap in the border for the label. Existing uses of `labelBackground` can drop that prop.",
+    ],
     accessibility: [
-      "Base UI's select: a combobox trigger named by the label, a listbox of options, typeahead, and arrow-key selection.",
-      "The chosen option shows a check, not only a color.",
-      "Helper and error text are wired to the field through Base UI's Field.",
+      "Type to jump to an option, or use the arrow keys and Enter to choose. Escape closes the menu and returns focus to the field.",
+      "A check mark identifies each selected option. Helper and error text are associated with the trigger.",
     ],
   },
   pagination: {
@@ -1999,6 +2043,284 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       "Focus moves into the popup when it opens and back to the trigger when it closes; Escape and clicking outside close it.",
       "The trigger reports `aria-expanded` and `aria-haspopup`.",
     ],
+  },
+  "voice-orb": {
+    overview: "A sphere of colored fog breathes when idle, contracts while connecting and swirls faster while thinking. Move through the fog to stir it, or tap to scatter it and watch it gather again. Try any state or color before turning on the microphone.",
+    usage: `"use client";
+
+import { VoiceOrb, useVoiceSession } from "@/components/expressive/voice-orb";
+
+export function MicCheck() {
+  const { state, analyser, error, start, stop } = useVoiceSession();
+  return <>
+    <VoiceOrb color="#638aff" state={state} analyser={analyser} />
+    <button type="button" onClick={() => state === "idle" ? start() : stop()}>
+      {state === "idle" ? "Test microphone" : state === "connecting" ? "Cancel" : "Stop"}
+    </button>
+    <span role="status">{error || state}</span>
+  </>;
+}`,
+    props: {
+      VoiceOrb: [
+        { name: "state", type: '"idle" | "connecting" | "listening" | "thinking" | "talking" | "speaking"', default: '"idle"', description: "Talking and speaking are aliases. With no audio source, they show a soft speech rhythm. Pass level={0} for silence." },
+        { name: "color", type: "string", default: '"#638aff"', description: "CSS color for the fog. Shadows and highlights follow the selected hue." },
+        { name: "interactive", type: "boolean", default: "true", description: "Stir the fog with a pointer or touch. Click or tap to scatter it. Interaction never starts the microphone." },
+        { name: "level", type: "number", description: "Amplitude from 0 to 1. Omit for the built-in talking rhythm." },
+        { name: "analyser", type: "AnalyserNode", description: "Live Web Audio input. Takes precedence over spectrum and level." },
+        { name: "spectrum", type: "readonly number[]", description: "Low to high frequency bins from 0 to 1. Omit to use the overall level." },
+        { name: "label", type: "string", description: "Accessible name. Defaults to the current state." },
+        motionProp,
+        className,
+      ],
+    },
+    notes: [
+      "Call the start function returned by useVoiceSession from a user action to request the microphone, or pass a local audio file to start(file). The hook reports connecting until the input is ready, then listening for the microphone or speaking for playback. Stop, tab hide and unmount release the input.",
+      "For a voice assistant, supply your own Web Audio analyser. Set thinking while waiting for a reply and talking while playing it. Low frequencies expand the sphere, mids stir the fog and highs ripple along the edges.",
+    ],
+    accessibility: ["Press Enter or Space to scatter the fog. With interaction disabled the orb is an image. Provide a pause control for continuous animation. Reduced motion displays a still pose for each state."],
+  },
+  "context-meter": {
+    overview: "Pass the token count for each source from your model’s tokenizer. The demo uses a rough character estimate. The contextBudget helper returns used, remaining and overCapacity so your send button can share the meter’s limit.",
+    usage: `"use client";
+
+import { ContextMeter, contextBudget } from "@/components/expressive/context-meter";
+
+export function Budget({ removeFile }: { removeFile: () => void }) {
+  const budget = { capacity: 32000, reserve: 4096, segments: [
+    { label: "Conversation", tokens: 8000 },
+    { label: "Brief", tokens: 12000, onRemove: removeFile },
+  ] };
+  return <>
+    <ContextMeter {...budget} defaultOpen />
+    <button type="submit" disabled={contextBudget(budget).overCapacity}>Send</button>
+  </>;
+}`,
+    props: {
+      ContextMeter: [
+        { name: "capacity", type: "number", description: "Maximum tokens available." },
+        { name: "segments", type: "readonly ContextSegment[]", description: "Each source has a label and tokens. Optional color and onRemove fields customize the row." },
+        { name: "reserve", type: "number", default: "0", description: "Tokens set aside for the response." },
+        { name: "defaultOpen", type: "boolean", default: "false", description: "Expand the breakdown initially." },
+        className,
+      ],
+    },
+    accessibility: ["The disclosure is a button. The text total and breakdown convey the same information as the colors."],
+  },
+  "agent-swarm": {
+    overview: "Connect the list to job events from your runner. Send retry and cancellation requests by agent ID and update each status as the runner responds. The demo simulates a pull request review.",
+    usage: `"use client";
+
+import { AgentSwarm, type SwarmAgent } from "@/components/expressive/agent-swarm";
+
+export function Review({ jobs, retry, cancel }: {
+  jobs: SwarmAgent[];
+  retry: (id: string) => void;
+  cancel: (id: string) => void;
+}) {
+  return <AgentSwarm coordinator="Review changes" agents={jobs}
+    defaultExpanded={jobs.find(job => job.status === "failed")?.id}
+    onRetry={job => retry(job.id)} onCancel={job => cancel(job.id)} />;
+}`,
+    props: {
+      AgentSwarm: [
+        { name: "coordinator", type: "string", description: "The name of the coordinating agent." },
+        { name: "agents", type: "readonly SwarmAgent[]", description: "Provide id, name, task and status (queued, running, done, failed or cancelled). Optional shape, meta and detail customize each row." },
+        { name: "defaultExpanded", type: "string", description: "ID of the worker to inspect initially." },
+        { name: "onRetry", type: "(agent: SwarmAgent) => void", description: "Enable retry for failed and cancelled jobs." },
+        { name: "onCancel", type: "(agent: SwarmAgent) => void", description: "Allow cancellation of running jobs." },
+        { name: "onInspect", type: "(agent: SwarmAgent) => void", description: "Called when details open." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: ["Each agent is a button with a visible status. The completion count is announced as jobs finish."],
+  },
+  "generative-diff": {
+    overview: "Supply the edits as separate original and proposed strings. Keep the review decisions in your application and use the accepted replacements when composing the final document. Use empty strings for insertion or deletion.",
+    usage: `"use client";
+
+import * as React from "react";
+import { GenerativeDiff, type DiffDecision } from "@/components/expressive/generative-diff";
+
+export function Review() {
+  const [decisions, set] = React.useState<Record<string, DiffDecision>>({});
+  return <GenerativeDiff
+    edits={[{ id: "title", before: "A walk", after: "The coast at dawn" }]}
+    decisions={decisions}
+    onDecision={(id, choice) => set(prev => ({ ...prev, [id]: choice }))}
+  />;
+}`,
+    props: {
+      GenerativeDiff: [
+        { name: "edits", type: "readonly SuggestedEdit[]", description: "Each change has id, before, after and an optional label." },
+        { name: "decisions", type: "Partial<Record<string, DiffDecision>>", description: "Map edit IDs to pending, accepted or rejected. Missing entries are pending." },
+        { name: "onDecision", type: "(id, decision) => void", description: "Undo requests a return to pending." },
+        { name: "format", type: "\"prose\" | \"code\"", default: "\"prose\"", description: "Switch to monospaced code." },
+        className,
+      ],
+    },
+    accessibility: ["Original and proposed lines have text labels for assistive technology. Each decision can be undone."],
+  },
+  "conversation-branch": {
+    overview: "Give the tree a root message and a stable ID for each reply. Select a message to change the active path. Add a child to that message in your app when a user forks.",
+    usage: `"use client";
+
+import * as React from "react";
+import { ConversationBranch } from "@/components/expressive/conversation-branch";
+
+export function Thread() {
+  const [selected, select] = React.useState("a");
+  return <ConversationBranch root={{
+    id: "a", speaker: "You", content: "Where do we start?",
+    replies: [{ id: "b", speaker: "Guide", content: "Old North Pier." }],
+  }} selected={selected} onSelect={message => select(message.id)} />;
+}`,
+    props: {
+      ConversationBranch: [
+        { name: "root", type: "BranchMessage", description: "Nested messages with id, speaker, content and optional replies. Use non-interactive content." },
+        { name: "selected", type: "string", description: "Active message ID." },
+        { name: "onSelect", type: "(message: BranchMessage) => void", description: "Select a path." },
+        { name: "onFork", type: "(message: BranchMessage) => void", description: "Show Fork actions and handle a new branch." },
+        className,
+      ],
+    },
+    accessibility: ["Nested lists preserve the branching order. Buttons expose the selected message through aria-pressed."],
+  },
+  "checkpoint": {
+    overview: "Pass a history of snapshots in display order. The reader can compare any saved preview with the current one. Persist changes in your restore handler before updating the current ID.",
+    usage: `"use client";
+
+import * as React from "react";
+import { Checkpoint } from "@/components/expressive/checkpoint";
+
+export function History() {
+  const [current, set] = React.useState("b");
+  return <Checkpoint current={current} onRestore={v => set(v.id)} versions={[
+    { id: "a", title: "Draft", time: "09:15", preview: "Harbor walk" },
+    { id: "b", title: "Final", time: "10:00", preview: "Listen for the bell" },
+  ]} />;
+}`,
+    props: {
+      Checkpoint: [
+        { name: "versions", type: "readonly CheckpointVersion[]", description: "Each snapshot has id, title, time and a React preview." },
+        { name: "current", type: "string", description: "ID of the current version." },
+        { name: "onRestore", type: "(version: CheckpointVersion) => void", description: "Request a restore. Confirm destructive actions in your app." },
+        className,
+      ],
+    },
+    accessibility: ["The current step and the selected preview are distinct. Buttons allow keyboard navigation through the timeline."],
+  },
+  "model-arena": {
+    overview: "Pass a response per model. Dispatch the same prompt to each provider in onSend and update content as each answer streams. Voting becomes available when streaming ends. The playground uses local sample responses.",
+    usage: `"use client";
+
+import * as React from "react";
+import { ModelArena } from "@/components/expressive/model-arena";
+
+export function Compare() {
+  const [winner, set] = React.useState<string>();
+  const [prompt, send] = React.useState("Name a coastal trail");
+  return <ModelArena defaultPrompt={prompt} winner={winner}
+    onSend={next => { send(next); set(undefined); }}
+    onChoose={answer => set(answer.id)}
+    responses={[
+      { id: "a", name: "Atlas", status: "done", content: prompt + " — Salt Path" },
+      { id: "b", name: "Cove", status: "done", content: prompt + " — Tide Line" },
+    ]} />;
+}`,
+    props: {
+      ModelArena: [
+        { name: "responses", type: "readonly ArenaResponse[]", description: "Each column has id, name, content and status (idle, streaming, done, stopped or error)." },
+        { name: "defaultPrompt", type: "string", description: "Initial input value." },
+        { name: "onSend", type: "(prompt: string) => void", description: "Dispatch a nonempty prompt." },
+        { name: "onStop", type: "() => void", description: "Optional cancellation handler." },
+        { name: "winner", type: "string", description: "Selected model ID." },
+        { name: "onChoose", type: "(response: ArenaResponse) => void", description: "Called when a completed response wins." },
+        className,
+      ],
+    },
+    accessibility: ["Only status changes are announced. Each vote button includes the model name."],
+  },
+  "inline-assistant": {
+    overview: "Request a transformation of a plain text selection. Return a string or a promise from your handler. Apply edit replaces only the selected range, preserving the surrounding text. The playground uses preset local transformations.",
+    usage: `"use client";
+
+import * as React from "react";
+import { InlineAssistant } from "@/components/expressive/inline-assistant";
+
+export function Editor() {
+  const [text, set] = React.useState("Walk along the shore.");
+  return <InlineAssistant text={text} onApply={set} onTextChange={set} customInstruction={false} actions={["Uppercase", "Lowercase"]}
+    onRequest={(selection, action) => action === "Uppercase"
+      ? selection.toUpperCase() : selection.toLowerCase()} />;
+}`,
+    props: {
+      InlineAssistant: [
+        { name: "text", type: "string", description: "Controlled passage." },
+        { name: "actions", type: "readonly string[]", default: "Rewrite, Translate, Expand", description: "Suggested actions above the custom instruction field." },
+        { name: "onTextChange", type: "(text: string) => void", description: "Render an editable draft and receive typed changes." },
+        { name: "defaultOpen", type: "boolean", default: "false", description: "Show the toolbar for the whole passage initially." },
+        { name: "customInstruction", type: "boolean", default: "true", description: "Disable for integrations with a fixed set of actions." },
+        { name: "onRequest", type: "(selection, instruction) => string | Promise<string>", description: "Resolve a suggestion. Reject the promise to show an error." },
+        { name: "onApply", type: "(text: string) => void", description: "Receives the updated passage after confirmation." },
+        className,
+      ],
+    },
+    accessibility: ["Use Ctrl or Command + J to open the toolbar. Undo restores the previous draft. Escape dismisses the toolbar and discards any pending suggestion."],
+  },
+  "ai-memory": {
+    overview: "Let people see, update and remove the preferences used by an assistant. The list is controlled. Your app decides where the entries are stored. The demo resets when you leave the page.",
+    usage: `"use client";
+
+import * as React from "react";
+import { AiMemory, type MemoryEntry } from "@/components/expressive/ai-memory";
+
+export function Preferences() {
+  const [entries, set] = React.useState<MemoryEntry[]>([{ id: "units", label: "Distance", value: "Kilometres" }]);
+  return <AiMemory defaultOpen entries={entries}
+    onAdd={item => set([...entries, { ...item, id: crypto.randomUUID() }])}
+    onToggle={(item, enabled) => set(entries.map(e => e.id === item.id ? { ...e, enabled } : e))}
+    onSave={next => set(entries.map(e => e.id === next.id ? next : e))}
+    onForget={item => set(entries.filter(e => e.id !== item.id))} />;
+}`,
+    props: {
+      AiMemory: [
+        { name: "entries", type: "readonly MemoryEntry[]", description: "Items have id, label and value. Exclude items with enabled set to false when composing the prompt." },
+        { name: "onAdd", type: "(entry: { label: string; value: string }) => void", description: "Enable creation. Assign a stable ID when storing the item." },
+        { name: "onToggle", type: "(entry: MemoryEntry, enabled: boolean) => void", description: "Include or exclude an item without deleting it." },
+        { name: "onSave", type: "(entry: MemoryEntry) => void", description: "Receives the edited value." },
+        { name: "onForget", type: "(entry: MemoryEntry) => void", description: "Called after confirmation." },
+        { name: "defaultOpen", type: "boolean", default: "false", description: "Show saved items initially." },
+        className,
+      ],
+    },
+    accessibility: ["The disclosure exposes its expanded state. Forget requires confirmation and edits support cancellation."],
+  },
+  "live-transcript": {
+    overview: "Connect the playhead to media playback and append speaker turns as your transcriber returns them. Use seconds for all timestamps. The playground simulates playback without recording audio.",
+    usage: `"use client";
+
+import * as React from "react";
+import { LiveTranscript } from "@/components/expressive/live-transcript";
+
+export function Transcript() {
+  const [time, seek] = React.useState(0);
+  return <LiveTranscript time={time} onSeek={seek} duration={2} peaks={[0.3, 0.8, 0.5, 0.7]}
+    turns={[{ id: "intro", speaker: "Ari", words: [
+      { text: "Welcome", start: 0, end: 1 },
+      { text: "back.", start: 1, end: 2 },
+    ] }]} />;
+}`,
+    props: {
+      LiveTranscript: [
+        { name: "turns", type: "readonly TranscriptTurn[]", description: "Each turn has id, speaker and words with text, start and end." },
+        { name: "time / duration", type: "number", description: "Elapsed and total seconds." },
+        { name: "peaks", type: "readonly number[]", description: "Normalized waveform amplitudes from 0 to 1." },
+        { name: "onSeek", type: "(seconds: number) => void", description: "Move playback from the waveform or speaker timestamps." },
+        className,
+      ],
+    },
+    accessibility: ["Use arrow keys to scrub the range input. The current word is marked with aria-current without announcing every playback tick."],
   },
   conversation: {
     overview:
@@ -2244,41 +2566,67 @@ export function Chat() {
   },
   "model-selector": {
     overview:
-      "The model selector is a compact picker for the model behind a chat, made to sit in a prompt toolbar or a top app bar. Each model can carry a description, a leading mark (say, the provider's logo) and capability icons for vision, tools, reasoning, web search, files and audio. Models with a `group` are listed under group headings. By default the list opens upward, which suits a prompt at the bottom of the screen; it flips when there's no room.",
-    usage: `import { ModelSelector, type ModelOption } from "@/components/expressive/model-selector";
+      "Pick a model and set its reasoning effort. The effort control appears only for models with configured levels.",
+    usage: `"use client";
+
+import { ModelSelector, type ModelOption } from "@/components/expressive/model-selector";
 
 const models: ModelOption[] = [
-  { id: "quick", name: "Quick", description: "Fast answers", group: "Everyday", capabilities: ["tools", "web"] },
-  { id: "deep", name: "Deep thinker", description: "Reasons step by step", group: "Advanced", capabilities: ["reasoning", "vision"] },
+  { id: "writer", name: "Writer", efforts: ["low", "medium", "high"], defaultEffort: "medium" },
+  { id: "research", name: "Research", efforts: ["medium", "high", "max"], defaultEffort: "high" },
+  { id: "quick", name: "Quick" },
 ];
 
-<ModelSelector models={models} value={model} onValueChange={setModel} />`,
+export function ChatModel() {
+  return (
+    <ModelSelector
+      models={models}
+      defaultValue="writer"
+      name="model"
+      effortName="effort"
+    />
+  );
+}`,
     props: {
       ModelSelector: [
-        { name: "models", type: "ModelOption[]", description: "The models, in display order." },
-        { name: "value / defaultValue", type: "string | null", description: "The chosen model's `id` (controlled / uncontrolled)." },
-        { name: "onValueChange", type: "(id: string | null) => void", description: "Called when a model is picked." },
+        { name: "models", type: "readonly ModelOption[]", description: "Catalog in display order. Each model needs a unique ID." },
+        { name: "value / defaultValue", type: "string | null", description: "Chosen model ID, controlled or uncontrolled." },
+        { name: "onValueChange", type: "(id: string | null) => void", description: "Receives the selected ID. Search and filter changes leave it alone." },
+        { name: "effort / defaultEffort", type: "string", description: "Controlled or initial reasoning preference across models." },
+        { name: "onEffortChange", type: "(value: string) => void", description: "Receives the effort level the user picks." },
+        { name: "effortName", type: "string", description: "Form field for the effective effort. Omitted when no levels are configured." },
+        { name: "effortLabels", type: "Record<string, string>", description: "Override display labels while preserving the values sent to your API." },
+        { name: "showDetails", type: "boolean", default: "false", description: "Show descriptions, capabilities and filters. Also include those details in search." },
         { name: "label", type: "string", default: '"Model"', description: "Accessible name of the picker." },
-        { name: "placeholder", type: "ReactNode", default: '"Choose a model"', description: "Shown while nothing is chosen." },
-        { name: "side / align", type: '"top" | "bottom" / "start" | "center" | "end"', default: '"top" / "start"', description: "Where the list opens." },
-        { name: "capabilityLabels", type: "Partial<Record<ModelCapability, string>>", description: "Rename capabilities, e.g. for translation." },
-        { name: "name", type: "string", description: "Submit the chosen id with a form." },
+        { name: "placeholder", type: "ReactNode", default: '"Choose a model"', description: "Trigger content when no model is selected." },
+        { name: "searchPlaceholder", type: "string", default: '"Search models"', description: "Hint and accessible name for the search box." },
+        { name: "emptyMessage", type: "ReactNode", default: '"No matching models"', description: "Shown when the list is empty." },
+        { name: "side / align", type: '"top" | "bottom" / "start" | "center" | "end"', default: '"top" / "start"', description: "Preferred placement. The menu flips when space is limited." },
+        { name: "capabilityLabels", type: "Partial<Record<ModelCapability, string>>", description: "Rename capabilities in the rows, filters and search index." },
+        { name: "portalContainer", type: "HTMLElement | ShadowRoot | ref", default: "document.body", description: "Mount the popup inside a scoped theme or dialog." },
+        { name: "name", type: "string", description: "Submit the chosen ID with a form." },
         motionProp,
         className,
       ],
       ModelOption: [
-        { name: "id / name", type: "string", description: "The value, and the label shown in the trigger and list." },
-        { name: "description", type: "string", description: "A second line in the list." },
-        { name: "group", type: "string", description: "Heading to list it under. Groups appear in order of first use; ungrouped models come first." },
-        { name: "icon", type: "ReactNode", description: "A leading mark, shown in the trigger too." },
-        { name: "capabilities", type: '("vision" | "tools" | "reasoning" | "web" | "files" | "audio")[]', description: "Shown as small icons, and read out in words." },
-        { name: "disabled", type: "boolean", description: "List it, but don't allow picking it." },
+        { name: "id / name", type: "string", description: "Stable value and display name." },
+        { name: "efforts", type: "readonly string[]", description: "Supported reasoning levels in ascending order. Omit for models with no adjustable effort." },
+        { name: "defaultEffort", type: "string", description: "Used when the preference is absent or unsupported. Defaults to the first level." },
+        { name: "description", type: "string", description: "Optional second line when showDetails is enabled." },
+        { name: "badge", type: "string", description: "Optional label for context size, cost tier or a default choice." },
+        { name: "group", type: "string", description: "Usually the provider. Ungrouped models come first, then groups in order of first appearance." },
+        { name: "icon", type: "ReactNode", description: "Leading mark in the trigger and the list." },
+        { name: "capabilities", type: 'readonly ("vision" | "tools" | "reasoning" | "web" | "files" | "audio")[]', description: "Optional labels and filters when showDetails is enabled." },
+        { name: "disabled", type: "boolean", description: "Keep a model visible while preventing selection." },
+        { name: "disabledReason", type: "string", description: "Replaces the description when disabled. Explain the restriction or how to resolve it." },
       ],
     },
+    notes: [
+      "The demo uses sample levels. Configure each model with the exact values your API accepts.",
+      "Switching models preserves the preferred effort. If a model cannot use it, the selector shows and submits that model’s default. For a custom send handler, call `resolveModelEffort(selectedModel, effort)` to get the same value or undefined.",
+    ],
     accessibility: [
-      "Built on Base UI Select: a listbox with arrow keys, typeahead and Home/End, and the selected model checked.",
-      "The trigger is named by `label` (\"Model\"); its text is the chosen model.",
-      "Capability icons are hidden from assistive tech; each option names its capabilities once, in words.",
+      "Tab moves between the model and effort controls. Open the model menu and type to search. Use the arrow keys and Enter to select, or Escape to dismiss either menu.",
     ],
   },
   "voice-input": {
@@ -2463,6 +2811,60 @@ function stop() {
     accessibility: [
       "Skeletons are `aria-hidden=\"true\"` by default so screen readers skip decorative bars; pass `aria-label` to expose `role=\"status\"`.",
       "Under `prefers-reduced-motion: reduce` or `motion=\"none\"`, the shimmer stops and ShimmerText renders solid legible text.",
+    ],
+  },
+  "chain-of-thought": {
+    overview: "Chain of thought (CoT) shows the activity behind one reply. Readers can check a search, open its sources or inspect a tool result without losing the answer. Feed it user-facing events from your app. For a single block of streamed text, use [Reasoning](/docs/components/reasoning).",
+    usage: `import { ChainOfThought, type ChainOfThoughtStep } from "@/components/expressive/chain-of-thought";
+
+export function Research({ checking }: { checking: boolean }) {
+  const steps: ChainOfThoughtStep[] = [
+    {
+      id: "search",
+      kind: "search",
+      label: "Searched the docs",
+      durationMs: 850,
+      sources: [{ title: "Voice orb", href: "/docs/components/voice-orb" }],
+    },
+    {
+      id: "playback",
+      kind: "tool",
+      label: checking ? "Checking playback" : "Checked playback",
+      status: checking ? "running" : "done",
+      summary: checking ? undefined : "A local file can play without mic access.",
+    },
+  ];
+
+  return <ChainOfThought title="Research activity" steps={steps} />;
+}`,
+    props: {
+      ChainOfThought: [
+        { name: "steps", type: "readonly ChainOfThoughtStep[]", description: "Events in display order. An empty array hides the timeline." },
+        { name: "title", type: "string", default: '"Activity"', description: "Label for the timeline and its disclosure button." },
+        { name: "durationMs", type: "number", description: "Elapsed time for the reply. Supply this separately because steps can overlap." },
+        { name: "open / defaultOpen", type: "boolean", default: "true (defaultOpen)", description: "Control visibility or set the initial state." },
+        { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the reader toggles the timeline." },
+        motionProp,
+        className,
+      ],
+      ChainOfThoughtStep: [
+        { name: "id", type: "string", description: "Unique, stable key for this event across updates." },
+        { name: "label", type: "string", description: "Short action label. It becomes a disclosure button when detail is present." },
+        { name: "kind", type: '"search" | "read" | "tool" | "summary"', default: '"summary"', description: "Selects the action icon." },
+        { name: "status", type: '"running" | "done" | "error"', default: '"done"', description: "Running rows shimmer. Failed rows show a text label and contribute to the failure count." },
+        { name: "summary", type: "ReactNode", description: "Visible result or progress update." },
+        { name: "detail", type: "ReactNode", description: "Optional expandable content, such as a query, transcript excerpt or retry button." },
+        { name: "sources", type: "{ href: string; title: string; domain?: string; excerpt?: ReactNode; icon?: ReactNode }[]", description: "Sources for this step. Each distinct URL becomes a link with a preview." },
+        { name: "durationMs", type: "number", description: "Time spent on this step in milliseconds." },
+      ],
+    },
+    notes: [
+      "Append events as they arrive. Replace the running row with its result using the same ID so expanded details stay open. Use a new key on ChainOfThought for each reply.",
+      "Send only public summaries and approved sources to the browser. Keep private model reasoning, credentials and raw tool payloads on the server.",
+    ],
+    accessibility: [
+      "Tab to the timeline or a step with details. Enter or Space toggles it. Source links open in a new tab.",
+      "A polite status announces the current action or the final step count. Changes to streamed detail text stay quiet.",
     ],
   },
   reasoning: {
@@ -2681,6 +3083,573 @@ const toolStateMap: Record<string, ToolCallState> = {
       "Desktop panel renders as an `<aside>` landmark; when closed it sets `inert` and `aria-hidden` so Tab skips hidden controls.",
       "On phones (<768px) it becomes a modal BottomSheet with focus trapping, Escape dismissal and swipe-to-close.",
       "Copy announces confirmation politely via `aria-live=\"polite\"`; Preview and Code use accessible Base UI Tabs.",
+    ],
+  },
+  "ascii-peaks": {
+    overview:
+      "ASCII Peaks draws a striped arch above two layers of mountains. The slopes use rows of punctuation and letters, with denser marks on the sunlit faces. Both ridges scroll seamlessly at different speeds. Move the pointer to shift the view.",
+    usage: `import { AsciiPeaks } from "@/components/expressive/shaders/ascii-peaks";
+
+<AsciiPeaks interactive className="h-[70vh] rounded-3xl" />`,
+    props: {
+      AsciiPeaks: [
+        { name: "palette", type: '"mono" | "phosphor" | "amber"', default: '"mono"', description: "White on charcoal, green on dark pine or warm amber on brown." },
+        { name: "rows", type: "number", default: "108", description: "Character rows from 48 to 140. Fewer rows make larger marks on short banners." },
+        { name: "horizon", type: "number", default: "0.5", description: "Vertical position of the ridges from 0.35 to 0.65 of the scene height." },
+        { name: "span", type: "number", default: "1", description: "Scale the width of the arch from 0.5 to 1.4." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: landscapeAccessibility,
+  },
+  echo: {
+    overview:
+      "Echo sends grainy arches of light upward from a single point. Each wave widens and warms as it rises. The opening builds one wave at a time and flows into a continuous loop. Give the wrapper a height or let its children size it.",
+    usage: `import { Echo } from "@/components/expressive/shaders/echo";
+
+<Echo interactive className="h-96 rounded-3xl" />`,
+    props: {
+      Echo: [
+        { name: "palette", type: '"iris" | "solar" | "ice"', default: '"iris"', description: "Color bands from the outer haze to the bright center." },
+        { name: "intro", type: "boolean", default: "true", description: "Build the scene from the bottom on mount. Use false to start with all waves visible. Change the React key to replay the entrance." },
+        { name: "horizon", type: "number", default: "0.91", description: "Wave origin measured from the top as a fraction of the surface height." },
+        { name: "curvature", type: "number", default: "1", description: "How far the ends of each wave bend downward. Use 0 for flat lenses." },
+        { name: "grain", type: "number", default: "0.36", description: "Texture opacity from 0 to 1." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: landscapeAccessibility,
+  },
+  "neon-script": {
+    overview:
+      "Neon Script draws a sign with a colored rim and a moving glass reflection. The hand-drawn alphabet covers English letters, numbers, spaces, periods, hyphens, question marks and exclamation marks. Other text uses the browser's cursive font. Use a short phrase on a dark background.",
+    usage: `import { NeonScript } from "@/components/expressive/shaders/neon-script";
+
+<div className="bg-[#110e16] p-8">
+  <NeonScript text="Expressive" write className="w-full" />
+</div>`,
+    props: {
+      NeonScript: [
+        { name: "text", type: "string", description: "The words on the sign and its accessible name." },
+        { name: "palette", type: '"candy" | "citrus" | "mint"', default: '"candy"', description: "Colors of the glass and its reflections." },
+        { name: "tilt", type: "number", default: "-10", description: "Baseline angle in degrees." },
+        { name: "thickness", type: "number", default: "15", description: "Tube width in lettering units." },
+        { name: "underline", type: "boolean", default: "true", description: "Finish the sign with a sweeping underline." },
+        { name: "write", type: "boolean", default: "false", description: "Reveal the lettering on mount. Change the React key to replay it." },
+        { name: "speed", type: "number", default: "1", description: "Playback rate for writing and reflections." },
+        { name: "playing", type: "boolean", default: "true", description: "Pause or resume the animation." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The SVG is an image named after the sign text. If it repeats an adjacent heading, pass aria-hidden to the wrapper.",
+      "Reduced motion shows the completed sign immediately. Provide a pause control for continuous motion.",
+    ],
+  },
+  silk: {
+    overview:
+      "Silk frames your content with curved bands of light. Use `focus` to reserve space for your headline. Place your own content there with normal layout classes. Give the wrapper a height or let its children size it. In the viewer, turn on the headline preview to copy JSX with your settings.",
+    usage: `import { Silk } from "@/components/expressive/shaders/silk";
+
+<Silk
+  palette="opal"
+  focus="left"
+  interactive
+  className="grid min-h-[30rem] items-center px-[8%] text-white"
+>
+  <h1 className="text-5xl font-bold tracking-tight">Made to flow.</h1>
+</Silk>`,
+    props: {
+      Silk: [
+        { name: "palette", type: '"opal" | "pearl" | "tide" | "ember"', default: '"opal"', description: "Coordinated base, shadow and highlight colors. Pearl has a light base." },
+        { name: "focus", type: '"left" | "center" | "right"', default: '"center"', description: "Where to leave space for content. Only the artwork moves." },
+        { name: "intensity", type: "number", default: "1", description: "Opacity of the folds over the base color, from 0 to 1." },
+        { name: "grain", type: "number", default: "0.16", description: "Surface texture opacity. Set to 0 to remove the grain." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "Use dark text on pearl and light text on the other palettes. Check contrast with the longest lines of text at every screen size. Reduce the intensity if highlights pass behind the text.",
+      ...landscapeAccessibility,
+    ],
+  },
+  sunset: {
+    overview:
+      "Sunset draws a lake between layered mountain ridges. Move the pointer to place the sun and its reflection. Birds, clouds and ripples move independently. The scene fills its container, so set a height or let your content size it.",
+    usage: `import { Sunset } from "@/components/expressive/shaders/sunset";
+
+<Sunset palette="peach" elevation={0.4} interactive className="h-96 rounded-3xl" />`,
+    props: {
+      Sunset: [
+        { name: "palette", type: '"peach" | "ember" | "lilac"', default: '"peach"', description: "Coordinates the colors of the sky, water and mountain layers." },
+        { name: "elevation", type: "number", default: "0.4", description: "Resting sun height from the horizon (0) to high in the sky (1)." },
+        { name: "radius", type: "number", default: "80", description: "Sun radius in a 600-unit tall scene, capped at 23% of its width." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: landscapeAccessibility,
+  },
+  aurora: {
+    overview:
+      "Aurora draws a moving curtain of light above a mountain forest. Move horizontally to bend the curtain and vertically to raise or lower it. The stars and pines follow the seed. Set a height on the wrapper or place content inside.",
+    usage: `import { Aurora } from "@/components/expressive/shaders/aurora";
+
+<Aurora
+  colors={["#44fbf3", "primary-fixed", "#a382ff"]}
+  intensity={0.85}
+  interactive
+  className="h-96 rounded-3xl"
+/>`,
+    props: {
+      Aurora: [
+        { name: "colors", type: "[ShaderColor, ShaderColor, ShaderColor]", default: '["#44fbf3", "#6bffa3", "#a382ff"]', description: "Three CSS colors or theme roles from left to right." },
+        { name: "intensity", type: "number", default: "0.8", description: "How far the light extends above its lower edge, from 0 to 1." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: landscapeAccessibility,
+  },
+  meadow: {
+    overview:
+      "Meadow layers wildflowers in front of a windmill and rolling hills. Move through the flowers to part the stems around your pointer. The breeze moves the clouds, sails and flowers together. Set a height on the wrapper or place content inside.",
+    usage: `import { Meadow } from "@/components/expressive/shaders/meadow";
+
+<Meadow
+  flowers={["#fffde6", "#ff653a", "tertiary-container"]}
+  wind={0.5}
+  interactive
+  className="h-96 rounded-3xl"
+/>`,
+    props: {
+      Meadow: [
+        { name: "flowers", type: "ShaderColor[]", description: "Petal colors as CSS colors or theme roles. Defaults to cream, coral, gold and pink." },
+        { name: "wind", type: "number", default: "0.6", description: "Strength of the breeze, from 0 to 1." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: landscapeAccessibility,
+  },
+  "mesh-gradient": {
+    overview:
+      "A soft, drifting gradient built from your theme's color roles, for heroes, feature cards, empty states and splash screens. Each blob is a radial gradient on its own slow orbit, so it re-colors with the theme (light, dark, any seed) and stays cheap: nothing is blurred. Children render on top. Add `grain` to hide banding and give it texture, `warp` for organic, liquid edges, and `interactive` to let the top blob chase the pointer.",
+    usage: `import { MeshGradient } from "@/components/expressive/shaders/mesh-gradient";
+
+export function Hero() {
+  return (
+    <MeshGradient
+      colors={["tertiary-container", "primary", "tertiary", "secondary", "primary-container"]}
+      background="primary-container"
+      grain={0.2}
+      interactive
+      className="flex min-h-[28rem] items-end rounded-shape-extra-large p-10"
+    >
+      <h1 className="text-display-large text-on-primary-container">Make it yours</h1>
+    </MeshGradient>
+  );
+}`,
+    guides: [
+      {
+        title: "Picking colors",
+        intro: [
+          "`colors` takes color roles (`primary`, `tertiary-container`, `on-surface`…) or any CSS color, bottom to top, one blob per color. Roles follow the theme, so the same gradient works in light and dark mode and with any seed.",
+          "Mix a few saturated roles (`primary`, `tertiary`) with containers for depth, and pick a `background` close to the lightest of them so the gaps between blobs don't read as holes.",
+        ],
+        code: `// Quiet: containers over a surface
+<MeshGradient colors={["primary-container", "secondary-container", "tertiary-container"]} background="surface-container" />
+
+// Brand colors outside the theme are fine too
+<MeshGradient colors={["#ff6b35", "#f7c59f", "#2ec4b6"]} background="#fdfffc" />`,
+        tips: [
+          "`seed` rearranges the blobs. The layout is deterministic, so the server and the browser render the same frame.",
+          "Text on top needs contrast against every blob it can drift under: put it on a surface chip, or use colors from one tonal family.",
+        ],
+      },
+    ],
+    props: {
+      MeshGradient: [
+        { name: "colors", type: "ShaderColor[]", default: '["primary-container", "tertiary-container", "secondary-container", "primary-fixed-dim", "tertiary-fixed-dim"]', description: "Blob colors, bottom to top: color roles or CSS colors. One blob per color." },
+        { name: "background", type: "ShaderColor", default: '"surface-container"', description: "The color under the blobs." },
+        { name: "speed", type: "number", default: "1", description: "Drift speed. 0 holds still." },
+        { name: "warp", type: "number", default: "0", description: "Organic distortion of the blob edges, 0 to 1. Runs a turbulence filter each frame, so leave it off on very large surfaces." },
+        { name: "grain", type: "number", default: "0", description: "Film grain on top (a Grain overlay), 0 to 1." },
+        { name: "seed", type: "number", default: "1", description: "Rearranges the blobs." },
+        { name: "interactive", type: "boolean", default: "false", description: "The top blob springs toward the pointer and back into its orbit when the pointer leaves." },
+        { name: "playing", type: "boolean", default: "true", description: "Pause the drift without unmounting." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The gradient layer is decorative and `aria-hidden`; children stay in the accessibility tree as normal.",
+      "Under `prefers-reduced-motion: reduce` or `motion=\"none\"` the gradient renders one still frame and the pointer blob stays put.",
+      "The animation pauses while the gradient is off screen or the tab is hidden.",
+    ],
+    notes: [
+      "Preview: installs with the Expressive CLI only, and props may still change.",
+    ],
+  },
+  "topo-waves": {
+    overview:
+      "A living topographic map in pure SVG. Contours are traced over a slowly shifting height field (seeded 3D noise, marching squares), so they nest like a real survey map and never cross. `terrain` stacks the elevation bands along your color ramp, each casting a short shadow like cut paper; `lines` keeps only the contours, every fourth one heavier. With `interactive`, a hill rises under the pointer, ringed by its own contours.",
+    usage: `import { TopoWaves } from "@/components/expressive/shaders/topo-waves";
+
+export function Section() {
+  return (
+    <TopoWaves
+      variant="terrain"
+      colors={["surface-container-high", "primary-container", "primary-fixed-dim", "primary"]}
+      background="surface-container-low"
+      interactive
+      className="flex min-h-[26rem] items-end rounded-shape-extra-large p-10"
+    >
+      <h2 className="text-display-medium text-on-surface">Topographic depth</h2>
+    </TopoWaves>
+  );
+}`,
+    props: {
+      TopoWaves: [
+        { name: "variant", type: '"terrain" | "lines"', default: '"terrain"', description: "Filled elevation bands like a paper relief map, or contour lines only. `\"ribbons\"` still works as the old name for `terrain`." },
+        { name: "colors", type: "ShaderColor[]", default: "tones of primary", description: "The elevation ramp from low ground to the peaks, mixed in oklab. Keep neighbors close in hue: mixing distant hues (teal into amber) passes through olive." },
+        { name: "background", type: "ShaderColor", default: '"surface-container-low"', description: "Ground under the lowest contour." },
+        { name: "lines", type: "number", default: "14", description: "Number of contour levels (4 to 28)." },
+        { name: "amplitude", type: "number", default: "1", description: "Relief (0.2 to 2): steeper terrain packs the contours closer together." },
+        { name: "scale", type: "number", default: "1", description: "Size of the hills, 0.5 (small and busy) to 2 (broad and calm)." },
+        { name: "grain", type: "number", default: "0.08", description: "Optional subtle film grain overlay." },
+        { name: "speed", type: "number", default: "1", description: "How fast the terrain shifts. 0 holds still." },
+        { name: "seed", type: "number", default: "1", description: "Deterministic terrain seed." },
+        { name: "interactive", type: "boolean", default: "false", description: "Raises a hill under the pointer that settles back when it leaves." },
+        { name: "playing", type: "boolean", default: "true", description: "Pause playback without unmounting." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The map is `aria-hidden` and `pointer-events: none`; foreground content keeps normal focus and contrast.",
+      "Holds one static composition under `prefers-reduced-motion: reduce` or `motion=\"none\"`.",
+      "Automatically pauses off screen and in background tabs.",
+    ],
+    notes: [
+      "Preview: installs with the Expressive CLI only, and props may still change.",
+    ],
+  },
+  "dot-field": {
+    overview:
+      "A precision kinetic matrix of dots, diamonds or crosses in pure SVG. Traveling diagonal wave crests gently breathe scale and opacity across the grid, while an interactive `userSpaceOnUse` radial gradient spotlight swells, repels and tints nearby nodes around your cursor.",
+    usage: `import { DotField } from "@/components/expressive/shaders/dot-field";
+
+export function Banner() {
+  return (
+    <DotField
+      shape="dots"
+      color="outline-variant"
+      accent="primary"
+      background="surface-container-low"
+      interactive
+      className="flex min-h-[24rem] items-center justify-center rounded-shape-extra-large p-10"
+    >
+      <h2 className="text-display-medium text-on-surface">Kinetic precision</h2>
+    </DotField>
+  );
+}`,
+    props: {
+      DotField: [
+        { name: "shape", type: '"dots" | "diamonds" | "crosses"', default: '"dots"', description: "Glyph repeated across the matrix." },
+        { name: "color", type: "ShaderColor", default: '"outline-variant"', description: "Base color of resting grid nodes." },
+        { name: "accent", type: "ShaderColor", default: '"primary"', description: "Highlight color inside the spotlight and aura." },
+        { name: "background", type: "ShaderColor", default: '"surface-container-low"', description: "Backdrop color behind the field." },
+        { name: "spacing", type: "number", default: "28", description: "Target distance between nodes in CSS pixels (18 to 64)." },
+        { name: "wave", type: "number", default: "0.65", description: "Ambient diagonal wave amplitude (0 to 1)." },
+        { name: "radius", type: "number", default: "160", description: "Spotlight and magnetic repel radius in CSS pixels." },
+        { name: "speed", type: "number", default: "1", description: "Wave speed. 0 holds still." },
+        { name: "interactive", type: "boolean", default: "false", description: "Swells, pushes and illuminates nodes around the pointer." },
+        { name: "playing", type: "boolean", default: "true", description: "Pause playback without unmounting." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The SVG grid is `aria-hidden`; children render above it with full keyboard and screen-reader semantics.",
+      "Freezes to a clean static dot grid under `prefers-reduced-motion: reduce` or `motion=\"none\"`.",
+      "Automatically caps node count on ultra-wide screens and pauses off screen.",
+    ],
+    notes: [
+      "Preview: installs with the Expressive CLI only, and props may still change.",
+    ],
+  },
+  "warp-grid": {
+    overview:
+      "A wireframe flight in pure SVG. The camera skims low over a valley floor between rolling hills, projected in true perspective and drawn far to near so each hill hides what's behind it, toward a sun setting into the haze on the horizon. With `interactive`, the pointer steers: the camera strafes, banks and rises to follow it.",
+    usage: `import { WarpGrid } from "@/components/expressive/shaders/warp-grid";
+
+export function Stage() {
+  return (
+    <WarpGrid
+      color="primary-fixed-dim"
+      glow="tertiary-fixed-dim"
+      background="on-primary-fixed"
+      interactive
+      className="flex min-h-[28rem] items-end rounded-shape-extra-large p-10"
+    >
+      <h1 className="text-display-large text-primary-fixed">Spatial horizon</h1>
+    </WarpGrid>
+  );
+}`,
+    props: {
+      WarpGrid: [
+        { name: "color", type: "ShaderColor", default: '"primary-fixed-dim"', description: "Grid lines; also tints the sky and the haze." },
+        { name: "glow", type: "ShaderColor", default: '"tertiary-fixed-dim"', description: "The sun on the horizon." },
+        { name: "background", type: "ShaderColor", default: '"on-primary-fixed"', description: "Sky and ground. Works light or dark." },
+        { name: "density", type: "number", default: "16", description: "Grid density (8 to 28)." },
+        { name: "horizon", type: "number", default: "0.42", description: "Horizon height, 0.2 to 0.65 of the way down." },
+        { name: "relief", type: "number", default: "1", description: "Height of the hills either side of the valley, 0 (a flat plane) to 2." },
+        { name: "grain", type: "number", default: "0.1", description: "Optional subtle film grain overlay." },
+        { name: "speed", type: "number", default: "1", description: "Flight speed. 0 holds still." },
+        { name: "interactive", type: "boolean", default: "false", description: "Steers the camera with the pointer." },
+        { name: "playing", type: "boolean", default: "true", description: "Pause playback without unmounting." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The vector grid is `aria-hidden` and non-interactive to assistive tech; children stay accessible on top.",
+      "Holds one static frame with `prefers-reduced-motion: reduce` or `motion=\"none\"`.",
+      "Pauses automatically while off screen or in hidden tabs.",
+    ],
+    notes: [
+      "Preview: installs with the Expressive CLI only, and props may still change.",
+    ],
+  },
+  grain: {
+    overview:
+      "Film grain over whatever is behind it: gradients, photos, flat color. It's one tileable SVG noise texture, rendered once and repeated, then blended with `overlay` so colors keep their hue and the average brightness stays the same. `animated` makes it flicker like film by jumping a composited layer between offsets, so even full-screen grain costs almost nothing.",
+    usage: `import { Grain } from "@/components/expressive/shaders/grain";
+
+<div className="relative overflow-hidden rounded-shape-extra-large bg-linear-to-br from-primary to-tertiary">
+  <Grain opacity={0.25} />
+  <p className="relative p-8 text-headline-medium text-on-primary">Texture without an image</p>
+</div>`,
+    props: {
+      Grain: [
+        { name: "opacity", type: "number", default: "0.16", description: "Strength, 0 to 1." },
+        { name: "size", type: "number", default: "1", description: "Grain size in CSS pixels. Larger is coarser." },
+        { name: "blend", type: '"overlay" | "soft-light" | "multiply" | "screen" | "normal"', default: '"overlay"', description: "How the grain mixes with what's under it." },
+        { name: "animated", type: "boolean", default: "false", description: "Flicker like film." },
+        { name: "fps", type: "number", default: "12", description: "Flicker rate in frames per second; film is 12 to 24." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The grain is `aria-hidden` and `pointer-events: none`, so it never blocks clicks or selection.",
+      "The flicker stops under `prefers-reduced-motion: reduce` or `motion=\"none\"`, and while the grain is off screen.",
+    ],
+    notes: [
+      "Grain fills its nearest positioned ancestor (`absolute inset-0`). Give the parent `relative`, and `relative` on content that should sit above the grain.",
+      "Preview: installs with the Expressive CLI only, and props may still change.",
+    ],
+  },
+  liquid: {
+    overview:
+      "Warps whatever it wraps, as if it sat under moving water: headings, logos, Material shapes, images, whole cards. `ambient` ripples all the time; `hover` ripples while the pointer is over it; `pointer` turns the pointer into a liquid lens that swells with its speed and settles when it stops. The content stays real DOM, so it's still selectable, clickable and read by screen readers.",
+    usage: `import { Liquid } from "@/components/expressive/shaders/liquid";
+
+<Liquid trigger="pointer" strength={18}>
+  <h1 className="text-display-large text-primary">Flow state</h1>
+</Liquid>`,
+    guides: [
+      {
+        title: "Choosing a trigger",
+        intro: [
+          "Ambient distortion makes text harder to read, so keep it for display type, logos and decoration. For anything people need to read, prefer `hover` or `pointer`: at rest the filter comes off entirely and the text is pixel-sharp.",
+        ],
+        code: `// Decoration that's always alive
+<Liquid scale={220} strength={10}><Logo /></Liquid>
+
+// A headline that ripples where the pointer touches it
+<Liquid trigger="pointer" radius={120}><h2>Touch the water</h2></Liquid>
+
+// A card that wobbles while hovered
+<Liquid trigger="hover" strength={8}><Card>…</Card></Liquid>`,
+        tips: [
+          "`scale` is the size of one ripple in CSS pixels: small values shimmer, large values roll.",
+          "`strength` is roughly how far pixels travel. Past about 30px most content falls apart.",
+        ],
+      },
+    ],
+    props: {
+      Liquid: [
+        { name: "trigger", type: '"ambient" | "hover" | "pointer"', default: '"ambient"', description: "Always on, while hovered, or a lens that follows the pointer." },
+        { name: "strength", type: "number", default: "14", description: "Roughly how far pixels travel, in CSS pixels." },
+        { name: "scale", type: "number", default: "140", description: "Size of one ripple, in CSS pixels." },
+        { name: "speed", type: "number", default: "1", description: "Flow speed." },
+        { name: "radius", type: "number", default: "140", description: "With `trigger=\"pointer\"`: lens radius, in CSS pixels." },
+        { name: "seed", type: "number", default: "3", description: "A different ripple pattern." },
+        { name: "playing", type: "boolean", default: "true", description: "Pause the ambient flow." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Only pixels move: the wrapped content keeps its semantics, focus order and hit areas.",
+      "With `hover` and `pointer` nothing is filtered at rest. With reduced motion or `motion=\"none\"` they never activate, and `ambient` holds one still frame.",
+    ],
+    notes: [
+      "Chromium, Firefox and Safari all render it; Safari draws SVG filters on the CPU, so keep ambient liquid to display-sized content there.",
+      "Preview: installs with the Expressive CLI only, and props may still change.",
+    ],
+  },
+  goo: {
+    overview:
+      "Gooey metaballs, two ways. `GooBlobs` is a backdrop of Material shapes (cookies, bursts, flowers, clovers) that drift, melt into each other when they meet, pull apart, and morph from one shape into the next on Expressive's springs; with `interactive`, the pointer becomes a blob that joins in. `Goo` wraps your own elements so that anything overlapping inside it fuses: FAB menus that bud off the main button, loaders, toggles, chips.",
+    usage: `import { Goo, GooBlobs } from "@/components/expressive/shaders/goo";
+
+<GooBlobs interactive className="h-80 rounded-shape-extra-large bg-surface-container-low" />
+
+<Goo strength={10}>
+  <div className="size-16 rounded-shape-full bg-primary" />
+  <div className={cn("size-12 rounded-shape-full bg-tertiary transition-transform spring-spatial-slow", open && "translate-x-20")} />
+</Goo>`,
+    guides: [
+      {
+        title: "Gooey FAB menus",
+        intro: [
+          "Wrap the FAB and its items in `Goo` and animate the items out with the spring utilities: they stretch away from the button and snap free. Pass `crisp` so icons and labels are drawn sharp on top of the goo.",
+        ],
+        code: `<Goo crisp strength={8} className="relative">
+  {items.map((item, i) => (
+    <Fab
+      key={item.label}
+      size="small"
+      aria-label={item.label}
+      className="absolute inset-0 m-auto transition-transform spring-spatial-default"
+      style={{ transform: open ? \`translateY(\${-(i + 1) * 64}px)\` : undefined }}
+    >
+      {item.icon}
+    </Fab>
+  ))}
+  <Fab aria-label="Actions" onClick={() => setOpen(!open)}><PlusIcon /></Fab>
+</Goo>`,
+        tips: [
+          "Goo works on alpha: solid, filled shapes merge best. Thin strokes and small text dissolve, so keep them out or use `crisp`.",
+          "`strength` is the blur radius in CSS pixels: how far apart two shapes start reaching for each other.",
+        ],
+      },
+    ],
+    props: {
+      GooBlobs: [
+        { name: "shapes", type: "MaterialShapeName[]", default: '["cookie-9", "circle", "soft-burst", "flower", "clover-4", "puffy"]', description: "Shapes the blobs take, and morph between." },
+        { name: "colors", type: "ShaderColor[]", default: '["primary", "tertiary-fixed-dim", "primary-container", "primary-fixed-dim", "tertiary-container"]', description: "Blob colors, handed out in turn. Where two colors merge, the bridge blends between them." },
+        { name: "count", type: "number", default: "6", description: "How many blobs." },
+        { name: "background", type: "ShaderColor", description: "The color under the blobs. Transparent by default." },
+        { name: "strength", type: "number", default: "0.5", description: "How eagerly blobs merge, 0 to 1." },
+        { name: "morphEvery", type: "number", default: "3.5", description: "Seconds between shape morphs; 0 turns morphing off." },
+        { name: "speed", type: "number", default: "1", description: "Drift speed." },
+        { name: "interactive", type: "boolean", default: "false", description: "A blob grows under the pointer and melts away when it leaves." },
+        { name: "seed", type: "number", default: "1", description: "Rearranges the blobs." },
+        { name: "playing", type: "boolean", default: "true", description: "Pause without unmounting." },
+        motionProp,
+        className,
+      ],
+      Goo: [
+        { name: "strength", type: "number", default: "10", description: "Blur radius in CSS pixels: how far apart things start to stick." },
+        { name: "crisp", type: "boolean", default: "false", description: "Draw the original content back on top of the goo, so text and icons stay sharp." },
+        className,
+      ],
+    },
+    accessibility: [
+      "`GooBlobs` is decorative and `aria-hidden`; children render on top as normal content.",
+      "`Goo` only changes pixels: wrapped buttons keep their roles, names, focus rings and hit areas.",
+      "With reduced motion or `motion=\"none\"`, `GooBlobs` shows one still frame and doesn't morph.",
+    ],
+    notes: [
+      "Preview: installs with the Expressive CLI only, and props may still change.",
+    ],
+  },
+  halftone: {
+    overview:
+      "Print-style halftone over anything: photos, illustrations, gradients (an animated MeshGradient works), even text. The content is re-drawn as a screen of dots or lines that grow where it's darker, at the classic 45° angle or square. Ink can be any color role, so it follows the theme, or `source` keeps the content's own colors in each dot for a pop-art look. It's a single SVG filter with no animation loop: if the content doesn't move, it costs nothing.",
+    usage: `import { Halftone } from "@/components/expressive/shaders/halftone";
+
+<div className="overflow-hidden rounded-shape-extra-large">
+  <Halftone size={7} color="primary" background="surface-container-lowest">
+    <img src="/portrait.jpg" alt="Ada, smiling" className="aspect-square w-full object-cover" />
+  </Halftone>
+</div>`,
+    guides: [
+      {
+        title: "Getting a good screen",
+        intro: [
+          "Halftone reads luminance, so it needs contrast to work with. Photos with a clear subject and gradients that run from light to dark give the most legible results; flat mid-tones turn into an even field of dots.",
+        ],
+        code: `// Engraving
+<Halftone pattern="lines" angle={45} size={5} color="on-surface"><img … /></Halftone>
+
+// Colored dots on paper
+<Halftone color="source" size={10} background="surface-container-lowest"><Illustration /></Halftone>
+
+// Push toward pure ink and paper
+<Halftone contrast={1.6}><img … /></Halftone>`,
+        tips: [
+          "`size` is the dot pitch in CSS pixels. Below 4 it reads as a texture, above 14 as a graphic pattern.",
+          "Without `background`, the paper is transparent and the page shows between the dots.",
+          "Round the corners on a wrapping element with `overflow-hidden`: a filter paints after the element's own clipping, so rounding the Halftone itself leaves square paper.",
+          "In dark mode, light ink on dark paper would print a negative. `invert` (auto by default) notices the light ink and inks the light tones instead, so the picture still reads the right way round.",
+        ],
+      },
+    ],
+    props: {
+      Halftone: [
+        { name: "size", type: "number", default: "8", description: "Distance between dots or lines, in CSS pixels." },
+        { name: "pattern", type: '"dots" | "lines"', default: '"dots"', description: "A dot screen or a line screen." },
+        { name: "angle", type: "0 | 45", default: "45", description: "Screen angle. 45° is the classic print angle." },
+        { name: "color", type: 'ShaderColor | "source"', default: '"on-surface"', description: "Ink: a color role, a CSS color, or `source` to keep the content's colors." },
+        { name: "background", type: "ShaderColor", description: "Paper behind the dots. Transparent by default." },
+        { name: "contrast", type: "number", default: "1", description: "Tone contrast around mid gray; higher pushes toward pure ink and paper." },
+        { name: "invert", type: 'boolean | "auto"', default: '"auto"', description: "Ink the light tones instead of the dark ones, for light ink on dark paper. `auto` decides from the ink's lightness (the paper's with `color=\"source\"`), so the picture survives dark mode." },
+        className,
+      ],
+    },
+    accessibility: [
+      "Only pixels change: images keep their `alt` text and text stays selectable and readable by screen readers.",
+      "A halftoned image carries less detail than the original. Don't rely on it for information people must see, and keep body text out of it.",
+    ],
+    notes: [
+      "Preview: installs with the Expressive CLI only, and props may still change.",
+    ],
+  },
+  chromatic: {
+    overview:
+      "Chromatic aberration that reacts: content splits into color fringes as the pointer sweeps across it, as you lean into it on hover, or as the page scrolls fast, then springs back together on Expressive's motion. `tint` peeks two theme colors out from behind the content, which works for text and icons on any background; `rgb` slides the red and blue channels apart, for photos and anything with its own background. At rest the filter comes off, so text is pixel-sharp.",
+    usage: `import { Chromatic } from "@/components/expressive/shaders/chromatic";
+
+<Chromatic>
+  <h1 className="text-display-large">Velocity</h1>
+</Chromatic>
+
+<Chromatic variant="rgb" trigger="hover" amount={10}>
+  <img src="/cover.jpg" alt="Album cover" />
+</Chromatic>`,
+    props: {
+      Chromatic: [
+        { name: "trigger", type: '"pointer" | "hover" | "scroll" | "ambient"', default: '"pointer"', description: "Pointer speed across it, leaning toward the pointer on hover, page scroll speed, or an always-on wobble." },
+        { name: "amount", type: "number", default: "6", description: "The furthest the color copies move apart, in CSS pixels." },
+        { name: "variant", type: '"tint" | "rgb"', default: '"tint"', description: "Theme-colored fringes behind the content, or a red/blue channel split." },
+        { name: "colors", type: "[ShaderColor, ShaderColor]", default: '["primary", "tertiary"]', description: "With `variant=\"tint\"`: the two fringe colors." },
+        { name: "speed", type: "number", default: "1", description: "With `trigger=\"ambient\"`: wobble speed." },
+        { name: "playing", type: "boolean", default: "true", description: "Pause the ambient wobble." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The split is purely visual; the content keeps its semantics and stays sharp at rest.",
+      "With reduced motion or `motion=\"none\"`, interactive triggers never split and `ambient` holds a still offset.",
+      "Keep `amount` small on text people need to read: fringes past 8px make letterforms harder to recognize.",
+    ],
+    notes: [
+      "`rgb` on dark text over a transparent background shows no color (black has no channels to split); use `tint` there.",
+      "Preview: installs with the Expressive CLI only, and props may still change.",
     ],
   },
 };

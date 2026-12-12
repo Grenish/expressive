@@ -1,218 +1,279 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/registry/components/accordion";
 import { Button } from "@/registry/components/button";
-import { Shape } from "@/registry/components/shape";
-import { cn } from "@/registry/lib/utils";
+import { Tab, Tabs, TabsList, TabsPanel } from "@/registry/components/tabs";
 import { AiShowcase } from "@/components/ai-showcase";
 import { CommandPill } from "@/components/command-tabs";
-import { PackageCommand } from "@/components/package-command";
 import { Icon } from "@/components/icons";
 import { Anatomy } from "@/components/landing/anatomy";
 import { HeroCollage } from "@/components/landing/hero-collage";
-import { spec } from "@/components/landing/tokens";
 import { PaletteBand } from "@/components/landing/palette-band";
+import { Samples } from "@/components/landing/samples";
 import { SeedSwitcher } from "@/components/landing/seed-switcher";
+import { ShaderPoster } from "@/components/landing/shader-poster";
 import { ShapeBoard } from "@/components/landing/shape-board";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { PackageCommand } from "@/components/package-command";
 import { JsonLd } from "@/components/seo/json-ld";
+import { SiteFooter } from "@/components/site-footer";
+import { Logo, SiteHeader } from "@/components/site-header";
 import { FAQ } from "@/lib/faq";
 import { GITHUB_URL } from "@/lib/links";
 import { faqJsonLd, pageMetadata, siteJsonLd } from "@/lib/seo";
+import { components, shaders } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata("/");
 
-/*
- * The landing page, loud by design: Material shapes holding live components in
- * the hero, then a whole app built from the kit on a stage with a seed switcher.
- * Every color on the page is a role, so picking a seed re-themes all of it.
- */
+const frame = "mx-auto w-full max-w-[85rem] px-4 sm:px-8 lg:px-12";
+const title = "font-display text-[clamp(2.65rem,5.7vw,5.4rem)] leading-[0.98] font-extrabold tracking-[-0.02em] text-balance";
 
-/** The page column: centered, capped at 80rem, and aligned with the site header. */
-const frame = "mx-auto w-full max-w-7xl px-4 lg:px-6";
-
-function SectionHead({ index, id, title, lead, link }: { index: string; id: string; title: string; lead: string; link?: { href: string; label: string } }) {
+function Guide({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <div className={cn("grid gap-3 pt-14 pb-8 sm:pt-20 sm:pb-10 lg:grid-cols-12 lg:gap-8", frame)}>
-      <span className={cn(spec, "pt-3 text-on-surface-variant lg:col-span-2")}>{index}</span>
-      <h2 id={id} className="font-display text-[clamp(2.25rem,4.2vw,3.5rem)] leading-[0.92] font-extrabold tracking-[-0.04em] text-balance text-on-surface lg:col-span-6">
-        {title}
-      </h2>
-      <div className="flex flex-col items-start gap-4 lg:col-span-4 lg:pt-3">
-        <p className="max-w-xl text-body-large text-pretty text-on-surface-variant sm:text-[1.0625rem] sm:leading-7">{lead}</p>
-        {link && (
-          <Link href={link.href} className="focus-ring group flex items-center gap-1.5 rounded-shape-extra-small text-title-medium text-primary">
-            {link.label}
-            <Icon name="arrow" className="size-4 transition-transform spring-spatial-fast group-hover:translate-x-1" />
-          </Link>
-        )}
+    <Link href={href} className="focus-ring group inline-flex items-center gap-2 rounded-full bg-on-surface/6 px-5 py-3 text-title-medium transition-colors hover:bg-on-surface/10">
+      {children}
+      <Icon name="arrow" className="size-5 transition-transform spring-spatial-fast group-hover:translate-x-1" />
+    </Link>
+  );
+}
+
+function Hero() {
+  return (
+    <section
+      aria-labelledby="hero-title"
+      className="relative isolate flex flex-col items-center overflow-clip px-4 pt-14 pb-32 text-center sm:py-[clamp(4.5rem,6vw,5.5rem)]"
+    >
+      <HeroCollage />
+      <div className="inline-flex items-center rounded-full border border-on-surface/12 bg-surface-container-lowest text-sm font-medium max-sm:text-xs dark:bg-surface-container">
+        <a href="#shaders" className="state-layer focus-ring inline-flex items-center gap-2 rounded-full px-3.5 py-2 max-[360px]:px-2.5">
+          <Icon name="sparkle" className="size-4 text-primary" />
+          <span className="max-sm:capitalize"><span className="max-sm:hidden">Introducing </span>shaders</span>
+        </a>
+        <span className="h-4 w-px bg-on-surface/15" />
+        <Link href="/docs/ai" className="state-layer focus-ring inline-flex items-center gap-2 rounded-full px-3.5 py-2 max-[360px]:px-2.5">
+          AI kit <Icon name="arrow" className="size-3.5" />
+        </Link>
       </div>
+      <h1
+        id="hero-title"
+        className="mt-10 font-display text-[17.15vw] leading-[0.95] font-extrabold tracking-[-.009em] sm:mt-5 sm:text-[min(11.65vw,10.75rem)]"
+      >
+        Expressive
+      </h1>
+      <p className="mt-5 max-w-[33rem] text-lg leading-snug tracking-[-.015em] text-balance opacity-75 sm:text-xl lg:text-[1.375rem]">
+        Material 3 Expressive for React and Tailwind CSS. {components.length} components you can copy, customize, and own.
+      </p>
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 min-[800px]:flex-row">
+        <Button
+          size="md" render={<Link href="/docs/installation" />} nativeButton={false} role="link"
+          className="group gap-3 bg-(--landing-ink) px-7 text-surface-container-lowest dark:text-surface [&_svg]:size-5"
+        >
+          Get started
+          <Icon name="arrow" className="transition-transform spring-spatial-fast group-hover:translate-x-1" />
+        </Button>
+        {" "}
+        <CommandPill args="init" copy className="h-14 rounded-full bg-on-surface/6 ps-5 pe-4 font-mono text-[13px] max-[800px]:h-12 max-[800px]:text-[11px] max-[370px]:gap-0 max-[370px]:ps-3 max-[370px]:text-[10px]" />
+      </div>
+    </section>
+  );
+}
+
+function Sculpture({ name, className }: { name: "rainbow" | "clover" | "speech" | "glint" | "question" | "heart" | "sun" | "spring" | "star" | "bead"; className: string }) {
+  const size = name === "bead" ? 180 : 660;
+  return (
+    <Image
+      data-md-skip=""
+      alt=""
+      src={`/landing/${name}.webp`}
+      width={size}
+      height={size}
+      unoptimized
+      draggable={false}
+      className={`absolute h-auto select-none motion-safe:transition-transform motion-safe:spring-spatial-slow motion-safe:hover:scale-110 motion-safe:hover:rotate-12 ${className}`}
+    />
+  );
+}
+
+function Studio() {
+  return (
+    <section aria-labelledby="studio-title" className="mx-auto w-full max-w-6xl">
+      <Tabs defaultValue="color">
+        <div className="relative mb-9 flex flex-col items-center gap-7 text-center sm:mb-12">
+          <Sculpture name="rainbow" className="left-[4%] top-0 w-[17%] max-sm:-top-17 max-sm:max-w-20 sm:-top-5" />
+          <Sculpture name="clover" className="right-[5%] top-0 w-[13%] max-sm:-top-17 max-sm:max-w-16" />
+          <h2 id="studio-title" className={title}>Make it yours.</h2>
+          <TabsList
+            variant="morph"
+            aria-label="Design tokens"
+            className="w-full max-w-96 gap-1 [--ex-color-primary:var(--landing-ink)] [--ex-color-on-primary:var(--ex-color-surface-container-lowest)] [--ex-color-surface-container:color-mix(in_oklab,var(--landing-ink)_6%,transparent)] [--ex-color-on-surface-variant:var(--landing-ink)] sm:[&>button]:text-base"
+          >
+            <Tab value="color" icon={<Icon name="palette" className="max-[400px]:hidden" />}>Color</Tab>
+            <Tab value="shape" icon={<Icon name="sparkle" className="max-[400px]:hidden" />}>Shape</Tab>
+            <Tab value="anatomy" icon={<Icon name="settings" className="max-[400px]:hidden" />}>Anatomy</Tab>
+          </TabsList>
+        </div>
+        <TabsPanel value="color">
+          <div className="grid items-stretch gap-7 md:grid-cols-[2fr_3fr] lg:gap-14" data-md-skip="">
+            <SeedSwitcher />
+            <PaletteBand />
+          </div>
+          <StudioCaption href="/docs/color" link="How color works">
+            Change the seed to recolor the site. Pick a tone to copy its hex value.
+          </StudioCaption>
+        </TabsPanel>
+        <TabsPanel value="shape">
+          <div data-md-skip=""><ShapeBoard /></div>
+          <StudioCaption href="/docs/shape" link="Explore shapes">
+            Pick any of the 35 shapes to see how it morphs on a spring.
+          </StudioCaption>
+        </TabsPanel>
+        <TabsPanel value="anatomy">
+          <Anatomy />
+          <StudioCaption href="/docs/components/button" link="Button docs">
+            Select a part of the button to see which token controls it.
+          </StudioCaption>
+        </TabsPanel>
+      </Tabs>
+    </section>
+  );
+}
+
+function StudioCaption({ href, link, children }: { href: string; link: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 text-center text-balance">
+      <p className="opacity-75">{children}</p>
+      <Guide href={href}>{link}</Guide>
     </div>
   );
 }
 
-const PILLARS = [
-  ["own it", "Copy, don't install.", "The CLI writes each component into your project with your import paths. Nothing hidden in node_modules."],
-  ["theme it", "One seed, every role.", "Material's color algorithm derives every role in light and dark, at any contrast level, from a single hex."],
-  ["ship it", "Agents know it too.", "llms.txt, a Markdown copy of every page and an agent skill, so your coding agent uses it the right way."],
-] as const;
+function Assistant() {
+  return (
+    <section
+      aria-labelledby="ai-title"
+      className="grid items-center gap-8 rounded-[2.5rem] bg-[#e9e1ff] p-3 pt-7 text-[#271c41] sm:p-8 lg:grid-cols-[2fr_3fr] lg:gap-12 lg:p-12 xl:p-16 dark:bg-[#2c2247] dark:text-[#f3edff]"
+    >
+      <div className="flex flex-col items-center gap-5 px-3 text-center lg:items-start lg:px-0 lg:text-left">
+        <div className="relative aspect-[1.35] w-36 lg:w-52">
+          <Sculpture name="speech" className="top-0 left-0 w-3/4" />
+          <Sculpture name="glint" className="top-0 right-0 w-1/4" />
+          <Sculpture name="glint" className="top-[38%] right-[10%] w-[14%]" />
+        </div>
+        <h2 className={title} id="ai-title">Meet the AI kit.</h2>
+        <p className="max-w-sm text-lg leading-snug text-pretty opacity-80 sm:text-xl">
+          Try a simulated chat built with Expressive. Stream a reply, approve a tool call, or preview a component.
+        </p>
+        <Button
+          size="md" render={<Link href="/docs/ai" />} nativeButton={false} role="link"
+          className="group mt-2 gap-3 bg-[#271c41] px-7 text-white dark:bg-[#e9e1ff] dark:text-[#271c41] [&_svg]:size-5"
+        >
+          Explore the AI kit
+          <Icon name="arrow" className="transition-transform spring-spatial-fast group-hover:translate-x-1" />
+        </Button>
+      </div>
+      <div className="min-w-0 text-on-surface" data-md-skip="">
+        <AiShowcase landing />
+      </div>
+    </section>
+  );
+}
+
+const questionColors = [
+  "[&>span:last-child]:bg-[#e9e1ff]",
+  "[&>span:last-child]:bg-[#ccf5e6]",
+  "[&>span:last-child]:bg-[#ffdfeb]",
+  "[&>span:last-child]:bg-[#fff0bc]",
+];
+
+function Questions() {
+  return (
+    <section aria-labelledby="faq-title" className="mx-auto grid w-full max-w-6xl items-start gap-8 lg:grid-cols-[2fr_3fr] lg:gap-14">
+      <div className="flex items-center justify-center gap-3 lg:flex-col lg:items-start lg:gap-5">
+        <h2 className={title} id="faq-title">Questions<span className="sr-only">?</span></h2>
+        <div className="relative size-20 lg:w-72 lg:h-64">
+          <Sculpture name="question" className="top-0 left-0 w-full lg:left-[10%] lg:w-[82%]" />
+          <Sculpture name="bead" className="top-[16%] left-0 hidden w-[15%] lg:block" />
+          <Sculpture name="glint" className="right-0 bottom-[10%] hidden w-[24%] lg:block" />
+        </div>
+      </div>
+      <Accordion variant="divided">
+        {FAQ.map(({ q, a }, i) => (
+          <AccordionItem key={q} className="border-on-surface/10 first:border-t">
+            <AccordionTrigger
+              data-md-question=""
+              className={`min-h-20 rounded-xl px-2 [&>span:last-child]:size-10 [&>span:last-child]:text-[#172023] ${questionColors[i % questionColors.length]}`}
+            >
+              <span className="font-display text-lg font-semibold tracking-tight sm:text-xl">{q}</span>
+            </AccordionTrigger>
+            <AccordionPanel keepMounted className="text-base leading-relaxed text-on-surface/75 [&>div]:px-2 [&>div]:pb-6">{a}</AccordionPanel>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </section>
+  );
+}
+
+function Start() {
+  return (
+    <section aria-labelledby="start-title" className="relative isolate flex flex-col items-center gap-6 overflow-clip pt-24 pb-20 text-center sm:py-16">
+      <Sculpture name="sun" className="top-0 left-[3%] w-20 sm:top-[3%] sm:left-[2%] sm:w-[16%]" />
+      <Sculpture name="spring" className="bottom-0 left-[7%] w-[20%] max-w-36 -rotate-60 sm:left-[6%] sm:w-[13%] lg:left-[14%]" />
+      <Sculpture name="star" className="right-[5%] bottom-0 w-[18%] sm:bottom-[3%] sm:w-[16%]" />
+      <Sculpture name="heart" className="top-0 right-[8%] w-14 sm:top-[2%] sm:right-[13%] sm:w-[10%]" />
+      <h2 id="start-title" className="font-display text-[clamp(2.6rem,7.8vw,7rem)] leading-none font-extrabold tracking-[-0.025em]">
+        Start building.
+      </h2>
+      <p className="max-w-[min(95%,29rem)] text-lg leading-snug text-balance opacity-75 sm:max-w-[55%] sm:text-xl lg:max-w-[30rem]">
+        Run the CLI to add Expressive to your project. The source is yours to change.
+      </p>
+      <PackageCommand args="init" className="w-full max-w-[29rem] text-left text-on-surface [--ex-color-surface-container:color-mix(in_oklab,var(--landing-ink)_5%,transparent)] [--ex-color-secondary-container:color-mix(in_oklab,var(--landing-ink)_10%,transparent)] sm:w-[56%]" />
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button size="md" render={<Link href="/docs/installation" />} nativeButton={false} role="link" className="bg-(--landing-ink) text-surface-container-lowest max-sm:px-4">
+          Installation guide
+        </Button>{" "}
+        <Button size="md" variant="standard" render={<a href={GITHUB_URL} />} nativeButton={false} role="link" icon={<Icon name="github" />} className="bg-on-surface/6 text-(color:--landing-ink) max-sm:px-4">
+          GitHub
+        </Button>
+      </div>
+    </section>
+  );
+}
 
 export default function Landing() {
   return (
-    <>
+    <div id="top" className="bg-surface-container-lowest text-(color:--landing-ink) [--landing-ink:color-mix(in_oklab,var(--ex-color-on-surface)_50%,#19191b)] dark:bg-surface dark:[--landing-ink:var(--ex-color-on-surface)]">
       <SiteHeader />
       <JsonLd data={[...siteJsonLd(), faqJsonLd(FAQ)]} />
       <main data-pagefind-body="">
-        {/* 01 · Hero: the statement, and Material shapes holding live components. */}
-        <section aria-labelledby="hero-title" className={cn("grid items-center gap-10 pt-8 pb-4 sm:pt-12 lg:grid-cols-12 lg:gap-8 lg:pt-14 lg:pb-6", frame)}>
-          <div className="flex flex-col items-start gap-6 lg:col-span-5">
-            <Link
-              href="/docs/ai"
-              className="state-layer focus-ring flex items-center gap-2 rounded-shape-full bg-surface-container py-1 ps-1 pe-3.5 text-label-large text-on-surface-variant"
-            >
-              <span className="rounded-shape-full bg-tertiary-container px-2.5 py-0.5 text-label-medium text-on-tertiary-container">New</span>
-              10 AI components
-              <Icon name="arrow" className="size-4" />
-            </Link>
-            <h1
-              id="hero-title"
-              className="font-display text-[clamp(3.25rem,6.4vw,6rem)] leading-[0.88] font-extrabold tracking-[-0.045em] text-balance text-on-surface"
-            >
-              Bold shapes. Real springs. Your color.
-            </h1>
-            <p className="max-w-lg text-body-large text-pretty text-on-surface-variant sm:text-[1.125rem] sm:leading-7">
-              Material 3 Expressive for React and Tailwind CSS: 61 components you copy into your app and own, all themed from a single seed
-              color.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button size="md" render={<Link href="/docs/installation" />} nativeButton={false} icon={<Icon name="terminal" />}>
-                Get started
-              </Button>
-              <CommandPill args="init" copy className="h-14 rounded-shape-large bg-surface-container-high ps-5 pe-3 font-mono text-[13px] text-on-surface" />
-            </div>
+        <Hero />
+        <div className={frame}>
+          <section aria-label="Interactive components" className="text-center">
+            <Samples />
+            <div className="mt-7"><Guide href="/docs/components/button">Browse all components</Guide></div>
+          </section>
+          <div className="grid grid-cols-1 gap-20 pt-32 sm:gap-28 sm:pt-36 lg:gap-36 lg:pt-44">
+            <Studio />
+            <section id="shaders" aria-labelledby="shaders-title" className="scroll-mt-24 sm:scroll-mt-28">
+              <ShaderPoster />
+              <StudioCaption href="/shaders" link={`Explore all ${shaders.length} shaders`}>
+                Add motion and texture to text, shapes, and backgrounds with pure SVG.
+              </StudioCaption>
+            </section>
+            <Assistant />
+            <Questions />
+            <Start />
           </div>
-          <div data-md-skip="" className="lg:col-span-7">
-            <HeroCollage />
-          </div>
-        </section>
-
-        {/* 02 · The stage: a whole app built from the kit, re-themed by the seed switcher. */}
-        <section aria-labelledby="stage-title">
-          <SectionHead
-            index="02 · build"
-            id="stage-title"
-            title="A whole app, from one kit."
-            lead="This assistant runs on the AI components: Conversation, Message, Reasoning, Plan, Prompt input and Artifact. Send a message, then pick a seed and watch it re-theme."
-            link={{ href: "/docs/ai", label: "The AI kit" }}
-          />
-          <div data-md-skip="" className={frame}>
-            <div className="relative rounded-shape-extra-large bg-primary-container/60 p-2 sm:p-5 lg:p-8">
-              <AiShowcase />
-              <SeedSwitcher className="mx-auto mt-4 w-fit sm:absolute sm:right-8 sm:-bottom-7 sm:mt-0 lg:right-12" />
-            </div>
-          </div>
-        </section>
-
-        {/* 03 · Shape: all 35 Material shapes, on a dark band. */}
-        <div className={cn("mt-20 sm:mt-24", frame)}>
-        <section aria-labelledby="shape-title" className="dark grid gap-10 rounded-shape-extra-large bg-surface-container px-5 py-10 text-on-surface sm:px-10 sm:py-12 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-4">
-            <span className={cn(spec, "text-on-surface-variant")}>03 · shape</span>
-            <h2 id="shape-title" className="font-display text-[clamp(2.25rem,4.2vw,3.5rem)] leading-[0.92] font-extrabold tracking-[-0.04em] text-balance">
-              35 shapes, all tokens.
-            </h2>
-            <p className="max-w-md text-body-large text-on-surface-variant">
-              Every Material 3 Expressive shape, from cookies and clovers to the burst and the flower. Any container can take one and morph
-              to another on a spring. Point at one.
-            </p>
-            <Link href="/docs/shape" className="focus-ring group mt-2 flex items-center gap-1.5 self-start rounded-shape-extra-small text-title-medium text-primary">
-              The shape scale
-              <Icon name="arrow" className="size-4 transition-transform spring-spatial-fast group-hover:translate-x-1" />
-            </Link>
-          </div>
-          <div data-md-skip="" className="lg:col-span-8">
-            <ShapeBoard />
-          </div>
-        </section>
-        </div>
-
-        {/* Three pillars, ruled columns rather than cards. */}
-        <ul className={cn("grid gap-x-12 pt-8 sm:pt-12 md:grid-cols-3", frame)}>
-          {PILLARS.map(([label, title, body]) => (
-            <li key={label} className="flex flex-col gap-2 border-t border-outline-variant/60 py-6">
-              <span className={cn(spec, "text-on-surface-variant")}>{label}</span>
-              <h3 className="font-display text-headline-medium font-bold tracking-tight text-on-surface">{title}</h3>
-              <p className="text-body-large text-pretty text-on-surface-variant">{body}</p>
-            </li>
-          ))}
-        </ul>
-
-        {/* 04 · Anatomy */}
-        <section aria-labelledby="anatomy-title">
-          <SectionHead
-            index="04 · tokens"
-            id="anatomy-title"
-            title="Anatomy of a button."
-            lead="Nothing is hard-coded. Every part of every component reads a token: color roles, the type scale, the corner scale, state layers, springs. Point at a part."
-          />
-          <div className={frame}>
-            <Anatomy />
-          </div>
-        </section>
-
-        {/* 05 · Color */}
-        <section aria-labelledby="color-title">
-          <SectionHead
-            index="05 · color"
-            id="color-title"
-            title="One seed, five palettes."
-            lead="Google's Material color algorithm turns your seed into five tonal palettes, then assigns every color role in light and dark. Contrast between a role and its on-role is built in."
-            link={{ href: "/docs/color", label: "How color works" }}
-          />
-          <div data-md-skip="" className={frame}>
-            <PaletteBand />
-          </div>
-        </section>
-
-        {/* 06 · Questions */}
-        <section aria-labelledby="faq-title">
-          <SectionHead index="06 · faq" id="faq-title" title="Questions." lead="What Expressive is, what it isn't, and where it runs." />
-          <dl className={cn("grid gap-x-12 pb-12 sm:pb-16 md:grid-cols-2", frame)}>
-            {FAQ.map(({ q, a }) => (
-              <div key={q} className="flex flex-col gap-2 border-t border-outline-variant/60 py-5">
-                <dt className="text-title-large text-on-surface">{q}</dt>
-                <dd className="text-body-large text-pretty text-on-surface-variant">{a}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        {/* Start */}
-        <div className={cn("pt-14 pb-12 sm:pt-20", frame)}>
-        <section aria-labelledby="start-title" className="relative isolate grid gap-8 overflow-hidden rounded-shape-extra-large bg-primary px-6 py-10 text-on-primary sm:px-12 sm:py-14 lg:grid-cols-12">
-          <Shape name="sunny" className="absolute -top-24 -right-24 -z-10 size-96 text-on-primary/10 max-lg:hidden" />
-          <div className="flex flex-col gap-4 lg:col-span-6">
-            <span className={cn(spec, "opacity-70")}>start</span>
-            <h2 id="start-title" className="font-display text-[clamp(2.25rem,4.2vw,3.5rem)] leading-[0.92] font-extrabold tracking-[-0.04em] text-balance">
-              Start with one command.
-            </h2>
-            <p className="max-w-lg text-body-large opacity-85">Needs React 19 and Tailwind CSS v4. Works with Next.js, Vite, React Router, TanStack Start and Astro.</p>
-            <div className="mt-2 flex flex-wrap gap-3">
-              <Button size="md" variant="tonal" render={<Link href="/docs/installation" />} nativeButton={false}>
-                Read the installation guide
-              </Button>
-              <Button size="md" variant="text" render={<a href={GITHUB_URL} />} nativeButton={false} icon={<Icon name="github" />} className="text-on-primary">
-                View on GitHub
-              </Button>
-            </div>
-          </div>
-          <div className="flex items-end lg:col-span-6">
-            <PackageCommand args="init" className="w-full" />
-          </div>
-        </section>
         </div>
       </main>
-      <SiteFooter className={frame} />
-    </>
+      <div className={frame}>
+        <div className="mt-12 flex items-center justify-between border-t border-on-surface/10 pt-8 sm:mt-20">
+          <Logo />
+          <a href="#top" className="focus-ring inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-medium hover:bg-on-surface/6">
+            Back to top <Icon name="arrow" className="size-4 -rotate-90" />
+          </a>
+        </div>
+        <SiteFooter className="pt-5 pb-10 text-sm text-on-surface/75" />
+      </div>
+    </div>
   );
 }

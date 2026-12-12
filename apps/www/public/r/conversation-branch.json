@@ -1,0 +1,20 @@
+{
+  "$schema": "https://expressive.grenishrai.pro/schema/registry-item.json",
+  "name": "conversation-branch",
+  "type": "component",
+  "description": "Explore alternate replies in a conversation tree and fork a new path from any message.",
+  "files": [
+    {
+      "path": "conversation-branch.tsx",
+      "target": "components",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Button } from \"@/registry/components/button\";\nimport { cn } from \"@/registry/lib/utils\";\n\nexport interface BranchMessage {\n  id: string;\n  speaker: string;\n  content: React.ReactNode;\n  replies?: readonly BranchMessage[];\n}\n\nexport interface ConversationBranchProps {\n  root: BranchMessage;\n  selected: string;\n  onSelect: (message: BranchMessage) => void;\n  onFork?: (message: BranchMessage) => void;\n  className?: string;\n}\n\n/** A nested list keeps the same reading and tab order as the visible tree. */\nexport function ConversationBranch({ root, selected, onSelect, onFork, className }: ConversationBranchProps) {\n  function node(message: BranchMessage, depth: number): React.ReactNode {\n    const active = message.id === selected;\n    return (\n      <li key={message.id} className=\"relative min-w-0\">\n        {depth > 0 && <span aria-hidden className=\"absolute top-0 -left-4 h-6 w-4 rounded-bl-xl border-b-2 border-l-2 border-outline-variant\" />}\n        <div className={cn(\"flex flex-wrap items-center gap-1 rounded-shape-large bg-surface-container-low p-1 pe-2\", active && \"bg-primary-container text-on-primary-container\")}>\n          <button type=\"button\" aria-pressed={active} onClick={() => onSelect(message)}\n            className=\"focus-ring min-w-0 flex-[1_1_10rem] cursor-pointer rounded-shape-medium px-3 py-2 text-start wrap-anywhere hover:bg-on-surface/5\">\n            <span className=\"flex items-center gap-1.5 text-label-medium\">\n              <span aria-hidden className={cn(\"size-2 rounded-full bg-outline\", active && \"bg-primary\")} />{message.speaker}\n            </span>\n            <span className=\"mt-1 block text-body-medium\">{message.content}</span>\n          </button>\n          {onFork && <Button size=\"xs\" variant={active ? \"filled\" : \"text\"} onClick={() => onFork(message)}>Fork</Button>}\n        </div>\n        {!!message.replies?.length && (\n          <ol className={cn(\"mt-2 space-y-2 border-l-2 border-outline-variant ps-3.5\", depth < 4 ? \"ms-4\" : \"ms-0\")}>\n            {message.replies.map((reply) => node(reply, depth + 1))}\n          </ol>\n        )}\n      </li>\n    );\n  }\n  return <ol aria-label=\"Conversation branches\" data-slot=\"conversation-branch\" className={cn(\"text-on-surface\", className)}>{node(root, 0)}</ol>;\n}\n",
+      "client": true
+    }
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "button",
+    "utils",
+    "styles"
+  ]
+}

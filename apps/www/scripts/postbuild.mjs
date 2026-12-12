@@ -61,6 +61,8 @@ function convert(path, html) {
   const section = (body.getAttribute("data-pagefind-filter") ?? "").replace(/^section:/, "") || undefined;
   const heading = body.querySelector("h1")?.text.trim() ?? title;
 
+  // FAQ questions are buttons inside headings. Keep their text when stripping controls.
+  for (const question of body.querySelectorAll("[data-md-question]")) question.replaceWith(escapeHtml(question.text));
   for (const el of body.querySelectorAll("[data-md-skip], script, style, svg, button")) el.remove();
   // Package-manager tabs: keep the npm command only.
   for (const figure of body.querySelectorAll("[data-command-tabs]")) {

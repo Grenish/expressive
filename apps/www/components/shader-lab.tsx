@@ -1,0 +1,895 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button } from "@/registry/components/button";
+import { ConnectedButton, ConnectedButtonGroup } from "@/registry/components/button-group";
+import { AsciiPeaks, type AsciiPeaksProps } from "@/registry/components/shaders/ascii-peaks";
+import { Echo, type EchoProps } from "@/registry/components/shaders/echo";
+import { NeonScript, type NeonScriptProps } from "@/registry/components/shaders/neon-script";
+import { Silk, type SilkProps } from "@/registry/components/shaders/silk";
+import { useCopy } from "@/registry/lib/use-copy";
+import { Sunset } from "@/registry/components/shaders/sunset";
+import { Aurora } from "@/registry/components/shaders/aurora";
+import { Meadow } from "@/registry/components/shaders/meadow";
+import { Chromatic } from "@/registry/components/shaders/chromatic";
+import { DotField } from "@/registry/components/shaders/dot-field";
+import { GooBlobs } from "@/registry/components/shaders/goo";
+import { Grain } from "@/registry/components/shaders/grain";
+import { Halftone } from "@/registry/components/shaders/halftone";
+import { Liquid } from "@/registry/components/shaders/liquid";
+import { MeshGradient, type MeshGradientProps } from "@/registry/components/shaders/mesh-gradient";
+import { TopoWaves, type TopoWavesProps } from "@/registry/components/shaders/topo-waves";
+import { WarpGrid, type WarpGridProps } from "@/registry/components/shaders/warp-grid";
+import { Shape } from "@/registry/components/shape";
+import { Slider } from "@/registry/components/slider";
+import { Switch } from "@/registry/components/switch";
+import { TextField } from "@/registry/components/text-field";
+import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
+import { cn } from "@/registry/lib/utils";
+import { StatusBadge } from "@/components/docs/status-badge";
+import { OnThisPage } from "@/components/docs/toc";
+import { SiteFooter } from "@/components/site-footer";
+import { Icon } from "@/components/icons";
+import { usePlayground } from "@/lib/playground";
+
+/*
+ * One definition per shader (defaults, controls and the scene) drives both
+ * views: a tile in the /shaders gallery and the full-screen viewer at
+ * /shaders/<name>, which has the shader's docs below it.
+ */
+
+export type ShaderSlug =
+  | "ascii-peaks"
+  | "echo"
+  | "neon-script"
+  | "silk"
+  | "sunset"
+  | "aurora"
+  | "meadow"
+  | "mesh-gradient"
+  | "topo-waves"
+  | "dot-field"
+  | "warp-grid"
+  | "grain"
+  | "liquid"
+  | "goo"
+  | "halftone"
+  | "chromatic";
+
+type Value = string | number | boolean;
+type Settings = Record<string, Value>;
+/** `tile`: a gallery card. `full`: the whole viewport. */
+type Mode = "tile" | "full";
+
+type Control =
+  | { type: "choice"; key: string; label: string; options: readonly string[]; full?: readonly string[] }
+  | { type: "range"; key: string; label: string; min: number; max: number; step: number }
+  | { type: "switch"; key: string; label: string }
+  | { type: "text"; key: string; label: string; maxLength: number };
+
+interface Lab {
+  landscape?: boolean;
+  defaults: Settings;
+  controls: Control[];
+  /** What to try, shown on the stage. */
+  hint?: (settings: Settings) => string | undefined;
+  Stage: (props: { settings: Settings; mode: Mode }) => React.ReactNode;
+}
+
+const str = (value: Value | undefined) => String(value ?? "");
+const num = (value: Value | undefined) => Number(value ?? 0);
+
+// ---------------------------------------------------------------------------
+// Scenes
+
+const meshPalettes: Record<string, Pick<MeshGradientProps, "colors" | "background">> = {
+  // The component's defaults: containers with fixed-dim accents, so dark mode stays moody.
+  calm: {},
+  vivid: { colors: ["primary-container", "primary", "tertiary-fixed-dim", "secondary-container", "primary-fixed-dim"], background: "primary-container" },
+  // Fixed roles don't flip with the theme: always a dark sky with glowing color.
+  night: {
+    colors: ["on-primary-fixed-variant", "primary-fixed-dim", "on-tertiary-fixed-variant", "tertiary-fixed-dim", "on-secondary-fixed-variant"],
+    background: "on-primary-fixed",
+  },
+};
+
+function MeshStage({ settings }: { settings: Settings; mode: Mode }) {
+  return (
+    <MeshGradient
+      {...meshPalettes[str(settings.palette)]}
+      warp={num(settings.warp)}
+      grain={num(settings.grain)}
+      speed={num(settings.speed)}
+      interactive
+      className="size-full"
+    />
+  );
+}
+
+const topoPalettes: Record<string, Pick<TopoWavesProps, "colors" | "background">> = {
+  theme: {},
+  midnight: { colors: ["on-primary-fixed-variant", "primary-fixed-dim", "primary-fixed"], background: "on-primary-fixed" },
+  dusk: { colors: ["#3a1f3d", "#8e3b5f", "#e0654f", "#f7b267"], background: "#1b1120" },
+};
+
+function TopoStage({ settings }: { settings: Settings; mode: Mode }) {
+  return (
+    <TopoWaves
+      {...topoPalettes[str(settings.palette)]}
+      variant={str(settings.variant) as "terrain" | "lines"}
+      lines={num(settings.lines)}
+      amplitude={num(settings.amplitude)}
+      scale={num(settings.scale)}
+      speed={num(settings.speed)}
+      interactive
+      className="size-full"
+    />
+  );
+}
+
+const dotPalettes: Record<string, { color: string; accent: string; background: string }> = {
+  surface: { color: "outline-variant", accent: "primary", background: "surface-container-low" },
+  tertiary: { color: "outline-variant", accent: "tertiary", background: "surface-container-lowest" },
+  midnight: { color: "on-primary-fixed-variant", accent: "primary-fixed-dim", background: "on-primary-fixed" },
+};
+
+function DotStage({ settings }: { settings: Settings; mode: Mode }) {
+  const pal = dotPalettes[str(settings.palette)] ?? dotPalettes.surface!;
+  return (
+    <DotField
+      shape={str(settings.shape) as "dots" | "diamonds" | "crosses"}
+      color={pal.color}
+      accent={pal.accent}
+      background={pal.background}
+      spacing={num(settings.spacing)}
+      wave={num(settings.wave)}
+      radius={num(settings.radius)}
+      speed={num(settings.speed)}
+      interactive
+      className="size-full"
+    />
+  );
+}
+
+const warpPalettes: Record<string, Pick<WarpGridProps, "color" | "glow" | "background">> = {
+  midnight: { color: "primary-fixed-dim", glow: "tertiary-fixed-dim", background: "on-primary-fixed" },
+  paper: { color: "primary", glow: "tertiary-fixed-dim", background: "surface-container-lowest" },
+  synth: { color: "#6bf1ff", glow: "#ff67b2", background: "#0b0a1f" },
+};
+
+function WarpStage({ settings }: { settings: Settings; mode: Mode }) {
+  return (
+    <WarpGrid
+      {...warpPalettes[str(settings.palette)]}
+      density={num(settings.density)}
+      horizon={num(settings.horizon)}
+      relief={num(settings.relief)}
+      speed={num(settings.speed)}
+      interactive
+      className="size-full"
+    />
+  );
+}
+
+function GrainStage({ settings, mode }: { settings: Settings; mode: Mode }) {
+  const label = cn("absolute top-4 rounded-shape-full bg-surface-container-lowest/90 px-3 py-1 text-label-large text-on-surface", mode === "full" && "top-24");
+  return (
+    <div className="relative size-full bg-linear-to-br from-primary via-tertiary-fixed-dim to-primary-container">
+      <div className="absolute inset-y-0 right-0 w-1/2">
+        <Grain opacity={num(settings.opacity)} size={num(settings.size)} animated={Boolean(settings.animated)} blend={str(settings.blend) as "overlay"} />
+      </div>
+      <div className="absolute inset-y-0 left-1/2 w-px bg-surface-container-lowest/60" />
+      <span className={cn(label, "right-[calc(50%+1rem)]")}>Plain</span>
+      <span className={cn(label, "left-[calc(50%+1rem)]")}>Grain</span>
+    </div>
+  );
+}
+
+/** Display type that scales with the stage, and shrinks past eight characters so an edited word stays on one line. */
+function wordStyle(mode: Mode, word: string): React.CSSProperties {
+  const size = mode === "full" ? "clamp(3rem, 9vw, 9rem)" : "clamp(3rem, 8vw, 5.5rem)";
+  return { fontSize: `calc(${size} * ${Math.min(1, 8 / Math.max(word.length, 1)).toFixed(3)})` };
+}
+
+/** Full screen: center the subject in the space the controls panel leaves free (the viewer sets --stage-inset). */
+const free = (mode: Mode) => mode === "full" && "pr-(--stage-inset) transition-[padding] spring-spatial-default";
+
+function LiquidStage({ settings, mode }: { settings: Settings; mode: Mode }) {
+  const word = str(settings.text).trim() || "Liquid";
+  return (
+    <div className={cn("flex size-full items-center justify-center overflow-hidden bg-surface-container-low", free(mode))}>
+      <Liquid
+        key={str(settings.trigger)}
+        trigger={str(settings.trigger) as "ambient"}
+        strength={num(settings.strength)}
+        scale={num(settings.scale) * (mode === "full" ? 1.6 : 1)}
+        speed={num(settings.speed)}
+        radius={mode === "full" ? 220 : 140}
+        className="flex items-center gap-[0.2em] px-[0.4em] py-[0.25em] leading-none whitespace-nowrap"
+        style={wordStyle(mode, word)}
+      >
+        <Shape name="flower" className="size-[0.85em] shrink-0 text-tertiary-fixed-dim" />
+        <span className="font-display font-semibold tracking-tight text-primary">{word}</span>
+      </Liquid>
+    </div>
+  );
+}
+
+function GooStage({ settings, mode }: { settings: Settings; mode: Mode }) {
+  return (
+    <GooBlobs
+      key={num(settings.count)}
+      count={num(settings.count) + (mode === "full" ? 3 : 0)}
+      strength={num(settings.strength)}
+      morphEvery={num(settings.morph)}
+      speed={num(settings.speed)}
+      interactive
+      className="size-full bg-surface-container-low"
+    />
+  );
+}
+
+function HalftoneStage({ settings, mode }: { settings: Settings; mode: Mode }) {
+  return (
+    <Halftone
+      pattern={str(settings.pattern) as "dots"}
+      angle={settings.angle === "0°" ? 0 : 45}
+      color={str(settings.ink)}
+      size={num(settings.size) * (mode === "full" ? 1.4 : 1)}
+      contrast={num(settings.contrast)}
+      background="surface-container-lowest"
+      className="size-full"
+    >
+      <MeshGradient
+        colors={["primary", "tertiary-container", "secondary", "surface-container-lowest", "primary-fixed-dim"]}
+        background="surface-container-lowest"
+        seed={2}
+        speed={1.6}
+        className={cn("flex size-full items-center justify-center", free(mode))}
+      >
+        <Shape name="cookie-9" className="aspect-square h-1/2 w-auto text-on-surface" />
+      </MeshGradient>
+    </Halftone>
+  );
+}
+
+function ChromaticStage({ settings, mode }: { settings: Settings; mode: Mode }) {
+  const rgb = settings.variant === "rgb";
+  const word = str(settings.text).trim() || "Velocity";
+  return (
+    <div className={cn("flex size-full items-center justify-center overflow-hidden", rgb ? "bg-inverse-surface" : "bg-surface-container-low", free(mode))}>
+      <Chromatic
+        key={`${str(settings.trigger)}-${str(settings.variant)}`}
+        trigger={str(settings.trigger) as "pointer"}
+        variant={str(settings.variant) as "tint"}
+        amount={num(settings.amount) * (mode === "full" ? 1.8 : 1)}
+        className="flex items-center gap-[0.2em] px-[0.4em] py-[0.25em] leading-none whitespace-nowrap"
+        style={wordStyle(mode, word)}
+      >
+        <Shape name="soft-burst" className={cn("size-[0.75em] shrink-0", rgb ? "text-inverse-primary" : "text-primary")} />
+        <span className={cn("font-display font-semibold tracking-tight", rgb ? "text-inverse-on-surface" : "text-on-surface")}>{word}</span>
+      </Chromatic>
+    </div>
+  );
+}
+
+const sceneControls: Control[] = [
+  { type: "range", key: "speed", label: "Speed", min: 0, max: 3, step: 0.25 },
+  { type: "switch", key: "interactive", label: "Follow pointer" },
+  { type: "switch", key: "playing", label: "Play animation" },
+];
+
+const sceneDefaults = { speed: 1, interactive: true, playing: true };
+
+function sceneProps(s: Settings) {
+  return { speed: num(s.speed), playing: Boolean(s.playing), interactive: Boolean(s.interactive), className: "size-full touch-pan-y touch-pinch-zoom" };
+}
+
+function SilkStage({ settings, mode }: { settings: Settings; mode: Mode }) {
+  const { copied, copy } = useCopy();
+  const [failed, setFailed] = React.useState(false);
+  const focus = settings.focus as SilkProps["focus"];
+  const palette = settings.palette as SilkProps["palette"];
+  const { speed, interactive, playing, className } = sceneProps(settings);
+  const intensity = num(settings.intensity);
+  const grain = num(settings.grain);
+  const snippet = `import { Silk } from "@/components/expressive/shaders/silk";
+
+export function Hero() {
+  return (
+    <Silk
+      palette="${palette}"
+      focus="${focus}"
+      intensity={${intensity}}
+      grain={${grain}}
+      speed={${speed}}
+      interactive={${interactive}}
+      playing={${playing}}
+      className="grid min-h-[30rem] items-center px-[8%] text-${focus} ${palette === "pearl" ? "text-black" : "text-white"}"
+    >
+      <h1 className="font-display text-[clamp(2.3rem,6.6vw,7rem)] leading-none font-extrabold tracking-tight">Made to flow.</h1>
+    </Silk>
+  );
+}`;
+  return (
+    <Silk {...{ palette, focus, speed, interactive, playing, intensity, grain, className }}>
+      {mode === "full" && settings.preview && (
+        <div className={cn(
+          "flex h-full flex-col justify-center gap-6 px-[8%] sm:mr-(--stage-inset)",
+          focus === "left" ? "items-start" : focus === "right" ? "items-end text-right" : "items-center text-center",
+          palette === "pearl" ? "text-black" : "text-white",
+        )}>
+          <p className="font-display text-[clamp(2.3rem,6.6vw,7rem)] leading-none font-extrabold tracking-tight text-balance">Made to flow.</p>
+          <Button
+            icon={<Icon name={copied ? "check" : "copy"} />}
+            className={palette === "pearl" ? "bg-black text-white" : "bg-white text-black"}
+            onClick={async () => setFailed(!(await copy(snippet)))}
+          >
+            <span aria-live="polite">{copied ? "Copied" : "Copy JSX"}</span>
+          </Button>
+          {failed && <p role="status">Clipboard unavailable. See the example in Docs.</p>}
+        </div>
+      )}
+    </Silk>
+  );
+}
+
+const lights = {
+  polar: undefined,
+  orchid: ["#ff62be", "#a580ff", "#51cbff"],
+  solar: ["#fa5777", "#ffcd71", "#ff7a51"],
+} satisfies Record<string, [string, string, string] | undefined>;
+
+export const labs: Record<ShaderSlug, Lab> = {
+  "ascii-peaks": {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "mono", rows: 108, horizon: 0.5, span: 1, seed: 1 },
+    controls: [
+      { type: "choice", key: "palette", label: "Palette", options: ["mono", "phosphor", "amber"] },
+      { type: "range", key: "rows", label: "Character rows", min: 48, max: 140, step: 4 },
+      { type: "range", key: "span", label: "Arch width", min: 0.5, max: 1.4, step: 0.05 },
+      { type: "range", key: "horizon", label: "Horizon", min: 0.35, max: 0.65, step: 0.01 },
+      { type: "range", key: "seed", label: "Seed", min: 1, max: 99, step: 1 },
+      ...sceneControls,
+    ],
+    Stage: ({ settings: s, mode }) => (
+      <AsciiPeaks {...sceneProps(s)} palette={s.palette as AsciiPeaksProps["palette"]} rows={mode === "tile" ? 62 : num(s.rows)}
+        horizon={num(s.horizon)} span={num(s.span)} seed={num(s.seed)} />
+    ),
+  },
+  echo: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "iris", horizon: 0.91, curvature: 1, grain: 0.36, replay: 0 },
+    controls: [
+      { type: "choice", key: "palette", label: "Palette", options: ["iris", "solar", "ice"] },
+      { type: "range", key: "horizon", label: "Wave origin", min: 0.5, max: 1, step: 0.01 },
+      { type: "range", key: "curvature", label: "Curvature", min: 0, max: 1.5, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.02 },
+      ...sceneControls,
+    ],
+    Stage: ({ settings: s, mode }) => (
+      <Echo key={num(s.replay)} intro={mode === "full"} {...sceneProps(s)} palette={s.palette as EchoProps["palette"]} horizon={num(s.horizon)} curvature={num(s.curvature)} grain={num(s.grain)} />
+    ),
+  },
+  "neon-script": {
+    landscape: true,
+    defaults: { text: "Expressive", palette: "candy", thickness: 15, tilt: -10, underline: true, speed: 1, playing: true, replay: 0 },
+    controls: [
+      { type: "text", key: "text", label: "Sign text", maxLength: 24 },
+      { type: "choice", key: "palette", label: "Glass", options: ["candy", "citrus", "mint"] },
+      { type: "range", key: "thickness", label: "Tube width", min: 6, max: 24, step: 1 },
+      { type: "range", key: "tilt", label: "Tilt", min: -20, max: 20, step: 1 },
+      { type: "switch", key: "underline", label: "Underline" },
+      { type: "range", key: "speed", label: "Speed", min: 0.25, max: 3, step: 0.25 },
+      { type: "switch", key: "playing", label: "Play animation" },
+    ],
+    Stage: ({ settings: s, mode }) => (
+      <div className={cn("grid size-full place-items-center bg-[#110e16]", free(mode))}>
+        <NeonScript
+          key={num(s.replay)} text={str(s.text).trim() || "Expressive"} palette={s.palette as NeonScriptProps["palette"]}
+          thickness={num(s.thickness)} tilt={num(s.tilt)} underline={Boolean(s.underline)}
+          speed={num(s.speed)} playing={Boolean(s.playing)} write={num(s.replay) > 0}
+          className="h-[84%] w-[91%]"
+        />
+      </div>
+    ),
+  },
+  silk: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "opal", focus: "center", intensity: 1, grain: 0.16, preview: false },
+    controls: [
+      { type: "choice", key: "palette", label: "Palette", options: ["opal", "pearl", "tide", "ember"] },
+      { type: "choice", key: "focus", label: "Space for text", options: ["left", "center", "right"] },
+      { type: "switch", key: "preview", label: "Preview headline and button" },
+      { type: "range", key: "intensity", label: "Intensity", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 0.5, step: 0.02 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive && !s.preview ? "Move to shift the light" : undefined,
+    Stage: SilkStage,
+  },
+  sunset: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "peach", elevation: 0.4, radius: 80 },
+    controls: [
+      { type: "choice", key: "palette", label: "Sky", options: ["peach", "ember", "lilac"] },
+      { type: "range", key: "elevation", label: "Sun height", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "radius", label: "Sun size", min: 30, max: 120, step: 5 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive ? "Move the sun across the sky" : undefined,
+    Stage: ({ settings: s }) => (
+      <Sunset {...sceneProps(s)} palette={s.palette as "peach" | "ember" | "lilac"} elevation={num(s.elevation)} radius={num(s.radius)} />
+    ),
+  },
+  aurora: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "polar", intensity: 0.8 },
+    controls: [
+      { type: "choice", key: "palette", label: "Lights", options: Object.keys(lights) },
+      { type: "range", key: "intensity", label: "Curtain height", min: 0, max: 1, step: 0.05 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive ? "Move your pointer to bend the lights" : undefined,
+    Stage: ({ settings: s }) => (
+      <Aurora {...sceneProps(s)} colors={lights[s.palette as keyof typeof lights]} intensity={num(s.intensity)} />
+    ),
+  },
+  meadow: {
+    landscape: true,
+    defaults: { ...sceneDefaults, wind: 0.6, seed: 1 },
+    controls: [
+      { type: "range", key: "wind", label: "Breeze", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "seed", label: "Flower layout", min: 1, max: 20, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive ? "Brush through the flowers" : undefined,
+    Stage: ({ settings: s }) => <Meadow {...sceneProps(s)} wind={num(s.wind)} seed={num(s.seed)} />,
+  },
+  "mesh-gradient": {
+    defaults: { palette: "vivid", warp: 0, grain: 0.18, speed: 1 },
+    controls: [
+      { type: "choice", key: "palette", label: "Palette", options: ["calm", "vivid", "night"] },
+      { type: "range", key: "warp", label: "Warp", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 0.5, step: 0.02 },
+      { type: "range", key: "speed", label: "Speed", min: 0, max: 4, step: 0.25 },
+    ],
+    hint: () => "Move your pointer across it",
+    Stage: MeshStage,
+  },
+  "topo-waves": {
+    defaults: { variant: "terrain", palette: "theme", lines: 14, amplitude: 1, scale: 1, speed: 1 },
+    controls: [
+      { type: "choice", key: "variant", label: "Style", options: ["terrain", "lines"] },
+      { type: "choice", key: "palette", label: "Palette", options: ["theme", "midnight", "dusk"] },
+      { type: "range", key: "lines", label: "Contours", min: 6, max: 24, step: 1 },
+      { type: "range", key: "amplitude", label: "Relief", min: 0.3, max: 1.8, step: 0.1 },
+      { type: "range", key: "scale", label: "Hill size", min: 0.5, max: 2, step: 0.1 },
+      { type: "range", key: "speed", label: "Speed", min: 0, max: 3, step: 0.25 },
+    ],
+    hint: () => "Hover to raise a hill",
+    Stage: TopoStage,
+  },
+  "dot-field": {
+    defaults: { shape: "dots", palette: "surface", spacing: 28, wave: 0.65, radius: 170, speed: 1 },
+    controls: [
+      { type: "choice", key: "shape", label: "Glyph", options: ["dots", "diamonds", "crosses"] },
+      { type: "choice", key: "palette", label: "Palette", options: ["surface", "tertiary", "midnight"] },
+      { type: "range", key: "spacing", label: "Spacing", min: 20, max: 48, step: 2 },
+      { type: "range", key: "wave", label: "Wave", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "radius", label: "Spotlight", min: 90, max: 260, step: 10 },
+      { type: "range", key: "speed", label: "Speed", min: 0, max: 3, step: 0.25 },
+    ],
+    hint: () => "Move your pointer to illuminate and bend the matrix",
+    Stage: DotStage,
+  },
+  "warp-grid": {
+    defaults: { palette: "midnight", density: 16, horizon: 0.42, relief: 1, speed: 1 },
+    controls: [
+      { type: "choice", key: "palette", label: "Palette", options: ["midnight", "paper", "synth"] },
+      { type: "range", key: "density", label: "Density", min: 10, max: 24, step: 2 },
+      { type: "range", key: "horizon", label: "Horizon", min: 0.25, max: 0.62, step: 0.03 },
+      { type: "range", key: "relief", label: "Hills", min: 0, max: 2, step: 0.1 },
+      { type: "range", key: "speed", label: "Speed", min: 0, max: 3, step: 0.25 },
+    ],
+    hint: () => "Move your pointer to steer",
+    Stage: WarpStage,
+  },
+  grain: {
+    defaults: { opacity: 0.3, size: 1, animated: true, blend: "overlay" },
+    controls: [
+      { type: "range", key: "opacity", label: "Opacity", min: 0, max: 0.8, step: 0.05 },
+      { type: "range", key: "size", label: "Size", min: 0.5, max: 3, step: 0.25 },
+      { type: "choice", key: "blend", label: "Blend", options: ["overlay", "soft-light", "multiply"] },
+      { type: "switch", key: "animated", label: "Animated" },
+    ],
+    Stage: GrainStage,
+  },
+  liquid: {
+    defaults: { text: "Liquid", trigger: "ambient", strength: 14, scale: 140, speed: 1 },
+    controls: [
+      { type: "text", key: "text", label: "Text", maxLength: 24 },
+      { type: "choice", key: "trigger", label: "Trigger", options: ["ambient", "hover", "pointer"] },
+      { type: "range", key: "strength", label: "Strength", min: 4, max: 32, step: 1 },
+      { type: "range", key: "scale", label: "Ripple size", min: 40, max: 320, step: 10 },
+      { type: "range", key: "speed", label: "Speed", min: 0, max: 4, step: 0.25 },
+    ],
+    hint: (s) => (s.trigger === "hover" ? "Hover over the word" : s.trigger === "pointer" ? "Move your pointer over the word" : undefined),
+    Stage: LiquidStage,
+  },
+  goo: {
+    defaults: { count: 6, strength: 0.5, morph: 3.5, speed: 1 },
+    controls: [
+      { type: "range", key: "count", label: "Blobs", min: 2, max: 10, step: 1 },
+      { type: "range", key: "strength", label: "Stickiness", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "morph", label: "Morph every", min: 0, max: 8, step: 0.5 },
+      { type: "range", key: "speed", label: "Speed", min: 0, max: 4, step: 0.25 },
+    ],
+    hint: () => "Bring your pointer in: it joins the goo",
+    Stage: GooStage,
+  },
+  halftone: {
+    defaults: { pattern: "dots", angle: "45°", ink: "primary", size: 9, contrast: 1 },
+    controls: [
+      { type: "choice", key: "pattern", label: "Pattern", options: ["dots", "lines"] },
+      { type: "choice", key: "angle", label: "Angle", options: ["0°", "45°"] },
+      { type: "choice", key: "ink", label: "Ink", options: ["on-surface", "primary", "source"] },
+      { type: "range", key: "size", label: "Size", min: 4, max: 18, step: 1 },
+      { type: "range", key: "contrast", label: "Contrast", min: 0.5, max: 2.5, step: 0.1 },
+    ],
+    Stage: HalftoneStage,
+  },
+  chromatic: {
+    defaults: { text: "Velocity", trigger: "pointer", variant: "tint", amount: 8 },
+    controls: [
+      { type: "text", key: "text", label: "Text", maxLength: 24 },
+      // The viewer doesn't scroll, so its scroll trigger would never fire.
+      { type: "choice", key: "trigger", label: "Trigger", options: ["pointer", "hover", "scroll", "ambient"], full: ["pointer", "hover", "ambient"] },
+      { type: "choice", key: "variant", label: "Variant", options: ["tint", "rgb"] },
+      { type: "range", key: "amount", label: "Amount", min: 2, max: 16, step: 1 },
+    ],
+    hint: (s) =>
+      s.trigger === "pointer" ? "Swipe your pointer across it, fast" : s.trigger === "hover" ? "Hover and lean toward an edge" : s.trigger === "scroll" ? "Scroll the page" : undefined,
+    Stage: ChromaticStage,
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Controls
+
+function useSettings(lab: Lab) {
+  const [settings, setSettings] = React.useState<Settings>(lab.defaults);
+  const set = React.useCallback((key: string, value: Value) => setSettings((current) => ({ ...current, [key]: value })), []);
+  return [settings, set] as const;
+}
+
+function LabControls({ lab, settings, set, mode }: { lab: Lab; settings: Settings; set: (key: string, value: Value) => void; mode: Mode }) {
+  return (
+    <div className={cn("flex gap-x-6 gap-y-4", mode === "full" ? "flex-col" : "flex-wrap items-end")}>
+      {lab.controls.map((control) => {
+        const id = `shader-${control.key}`;
+        if (control.type === "choice") {
+          const options = (mode === "full" && control.full) || control.options;
+          return (
+            <div key={control.key} className="flex flex-col gap-2">
+              <span className="text-label-medium text-on-surface-variant">{control.label}</span>
+              <ConnectedButtonGroup
+                aria-label={control.label}
+                size="xs"
+                value={[str(settings[control.key] ?? "")]}
+                onValueChange={(next) => next[0] && set(control.key, next[0] as string)}
+              >
+                {options.map((option) => (
+                  <ConnectedButton key={option} value={option}>
+                    {option}
+                  </ConnectedButton>
+                ))}
+              </ConnectedButtonGroup>
+            </div>
+          );
+        }
+        if (control.type === "range") {
+          const value = num(settings[control.key] ?? control.min);
+          return (
+            <div key={control.key} className={cn("flex flex-col gap-2", mode === "full" ? "w-full" : "min-w-40 flex-1")}>
+              <span id={id} className="flex justify-between text-label-medium text-on-surface-variant">
+                {control.label} <span className="tabular-nums text-on-surface">{value}</span>
+              </span>
+              <Slider
+                aria-labelledby={id}
+                min={control.min}
+                max={control.max}
+                step={control.step}
+                value={value}
+                onValueChange={(next) => set(control.key, Array.isArray(next) ? (next[0] ?? control.min) : (next as number))}
+              />
+            </div>
+          );
+        }
+        if (control.type === "text") {
+          return (
+            <TextField
+              key={control.key}
+              label={control.label}
+              variant="soft"
+              size="sm"
+              labelPlacement="outside"
+              maxLength={control.maxLength}
+              value={str(settings[control.key])}
+              onValueChange={(value) => set(control.key, String(value))}
+              className={mode === "full" ? "w-full" : "min-w-48 flex-1 basis-full sm:basis-auto"}
+            />
+          );
+        }
+        return (
+          <label key={control.key} className="flex items-center gap-3 pb-1 text-label-large text-on-surface">
+            <Switch checked={Boolean(settings[control.key])} onCheckedChange={(checked) => set(control.key, checked)} />
+            {control.label}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Views
+
+export interface ShaderInfo {
+  slug: ShaderSlug;
+  title: string;
+  tagline: string;
+}
+
+/** The /shaders gallery: every shader running live, each card opening its full-screen view. */
+export function ShaderGallery({ items }: { items: ShaderInfo[] }) {
+  return (
+    <ul className="grid gap-4 md:grid-cols-2">
+      {items.map((item, i) => {
+        const lab = labs[item.slug];
+        // The first tile leads full width; so does the last when it would otherwise sit alone.
+        const wide = i === 0 || (i === items.length - 1 && items.length % 2 === 0);
+        return (
+          <li key={item.slug} className={cn(wide && "md:col-span-2")}>
+            <Link
+              href={`/shaders/${item.slug}`}
+              className={cn(
+                "group focus-ring relative block overflow-hidden rounded-shape-extra-large bg-surface-container-low",
+                i === 0 ? "h-[28rem] md:h-[34rem]" : "h-80 md:h-96",
+              )}
+            >
+              <div className={lab.landscape ? "h-[calc(100%-5rem)]" : "h-full"}>
+                <lab.Stage settings={lab.defaults} mode="tile" />
+              </div>
+              <span className={cn(
+                "pointer-events-none flex items-center justify-between gap-3 py-3 ps-4 pe-3",
+                lab.landscape ? "h-20" : "absolute inset-x-3 bottom-3 rounded-shape-large bg-surface-container-lowest/92 shadow-elevation-1 sm:inset-x-4 sm:bottom-4",
+              )}>
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-display text-title-large font-semibold text-on-surface">{item.title}</span>
+                  <span className="truncate text-body-medium text-on-surface-variant">{item.tagline}</span>
+                </span>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-shape-full bg-primary text-on-primary transition-transform spring-spatial-fast group-hover:translate-x-0.5">
+                  <Icon name="arrow" className="size-5" />
+                </span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * A shader filling the viewport, with floating navigation and controls, and its
+ * documentation below: scroll down to read it.
+ */
+export function ShaderViewer({
+  slug,
+  title,
+  tagline,
+  lead,
+  install,
+  docs,
+  previous,
+  next,
+}: {
+  slug: ShaderSlug;
+  title: string;
+  tagline: string;
+  /** The component's one-line description, at the top of the docs. */
+  lead: React.ReactNode;
+  /** The CLI command, rendered on the server. */
+  install: React.ReactNode;
+  /** The component's docs, rendered on the server. */
+  docs: React.ReactNode;
+  previous: ShaderInfo;
+  next: ShaderInfo;
+}) {
+  const lab = labs[slug];
+  const [settings, set] = useSettings(lab);
+  const [panel, setPanel] = React.useState(!["ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const reducedMotion = useReducedMotion();
+  React.useEffect(() => {
+    // Keep the interactive foreground reachable on phones.
+    if (lab.landscape && window.matchMedia("(max-width: 639px)").matches) setPanel(false);
+  }, [lab]);
+  const { state, update } = usePlayground();
+  const router = useRouter();
+  const hero = React.useRef<HTMLElement>(null);
+  // Docked: scrolled into the docs, where the chrome gets a backdrop of its own.
+  const [docked, setDocked] = React.useState(false);
+
+  React.useEffect(() => {
+    const element = hero.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setDocked(!entry?.isIntersecting), { rootMargin: "-96px 0px 0px 0px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  // On the stage, ← and → step through the shaders and Escape goes back to the gallery. Not from
+  // the controls panel (its sliders, button groups and tabs use the arrow keys) nor in the docs.
+  React.useEffect(() => {
+    if (docked) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (target?.closest("#shader-controls, #docs, input, textarea, select, [contenteditable]")) return;
+      if (event.key === "ArrowLeft") router.push(`/shaders/${previous.slug}`);
+      else if (event.key === "ArrowRight") router.push(`/shaders/${next.slug}`);
+      else if (event.key === "Escape") router.push("/shaders");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [docked, router, previous.slug, next.slug]);
+
+  const chrome = cn(
+    "pointer-events-auto flex items-center rounded-shape-full bg-surface-container-high/90 p-1.5 text-on-surface",
+    !docked && "shadow-elevation-2",
+  );
+  const hint = reducedMotion ? undefined : lab.hint?.(settings);
+
+  return (
+    <>
+      <header
+        className={cn(
+          "pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-3 p-3 transition-colors sm:p-5",
+          docked && "border-b border-outline-variant/60 bg-surface/85 backdrop-blur-md",
+        )}
+      >
+        <div className={cn(chrome, "min-w-0 gap-2 pe-4")}>
+          <Button size="icon" variant="standard" aria-label="All shaders" render={<Link href="/shaders" />} nativeButton={false}>
+            <Icon name="back" />
+          </Button>
+          <h1 className="truncate font-display text-title-large font-semibold">{title}</h1>
+          <StatusBadge status="preview" className="max-sm:hidden" />
+        </div>
+        <nav aria-label="Shaders" className={cn(chrome, "gap-0.5")}>
+          {/* On phones these move to the bottom of the panel, to leave the title room. */}
+          <Button size="icon" variant="standard" className="max-sm:hidden" aria-label={`Previous: ${previous.title}`} render={<Link href={`/shaders/${previous.slug}`} />} nativeButton={false}>
+            <Icon name="back" />
+          </Button>
+          <Button size="icon" variant="standard" className="max-sm:hidden" aria-label={`Next: ${next.title}`} render={<Link href={`/shaders/${next.slug}`} />} nativeButton={false}>
+            <Icon name="arrow" />
+          </Button>
+          <Button size="icon" variant="standard" aria-label="Dark theme" aria-pressed={state.dark} onClick={() => update({ dark: !state.dark })}>
+            <Icon name={state.dark ? "sun" : "moon"} />
+          </Button>
+          <Button
+            size="icon"
+            variant={panel ? "tonal" : "standard"}
+            aria-label="Controls"
+            aria-pressed={panel}
+            aria-controls="shader-controls"
+            onClick={() => {
+              // From the docs, bring the stage back with its controls open.
+              if (docked) {
+                setPanel(true);
+                hero.current?.scrollIntoView({ block: "start" });
+              } else setPanel((open) => !open);
+            }}
+          >
+            <Icon name="settings" />
+          </Button>
+        </nav>
+      </header>
+
+      <main>
+        <section ref={hero} aria-label={`${title} preview`} className="relative h-dvh w-full overflow-hidden bg-surface">
+          <div className={cn("absolute inset-0", panel && "sm:[--stage-inset:23.25rem]")}>
+            <lab.Stage settings={settings} mode="full" />
+          </div>
+
+          <div
+            className={cn(
+              "pointer-events-none absolute bottom-5 left-1/2 flex w-max max-w-[90vw] -translate-x-1/2 flex-col items-center gap-2.5 text-center",
+              panel && "max-sm:hidden sm:left-[calc(50%-11.625rem)]",
+            )}
+          >
+            {hint && (
+              <span className="rounded-shape-full bg-surface-container-lowest/90 px-3.5 py-1.5 text-label-large text-on-surface shadow-elevation-1">{hint}</span>
+            )}
+            <div className="flex gap-2">
+              {(slug === "neon-script" || slug === "echo") && !reducedMotion && settings.playing && num(settings.speed) > 0 && (
+                <button
+                  type="button"
+                  onClick={() => set("replay", num(settings.replay) + 1)}
+                  className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
+                >
+                  <Icon name="redo" className="size-4" /> Replay
+                </button>
+              )}
+              {slug === "silk" && !panel && (
+                <button
+                  type="button"
+                  aria-pressed={Boolean(settings.preview)}
+                  onClick={() => set("preview", !settings.preview)}
+                  className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
+                >
+                  {settings.preview ? "Hide content" : "Preview content"}
+                </button>
+              )}
+              <a
+                href="#docs"
+                className="focus-ring pointer-events-auto flex items-center gap-1.5 rounded-shape-full bg-surface-container-high/90 py-1.5 ps-3.5 pe-2.5 text-label-large text-on-surface shadow-elevation-1"
+              >
+                Docs <Icon name="arrow" className="size-4 rotate-90" />
+              </a>
+            </div>
+          </div>
+
+          <aside
+            id="shader-controls"
+            aria-label={`${title} controls`}
+            hidden={!panel}
+            className="absolute inset-x-3 bottom-3 flex max-h-[58dvh] flex-col gap-5 overflow-y-auto rounded-shape-extra-large bg-surface-container-high/95 p-5 text-on-surface shadow-elevation-3 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:max-h-[calc(100dvh-7rem)] sm:w-[22rem]"
+          >
+            <p className="text-body-medium text-on-surface-variant">{tagline}</p>
+            <LabControls lab={lab} settings={settings} set={set} mode="full" />
+            <div className="flex flex-col gap-3 border-t border-outline-variant pt-4">
+              {install}
+              <a href="#docs" className="focus-ring inline-flex items-center gap-1.5 self-start rounded-shape-small text-label-large text-primary">
+                Props, usage and accessibility <Icon name="arrow" className="size-4 rotate-90" />
+              </a>
+            </div>
+            <nav aria-label="More shaders" className="flex justify-between gap-2 sm:hidden">
+              <Button size="sm" variant="tonal" render={<Link href={`/shaders/${previous.slug}`} />} nativeButton={false}>
+                <Icon name="back" className="size-4" /> {previous.title}
+              </Button>
+              <Button size="sm" variant="tonal" render={<Link href={`/shaders/${next.slug}`} />} nativeButton={false}>
+                {next.title} <Icon name="arrow" className="size-4" />
+              </Button>
+            </nav>
+          </aside>
+        </section>
+
+        <div id="docs" className="border-t border-outline-variant/60 bg-surface">
+          <div className="mx-auto grid w-full max-w-7xl gap-12 px-4 pt-28 pb-16 lg:px-6 xl:grid-cols-[minmax(0,48rem)_13rem] xl:justify-center">
+            {/* The same structure as a docs page, so "On this page" finds the headings. */}
+            <div id="content" className="mx-auto w-full max-w-3xl min-w-0">
+              <article data-pagefind-body="" className="flex flex-col">
+                <header className="flex flex-col gap-4">
+                  <p className="text-label-large text-primary">Docs</p>
+                  <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] leading-[1.05] font-bold tracking-[-0.035em] text-balance text-on-surface">{title}</h2>
+                  <p className="max-w-2xl text-[1.125rem] leading-7 text-pretty text-on-surface-variant">{lead}</p>
+                </header>
+                <div className="flex flex-col gap-5 pt-10">{docs}</div>
+              </article>
+            </div>
+            <aside className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] self-start overflow-y-auto overscroll-contain xl:block">
+              <OnThisPage />
+            </aside>
+          </div>
+        </div>
+      </main>
+
+      <div className="border-t border-outline-variant/60">
+        <SiteFooter className="mx-auto max-w-7xl px-4 lg:px-6" />
+      </div>
+    </>
+  );
+}

@@ -81,6 +81,7 @@ import {
   ToastDemo,
   ToolbarDemo,
 } from "@/components/demos-expressive";
+import { aiPlaygrounds } from "@/components/demos-ai-tools";
 import { ChartDemo } from "@/components/demos-chart";
 import {
   AccordionDemo,
@@ -482,6 +483,7 @@ export const demos = {
   "tool-call": ToolCallDemo,
   sources: SourcesDemo,
   plan: PlanDemo,
+  ...aiPlaygrounds,
   artifact: ArtifactDemo,
 } as const;
 

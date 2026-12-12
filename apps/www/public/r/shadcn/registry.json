@@ -905,7 +905,7 @@
     {
       "name": "select",
       "type": "registry:ui",
-      "description": "Filled and outlined dropdown fields with a floating label and a Material menu.",
+      "description": "Choose one or more options from a dropdown with icons, groups, and selection chips.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
@@ -1001,6 +1001,188 @@
       ]
     },
     {
+      "name": "voice-orb",
+      "type": "registry:ui",
+      "description": "An audio-reactive orb with swirling fog, custom colors and five voice states.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/voice-orb.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/voice-orb.tsx"
+        }
+      ]
+    },
+    {
+      "name": "context-meter",
+      "type": "registry:ui",
+      "description": "Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/context-meter.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/context-meter.tsx"
+        }
+      ]
+    },
+    {
+      "name": "agent-swarm",
+      "type": "registry:ui",
+      "description": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/agent-swarm.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/agent-swarm.tsx"
+        }
+      ]
+    },
+    {
+      "name": "generative-diff",
+      "type": "registry:ui",
+      "description": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/generative-diff.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/generative-diff.tsx"
+        }
+      ]
+    },
+    {
+      "name": "conversation-branch",
+      "type": "registry:ui",
+      "description": "Explore alternate replies in a conversation tree and fork a new path from any message.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/conversation-branch.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/conversation-branch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "checkpoint",
+      "type": "registry:ui",
+      "description": "Preview saved versions, compare an earlier draft with the current one and restore a checkpoint.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/checkpoint.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/checkpoint.tsx"
+        }
+      ]
+    },
+    {
+      "name": "model-arena",
+      "type": "registry:ui",
+      "description": "Send a shared prompt, compare streaming responses side by side and choose a winner.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/model-arena.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/model-arena.tsx"
+        }
+      ]
+    },
+    {
+      "name": "inline-assistant",
+      "type": "registry:ui",
+      "description": "Edit a draft, request a change to a selection, review the replacement in context and undo it.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/inline-assistant.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/inline-assistant.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-memory",
+      "type": "registry:ui",
+      "description": "Choose which preferences an assistant uses. Add, edit, temporarily exclude or forget individual memories.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/ai-memory.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/ai-memory.tsx"
+        }
+      ]
+    },
+    {
+      "name": "live-transcript",
+      "type": "registry:ui",
+      "description": "Follow a conversation with timed word highlights, speaker labels and a waveform you can scrub.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/live-transcript.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/live-transcript.tsx"
+        }
+      ]
+    },
+    {
       "name": "conversation",
       "type": "registry:ui",
       "description": "Chat log that sticks to the bottom while replies stream, with a scroll-to-latest button, empty state and starters.",
@@ -1072,7 +1254,7 @@
     {
       "name": "model-selector",
       "type": "registry:ui",
-      "description": "Compact model picker with descriptions, provider marks, capability icons and groups.",
+      "description": "Pick a model and set its reasoning effort in a compact chat toolbar.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
@@ -1167,6 +1349,30 @@
           "path": "registry/expressive/components/skeleton.tsx",
           "type": "registry:component",
           "target": "@components/expressive/skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "chain-of-thought",
+      "type": "registry:ui",
+      "description": "Show the searches, tool calls and sources behind a reply in a collapsible timeline with live updates.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/collapsible.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/skeleton.json",
+        "https://expressive.grenishrai.pro/r/shadcn/sources.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/chain-of-thought.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/chain-of-thought.tsx"
         }
       ]
     },
@@ -1291,6 +1497,170 @@
           "path": "registry/expressive/components/artifact.tsx",
           "type": "registry:component",
           "target": "@components/expressive/artifact.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sign-in",
+      "type": "registry:block",
+      "description": "Split-canvas sign-in page with password and magic-link modes, social OAuth, passkey action, inline validation and an expressive brand panel.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/alert.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/checkbox.json",
+        "https://expressive.grenishrai.pro/r/shadcn/divider.json",
+        "https://expressive.grenishrai.pro/r/shadcn/progress.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/sign-in.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/sign-in.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sign-up",
+      "type": "registry:block",
+      "description": "Account creation screen with Personal/Team workspace setup, live password strength meter and checklist, OAuth, validation and inbox verification state.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/alert.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/checkbox.json",
+        "https://expressive.grenishrai.pro/r/shadcn/divider.json",
+        "https://expressive.grenishrai.pro/r/shadcn/progress.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/sign-up.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/sign-up.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-chatbox",
+      "type": "registry:block",
+      "description": "Full-featured conversational AI chatbox with frontier model switching, starters, reasoning traces, inline citations, file attachments and voice input.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/conversation.json",
+        "https://expressive.grenishrai.pro/r/shadcn/message.json",
+        "https://expressive.grenishrai.pro/r/shadcn/model-selector.json",
+        "https://expressive.grenishrai.pro/r/shadcn/prompt-input.json",
+        "https://expressive.grenishrai.pro/r/shadcn/reasoning.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/sources.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/voice-input.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/ai-chatbox.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/ai-chatbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-copilot",
+      "type": "registry:block",
+      "description": "Compact agentic copilot side panel with removable file context chips, Ask/Agent mode toggle, multi-step Plan progress and interactive ToolCall approvals.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/conversation.json",
+        "https://expressive.grenishrai.pro/r/shadcn/message.json",
+        "https://expressive.grenishrai.pro/r/shadcn/model-selector.json",
+        "https://expressive.grenishrai.pro/r/shadcn/plan.json",
+        "https://expressive.grenishrai.pro/r/shadcn/prompt-input.json",
+        "https://expressive.grenishrai.pro/r/shadcn/reasoning.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tool-call.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/ai-copilot.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/ai-copilot.tsx"
+        }
+      ]
+    },
+    {
+      "name": "analytics-dashboard",
+      "type": "registry:block",
+      "description": "Adaptive analytics app shell: navigation rail or bar by width, KPI cards with sparklines, revenue, device and channel charts, a 7/30/90-day range, CSV export and a searchable, sortable orders table.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/avatar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/badge.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chart.json",
+        "https://expressive.grenishrai.pro/r/shadcn/fab.json",
+        "https://expressive.grenishrai.pro/r/shadcn/menu.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-bar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-rail.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/table.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/analytics-dashboard.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/analytics-dashboard.tsx"
+        }
+      ]
+    },
+    {
+      "name": "music-player",
+      "type": "registry:block",
+      "description": "Studio-grade audio player with track-reactive ambient tinting, spinning morphing vinyl artwork, interactive waveform and split-track slider, ButtonGroup transport, live 5-band Web Audio equalizer, sleep timer, filterable Up Next queue, and cinema synced lyrics.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/list.json",
+        "https://expressive.grenishrai.pro/r/shadcn/menu.json",
+        "https://expressive.grenishrai.pro/r/shadcn/scroll-area.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/slider.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tabs.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/music-player.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/music-player.tsx"
         }
       ]
     }

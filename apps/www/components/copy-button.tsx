@@ -4,7 +4,7 @@ import * as React from "react";
 import { Button } from "@/registry/components/button";
 import { Icon } from "@/components/icons";
 
-export function CopyButton({ value, className }: { value: string; className?: string }) {
+export function CopyButton({ value, label = "Copy code", className }: { value: string; label?: string; className?: string }) {
   const [copied, setCopied] = React.useState(false);
   const copy = async () => {
     try {
@@ -14,7 +14,7 @@ export function CopyButton({ value, className }: { value: string; className?: st
     } catch {}
   };
   return (
-    <Button aria-label={copied ? "Copied" : "Copy code"} size="icon-xs" variant="standard" className={className} onClick={copy}>
+    <Button aria-label={copied ? "Copied" : label} size="icon-xs" variant="standard" className={className} onClick={copy}>
       <Icon name={copied ? "check" : "copy"} />
     </Button>
   );

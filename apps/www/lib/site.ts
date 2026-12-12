@@ -1,6 +1,13 @@
 import { manifest } from "@expressive/manifest";
 
-export const components = manifest.filter((item) => item.type === "component" && !item.internal);
+/** Shaders live in components/shaders/: in preview, they're shown at /shaders, outside the docs. */
+const isShader = (item: (typeof manifest)[number]) => item.type === "component" && item.files.some((file) => file.path.startsWith("components/shaders/"));
+
+/** Components with a docs page. */
+export const components = manifest.filter((item) => item.type === "component" && !item.internal && !isShader(item));
+
+/** The shaders, in gallery order (the /shaders routes). */
+export const shaders = manifest.filter(isShader).map((item) => item.name);
 
 export const titles: Record<string, string> = {
   button: "Button",
@@ -51,6 +58,16 @@ export const titles: Record<string, string> = {
   sidebar: "Sidebar",
   "scroll-area": "Scroll area",
   popover: "Popover",
+  "voice-orb": "Voice orb",
+  "context-meter": "Context meter",
+  "agent-swarm": "Agent swarm",
+  "generative-diff": "Generative diff",
+  "conversation-branch": "Conversation branch",
+  "checkpoint": "Checkpoint",
+  "model-arena": "Model arena",
+  "inline-assistant": "Inline assistant",
+  "ai-memory": "AI memory",
+  "live-transcript": "Live transcript",
   conversation: "Conversation",
   message: "Message",
   "prompt-input": "Prompt input",
@@ -59,43 +76,45 @@ export const titles: Record<string, string> = {
   collapsible: "Collapsible",
   "preview-card": "Preview card",
   skeleton: "Skeleton",
+  "chain-of-thought": "Chain of thought",
   reasoning: "Reasoning",
   "tool-call": "Tool call",
   sources: "Sources",
   plan: "Plan",
   artifact: "Artifact",
+  "ascii-peaks": "ASCII Peaks",
+  echo: "Echo",
+  "neon-script": "Neon script",
+  silk: "Silk",
+  sunset: "Sunset",
+  aurora: "Aurora",
+  meadow: "Meadow",
+  "mesh-gradient": "Mesh gradient",
+  "topo-waves": "Topo waves",
+  "dot-field": "Dot field",
+  "warp-grid": "Warp grid",
+  grain: "Grain",
+  liquid: "Liquid",
+  goo: "Goo",
+  halftone: "Halftone",
+  chromatic: "Chromatic",
 };
 
 /**
  * Components marked "New" in the sidebar. Clear it a release or two after they ship.
  */
 export const newComponents = new Set([
-  // AI kit
-  "artifact",
-  "conversation",
-  "message",
-  "model-selector",
-  "plan",
-  "prompt-input",
-  "reasoning",
-  "sources",
-  "tool-call",
-  "voice-input",
-  // Shipped alongside the AI kit
-  "collapsible",
-  "popover",
-  "preview-card",
-  "scroll-area",
-  "skeleton",
-  // Reworked in this release
-  "calendar",
-  "card",
-  "carousel",
-  "chart",
-  "navigation-bar",
-  "navigation-rail",
-  "slider",
-  "tabs",
+  "agent-swarm",
+  "ai-memory",
+  "chain-of-thought",
+  "checkpoint",
+  "context-meter",
+  "conversation-branch",
+  "generative-diff",
+  "inline-assistant",
+  "live-transcript",
+  "model-arena",
+  "voice-orb",
 ]);
 
 /**
@@ -107,9 +126,23 @@ export const deprecatedComponents: Record<string, string> = {
     "Icon buttons are part of [Button](/docs/components/button) now: use `<Button size=\"icon\">` (and `<ToggleButton size=\"icon\">`). `IconButton` and `ToggleIconButton` still work as aliases that render the same Button, so existing code keeps running.",
 };
 
-/** A component's docs status: deprecated wins over new. */
-export const componentStatus = (name: string): "new" | "deprecated" | undefined =>
-  name in deprecatedComponents ? "deprecated" : newComponents.has(name) ? "new" : undefined;
+/**
+ * Components in preview: they install with the Expressive CLI only (`cliOnly` in the manifest),
+ * not from the shadcn registry yet, and their API may still change.
+ */
+export const previewComponents = new Set(components.filter((item) => item.cliOnly).map((item) => item.name));
+
+/** Existing components with a recent feature update. */
+export const updatedComponents = new Set(["model-selector", "select"]);
+
+export type DocStatus = "new" | "updated" | "preview" | "deprecated";
+
+export function componentStatus(name: string): DocStatus | undefined {
+  if (name in deprecatedComponents) return "deprecated";
+  if (previewComponents.has(name)) return "preview";
+  if (newComponents.has(name)) return "new";
+  if (updatedComponents.has(name)) return "updated";
+}
 
 export const groups: Array<{ title: string; items: string[] }> = [
   { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip"] },
@@ -117,5 +150,5 @@ export const groups: Array<{ title: string; items: string[] }> = [
   { title: "Navigation", items: ["breadcrumb", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "tabs", "toolbar", "top-app-bar"] },
   { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "table"] },
   { title: "Communication", items: ["alert", "alert-dialog", "badge", "loading", "progress", "skeleton", "snackbar", "toast", "tooltip"] },
-  { title: "AI", items: ["artifact", "conversation", "message", "model-selector", "plan", "prompt-input", "reasoning", "sources", "tool-call", "voice-input"] },
+  { title: "AI", items: ["agent-swarm", "ai-memory", "artifact", "chain-of-thought", "checkpoint", "context-meter", "conversation", "conversation-branch", "generative-diff", "inline-assistant", "live-transcript", "message", "model-arena", "model-selector", "plan", "prompt-input", "reasoning", "sources", "tool-call", "voice-input", "voice-orb"] },
 ];

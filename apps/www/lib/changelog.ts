@@ -38,11 +38,182 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "select-and-ai-tools",
+    date: "2026-12-13",
+    displayDate: "December 13, 2026",
+    title: "Multi-select, reasoning effort & 11 new AI components",
+    tag: "Latest",
+    shape: "soft-burst",
+    summary:
+      "Choose several labels in one field, set reasoning effort per model, and follow an assistant’s work from the first tool call to the final reply.",
+    highlights: [
+      { label: "Select", href: "/docs/components/select" },
+      { label: "Model selector", href: "/docs/components/model-selector" },
+      { label: "Chain of thought", href: "/docs/components/chain-of-thought" },
+      { label: "Voice orb", href: "/docs/components/voice-orb" },
+      { label: "AI kit", href: "/docs/ai" },
+    ],
+    changes: [
+      {
+        kind: "improved",
+        category: "components",
+        title: "Multiple selection and field styles",
+        description:
+          "[Select](/docs/components/select) now shows multiple choices as wrapping chips. Set `multiple` to keep the menu open between picks. Options can include icons, and the field shares five styles, three sizes and two label placements with [Text field](/docs/components/text-field).",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Model search and reasoning effort",
+        description:
+          "Search [Model selector](/docs/components/model-selector) by name or provider. Set `efforts` on each model to offer its supported levels. [Chatbox](/blocks/ai-chatbox) and [Copilot](/blocks/ai-copilot) pass the selected level to `onSend`. Descriptions and capability filters are opt-in with `showDetails`.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Live progress and parallel tasks",
+        description:
+          "[Chain of thought](/docs/components/chain-of-thought) groups searches, tool calls and sources into a collapsible timeline. [Agent swarm](/docs/components/agent-swarm) lets you inspect results, cancel a job or retry a single worker.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Voice interfaces",
+        description:
+          "Drive [Voice orb](/docs/components/voice-orb) with live audio and switch between idle, connecting, listening, thinking and speaking. Choose a fog color, stir it with the pointer or press to scatter it. [Live transcript](/docs/components/live-transcript) pairs speaker labels with word highlights and a seekable waveform.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Editing and version history",
+        description:
+          "Revise a selection with [Inline assistant](/docs/components/inline-assistant), accept or reject individual changes in [Generative diff](/docs/components/generative-diff), and compare or restore drafts with [Checkpoint](/docs/components/checkpoint).",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Conversation and model comparisons",
+        description:
+          "Fork a conversation at any message with [Conversation branch](/docs/components/conversation-branch). [Model arena](/docs/components/model-arena) sends one prompt to several models so you can compare replies side by side.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Memory and token budgets",
+        description:
+          "Edit or temporarily exclude saved preferences with [AI memory](/docs/components/ai-memory). [Context meter](/docs/components/context-meter) helps you reserve space for the reply and remove sources that put a prompt over budget.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Reasoning effort survives model switches",
+        description:
+          "When a model lacks your preferred level, the picker uses that model’s default and restores your preference when you switch back. Models without adjustable effort hide the control.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Shader motion and performance",
+        description:
+          "[Echo](/shaders/echo) introduces waves one at a time from the bottom. [Silk](/shaders/silk) reuses its folds and [ASCII Peaks](/shaders/ascii-peaks) repeats a single terrain tile to reduce rendering work on wide screens.",
+      },
+      {
+        kind: "improved",
+        category: "docs",
+        title: "Updated badges and featured shaders",
+        description:
+          "The sidebar and page titles mark recently revised components with an Updated badge. The [homepage shader preview](/#shaders) now features Mesh gradient, Silk, Echo and ASCII Peaks, with all 16 available in the [gallery](/shaders).",
+      },
+      {
+        kind: "added",
+        category: "docs",
+        title: "Framework installation guides",
+        description:
+          "The [installation guide](/docs/installation) now includes separate instructions for Next.js, Vite, TanStack Start, Laravel, React Router and Astro, plus [manual setup](/docs/installation/manual).",
+      },
+      {
+        kind: "improved",
+        category: "registry",
+        title: "Laravel project detection",
+        description:
+          "In [Laravel projects](/docs/installation/laravel), `expressive init` defaults to `resources/js` when that directory exists and no path alias is configured. The CSS scan skips `vendor` and `storage`.",
+      },
+    ],
+  },
+  {
+    id: "blocks-and-shaders",
+    date: "2026-12-12",
+    displayDate: "December 12, 2026",
+    title: "Blocks, SVG shaders & landing refresh",
+    shape: "gem",
+    summary:
+      "Launched Expressive's ready-to-use Blocks gallery with six full screens, introduced 16 interactive pure-SVG shaders in preview, refined ModelSelector and frontier AI presets, and refreshed the homepage.",
+    highlights: [
+      { label: "Blocks gallery", href: "/blocks" },
+      { label: "Music player", href: "/blocks/music-player" },
+      { label: "Analytics dashboard", href: "/blocks/analytics-dashboard" },
+      { label: "AI chatbox", href: "/blocks/ai-chatbox" },
+      { label: "Shaders gallery", href: "/shaders" },
+      { label: "Model selector", href: "/docs/components/model-selector" },
+    ],
+    changes: [
+      {
+        kind: "added",
+        category: "components",
+        title: "Six ready-to-use Blocks",
+        description:
+          "Launched [Blocks](/blocks) with six drop-in screens built strictly from Expressive components and Material 3 tokens: [Sign in](/blocks/sign-in) (`sign-in`), [Sign up](/blocks/sign-up) (`sign-up`), [AI chatbox](/blocks/ai-chatbox) (`ai-chatbox`), [AI copilot panel](/blocks/ai-copilot) (`ai-copilot`), [Analytics dashboard](/blocks/analytics-dashboard) (`analytics-dashboard`), and [Music player](/blocks/music-player) (`music-player`) featuring shape-morphing vinyl artwork, a live 5-band Web Audio equalizer, sleep timer, filterable queue, and synced lyrics.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "16 interactive SVG shaders (preview)",
+        description:
+          "Added a pure-SVG [Shaders](/shaders) preview collection backed by shared `shader` and `scenery` helpers that pause offscreen and respect `prefers-reduced-motion`: scenes and backgrounds ([ASCII Peaks](/shaders/ascii-peaks), [Echo](/shaders/echo), [Silk](/shaders/silk), [Sunset](/shaders/sunset), [Aurora](/shaders/aurora), [Meadow](/shaders/meadow), [Mesh gradient](/shaders/mesh-gradient), [Topo waves](/shaders/topo-waves), [Dot field](/shaders/dot-field), [Warp grid](/shaders/warp-grid)), [Neon script](/shaders/neon-script) lettering, and surface effects ([Grain](/shaders/grain), [Liquid](/shaders/liquid), [Goo](/shaders/goo), [Halftone](/shaders/halftone), [Chromatic](/shaders/chromatic)).",
+      },
+      {
+        kind: "added",
+        category: "registry",
+        title: "Block registry type & CLI-only preview items",
+        description:
+          "Added `type: \"block\"` support to `@grenishrai/expressive` and `registry:block` output to the shadcn registry so every block installs with all component dependencies in one command, added `cliOnly` filtering for preview shaders, and updated generated agent skill docs to index the Shaders group.",
+      },
+      {
+        kind: "added",
+        category: "docs",
+        title: "Interactive /blocks & /shaders galleries",
+        description:
+          "Shipped [Blocks](/blocks) with category filters, desktop/tablet/mobile viewport sizing, inline light/dark switching, `Preview / Code` tabs, dual CLI install bars, and full-viewport `/blocks/[slug]` previews, plus [Shaders](/shaders) with a live full-screen parameter lab and component docs at `/shaders/[slug]`.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "ModelSelector layout & frontier AI presets",
+        description:
+          "Widened the [ModelSelector](/docs/components/model-selector) menu (`w-[22.5rem]`), aligned capability badges inline with the model title alongside a dedicated checkmark column, and updated [AI kit](/docs/ai) showcases and blocks to feature named frontier models (`Gemini 4 Carbon / Neon / Argon`, `Claude Opus / Sonnet 5.5`, and `GPT-6.3 Astra`).",
+      },
+      {
+        kind: "improved",
+        category: "docs",
+        title: "Homepage & site navigation refresh",
+        description:
+          "Refreshed the landing page with sculptural artwork, an interactive component `Samples` showcase, a live `ShaderPoster` preview band, and direct top-level navigation links to [Blocks](/blocks) and [Shaders](/shaders).",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Chart final X-axis label collision",
+        description:
+          "Updated [Chart](/docs/components/chart) tick thinning so the latest X-axis tick label always renders while automatically dropping the preceding regular tick when the two labels would overlap.",
+      },
+    ],
+  },
+  {
     id: "component-craft-overhaul",
     date: "2026-12-10",
     displayDate: "December 10, 2026",
     title: "Component craft & creative variants",
-    tag: "Latest",
+    tag: "61 components",
     shape: "flower",
     summary:
       "Introduced Expressive's zero-dependency Chart component alongside a broad polish pass across core interactive components — modern text fields, nine creative tab designs, styled collapsibles, tonal cards, unified icon buttons, split-track sliders, and keyline carousels.",

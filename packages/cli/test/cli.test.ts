@@ -1,9 +1,10 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { Config } from "../src/utils/config";
+import { detectProject } from "../src/utils/project";
 import { resolveTree } from "../src/utils/registry";
 import { assertSchemeEngine } from "../src/utils/config";
 import { buildThemeCss, writeThemeToCss } from "../src/utils/theme";
@@ -63,6 +64,21 @@ describe("resolveTree", () => {
     expect(names.indexOf("motion")).toBeLessThan(names.indexOf("ripple"));
     expect(names.indexOf("ripple")).toBeLessThan(names.indexOf("button"));
   });
+
+  it("resolves block items and their component dependencies", async () => {
+    const items = await resolveTree(registry, ["sign-in", "ai-chatbox", "music-player"], process.cwd());
+    const names = items.map((item) => item.name);
+    expect(names).toContain("sign-in");
+    expect(names).toContain("ai-chatbox");
+    expect(names).toContain("music-player");
+    expect(names.indexOf("text-field")).toBeLessThan(names.indexOf("sign-in"));
+    expect(names.indexOf("model-selector")).toBeLessThan(names.indexOf("ai-chatbox"));
+    expect(names.indexOf("slider")).toBeLessThan(names.indexOf("music-player"));
+    expect(names.indexOf("button-group")).toBeLessThan(names.indexOf("music-player"));
+    expect(names.indexOf("chip")).toBeLessThan(names.indexOf("music-player"));
+    expect(names.indexOf("tabs")).toBeLessThan(names.indexOf("music-player"));
+    expect(names.indexOf("list")).toBeLessThan(names.indexOf("music-player"));
+  });
 });
 
 describe("writeThemeToCss", () => {
@@ -96,5 +112,42 @@ describe("fluid motion", () => {
     const css = buildThemeCss({ ...config().theme, motionScheme: "fluid" });
     expect(css).toContain("--ex-motion-scheme: fluid;");
     expect(buildThemeCss(config().theme)).toContain("--ex-motion-scheme: expressive;");
+  });
+});
+
+describe("detectProject", () => {
+  it("detects Laravel (ignoring vendor/ CSS) and defaults to resources/js/", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "expressive-laravel-"));
+    writeFileSync(
+      join(cwd, "package.json"),
+      JSON.stringify({ devDependencies: { "laravel-vite-plugin": "^1.0.0", vite: "^6.0.0", tailwindcss: "^4.0.0" } }),
+    );
+    mkdirSync(join(cwd, "vendor/pkg"), { recursive: true });
+    writeFileSync(join(cwd, "vendor/pkg/ignored.css"), '@import "tailwindcss";\n');
+    mkdirSync(join(cwd, "resources/css"), { recursive: true });
+    writeFileSync(join(cwd, "resources/css/app.css"), '@import "tailwindcss";\n');
+    mkdirSync(join(cwd, "resources/js"), { recursive: true });
+
+    const info = detectProject(cwd);
+    expect(info.framework).toBe("laravel");
+    expect(info.rsc).toBe(false);
+    expect(info.css).toBe("resources/css/app.css");
+    expect(info.defaultDir).toBe("resources/js/");
+    expect(info.tailwindV4).toBe(true);
+  });
+
+  it("detects Next.js, Vite, TanStack Start, React Router, and Astro", () => {
+    const cases: Array<[Record<string, string>, string]> = [
+      [{ next: "^16.0.0" }, "next"],
+      [{ "@tanstack/react-start": "^1.0.0", vite: "^6.0.0" }, "tanstack-start"],
+      [{ "@react-router/dev": "^7.0.0", vite: "^6.0.0" }, "react-router"],
+      [{ astro: "^5.0.0" }, "astro"],
+      [{ vite: "^6.0.0" }, "vite"],
+    ];
+    for (const [deps, expected] of cases) {
+      const cwd = mkdtempSync(join(tmpdir(), `expressive-${expected}-`));
+      writeFileSync(join(cwd, "package.json"), JSON.stringify({ dependencies: deps }));
+      expect(detectProject(cwd).framework).toBe(expected);
+    }
   });
 });
