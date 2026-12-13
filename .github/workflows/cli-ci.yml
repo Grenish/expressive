@@ -1,0 +1,116 @@
+# Builds, typechecks and tests the CLI (@grenishrai/expressive), packs it, then
+# installs that tarball on each supported Node version and runs it.
+# release-cli.yml calls this workflow before it publishes.
+name: CLI CI
+
+on:
+  pull_request:
+    paths:
+      - "packages/cli/**"
+      - "packages/registry/**"
+      - "apps/www/tsconfig.json"
+      - "tooling/**"
+      - "patches/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - ".github/workflows/cli-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/cli/**"
+      - "packages/registry/**"
+      - "apps/www/tsconfig.json"
+      - "tooling/**"
+      - "patches/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - ".github/workflows/cli-ci.yml"
+  workflow_call:
+    outputs:
+      version:
+        description: The version in packages/cli/package.json
+        value: ${{ jobs.check.outputs.version }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cli-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Build, typecheck and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Reads the pnpm version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - run: pnpm install --frozen-lockfile
+
+      # The CLI's build and tests depend on the registry build (see turbo.json).
+      - run: pnpm turbo run build typecheck test --filter=@grenishrai/expressive
+
+      - name: Pack
+        id: pack
+        working-directory: packages/cli
+        run: |
+          pnpm pack --pack-destination "$RUNNER_TEMP/pack"
+          echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-tarball
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  smoke:
+    name: Run on Node ${{ matrix.node }}
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in step with "engines" in packages/cli/package.json.
+        node: [20, 22, 24, 26]
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: cli-tarball
+          path: pack
+
+      - name: Install the tarball globally
+        run: npm install --global ./pack/*.tgz
+
+      - name: Run the CLI
+        env:
+          EXPECTED: ${{ needs.check.outputs.version }}
+        run: |
+          actual="$(expressive --version)"
+          echo "expressive --version: $actual"
+          if [ "$actual" != "$EXPECTED" ]; then
+            echo "::error::expected $EXPECTED, got $actual"
+            exit 1
+          fi
+          expressive --help
