@@ -1,0 +1,112 @@
+# Publishes @grenishrai/expressive to npm and creates a GitHub release when a
+# cli-v* tag is pushed.
+#
+# To cut a release:
+#   1. Bump "version" in packages/cli/package.json, for example with
+#      `npm version patch --no-git-tag-version` in packages/cli, and merge it to main.
+#   2. Tag that commit on main and push the tag:
+#        git tag cli-v0.0.2 && git push origin cli-v0.0.2
+#
+# A version with a prerelease suffix (0.2.0-beta.0) goes to the "next" dist-tag and
+# becomes a prerelease on GitHub. Any other version goes to "latest".
+#
+# npm authenticates this workflow through trusted publishing (OIDC), so the repo
+# holds no NPM_TOKEN. One-time setup on npmjs.com: @grenishrai/expressive >
+# Settings > Trusted Publisher > GitHub Actions, with user "Grenish", repository
+# "expressive" and workflow "release-cli.yml".
+name: Release CLI
+
+on:
+  push:
+    tags: ["cli-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-cli
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag matches the CLI version and is on main
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node -p 'require("./packages/cli/package.json").version')"
+          if [ "$TAG" != "cli-v$version" ]; then
+            echo "::error::Tag $TAG does not match packages/cli/package.json ($version). Push cli-v$version, or bump the version first."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$TAG points at a commit that is not on main. Merge it to main, then re-run this workflow."
+            exit 1
+          fi
+
+  verify:
+    name: Verify
+    needs: preflight
+    uses: ./.github/workflows/cli-ci.yml
+
+  publish:
+    name: Publish
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # npm trusted publishing and provenance
+    env:
+      PACKAGE: "@grenishrai/expressive"
+      VERSION: ${{ needs.verify.outputs.version }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      # Trusted publishing needs npm 11.5.1 or newer, which Node 26 bundles.
+      # No registry-url here: it would set NODE_AUTH_TOKEN and bypass OIDC.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # The exact tarball that CI built, tested and installed.
+      - uses: actions/download-artifact@v8
+        with:
+          name: cli-tarball
+          path: pack
+
+      - name: Publish to npm
+        run: |
+          if [ -n "$(npm view "$PACKAGE@$VERSION" version 2>/dev/null)" ]; then
+            echo "::notice::$PACKAGE@$VERSION is already on npm, skipping publish."
+            exit 0
+          fi
+          dist_tag=latest
+          case "$VERSION" in *-*) dist_tag=next ;; esac
+          mkdir "$RUNNER_TEMP/package"
+          tar -xzf pack/*.tgz -C "$RUNNER_TEMP/package" --strip-components=1
+          npm publish "$RUNNER_TEMP/package" --access public --provenance --tag "$dist_tag"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::Release $TAG already exists."
+            exit 0
+          fi
+          prerelease=()
+          case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$TAG" pack/*.tgz \
+            --verify-tag \
+            --title "CLI v$VERSION" \
+            --notes "npm: https://www.npmjs.com/package/$PACKAGE/v/$VERSION" \
+            --generate-notes \
+            "${prerelease[@]}"
