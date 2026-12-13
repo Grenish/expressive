@@ -9,7 +9,7 @@
     "typecheck": "turbo run typecheck",
     "registry:build": "pnpm --filter @expressive/registry build",
     "changeset": "changeset",
-    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "version-packages": "changeset version",
     "release": "turbo run build test --filter=@grenishrai/expressive && changeset publish"
   },
   "devDependencies": {
