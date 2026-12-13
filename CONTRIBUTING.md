@@ -118,7 +118,8 @@ Every pull request gets a Vercel preview deployment, so reviewers can try your c
 - Branch from `main` and keep each PR to one topic.
 - Fill in the PR template; for visual changes, include before and after screenshots in light and dark mode.
 - Make sure `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
-- Don't bump package versions or publish; the maintainer handles releases.
+- If your change reaches the published CLI, add a changeset with `pnpm changeset` (see [`.changeset/README.md`](.changeset/README.md)).
+  Don't bump package versions or publish; the release workflow does that.
 
 ### Commit messages
 

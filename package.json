@@ -7,9 +7,13 @@
     "dev": "turbo run dev",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "registry:build": "pnpm --filter @expressive/registry build"
+    "registry:build": "pnpm --filter @expressive/registry build",
+    "changeset": "changeset",
+    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "release": "turbo run build test --filter=@grenishrai/expressive && changeset publish"
   },
   "devDependencies": {
+    "@changesets/cli": "3.0.3",
     "turbo": "^2.11.8",
     "typescript": "^5.9.3"
   }
