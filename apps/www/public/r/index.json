@@ -837,6 +837,24 @@
     ]
   },
   {
+    "name": "file-tree",
+    "type": "component",
+    "description": "A keyboard-navigable tree of files and folders with typeahead, single selection and independently controlled expansion.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "styles",
+      "motion",
+      "ripple"
+    ],
+    "files": [
+      {
+        "path": "file-tree.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "breadcrumb",
     "type": "component",
     "description": "Hierarchy trail of links with chevron separators and the current page.",
@@ -1027,7 +1045,7 @@
   {
     "name": "voice-orb",
     "type": "component",
-    "description": "An audio-reactive orb with swirling fog, custom colors and five voice states.",
+    "description": "An audio-reactive ribbon or fog orb with custom colors and five voice states.",
     "internal": false,
     "registryDependencies": [
       "motion",
@@ -1349,12 +1367,10 @@
   {
     "name": "chain-of-thought",
     "type": "component",
-    "description": "Show the searches, tool calls and sources behind a reply in a collapsible timeline with live updates.",
+    "description": "Track searches and tool calls, inspect sources and retry failed steps in a compact timeline.",
     "internal": false,
     "registryDependencies": [
       "collapsible",
-      "shape",
-      "skeleton",
       "sources",
       "motion",
       "utils",
@@ -1370,7 +1386,7 @@
   {
     "name": "reasoning",
     "type": "component",
-    "description": "Collapsible \"Thinking…\" trace with a tertiary morphing loader, live elapsed timer and auto-collapse.",
+    "description": "Collapsible \"Thinking…\" trace with a tertiary morphing loader, live elapsed timer and auto-collapse, in pill, ghost, card and peek variants.",
     "internal": false,
     "registryDependencies": [
       "collapsible",
@@ -1391,11 +1407,10 @@
   {
     "name": "tool-call",
     "type": "component",
-    "description": "Compact inline agent tool call card with six states, collapsible JSON payloads and Approve / Deny controls.",
+    "description": "Quiet inline agent tool call card with six states, collapsible JSON payloads and Approve / Deny controls.",
     "internal": false,
     "registryDependencies": [
       "collapsible",
-      "code-block",
       "button",
       "loading",
       "shape",
@@ -1434,7 +1449,7 @@
   {
     "name": "plan",
     "type": "component",
-    "description": "Collapsible multi-step agent execution plan with step statuses, tertiary active state and progress rail.",
+    "description": "Quiet collapsible multi-step agent execution plan with step statuses, a tertiary active step and a hairline progress rail.",
     "internal": false,
     "registryDependencies": [
       "collapsible",
@@ -1899,6 +1914,33 @@
     ]
   },
   {
+    "name": "voice-assistant",
+    "type": "block",
+    "description": "Voice assistant with browser speech recognition, live captions, spoken responses, transcript replay and a text fallback.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "chip",
+      "message",
+      "voice-input",
+      "voice-orb",
+      "motion",
+      "use-copy",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/voice-assistant.tsx",
+        "target": "components"
+      },
+      {
+        "path": "voice-reply.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
     "name": "analytics-dashboard",
     "type": "block",
     "description": "Adaptive analytics app shell: navigation rail or bar by width, KPI cards with sparklines, revenue, device and channel charts, a 7/30/90-day range, CSV export and a searchable, sortable orders table.",
@@ -1950,6 +1992,156 @@
     "files": [
       {
         "path": "blocks/music-player.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "settings",
+    "type": "block",
+    "description": "Responsive account settings with live theme previews, profile editing, notification and privacy preferences, and connected accounts.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "shape",
+      "slider",
+      "switch",
+      "text-field",
+      "tokens",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/settings.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "file-manager",
+    "type": "block",
+    "description": "Adaptive cloud file manager with nested folder breadcrumbs, grid and sortable list views, type filters, drag-and-drop uploads with retry, floating multi-select toolbar, and a details side sheet.",
+    "internal": false,
+    "registryDependencies": [
+      "alert-dialog",
+      "avatar",
+      "breadcrumb",
+      "button",
+      "button-group",
+      "checkbox",
+      "chip",
+      "dialog",
+      "divider",
+      "fab",
+      "menu",
+      "navigation-bar",
+      "navigation-rail",
+      "progress",
+      "shape",
+      "side-sheet",
+      "table",
+      "text-field",
+      "toolbar",
+      "material-shapes",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/file-manager.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "calendar-scheduler",
+    "type": "block",
+    "description": "Adaptive calendar and scheduler with month, week, day and agenda views, synced mini date picker, multi-calendar filters, overlapping event layout, inspector sheet, and create/edit event dialog.",
+    "internal": false,
+    "registryDependencies": [
+      "alert-dialog",
+      "avatar",
+      "button",
+      "button-group",
+      "calendar",
+      "checkbox",
+      "chip",
+      "date-picker",
+      "dialog",
+      "divider",
+      "fab",
+      "select",
+      "shape",
+      "side-sheet",
+      "switch",
+      "text-field",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/calendar-scheduler.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "onboarding",
+    "type": "block",
+    "description": "Three-step onboarding with role cards, searchable interest chips and custom topics, a live accent color preview, step progress, a profile preview that morphs as people answer, and a summary that reopens any step with every answer kept.",
+    "internal": false,
+    "registryDependencies": [
+      "alert",
+      "button",
+      "chip",
+      "progress",
+      "shape",
+      "switch",
+      "text-field",
+      "tokens",
+      "material-shapes",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/onboarding.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "photo-gallery",
+    "type": "block",
+    "description": "Adaptive photo gallery with a Memories carousel, asymmetric editorial bento and compact grids, multi-selection floating toolbar, cinematic fullscreen lightbox with ambient glow, slideshow, pan/zoom/rotate, filmstrip and editable EXIF/tags, albums, favorites, archive and photo uploads.",
+    "internal": false,
+    "registryDependencies": [
+      "alert-dialog",
+      "button",
+      "button-group",
+      "carousel",
+      "checkbox",
+      "chip",
+      "dialog",
+      "divider",
+      "fab",
+      "menu",
+      "motion",
+      "navigation-bar",
+      "navigation-rail",
+      "progress",
+      "shape",
+      "slider",
+      "text-field",
+      "toolbar",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/photo-gallery.tsx",
         "target": "components"
       }
     ]

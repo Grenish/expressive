@@ -10,9 +10,11 @@ import type { MotionProp } from "@/registry/lib/use-motion";
 /*
  * Plan: collapsible multi-step checklist for an agent's execution plan.
  *
- * Active steps use the tertiary accent role and Expressive's morphing loader,
- * matching Reasoning and ToolCall. Pass `completed` and `total` on <Plan> to
- * show a step counter and thin progress rail on the header.
+ * Quiet like ToolCall: one neutral surface whatever the state. The running
+ * step shows Expressive's morphing loader and a tertiary shimmer, a failed step
+ * turns its glyph and title to the error role, and nothing else is tinted.
+ * Pass `completed` and `total` on <Plan> to show a step counter and a hairline
+ * progress rail under the header.
  */
 
 export type PlanStepStatus = "pending" | "running" | "done" | "error" | "skipped";
@@ -62,11 +64,7 @@ export function Plan({
         data-streaming={streaming ? "" : undefined}
         defaultOpen={defaultOpen}
         motion={motion}
-        className={cn(
-          "w-full overflow-hidden rounded-shape-large border border-outline-variant/70 bg-surface-container-low text-on-surface transition-[border-color,box-shadow] spring-effects-fast",
-          streaming && "border-tertiary/55 shadow-elevation-1",
-          className,
-        )}
+        className={cn("w-full overflow-hidden rounded-shape-large border border-outline-variant/60 bg-surface-container-low text-on-surface", className)}
         {...props}
       >
         {children}
@@ -90,12 +88,12 @@ export function PlanTrigger({ title = "Plan", icon, className, children, ...prop
   const allDone = hasCounts && completed >= total && !streaming;
 
   return (
-    <div className="relative">
+    <div>
       <CollapsibleTrigger
         data-slot="plan-trigger"
         className={cn(
-          "state-layer flex min-h-12 w-full items-center gap-2.5 px-3.5 py-2.5 text-start [--ex-focus-ring-offset:-2px]",
           // The card clips overflow, so draw the focus ring inside the header.
+          "state-layer flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-start [--ex-focus-ring-offset:-2px]",
           className,
         )}
         {...props}
@@ -105,18 +103,18 @@ export function PlanTrigger({ title = "Plan", icon, className, children, ...prop
             (streaming ? (
               <Loading
                 variant="morph"
-                size={18}
+                size={16}
                 role="presentation"
                 aria-hidden="true"
                 className="[&_[data-slot=shape]]:text-tertiary"
               />
             ) : allDone ? (
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5 text-primary">
-                <path d="m10.6 16.6 7.05-7.05-1.4-1.4-5.65 5.65-2.85-2.85-1.4 1.4ZM12 22q-2.08 0-3.9-.79-1.82-.79-3.17-2.14-1.35-1.35-2.14-3.17Q2 14.08 2 12t.79-3.9q.79-1.82 2.14-3.17Q6.28 3.58 8.1 2.79 9.92 2 12 2t3.9.79q1.82.79 3.17 2.14 1.35 1.35 2.14 3.17Q22 9.92 22 12t-.79 3.9q-.79 1.82-2.14 3.17-1.35 1.35-2.14 3.17Q14.08 22 12 22Z" />
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 text-primary">
+                <path d="M9.55 17.65 4.2 12.3l1.43-1.4 3.92 3.92 8.82-8.82 1.43 1.4Z" />
               </svg>
             ) : (
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5 text-tertiary">
-                <path d="M5 19q-.82 0-1.41-.59Q3 17.83 3 17V7q0-.82.59-1.41Q4.18 5 5 5h14q.83 0 1.41.59Q21 6.18 21 7v10q0 .83-.59 1.41Q19.83 19 19 19Zm0-2h14V7H5v10Zm2-2h6v-2H7v2Zm0-4h10V9H7v2Z" />
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 text-on-surface-variant">
+                <path d="M3 18v-2h2v2Zm0-5v-2h2v2Zm0-5V6h2v2Zm4 10v-2h14v2Zm0-5v-2h14v2Zm0-5V6h14v2Z" />
               </svg>
             ))}
         </span>
@@ -128,18 +126,13 @@ export function PlanTrigger({ title = "Plan", icon, className, children, ...prop
           )}
         </span>
         {hasCounts && (
-          <span
-            data-slot="plan-progress"
-            className={cn(
-              "shrink-0 rounded-shape-full px-2.5 py-0.5 text-label-small font-medium tabular-nums transition-colors spring-effects-fast",
-              streaming
-                ? "bg-tertiary-container text-on-tertiary-container"
-                : allDone
-                  ? "bg-primary-container text-on-primary-container"
-                  : "bg-surface-container-high text-on-surface-variant",
-            )}
-          >
-            {completed} / {total}
+          <span data-slot="plan-progress" className="shrink-0 text-label-medium tabular-nums text-on-surface-variant">
+            <span aria-hidden="true">
+              {completed} / {total}
+            </span>
+            <span className="sr-only">
+              , {completed} of {total} done
+            </span>
           </span>
         )}
         <svg
@@ -152,13 +145,10 @@ export function PlanTrigger({ title = "Plan", icon, className, children, ...prop
         </svg>
       </CollapsibleTrigger>
       {percent !== null && (
-        <div
-          aria-hidden="true"
-          className="h-1 w-full bg-surface-container-highest"
-        >
+        <div aria-hidden="true" className="mx-3 h-0.5 overflow-hidden rounded-shape-full bg-outline-variant/50">
           <div
             className={cn(
-              "h-full rounded-e-shape-full transition-[width,background-color] spring-spatial-slow",
+              "h-full rounded-shape-full transition-[width,background-color] spring-spatial-slow",
               streaming ? "bg-tertiary" : "bg-primary",
             )}
             style={{ width: `${percent}%` }}
@@ -175,19 +165,19 @@ export interface PlanListProps extends React.ComponentProps<typeof CollapsiblePa
 }
 
 export function PlanList({ className, children, "aria-label": ariaLabel = "Plan steps", ...props }: PlanListProps) {
-  const { completed, total } = React.useContext(PlanContext);
-  const hasProgressRail = completed !== undefined && total !== undefined && total > 0;
   return (
     <CollapsiblePanel data-slot="plan-list" {...props}>
-      <ol
-        aria-label={ariaLabel}
-        className={cn("flex flex-col gap-1 p-2.5", !hasProgressRail && "border-t border-outline-variant/60", className)}
-      >
+      {/* 6px list + 6px row padding puts each step glyph under the header glyph. */}
+      <ol aria-label={ariaLabel} className={cn("flex flex-col px-1.5 pt-1.5 pb-2", className)}>
         {children}
       </ol>
     </CollapsiblePanel>
   );
 }
+
+// Outline circle shared by the failed glyph.
+const ring =
+  "M12 22q-2.08 0-3.9-.79-1.82-.79-3.17-2.14-1.35-1.35-2.14-3.17Q2 14.08 2 12t.79-3.9q.79-1.82 2.14-3.17Q6.28 3.58 8.1 2.79 9.92 2 12 2t3.9.79q1.82.79 3.17 2.14 1.35 1.35 2.14 3.17Q22 9.92 22 12t-.79 3.9q-.79 1.82-2.14 3.17-1.35 1.35-3.17 2.14Q14.08 22 12 22Zm0-2q3.35 0 5.68-2.32Q20 15.35 20 12t-2.32-5.67Q15.35 4 12 4 8.65 4 6.33 6.33 4 8.65 4 12t2.33 5.68Q8.65 20 12 20Z";
 
 function StepIcon({ status }: { status: PlanStepStatus }) {
   switch (status) {
@@ -195,7 +185,7 @@ function StepIcon({ status }: { status: PlanStepStatus }) {
       return (
         <Loading
           variant="morph"
-          size={18}
+          size={16}
           role="presentation"
           aria-hidden="true"
           className="[&_[data-slot=shape]]:text-tertiary"
@@ -203,30 +193,24 @@ function StepIcon({ status }: { status: PlanStepStatus }) {
       );
     case "done":
       return (
-        <span className="flex size-4.5 items-center justify-center rounded-shape-full bg-primary text-on-primary">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-3.5">
-            <path d="M9.55 17.65 4.2 12.3l1.43-1.4 3.92 3.92 8.82-8.82 1.43 1.4Z" />
-          </svg>
-        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 text-primary">
+          <path d="M9.55 17.65 4.2 12.3l1.43-1.4 3.92 3.92 8.82-8.82 1.43 1.4Z" />
+        </svg>
       );
     case "error":
       return (
-        <span className="flex size-4.5 items-center justify-center rounded-shape-full bg-error text-on-error">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-3.5">
-            <path d="M11 15h2v2h-2Zm0-8h2v6h-2Z" />
-          </svg>
-        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 text-error">
+          <path d={`${ring}M12 17q.43 0 .71-.29Q13 16.43 13 16t-.29-.71Q12.43 15 12 15t-.71.29Q11 15.57 11 16t.29.71Q11.57 17 12 17Zm-1-4h2V7h-2Z`} />
+        </svg>
       );
     case "skipped":
       return (
-        <span className="flex size-4.5 items-center justify-center rounded-shape-full bg-surface-container-highest text-on-surface-variant">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-3.5">
-            <path d="M6 13v-2h12v2Z" />
-          </svg>
-        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 text-on-surface-variant">
+          <path d="M7 13v-2h10v2Z" />
+        </svg>
       );
     case "pending":
-      return <span className="size-4.5 rounded-shape-full border-2 border-outline-variant" />;
+      return <span className="size-3.5 rounded-shape-full border-[1.5px] border-outline" />;
   }
 }
 
@@ -254,17 +238,10 @@ export function PlanStep({
       data-slot="plan-step"
       data-status={status}
       aria-current={status === "running" ? "step" : undefined}
-      className={cn(
-        "flex items-start gap-2.5 rounded-shape-medium px-2.5 py-2 transition-[background-color,box-shadow] spring-effects-fast",
-        status === "running" &&
-          "[background:color-mix(in_oklab,var(--ex-color-surface-container-low)_70%,var(--ex-color-tertiary-container))] ring-1 ring-tertiary/30",
-        status === "error" &&
-          "[background:color-mix(in_oklab,var(--ex-color-surface-container-low)_80%,var(--ex-color-error-container))] ring-1 ring-error/30",
-        className,
-      )}
+      className={cn("flex items-start gap-2.5 px-1.5 py-1.5", className)}
       {...props}
     >
-      <span aria-hidden="true" className="mt-0.5 flex size-5 shrink-0 items-center justify-center">
+      <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center">
         <StepIcon status={status} />
       </span>
       <span className="sr-only">{stepStatusLabels[status]}: </span>
@@ -277,10 +254,16 @@ export function PlanStep({
               status === "running" && "text-on-surface",
               status === "done" && "text-on-surface",
               status === "error" && "text-error",
-              status === "skipped" && "text-on-surface-variant line-through decoration-outline",
+              status === "skipped" && "text-on-surface-variant",
             )}
           >
-            <ShimmerText tone="tertiary" active={status === "running"} motion={motion}>
+            {/* ShimmerText is inline-block, so a strike-through has to be set on it, not inherited. */}
+            <ShimmerText
+              tone="tertiary"
+              active={status === "running"}
+              motion={motion}
+              className={cn(status === "skipped" && "line-through decoration-outline")}
+            >
               {title}
             </ShimmerText>
           </span>
@@ -299,10 +282,7 @@ export function PlanActions({ className, ...props }: PlanActionsProps) {
   return (
     <div
       data-slot="plan-actions"
-      className={cn(
-        "flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant/60 bg-surface-container/60 px-3.5 py-2.5",
-        className,
-      )}
+      className={cn("flex flex-wrap items-center justify-end gap-1 border-t border-outline-variant/60 px-3 py-2", className)}
       {...props}
     />
   );

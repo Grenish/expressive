@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React interfaces with Expressive, the source-first Material 3 Expressive design system for React 19 and Tailwind CSS v4 (npm: @grenishrai/expressive, docs: expressive.grenishrai.pro). Use whenever a project has an expressive.json file, imports from components/expressive or lib/expressive, uses --ex-* CSS variables or utilities like bg-primary, text-title-large, rounded-shape-large, spring-spatial-fast; or when the user asks for Material 3 / Material You / M3 Expressive UI on the web, a Material-style React component library, a themed design system from one seed color, or spring-based motion in React. Covers setup and the CLI, picking the right component among 72, theming and tokens, motion (expressive, standard, fluid), accessibility rules, common app patterns, how Expressive compares to MUI, Material Web, shadcn/ui and others, and troubleshooting."
+description: "Build React interfaces with Expressive, the source-first Material 3 Expressive design system for React 19 and Tailwind CSS v4 (npm: @grenishrai/expressive, docs: expressive.grenishrai.pro). Use whenever a project has an expressive.json file, imports from components/expressive or lib/expressive, uses --ex-* CSS variables or utilities like bg-primary, text-title-large, rounded-shape-large, spring-spatial-fast; or when the user asks for Material 3 / Material You / M3 Expressive UI on the web, a Material-style React component library, a themed design system from one seed color, or spring-based motion in React. Covers setup and the CLI, picking the right component among 73, theming and tokens, motion (expressive, standard, fluid), accessibility rules, common app patterns, how Expressive compares to MUI, Material Web, shadcn/ui and others, and troubleshooting."
 ---
 
 # Expressive
@@ -81,7 +81,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 
 ## Component picker
 
-72 components. Full APIs are in `references/components.md`.
+73 components. Full APIs are in `references/components.md`.
 
 | Need | Use | Not |
 | --- | --- | --- |
@@ -109,6 +109,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 | Many destinations, or labelled sections | `NavigationDrawer` / `ModalNavigationDrawer` | |
 | A desktop app shell: side panel that collapses to an icon rail, drawer on phones, ⌘B | `Sidebar` + `SidebarProvider` + `SidebarInset` | rail and drawer wired up by hand |
 | Views at the same level inside one page | `Tabs` | navigation bar |
+| Browse a folder hierarchy with keyboard navigation | `FileTree` | nested clickable divs |
 | Where a page sits in a hierarchy | `Breadcrumb` | a row of links with slashes |
 | Pages of results | `Pagination` (buttons, or links with `getHref`) | hand-rolled number buttons |
 | Page title, back/menu button and actions | `TopAppBar` | |

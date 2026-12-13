@@ -4,8 +4,12 @@ import * as React from "react";
 import { MicrophoneIcon, PauseIcon, PlayIcon, StopIcon, WaveformIcon } from "@phosphor-icons/react/ssr";
 import { Icon } from "@/components/icons";
 import Link from "next/link";
+import type { ManifestItem } from "@expressive/manifest";
+import { CopyButton } from "@/components/copy-button";
+import { BLOCKS, type BlockMeta } from "@/lib/blocks";
+import { titles } from "@/lib/site";
 import { Button } from "@/registry/components/button";
-import { ChainOfThought, type ChainOfThoughtStep } from "@/registry/components/chain-of-thought";
+import { ChainOfThought, type ChainOfThoughtStep, type ChainOfThoughtVariant } from "@/registry/components/chain-of-thought";
 import { VoiceOrb, useVoiceSession } from "@/registry/components/voice-orb";
 import { AgentSwarm, type SwarmAgent } from "@/registry/components/agent-swarm";
 import { ContextMeter, contextBudget } from "@/registry/components/context-meter";
@@ -33,57 +37,116 @@ function Options<T extends string>({ values, value, change }: { values: readonly
   );
 }
 
-const research: (ChainOfThoughtStep & { activeLabel: string; durationMs: number })[] = [
-  {
-    id: "search", kind: "search", label: "Searched the component library", activeLabel: "Searching the component library",
-    durationMs: 800, detail: <code>voice + audio playback</code>,
-    summary: "Found two components that work with audio.",
-  },
-  {
-    id: "read", kind: "read", label: "Compared audio inputs", activeLabel: "Comparing audio inputs", durationMs: 1900,
-    sources: [
-      { href: "/docs/components/voice-input", title: "Voice input", domain: "Expressive", excerpt: "Dictate a message with the microphone and get live level feedback." },
-      { href: "/docs/components/voice-orb", title: "Voice orb", domain: "Expressive", excerpt: "Visualize a local audio file or connect a Web Audio analyser." },
-    ],
-  },
-  {
-    id: "playback", kind: "tool", label: "Checked the playback API", activeLabel: "Checking the playback API", durationMs: 1500,
-    detail: <code>await start(file)</code>,
-    summary: "Passing a file skips the microphone request.",
-  },
-];
+type Lookup<T> = { status: "running" } | { status: "done"; result: T; durationMs: number } | { status: "error" };
 
-const researchDuration = research.reduce((total, step) => total + step.durationMs, 0);
+// Both rows run independently so a failed request can be retried on its own.
+function useLookup<T>(url: string, read: (data: unknown) => T) {
+  const [attempt, retry] = React.useReducer((value: number) => value + 1, 0);
+  const [lookup, setLookup] = React.useState<Lookup<T>>({ status: "running" });
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const started = performance.now();
+    setLookup({ status: "running" });
+    async function load() {
+      try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error("Unavailable");
+        const result = read(await response.json());
+        if (!controller.signal.aborted) setLookup({ status: "done", result, durationMs: performance.now() - started });
+      } catch {
+        if (!controller.signal.aborted) setLookup({ status: "error" });
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [url, read, attempt]);
+  return { ...lookup, retry };
+}
+
+function readUsage(data: unknown) {
+  if (!data || typeof data !== "object" || !("code" in data) || typeof data.code !== "string") throw new Error("Missing example");
+  return data.code;
+}
+
+function BlockActivity({ block, variant }: { block: BlockMeta; variant: ChainOfThoughtVariant }) {
+  const readComponents = React.useCallback((data: unknown) => {
+    if (!Array.isArray(data)) throw new Error("Missing registry");
+    const items = new Map<string, ManifestItem>(data.map((item) => [item.name, item]));
+    const entry = items.get(block.slug);
+    if (!entry) throw new Error("Unknown block");
+    return (entry.registryDependencies ?? []).flatMap((name) => {
+      const item = items.get(name);
+      if (!item) throw new Error("Missing dependency");
+      if (item.type !== "component" || item.internal) return [];
+      return [{
+        href: `/docs/components/${name}`, title: titles[name] ?? name, domain: "Expressive", excerpt: item.description,
+      }];
+    });
+  }, [block]);
+  const components = useLookup("/r/index.json", readComponents);
+  const usage = useLookup(`/blocks/source/usage/${block.slug}.tsx`, readUsage);
+  const steps: ChainOfThoughtStep[] = [
+    {
+      id: "block", kind: "search", label: `Found ${block.title}`,
+      detail: <div className="space-y-2">
+        <p>{block.description}</p>
+        <Link className="focus-ring inline-flex items-center gap-1 text-label-medium text-primary hover:underline" href={`/blocks/${block.slug}`}>
+          Open block <Icon name="arrow" className="size-3.5" />
+        </Link>
+      </div>,
+    },
+    {
+      id: "components", kind: "read", status: components.status,
+      label: components.status === "done" ? `Checked ${components.result.length} component dependencies`
+        : components.status === "running" ? "Checking dependencies" : "Check dependencies",
+      ...(components.status === "done" && { sources: components.result, durationMs: components.durationMs }),
+      summary: components.status === "error" ? "Couldn’t reach the component registry." : undefined,
+    },
+    {
+      id: "usage", kind: "tool", status: usage.status,
+      label: usage.status === "done" ? "Loaded usage example" : usage.status === "running" ? "Loading example" : "Load example",
+      summary: usage.status === "error" ? "Couldn’t load the usage example." : undefined,
+      ...(usage.status === "done" && {
+        durationMs: usage.durationMs,
+        detail: <div className="flex items-start gap-2">
+          <pre tabIndex={0} aria-label="Usage example" className="focus-ring min-w-0 flex-1 overflow-x-auto font-mono whitespace-pre">{usage.result}</pre>
+          <CopyButton value={usage.result} label="Copy usage example" />
+        </div>,
+      }),
+    },
+  ];
+  const command = `npx @grenishrai/expressive add ${block.slug}`;
+  return (
+    <>
+      <ChainOfThought steps={steps} variant={variant} title="Activity"
+        onRetry={({ id }) => id === "components" ? components.retry() : usage.retry()} />
+      <div className="flex items-center gap-2 rounded-shape-medium bg-surface-container-low py-2 ps-3 pe-2">
+        <Icon name="terminal" className="hidden size-4 shrink-0 text-on-surface-variant sm:block" />
+        <code className="min-w-0 flex-1 font-mono text-body-small wrap-anywhere">{command}</code>
+        <CopyButton value={command} label="Copy install command" />
+      </div>
+    </>
+  );
+}
 
 function ChainOfThoughtDemo() {
-  const [index, setIndex] = React.useState(research.length);
-  const [open, setOpen] = React.useState(true);
-  const current = research[index];
-  React.useEffect(() => {
-    if (!current) return;
-    const timer = setTimeout(() => setIndex((previous) => previous + 1), current.durationMs);
-    return () => clearTimeout(timer);
-  }, [current]);
-  const steps: ChainOfThoughtStep[] = research.slice(0, index);
-  if (current) steps.push({ id: current.id, kind: current.kind, label: current.activeLabel, status: "running" });
+  const [block, setBlock] = React.useState(() => BLOCKS.find((item) => item.slug === "voice-assistant")!);
+  const [variant, setVariant] = React.useState<ChainOfThoughtVariant>("timeline");
   return (
     <Studio>
-      <div className="flex flex-col gap-4 rounded-shape-extra-large bg-surface-container-lowest p-4 text-on-surface sm:p-6">
-        <p className="max-w-[90%] self-end rounded-shape-large bg-secondary-container px-4 py-2.5 text-body-medium text-on-secondary-container">
-          Can I try the voice orb without turning on my mic?
-        </p>
-        <ChainOfThought steps={steps} title="Research activity" durationMs={current ? undefined : researchDuration} open={open} onOpenChange={setOpen} />
-        {!current && <p className="border-t border-outline-variant/65 pt-4 text-body-large">
-          Yes. Choose <strong>Open audio</strong> in the <Link className="focus-ring rounded-shape-extra-small text-primary underline underline-offset-2" href="/docs/components/voice-orb">Voice orb demo</Link> and select a file.
-          The orb will follow the recording while it plays on your device.
-        </p>}
+      <div className="flex flex-col gap-3 rounded-shape-large bg-surface-container-lowest p-4 text-on-surface sm:p-5">
+        <label className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/60 pb-3 text-title-medium">
+          Install a block
+          <select aria-label="Choose a block" value={block.slug}
+            className="focus-ring h-9 max-w-full cursor-pointer rounded-shape-small border border-outline-variant/60 bg-surface-container-lowest px-2 text-label-large"
+            onChange={(e) => setBlock(BLOCKS.find((item) => item.slug === e.target.value)!)}>
+            {BLOCKS.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+          </select>
+        </label>
+        <BlockActivity key={block.slug} block={block} variant={variant} />
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button size="xs" variant="tonal" icon={current ? <StopIcon weight="fill" /> : <Icon name="redo" />}
-          onClick={() => { if (!current) setOpen(true); setIndex(current ? research.length : 0); }}>
-          {current ? "Skip to answer" : "Replay search"}
-        </Button>
-        <span className="text-body-small text-on-surface-variant">Sample conversation</span>
+      <div role="group" aria-label="Activity layout">
+        <Options<ChainOfThoughtVariant> values={["timeline", "compact", "cards", "focus"]} value={variant} change={setVariant} />
       </div>
     </Studio>
   );
@@ -91,13 +154,14 @@ function ChainOfThoughtDemo() {
 
 const voiceStates = ["idle", "connecting", "listening", "thinking", "talking"] as const;
 
-const fogColors = {
+const orbColors = {
   Blue: "#638aff", Violet: "#b46bff", Rose: "#ff599b", Amber: "#ff9745", Mint: "#25dcb3",
 };
 
 function VoiceOrbDemo() {
-  const [color, setColor] = React.useState(fogColors.Blue);
-  const custom = !Object.values(fogColors).includes(color);
+  const [color, setColor] = React.useState(orbColors.Blue);
+  const [variant, setVariant] = React.useState<"ribbon" | "fog">("ribbon");
+  const custom = !Object.values(orbColors).includes(color);
   const [preview, previewState] = React.useState<(typeof voiceStates)[number]>("idle");
   const [paused, pause] = React.useState(false);
   const reduced = useReducedMotion();
@@ -115,8 +179,8 @@ function VoiceOrbDemo() {
     <Studio>
       <div className="relative flex flex-col items-center overflow-hidden rounded-[2rem] bg-[#0a0b10] px-3 pt-3 pb-5 text-white"
         style={{ "--fog": color } as React.CSSProperties}>
-        <div role="group" aria-label="Fog color" className="absolute top-4 left-4 z-10 flex h-9 items-center">
-          {Object.entries(fogColors).map(([name, value]) => (
+        <div role="group" aria-label="Orb color" className="absolute top-4 left-4 z-10 flex h-9 items-center">
+          {Object.entries(orbColors).map(([name, value]) => (
             <button key={name} type="button" aria-label={name} title={name} aria-pressed={color === value}
               className="focus-ring grid size-7 cursor-pointer place-items-center rounded-full sm:size-8" onClick={() => setColor(value)}>
               <span className="size-4 rounded-full outline-offset-3" style={{ background: value, outline: color === value ? "1.5px solid white" : undefined }} />
@@ -133,7 +197,15 @@ function VoiceOrbDemo() {
           aria-label={paused ? "Resume animation" : "Pause animation"} onClick={() => pause(!paused)}>
           {paused ? <PlayIcon size={16} weight="fill" /> : <PauseIcon size={16} weight="fill" />}
         </button>}
-        <VoiceOrb color={color} state={shown} analyser={analyser} motion={paused ? "none" : undefined} className="mt-5 -mb-3 w-[23rem]" />
+        <VoiceOrb variant={variant} color={color} state={shown} analyser={analyser} motion={paused ? "none" : undefined} className="mt-5 -mb-3 w-[23rem]" />
+        <div role="group" aria-label="Orb style" className="mb-3 flex rounded-full bg-white/10 p-1">
+          {(["ribbon", "fog"] as const).map((style) => (
+            <button key={style} type="button" aria-pressed={variant === style} onClick={() => setVariant(style)}
+              className="focus-ring h-8 cursor-pointer rounded-full px-4 text-label-large capitalize text-white/75 aria-pressed:bg-white aria-pressed:text-black">
+              {style}
+            </button>
+          ))}
+        </div>
         <div aria-label="Preview voice states" role="group" className="flex max-w-full flex-wrap justify-center gap-1">
           {voiceStates.map((name) => (
             <button key={name} type="button" aria-pressed={shown === name} disabled={live}
@@ -158,7 +230,9 @@ function VoiceOrbDemo() {
         <p role="status" className="mt-3 text-center text-body-small text-white/65">
           {error || (state === "connecting" ? "Connecting…" : state === "listening" ? "Listening… Audio stays on this device."
             : state === "speaking" ? "Playing audio on this device." : preview !== "idle" ? "State preview · Microphone off"
-            : reduced || paused ? "Audio stays on your device." : "Move through the fog to stir it. Tap to scatter it.")}
+            : reduced || paused ? "Audio stays on your device."
+            : variant === "ribbon" ? "Move to tilt the ribbon. Tap to send a ripple."
+            : "Move through the fog to stir it. Tap to scatter it.")}
         </p>
       </div>
     </Studio>

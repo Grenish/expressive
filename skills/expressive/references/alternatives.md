@@ -141,7 +141,7 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and small.** 72 components and growing, maintained by one person.
+- **Young and small.** 73 components and growing, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but

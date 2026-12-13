@@ -828,6 +828,19 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
         </div>
       );
     }
+    case "file-tree":
+      return (
+        <div style={col({ gap: 4, width: 460, padding: 20, borderRadius: 36, backgroundColor: c.surfaceContainerLow })}>
+          {["src", "components", "file-tree.tsx", "button.tsx", "app.tsx"].map((label, i) => (
+            <div key={label} style={row({ gap: 16, height: 62, paddingLeft: [18, 54, 90, 90, 54][i], borderRadius: 24, backgroundColor: i === 2 ? c.secondaryContainer : c.surfaceContainerLow, color: i === 2 ? c.onSecondaryContainer : c.onSurface, ...mono(24) })}>
+              <svg width="32" height="32" viewBox="0 0 24 24">
+                {i < 2 ? <path fill={c.primary} d="M2 4h8l3 3h9v13H2Z" /> : <path fill="none" stroke={c.tertiary} strokeWidth="2" d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16" />}
+              </svg>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+      );
     case "breadcrumb":
       return (
         <div style={row({ gap: 10, padding: "28px 34px", borderRadius: 30, backgroundColor: c.surfaceContainerLow, ...display(30, 600) })}>
@@ -1278,7 +1291,7 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
             <div key={text} style={row({ gap: 20 })}>
               <div style={col({ alignItems: "center" })}>
                 <div style={{ display: "flex", height: 20, width: 3, backgroundColor: i ? c.outlineVariant : "transparent" }} />
-                <Glyph name={i === 2 ? "soft-burst" : "cookie-4"} size={34} color={i === 2 ? c.tertiary : c.primary} />
+                <Icon name="mark" size={28} color={c.primary} />
                 <div style={{ display: "flex", height: 20, width: 3, backgroundColor: i === 2 ? "transparent" : c.outlineVariant }} />
               </div>
               <span style={{ ...body(26), color: c.onSurface }}>{text}</span>

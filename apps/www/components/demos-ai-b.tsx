@@ -6,7 +6,7 @@ import { ConnectedButton, ConnectedButtonGroup } from "@/registry/components/but
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/registry/components/collapsible";
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from "@/registry/components/preview-card";
 import { ShimmerText, Skeleton, type ShimmerTone } from "@/registry/components/skeleton";
-import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/registry/components/reasoning";
+import { Reasoning, ReasoningContent, ReasoningTrigger, type ReasoningVariant } from "@/registry/components/reasoning";
 import {
   ToolCall,
   ToolCallApproval,
@@ -190,25 +190,31 @@ export function SkeletonDemo() {
 const reasoningSteps = [
   "Inspecting existing color roles in tokens/colors.ts to ensure AA contrast in light and dark schemes.",
   "Mapping active AI states (thinking, tool execution, shimmer) onto the seed-derived tertiary palette.",
+  "Checking that the tertiary accent still reads as “busy” next to primary buttons.",
   "Verifying collapsible transitions use spatial springs and respect prefers-reduced-motion.",
+  "Confirming the live region only announces start and finish, not every token.",
+  "Drafting the answer: keep tertiary for AI activity, primary for actions.",
+];
+
+const reasoningVariants: Array<{ variant: ReasoningVariant; label: string; open: boolean }> = [
+  { variant: "pill", label: "Pill", open: true },
+  { variant: "ghost", label: "Ghost", open: false },
+  { variant: "card", label: "Card", open: true },
+  { variant: "peek", label: "Peek · replay to see it follow the stream", open: false },
 ];
 
 export function ReasoningDemo() {
   const [streaming, setStreaming] = React.useState(false);
   const [shownLines, setShownLines] = React.useState(reasoningSteps.length);
-  const [duration, setDuration] = React.useState<number | undefined>(3);
+  const [duration, setDuration] = React.useState<number | undefined>(5);
+  const heading = "text-label-small uppercase tracking-[0.08em] text-on-surface-variant";
 
   React.useEffect(() => {
     if (!streaming) return;
     setShownLines(1);
-    const t1 = setTimeout(() => setShownLines(2), 900);
-    const t2 = setTimeout(() => setShownLines(3), 1800);
-    const t3 = setTimeout(() => setStreaming(false), 2800);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-    };
+    const timers = reasoningSteps.slice(1).map((_, i) => setTimeout(() => setShownLines(i + 2), (i + 1) * 800));
+    timers.push(setTimeout(() => setStreaming(false), reasoningSteps.length * 800 + 400));
+    return () => timers.forEach(clearTimeout);
   }, [streaming]);
 
   const replay = () => {
@@ -217,20 +223,25 @@ export function ReasoningDemo() {
   };
 
   return (
-    <div className="flex w-full max-w-xl flex-col items-start gap-4">
-      <Reasoning streaming={streaming} duration={duration} defaultOpen>
-        <ReasoningTrigger />
-        <ReasoningContent>
-          <div className="flex flex-col gap-1.5">
-            {reasoningSteps.slice(0, shownLines).map((line, i) => (
-              <p key={i}>{line}</p>
-            ))}
-          </div>
-        </ReasoningContent>
-      </Reasoning>
+    <div className="flex w-full max-w-xl flex-col items-start gap-6">
       <Button size="xs" variant="tonal" icon={<Icon name="redo" />} onClick={replay} disabled={streaming}>
         {streaming ? "Thinking…" : "Replay stream"}
       </Button>
+      {reasoningVariants.map(({ variant, label, open }) => (
+        <div key={variant} className="flex w-full flex-col gap-2">
+          <span className={heading}>{label}</span>
+          <Reasoning variant={variant} streaming={streaming} duration={duration} defaultOpen={open}>
+            <ReasoningTrigger />
+            <ReasoningContent>
+              <div className="flex flex-col gap-1.5">
+                {reasoningSteps.slice(0, shownLines).map((line, i) => (
+                  <p key={i}>{line}</p>
+                ))}
+              </div>
+            </ReasoningContent>
+          </Reasoning>
+        </div>
+      ))}
     </div>
   );
 }

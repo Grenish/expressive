@@ -1483,6 +1483,59 @@ toast.promise(upload(file), {
       "Next to the person's visible name the avatar repeats it; to keep it quiet there, add `aria-hidden` to the avatar.",
     ],
   },
+  "file-tree": {
+    overview:
+      "Use a file tree in a project sidebar, file browser or document picker. Each row has a stable ID, so folders can stay open while files are renamed or reordered. The chevron toggles a folder without changing the selection.",
+    usage: `import { FileTree, type FileTreeNode } from "@/components/expressive/file-tree";
+
+const items: FileTreeNode[] = [
+  {
+    id: "src",
+    name: "src",
+    children: [
+      { id: "src/app.tsx", name: "app.tsx", trailing: "2 KB" },
+      { id: "src/theme.css", name: "theme.css" },
+    ],
+  },
+  { id: "readme", name: "README.md" },
+];
+
+<FileTree
+  aria-label="Project files"
+  items={items}
+  defaultExpandedIds={["src"]}
+  defaultSelectedId="src/app.tsx"
+  onFileOpen={(file) => console.log(file.id)}
+/>`,
+    props: {
+      FileTree: [
+        { name: "items", type: "readonly FileTreeNode[]", description: "Top-level files and folders in display order." },
+        { name: "aria-label", type: "string", default: '"Files"', description: "Accessible name for this tree." },
+        { name: "selectedId", type: "string | null", description: "Controlled selection. Pass null to clear it." },
+        { name: "defaultSelectedId", type: "string | null", default: "null", description: "Initial selection. Open its parent folders separately." },
+        { name: "onSelectedIdChange", type: "(id: string, item: FileTreeNode) => void", description: "Called when a different file or folder is selected." },
+        { name: "expandedIds", type: "readonly string[]", description: "Controlled list of open folders." },
+        { name: "defaultExpandedIds", type: "readonly string[]", default: "[]", description: "Folder IDs to open initially." },
+        { name: "onExpandedIdsChange", type: "(ids: string[]) => void", description: "Receives the next list of open folders, including nested folders hidden under closed parents." },
+        { name: "onFileOpen", type: "(file: FileTreeNode) => void", description: "Called when a file is clicked or activated with Enter, even if already selected." },
+        { name: "empty", type: "ReactNode", default: '"No files"', description: "Content shown when the root has no items." },
+        motionProp,
+        className,
+      ],
+      FileTreeNode: [
+        { name: "id", type: "string", description: "Unique across the whole tree." },
+        { name: "name", type: "string", description: "Visible label and typeahead target." },
+        { name: "children", type: "readonly FileTreeNode[]", description: "Omit for a file. Use an empty array for an empty folder." },
+        { name: "icon", type: "ReactNode", description: "Override the built-in file or folder icon." },
+        { name: "trailing", type: "ReactNode", description: "Non-interactive details such as file size." },
+      ],
+    },
+    accessibility: [
+      "Tab enters the tree once. Up and Down move through visible rows. Home and End jump to the first and last row. Type a name to move focus to a match.",
+      "Right opens a folder or moves to its first child. Left closes a folder or moves to its parent. These keys reverse in right-to-left layouts. The asterisk key opens sibling folders.",
+      "Space selects without opening. Enter selects and opens a file or toggles a folder. Moving focus alone leaves the selection unchanged.",
+    ],
+  },
   breadcrumb: {
     overview:
       "Breadcrumbs show where the current page sits in a hierarchy and link back up it. Use them for deep structures like docs, file browsers and catalogs, not as primary navigation.",
@@ -2045,7 +2098,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     ],
   },
   "voice-orb": {
-    overview: "A sphere of colored fog breathes when idle, contracts while connecting and swirls faster while thinking. Move through the fog to stir it, or tap to scatter it and watch it gather again. Try any state or color before turning on the microphone.",
+    overview: "Visualize speech as a twisting ribbon or a sphere of colored fog. Preview the animation with a recording, or try any state or color before turning on the microphone.",
     usage: `"use client";
 
 import { VoiceOrb, useVoiceSession } from "@/components/expressive/voice-orb";
@@ -2062,9 +2115,10 @@ export function MicCheck() {
 }`,
     props: {
       VoiceOrb: [
+        { name: "variant", type: '"fog" | "ribbon"', default: '"fog"', description: "Choose swirling fog or a loop of fine strands that opens and twists with speech." },
         { name: "state", type: '"idle" | "connecting" | "listening" | "thinking" | "talking" | "speaking"', default: '"idle"', description: "Talking and speaking are aliases. With no audio source, they show a soft speech rhythm. Pass level={0} for silence." },
-        { name: "color", type: "string", default: '"#638aff"', description: "CSS color for the fog. Shadows and highlights follow the selected hue." },
-        { name: "interactive", type: "boolean", default: "true", description: "Stir the fog with a pointer or touch. Click or tap to scatter it. Interaction never starts the microphone." },
+        { name: "color", type: "string", default: '"#638aff"', description: "CSS color for the fog or starting hue of the ribbon." },
+        { name: "interactive", type: "boolean", default: "true", description: "Move the pointer to stir the fog or tilt the ribbon. Tap to scatter the fog or send a ripple around the loop. Interaction never starts the microphone." },
         { name: "level", type: "number", description: "Amplitude from 0 to 1. Omit for the built-in talking rhythm." },
         { name: "analyser", type: "AnalyserNode", description: "Live Web Audio input. Takes precedence over spectrum and level." },
         { name: "spectrum", type: "readonly number[]", description: "Low to high frequency bins from 0 to 1. Omit to use the overall level." },
@@ -2075,9 +2129,9 @@ export function MicCheck() {
     },
     notes: [
       "Call the start function returned by useVoiceSession from a user action to request the microphone, or pass a local audio file to start(file). The hook reports connecting until the input is ready, then listening for the microphone or speaking for playback. Stop, tab hide and unmount release the input.",
-      "For a voice assistant, supply your own Web Audio analyser. Set thinking while waiting for a reply and talking while playing it. Low frequencies expand the sphere, mids stir the fog and highs ripple along the edges.",
+      "For a voice assistant, supply your own Web Audio analyser. Set thinking while waiting for a reply and talking while playing it. Low frequencies expand the shape, mids change the twist and highs ripple along the edges.",
     ],
-    accessibility: ["Press Enter or Space to scatter the fog. With interaction disabled the orb is an image. Provide a pause control for continuous animation. Reduced motion displays a still pose for each state."],
+    accessibility: ["Press Enter or Space to scatter the fog or ripple the ribbon. With interaction disabled the orb is an image. Provide a pause control for continuous animation. Reduced motion displays a still pose for each state."],
   },
   "context-meter": {
     overview: "Pass the token count for each source from your model’s tokenizer. The demo uses a rough character estimate. The contextBudget helper returns used, remaining and overCapacity so your send button can share the meter’s limit.",
@@ -2814,10 +2868,15 @@ function stop() {
     ],
   },
   "chain-of-thought": {
-    overview: "Chain of thought (CoT) shows the activity behind one reply. Readers can check a search, open its sources or inspect a tool result without losing the answer. Feed it user-facing events from your app. For a single block of streamed text, use [Reasoning](/docs/components/reasoning).",
-    usage: `import { ChainOfThought, type ChainOfThoughtStep } from "@/components/expressive/chain-of-thought";
+    overview: "Show the work behind a reply as it happens. Each row represents an event your app can verify, such as a search, a document read or a tool call. In the demo, pick a block to check its dependencies and open a copyable usage example.",
+    usage: `"use client";
 
-export function Research({ checking }: { checking: boolean }) {
+import { ChainOfThought, type ChainOfThoughtStep } from "@/components/expressive/chain-of-thought";
+
+export function Research({ status, retry }: {
+  status: "queued" | "running" | "done" | "error";
+  retry: (id: string) => void;
+}) {
   const steps: ChainOfThoughtStep[] = [
     {
       id: "search",
@@ -2829,55 +2888,72 @@ export function Research({ checking }: { checking: boolean }) {
     {
       id: "playback",
       kind: "tool",
-      label: checking ? "Checking playback" : "Checked playback",
-      status: checking ? "running" : "done",
-      summary: checking ? undefined : "A local file can play without mic access.",
+      label: status === "done" ? "Checked playback" : "Check playback",
+      status,
+      summary: status === "error" ? "The request timed out." : undefined,
+      detail: status === "done" ? "A local file can play without mic access." : undefined,
     },
   ];
 
-  return <ChainOfThought title="Research activity" steps={steps} />;
+  return <ChainOfThought title="Research" steps={steps} onRetry={(step) => retry(step.id)} />;
 }`,
     props: {
       ChainOfThought: [
-        { name: "steps", type: "readonly ChainOfThoughtStep[]", description: "Events in display order. An empty array hides the timeline." },
-        { name: "title", type: "string", default: '"Activity"', description: "Label for the timeline and its disclosure button." },
+        { name: "steps", type: "readonly ChainOfThoughtStep[]", description: "Events in display order. An empty array hides the component." },
+        { name: "variant", type: '"timeline" | "compact" | "cards" | "focus"', default: '"timeline"', description: "Connect events on a timeline, fit more steps in compact rows, separate results into cards or focus on active work." },
+        { name: "title", type: "string", default: '"Activity"', description: "Label for the activity list and its disclosure button." },
         { name: "durationMs", type: "number", description: "Elapsed time for the reply. Supply this separately because steps can overlap." },
         { name: "open / defaultOpen", type: "boolean", default: "true (defaultOpen)", description: "Control visibility or set the initial state." },
         { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when the reader toggles the timeline." },
+        { name: "onRetry", type: "(step: ChainOfThoughtStep) => void", description: "Adds a Retry button to failed rows. Set that step to running while the request is in flight." },
         motionProp,
         className,
       ],
       ChainOfThoughtStep: [
         { name: "id", type: "string", description: "Unique, stable key for this event across updates." },
         { name: "label", type: "string", description: "Short action label. It becomes a disclosure button when detail is present." },
-        { name: "kind", type: '"search" | "read" | "tool" | "summary"', default: '"summary"', description: "Selects the action icon." },
-        { name: "status", type: '"running" | "done" | "error"', default: '"done"', description: "Running rows shimmer. Failed rows show a text label and contribute to the failure count." },
+        { name: "kind", type: '"search" | "read" | "tool" | "summary"', default: '"summary"', description: "Selects the action icon. Compact rows use a checkmark for completed steps." },
+        { name: "status", type: '"queued" | "running" | "done" | "error"', default: '"done"', description: "Queued and running steps count toward progress. A failed step stays visible in the header count." },
         { name: "summary", type: "ReactNode", description: "Visible result or progress update." },
         { name: "detail", type: "ReactNode", description: "Optional expandable content, such as a query, transcript excerpt or retry button." },
-        { name: "sources", type: "{ href: string; title: string; domain?: string; excerpt?: ReactNode; icon?: ReactNode }[]", description: "Sources for this step. Each distinct URL becomes a link with a preview." },
+        { name: "sources", type: "{ href: string; title: string; domain?: string; excerpt?: ReactNode; icon?: ReactNode }[]", description: "Sources for this step. Each distinct URL gets a link with a preview. More than three links fold into a disclosure." },
         { name: "durationMs", type: "number", description: "Time spent on this step in milliseconds." },
       ],
     },
     notes: [
+      "Use variant=\"focus\" for longer runs. It keeps all running and failed steps visible. When none are active or failed, it shows the first queued step or the final result. Readers can reveal the full history at any time.",
       "Append events as they arrive. Replace the running row with its result using the same ID so expanded details stay open. Use a new key on ChainOfThought for each reply.",
       "Send only public summaries and approved sources to the browser. Keep private model reasoning, credentials and raw tool payloads on the server.",
     ],
     accessibility: [
       "Tab to the timeline or a step with details. Enter or Space toggles it. Source links open in a new tab.",
-      "A polite status announces the current action or the final step count. Changes to streamed detail text stay quiet.",
+      "A polite status announces the current action, parallel work, failures and completion. Changes to streamed detail text stay quiet.",
     ],
   },
   reasoning: {
     overview:
-      "A collapsible \"Thinking…\" trace for reasoning models. While `streaming` is true it opens automatically, shows Expressive's morphing loader in the tertiary accent role and counts elapsed seconds; when streaming ends it freezes the duration and collapses unless the user already toggled it.",
+      "A collapsible \"Thinking…\" trace for reasoning models. While `streaming` is true it opens automatically, shows Expressive's morphing loader in the tertiary accent role and counts elapsed seconds; when streaming ends it freezes the duration and collapses unless the user already toggled it. Pick a `variant` to fit the surface: `pill` (default) is a bordered pill over a boxed trace, `ghost` is plain text with the trace hung off a side rule, `card` is one quiet surface that stacks with `ToolCall`, and `peek` shows a short window that follows the newest lines while the model thinks.",
     usage: `import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/expressive/reasoning";
 
 <Reasoning streaming={isThinking}>
   <ReasoningTrigger />
   <ReasoningContent>{reasoningText}</ReasoningContent>
+</Reasoning>
+
+{/* Follow the newest lines while thinking; press to read it all */}
+<Reasoning variant="peek" streaming={isThinking}>
+  <ReasoningTrigger />
+  <ReasoningContent>{reasoningText}</ReasoningContent>
 </Reasoning>`,
     props: {
       Reasoning: [
+        {
+          name: "variant",
+          type: '"pill" | "ghost" | "card" | "peek"',
+          default: '"pill"',
+          description:
+            "`pill`: bordered pill trigger over a boxed trace. `ghost`: plain text trigger, trace on a side rule. `card`: one surface, like `ToolCall`. `peek`: while streaming, a short window pinned to the newest lines; the first press shows the whole trace.",
+        },
         { name: "streaming", type: "boolean", default: "false", description: "Shows the tertiary morphing loader, shimmer label and elapsed timer." },
         { name: "duration", type: "number", description: "Explicit elapsed duration in seconds; overrides the built-in timer." },
         { name: "autoCollapse", type: "boolean", default: "true", description: "Opens when streaming starts and collapses when it finishes (respects manual toggles)." },
@@ -2897,11 +2973,12 @@ export function Research({ checking }: { checking: boolean }) {
       "Marks the trace container `aria-busy=\"true\"` while streaming without flooding screen readers on every token.",
       "Announces coarse state transitions (thinking started / thought duration) via a polite live region.",
       "Keyboard toggling uses Base UI Collapsible (`aria-expanded`, Enter and Space).",
+      "`peek` only clips the trace visually: the whole text stays in the accessibility tree, and while it peeks the trigger's name ends in \"show all\" because the first press expands instead of closing.",
     ],
   },
   "tool-call": {
     overview:
-      "A compact inline card for an agent tool call. Shows status, tool name and summary, collapsible JSON input and output payloads (on CodeBlock), and Approve / Deny controls when human-in-the-loop confirmation is required.",
+      "A quiet inline card for an agent tool call. Every state shares one neutral surface: a small glyph and a status word carry the state, and a finished call shows just its name and duration. Expand it for copyable JSON input and output, with Approve / Deny controls when human-in-the-loop confirmation is required.",
     usage: `import {
   ToolCall, ToolCallApproval, ToolCallContent, ToolCallSection, ToolCallTrigger,
 } from "@/components/expressive/tool-call";
@@ -2941,15 +3018,19 @@ const toolStateMap: Record<string, ToolCallState> = {
       ToolCallTrigger: [
         { name: "name", type: "ReactNode", description: "Tool identifier." },
         { name: "summary", type: "ReactNode", description: "Short target or argument preview beside the name." },
-        { name: "duration", type: "ReactNode", description: "Optional runtime shown beside the status pill." },
-        { name: "statusLabels", type: "Partial<Record<ToolCallState, string>>", description: "Override default status badge text." },
+        { name: "duration", type: "ReactNode", description: "Optional runtime shown before the status." },
+        { name: "icon", type: "ReactNode", description: "Replaces the state glyph." },
+        { name: "statusLabels", type: "Partial<Record<ToolCallState, string>>", description: "Override the status text. The `done` label is read by screen readers but not shown." },
         className,
       ],
       ToolCallSection: [
         { name: "label", type: "ReactNode", description: "Section title, e.g. \"Input\", \"Output\" or \"Error\"." },
         { name: "value", type: "unknown", description: "JSON or text payload; objects are pretty-printed automatically." },
         { name: "tone", type: '"default" | "error"', default: '"default"', description: "Use `error` for error output styling." },
-        { name: "language / html / maxHeight", type: "string", description: "Forwarded to CodeBlock for structured payloads." },
+        { name: "html", type: "string", description: "Pre-highlighted HTML (e.g. Shiki output) shown in place of the plain payload. Only pass trusted HTML." },
+        { name: "language", type: "string", description: "Set as `data-language` on the payload; objects default to `json`." },
+        { name: "maxHeight", type: "string", default: '"14rem"', description: "Maximum payload height before it scrolls." },
+        { name: "copyText", type: "string", description: "Text the copy button copies when you render custom `children`." },
         className,
       ],
       ToolCallApproval: [
@@ -2962,7 +3043,8 @@ const toolStateMap: Record<string, ToolCallState> = {
     accessibility: [
       "Automatically opens details on `awaiting-approval` so users can inspect arguments before confirming.",
       "Approval controls sit in a labelled `role=\"group\"`; status transitions announce politely via `aria-live=\"polite\"`.",
-      "Error and custom payload copy buttons announce \"Copied\" to screen readers.",
+      "Each section's copy button is labelled after its section (\"Copy input\") and announces \"Copied\" to screen readers.",
+      "A finished call hides the word \"Done\" visually but keeps it in the trigger's accessible name.",
     ],
   },
   sources: {
@@ -3008,7 +3090,7 @@ const toolStateMap: Record<string, ToolCallState> = {
   },
   plan: {
     overview:
-      "A collapsible multi-step execution plan for agentic workflows. Shows a step progress counter, thin progress rail and per-step status (`pending`, `running`, `done`, `error`, `skipped`) with the tertiary morphing loader on active steps.",
+      "A collapsible multi-step execution plan for agentic workflows. Quiet like `ToolCall`: one neutral surface, a step counter and hairline progress rail on the header, and a small glyph per step status (`pending`, `running`, `done`, `error`, `skipped`). Only the running step moves (tertiary morphing loader and shimmer), and only a failed step changes color.",
     usage: `import { Plan, PlanList, PlanStep, PlanTrigger } from "@/components/expressive/plan";
 
 <Plan streaming completed={1} total={3}>
@@ -3021,8 +3103,8 @@ const toolStateMap: Record<string, ToolCallState> = {
 </Plan>`,
     props: {
       Plan: [
-        { name: "streaming", type: "boolean", default: "false", description: "Highlights the plan with the tertiary morphing loader and shimmer title." },
-        { name: "completed / total", type: "number", description: "Shows a `completed / total` badge and thin progress rail on the header." },
+        { name: "streaming", type: "boolean", default: "false", description: "Shows the tertiary morphing loader and a shimmer on the title, and turns the progress rail tertiary." },
+        { name: "completed / total", type: "number", description: "Shows a `completed / total` counter and a hairline progress rail on the header." },
         { name: "defaultOpen / open / onOpenChange", type: "boolean", default: "true", description: "Collapsible state of the step list." },
         motionProp,
         className,
@@ -3042,6 +3124,7 @@ const toolStateMap: Record<string, ToolCallState> = {
     },
     accessibility: [
       "Steps render in an ordered `<ol>` with screen-reader status prefixes (\"Completed:\", \"In progress:\", \"Failed:\").",
+      "The counter is read as \"2 of 5 done\" in the trigger's accessible name; the rail is decorative.",
       "The running step sets `aria-current=\"step\"`.",
     ],
   },

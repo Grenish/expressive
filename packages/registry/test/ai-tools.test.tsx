@@ -49,6 +49,19 @@ describe("AI tools", () => {
     expect(still).not.toHaveAttribute("tabindex");
   });
 
+  it("supports a ribbon alongside the default fog and disables interaction when motion stops", () => {
+    const { rerender } = render(<VoiceOrb />);
+    expect(button("Voice idle")).toHaveAttribute("data-variant", "fog");
+    rerender(<VoiceOrb variant="ribbon" state="listening" />);
+    const loop = button("Voice listening");
+    expect(loop).toHaveAttribute("data-variant", "ribbon");
+    expect(loop).toHaveAccessibleDescription("Ripple the ribbon");
+    rerender(<VoiceOrb variant="ribbon" state="speaking" motion="none" />);
+    const still = screen.getByRole("img", { name: "Voice speaking" });
+    expect(still).not.toHaveAttribute("tabindex");
+    expect(still).not.toHaveAttribute("aria-description");
+  });
+
   it("releases a microphone granted after a session was cancelled", async () => {
     let grant!: (stream: MediaStream) => void;
     const pending = new Promise<MediaStream>((done) => { grant = done; });

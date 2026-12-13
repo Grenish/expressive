@@ -5,13 +5,20 @@ import Link from "next/link";
 import { AiChatboxBlock } from "@/registry/components/blocks/ai-chatbox";
 import { AiCopilotBlock } from "@/registry/components/blocks/ai-copilot";
 import { AnalyticsDashboardBlock } from "@/registry/components/blocks/analytics-dashboard";
+import { CalendarSchedulerBlock } from "@/registry/components/blocks/calendar-scheduler";
+import { FileManagerBlock } from "@/registry/components/blocks/file-manager";
 import { MusicPlayerBlock } from "@/registry/components/blocks/music-player";
+import { OnboardingBlock } from "@/registry/components/blocks/onboarding";
+import { PhotoGalleryBlock } from "@/registry/components/blocks/photo-gallery";
+import { SettingsBlock } from "@/registry/components/blocks/settings";
 import { SignInBlock } from "@/registry/components/blocks/sign-in";
 import { SignUpBlock } from "@/registry/components/blocks/sign-up";
+import { VoiceAssistantBlock } from "@/registry/components/blocks/voice-assistant";
 import { Button } from "@/registry/components/button";
 import { ConnectedButton, ConnectedButtonGroup } from "@/registry/components/button-group";
 import { colorRoles, toKebab } from "@/registry/tokens/colors";
 import { cn } from "@/registry/lib/utils";
+import { BlockCode, type BlockEntry } from "@/components/block-code";
 import { CopyButton } from "@/components/copy-button";
 import { Icon } from "@/components/icons";
 import { spec } from "@/components/landing/tokens";
@@ -19,13 +26,6 @@ import { type BlockMeta, type BlockSlug } from "@/lib/blocks";
 import { SITE_URL } from "@/lib/links";
 import { usePlayground } from "@/lib/playground";
 import { titles } from "@/lib/site";
-
-export interface BlockEntry extends BlockMeta {
-  code: string;
-  highlightedCode: string;
-  usage: string;
-  highlightedUsage: string;
-}
 
 type Viewport = "desktop" | "tablet" | "mobile";
 type ViewMode = "preview" | "code";
@@ -37,20 +37,42 @@ const VIEWPORT_WIDTH: Record<Viewport, string> = {
   mobile: "max-w-[390px]",
 };
 
+function SettingsPreview({ className }: { className?: string }) {
+  const { theme } = usePlayground();
+  return <SettingsBlock appSeed={theme.colors.seed} className={className} />;
+}
+
+function OnboardingPreview({ className }: { className?: string }) {
+  const { theme } = usePlayground();
+  return <OnboardingBlock appSeed={theme.colors.seed} className={className} />;
+}
+
 function renderBlock(slug: BlockSlug, className?: string) {
   switch (slug) {
+    case "settings":
+      return <SettingsPreview className={className} />;
     case "sign-in":
       return <SignInBlock className={className} />;
     case "sign-up":
       return <SignUpBlock className={className} />;
     case "ai-chatbox":
       return <AiChatboxBlock className={className} />;
+    case "voice-assistant":
+      return <VoiceAssistantBlock demoVoiceUrl="/sona" className={className} />;
     case "ai-copilot":
       return <AiCopilotBlock className={className} />;
     case "analytics-dashboard":
       return <AnalyticsDashboardBlock className={className} />;
+    case "file-manager":
+      return <FileManagerBlock className={className} />;
+    case "calendar-scheduler":
+      return <CalendarSchedulerBlock className={className} />;
     case "music-player":
       return <MusicPlayerBlock className={className} />;
+    case "onboarding":
+      return <OnboardingPreview className={className} />;
+    case "photo-gallery":
+      return <PhotoGalleryBlock className={className} />;
   }
 }
 
@@ -110,8 +132,14 @@ const STAGE: Record<BlockSlug, { className?: string; height: number; width: numb
   "sign-in": { height: 790, width: 1280 },
   "sign-up": { height: 800, width: 1280 },
   "ai-chatbox": { className: "h-[42rem]", height: 736, width: 1280 },
+  "voice-assistant": { className: "min-h-[44rem]", height: 768, width: 1280 },
   "ai-copilot": { height: 704, width: 1280 },
   "analytics-dashboard": { className: "h-[46rem]", height: 736, width: 1280 },
+  "file-manager": { className: "h-[46rem]", height: 736, width: 1280 },
+  "calendar-scheduler": { className: "h-[46rem]", height: 736, width: 1280 },
+  "photo-gallery": { className: "h-[46rem]", height: 736, width: 1280 },
+  settings: { height: 790, width: 1280 },
+  onboarding: { className: "min-h-[48rem]", height: 768, width: 1280 },
   "music-player": { height: 891, width: 1440 },
 };
 
@@ -204,6 +232,7 @@ function BlockIndex({ blocks, onJump }: { blocks: BlockEntry[]; onJump: (event: 
 
 function BlockShowcase({ block, index, total, mountAll }: { block: BlockEntry; index: number; total: number; mountAll: boolean }) {
   const [view, setView] = React.useState<ViewMode>("preview");
+  const [path, setPath] = React.useState(block.displayPath);
   const [viewport, setViewport] = React.useState<Viewport>("desktop");
   const [pinnedDark, setPinnedDark] = React.useState<boolean | null>(null);
   const { dark, forced, style, pageDark } = useSchemeOverride(pinnedDark);
@@ -289,7 +318,7 @@ function BlockShowcase({ block, index, total, mountAll }: { block: BlockEntry; i
               ))}
             </div>
 
-            <Button size="xs" variant="outlined" render={<Link href={`/blocks/${block.slug}`} />} nativeButton={false} icon={<Icon name="expand" className="size-3.5" />}>
+            <Button size="xs" variant="outlined" render={<Link href={view === "code" ? `/blocks/${block.slug}?file=${encodeURIComponent(path)}` : `/blocks/${block.slug}`} />} nativeButton={false} icon={<Icon name="expand" className="size-3.5" />}>
               Full screen
             </Button>
           </div>
@@ -327,21 +356,8 @@ function BlockShowcase({ block, index, total, mountAll }: { block: BlockEntry; i
             )}
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-outline-variant/60 bg-surface-container">
-            <div>
-              <div className="flex items-center justify-between border-b border-outline-variant/50 px-4 py-2 font-mono text-[12px] text-on-surface-variant">
-                <span>Usage</span>
-                <CopyButton value={block.usage} label={`Copy ${block.title} usage`} className="size-7" />
-              </div>
-              <div className="code-block overflow-x-auto p-4 font-mono text-[13px] leading-6" dangerouslySetInnerHTML={{ __html: block.highlightedUsage }} />
-            </div>
-            <div>
-              <div className="flex items-center justify-between border-b border-outline-variant/50 px-4 py-2 font-mono text-[12px] text-on-surface-variant">
-                <span>{block.displayPath}</span>
-                <CopyButton value={block.code} label={`Copy ${block.title} source`} className="size-7" />
-              </div>
-              <div className="code-block max-h-[34rem] overflow-auto p-4 font-mono text-[13px] leading-6" dangerouslySetInnerHTML={{ __html: block.highlightedCode }} />
-            </div>
+          <div style={style} className={cn(forced && dark && "dark")}>
+            <BlockCode block={block} path={path} onPathChange={setPath} />
           </div>
         )}
       </div>
@@ -416,12 +432,24 @@ export function BlockFullViewer({
   next: { slug: BlockSlug; title: string };
 }) {
   const [view, setView] = React.useState<ViewMode>("preview");
+  const [path, setPath] = React.useState(block.displayPath);
   const [pinnedDark, setPinnedDark] = React.useState<boolean | null>(null);
   const { dark, forced, style, pageDark } = useSchemeOverride(pinnedDark);
+  React.useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const requested = query.get("file");
+    if (requested && Object.hasOwn(block.files, requested)) {
+      setPath(requested);
+      setView("code");
+    } else if (query.get("view") === "code") {
+      setView("code");
+    }
+  }, [block.files]);
+
   const cliCommand = `npx @grenishrai/expressive add ${block.slug}`;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface text-on-surface">
+    <div className={cn("flex min-h-dvh flex-col bg-surface text-on-surface", view === "code" && "h-dvh")}>
       {/* Slim viewer toolbar */}
       <header className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/60 bg-surface/90 px-4 py-2.5 backdrop-blur-md">
         <div className="flex items-center gap-2.5">
@@ -474,7 +502,7 @@ export function BlockFullViewer({
               size="icon-xs"
               variant="outlined"
               aria-label={`Previous block: ${previous.title}`}
-              render={<Link href={`/blocks/${previous.slug}`} />}
+              render={<Link href={`/blocks/${previous.slug}${view === "code" ? "?view=code" : ""}`} />}
               nativeButton={false}
             >
               <Icon name="back" className="size-4" />
@@ -483,7 +511,7 @@ export function BlockFullViewer({
               size="icon-xs"
               variant="outlined"
               aria-label={`Next block: ${next.title}`}
-              render={<Link href={`/blocks/${next.slug}`} />}
+              render={<Link href={`/blocks/${next.slug}${view === "code" ? "?view=code" : ""}`} />}
               nativeButton={false}
             >
               <Icon name="arrow" className="size-4" />
@@ -497,6 +525,7 @@ export function BlockFullViewer({
         style={style}
         className={cn(
           "flex flex-1 flex-col bg-surface text-on-surface",
+          view === "code" && "min-h-0",
           forced && dark && "dark",
           view === "preview" &&
             block.slug === "ai-copilot" &&
@@ -504,11 +533,18 @@ export function BlockFullViewer({
         )}
       >
         {view === "preview" ? (
-          block.slug === "ai-chatbox" ? (
+          block.slug === "voice-assistant" ? (
+            renderBlock(block.slug, "flex-1 rounded-none border-0")
+          ) : block.slug === "ai-chatbox" ? (
             renderBlock(block.slug, "h-[calc(100dvh-3.5rem)] w-full rounded-none border-0 shadow-none")
           ) : block.slug === "music-player" ? (
             renderBlock(block.slug, "min-h-[calc(100dvh-3.5rem)] lg:h-[calc(100dvh-3.5rem)] w-full rounded-none border-0 shadow-none")
-          ) : block.slug === "analytics-dashboard" ? (
+          ) : block.slug === "settings" ? (
+            renderBlock(block.slug, "flex-1")
+          ) : block.slug === "analytics-dashboard" ||
+            block.slug === "file-manager" ||
+            block.slug === "calendar-scheduler" ||
+            block.slug === "photo-gallery" ? (
             // An app shell: fill the space under the header, which wraps to two rows on phones.
             renderBlock(block.slug, "h-[calc(100dvh-6rem)] sm:h-[calc(100dvh-3.5rem)]")
           ) : block.slug === "ai-copilot" ? (
@@ -519,29 +555,7 @@ export function BlockFullViewer({
             renderBlock(block.slug, "min-h-[calc(100dvh-3.5rem)] flex-1")
           )
         ) : (
-          <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 lg:px-6">
-            <div className="overflow-hidden rounded-shape-large border border-outline-variant/70 bg-surface-container">
-              <div className="flex items-center justify-between border-b border-outline-variant/60 px-4 py-2 font-mono text-[12px] text-on-surface-variant">
-                <span>Usage</span>
-                <CopyButton value={block.usage} label="Copy usage" className="size-7" />
-              </div>
-              <div
-                className="code-block overflow-x-auto p-4 font-mono text-[13px] leading-6"
-                dangerouslySetInnerHTML={{ __html: block.highlightedUsage }}
-              />
-            </div>
-
-            <div className="overflow-hidden rounded-shape-large border border-outline-variant/70 bg-surface-container">
-              <div className="flex items-center justify-between border-b border-outline-variant/60 px-4 py-2 font-mono text-[12px] text-on-surface-variant">
-                <span>{block.displayPath}</span>
-                <CopyButton value={block.code} label="Copy block source" className="size-7" />
-              </div>
-              <div
-                className="code-block overflow-x-auto p-4 font-mono text-[13px] leading-6"
-                dangerouslySetInnerHTML={{ __html: block.highlightedCode }}
-              />
-            </div>
-          </div>
+          <BlockCode block={block} path={path} onPathChange={setPath} full />
         )}
       </main>
     </div>

@@ -10,6 +10,8 @@ const config: NextConfig = {
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex" }];
     return [
+      // Installed voice assistant demos decode these public recordings with Web Audio.
+      { source: "/sona/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
       // Machine-readable files: crawlable, but not search results.
       { source: "/r/:path*", headers: noindex },
       { source: "/pagefind/:path*", headers: noindex },

@@ -786,6 +786,25 @@
       ]
     },
     {
+      "name": "file-tree",
+      "type": "registry:ui",
+      "description": "A keyboard-navigable tree of files and folders with typeahead, single selection and independently controlled expansion.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/ripple.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/file-tree.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/file-tree.tsx"
+        }
+      ]
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "description": "Hierarchy trail of links with chevron separators and the current page.",
@@ -1003,7 +1022,7 @@
     {
       "name": "voice-orb",
       "type": "registry:ui",
-      "description": "An audio-reactive orb with swirling fog, custom colors and five voice states.",
+      "description": "An audio-reactive ribbon or fog orb with custom colors and five voice states.",
       "dependencies": [],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
@@ -1355,14 +1374,12 @@
     {
       "name": "chain-of-thought",
       "type": "registry:ui",
-      "description": "Show the searches, tool calls and sources behind a reply in a collapsible timeline with live updates.",
+      "description": "Track searches and tool calls, inspect sources and retry failed steps in a compact timeline.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/collapsible.json",
-        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
-        "https://expressive.grenishrai.pro/r/shadcn/skeleton.json",
         "https://expressive.grenishrai.pro/r/shadcn/sources.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
@@ -1379,7 +1396,7 @@
     {
       "name": "reasoning",
       "type": "registry:ui",
-      "description": "Collapsible \"Thinking…\" trace with a tertiary morphing loader, live elapsed timer and auto-collapse.",
+      "description": "Collapsible \"Thinking…\" trace with a tertiary morphing loader, live elapsed timer and auto-collapse, in pill, ghost, card and peek variants.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
@@ -1403,13 +1420,12 @@
     {
       "name": "tool-call",
       "type": "registry:ui",
-      "description": "Compact inline agent tool call card with six states, collapsible JSON payloads and Approve / Deny controls.",
+      "description": "Quiet inline agent tool call card with six states, collapsible JSON payloads and Approve / Deny controls.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/collapsible.json",
-        "https://expressive.grenishrai.pro/r/shadcn/code-block.json",
         "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/loading.json",
         "https://expressive.grenishrai.pro/r/shadcn/shape.json",
@@ -1452,7 +1468,7 @@
     {
       "name": "plan",
       "type": "registry:ui",
-      "description": "Collapsible multi-step agent execution plan with step statuses, tertiary active state and progress rail.",
+      "description": "Quiet collapsible multi-step agent execution plan with step statuses, a tertiary active step and a hairline progress rail.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
       ],
@@ -1607,6 +1623,35 @@
       ]
     },
     {
+      "name": "voice-assistant",
+      "type": "registry:block",
+      "description": "Voice assistant with browser speech recognition, live captions, spoken responses, transcript replay and a text fallback.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/message.json",
+        "https://expressive.grenishrai.pro/r/shadcn/voice-input.json",
+        "https://expressive.grenishrai.pro/r/shadcn/voice-orb.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-copy.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/voice-assistant.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/voice-assistant.tsx"
+        },
+        {
+          "path": "registry/expressive/lib/voice-reply.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/voice-reply.ts"
+        }
+      ]
+    },
+    {
       "name": "analytics-dashboard",
       "type": "registry:block",
       "description": "Adaptive analytics app shell: navigation rail or bar by width, KPI cards with sparklines, revenue, device and channel charts, a 7/30/90-day range, CSV export and a searchable, sortable orders table.",
@@ -1661,6 +1706,161 @@
           "path": "registry/expressive/components/blocks/music-player.tsx",
           "type": "registry:component",
           "target": "@components/expressive/blocks/music-player.tsx"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "registry:block",
+      "description": "Responsive account settings with live theme previews, profile editing, notification and privacy preferences, and connected accounts.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/slider.json",
+        "https://expressive.grenishrai.pro/r/shadcn/switch.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tokens.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/settings.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/settings.tsx"
+        }
+      ]
+    },
+    {
+      "name": "file-manager",
+      "type": "registry:block",
+      "description": "Adaptive cloud file manager with nested folder breadcrumbs, grid and sortable list views, type filters, drag-and-drop uploads with retry, floating multi-select toolbar, and a details side sheet.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/alert-dialog.json",
+        "https://expressive.grenishrai.pro/r/shadcn/avatar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/breadcrumb.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/checkbox.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dialog.json",
+        "https://expressive.grenishrai.pro/r/shadcn/divider.json",
+        "https://expressive.grenishrai.pro/r/shadcn/fab.json",
+        "https://expressive.grenishrai.pro/r/shadcn/menu.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-bar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-rail.json",
+        "https://expressive.grenishrai.pro/r/shadcn/progress.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/side-sheet.json",
+        "https://expressive.grenishrai.pro/r/shadcn/table.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/toolbar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/file-manager.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/file-manager.tsx"
+        }
+      ]
+    },
+    {
+      "name": "calendar-scheduler",
+      "type": "registry:block",
+      "description": "Adaptive calendar and scheduler with month, week, day and agenda views, synced mini date picker, multi-calendar filters, overlapping event layout, inspector sheet, and create/edit event dialog.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/alert-dialog.json",
+        "https://expressive.grenishrai.pro/r/shadcn/avatar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/calendar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/checkbox.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/date-picker.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dialog.json",
+        "https://expressive.grenishrai.pro/r/shadcn/divider.json",
+        "https://expressive.grenishrai.pro/r/shadcn/fab.json",
+        "https://expressive.grenishrai.pro/r/shadcn/select.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/side-sheet.json",
+        "https://expressive.grenishrai.pro/r/shadcn/switch.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/calendar-scheduler.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/calendar-scheduler.tsx"
+        }
+      ]
+    },
+    {
+      "name": "onboarding",
+      "type": "registry:block",
+      "description": "Three-step onboarding with role cards, searchable interest chips and custom topics, a live accent color preview, step progress, a profile preview that morphs as people answer, and a summary that reopens any step with every answer kept.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/alert.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/progress.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/switch.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tokens.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/onboarding.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/onboarding.tsx"
+        }
+      ]
+    },
+    {
+      "name": "photo-gallery",
+      "type": "registry:block",
+      "description": "Adaptive photo gallery with a Memories carousel, asymmetric editorial bento and compact grids, multi-selection floating toolbar, cinematic fullscreen lightbox with ambient glow, slideshow, pan/zoom/rotate, filmstrip and editable EXIF/tags, albums, favorites, archive and photo uploads.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/alert-dialog.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/carousel.json",
+        "https://expressive.grenishrai.pro/r/shadcn/checkbox.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dialog.json",
+        "https://expressive.grenishrai.pro/r/shadcn/divider.json",
+        "https://expressive.grenishrai.pro/r/shadcn/fab.json",
+        "https://expressive.grenishrai.pro/r/shadcn/menu.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-bar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-rail.json",
+        "https://expressive.grenishrai.pro/r/shadcn/progress.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/slider.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/toolbar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/photo-gallery.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/photo-gallery.tsx"
         }
       ]
     }

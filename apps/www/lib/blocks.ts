@@ -1,6 +1,18 @@
-export type BlockCategory = "authentication" | "ai" | "dashboard" | "media";
+export type BlockCategory = "authentication" | "ai" | "dashboard" | "media" | "application" | "productivity";
 
-export type BlockSlug = "sign-in" | "sign-up" | "ai-chatbox" | "ai-copilot" | "analytics-dashboard" | "music-player";
+export type BlockSlug =
+  | "sign-in"
+  | "sign-up"
+  | "ai-chatbox"
+  | "ai-copilot"
+  | "voice-assistant"
+  | "analytics-dashboard"
+  | "music-player"
+  | "settings"
+  | "file-manager"
+  | "calendar-scheduler"
+  | "onboarding"
+  | "photo-gallery";
 
 export interface BlockMeta {
   slug: BlockSlug;
@@ -74,6 +86,19 @@ export const BLOCKS: BlockMeta[] = [
     exportName: "AiCopilotBlock",
   },
   {
+    slug: "voice-assistant",
+    title: "Voice assistant",
+    category: "ai",
+    categoryLabel: "AI",
+    description:
+      "Speak or type to Sona. Follow live captions, interrupt spoken replies and replay or copy the conversation. The demo plays prerecorded replies. Connect onRequest to return text or a recording of your own.",
+    components: ["voice-orb", "voice-input", "message", "chip", "button"],
+    layout: "panel",
+    sourcePath: "components/blocks/voice-assistant.tsx",
+    displayPath: "components/expressive/blocks/voice-assistant.tsx",
+    exportName: "VoiceAssistantBlock",
+  },
+  {
     slug: "analytics-dashboard",
     title: "Analytics dashboard",
     category: "dashboard",
@@ -98,6 +123,120 @@ export const BLOCKS: BlockMeta[] = [
     sourcePath: "components/blocks/music-player.tsx",
     displayPath: "components/expressive/blocks/music-player.tsx",
     exportName: "MusicPlayerBlock",
+  },
+  {
+    slug: "settings",
+    title: "Settings",
+    category: "application",
+    categoryLabel: "Application",
+    description:
+      "Preview color palettes, light and dark modes, text size and contrast. Edit your profile, notifications, privacy and connected accounts in one draft. The demo saves until you leave the preview. Supply onSave to persist changes and authorize connections.",
+    components: ["button", "shape", "slider", "switch", "text-field"],
+    layout: "page",
+    sourcePath: "components/blocks/settings.tsx",
+    displayPath: "components/expressive/blocks/settings.tsx",
+    exportName: "SettingsBlock",
+  },
+  {
+    slug: "file-manager",
+    title: "File manager",
+    category: "productivity",
+    categoryLabel: "Productivity",
+    description:
+      "Navigate nested folders with breadcrumbs, switch between grid and sortable list views, filter by file kind, upload files with inline retry, act on multiple selections from a floating toolbar, and inspect metadata in a side sheet. Supply onUpload and mutation callbacks to connect your storage backend.",
+    components: [
+      "navigation-rail",
+      "navigation-bar",
+      "fab",
+      "breadcrumb",
+      "toolbar",
+      "table",
+      "side-sheet",
+      "dialog",
+      "alert-dialog",
+      "checkbox",
+      "chip",
+      "menu",
+      "progress",
+      "text-field",
+      "button-group",
+      "shape",
+      "avatar",
+    ],
+    layout: "page",
+    sourcePath: "components/blocks/file-manager.tsx",
+    displayPath: "components/expressive/blocks/file-manager.tsx",
+    exportName: "FileManagerBlock",
+  },
+  {
+    slug: "calendar-scheduler",
+    title: "Calendar & scheduler",
+    category: "productivity",
+    categoryLabel: "Productivity",
+    description:
+      "Switch between month, week, day and agenda views, jump dates with a synced mini calendar, filter multiple calendars, click time slots to create events, and inspect, edit or delete them. Supply onSaveEvent and onDeleteEvent to persist changes.",
+    components: [
+      "calendar",
+      "date-picker",
+      "button-group",
+      "fab",
+      "side-sheet",
+      "dialog",
+      "alert-dialog",
+      "select",
+      "switch",
+      "checkbox",
+      "chip",
+      "text-field",
+      "avatar",
+      "shape",
+    ],
+    layout: "page",
+    sourcePath: "components/blocks/calendar-scheduler.tsx",
+    displayPath: "components/expressive/blocks/calendar-scheduler.tsx",
+    exportName: "CalendarSchedulerBlock",
+  },
+  {
+    slug: "onboarding",
+    title: "Onboarding",
+    category: "application",
+    categoryLabel: "Application",
+    description:
+      "Pick a role, choose topics from searchable chips or add your own, and preview an accent color across the whole flow. A profile preview morphs with each answer, Back keeps every choice, and the summary reopens any step. Supply onComplete to save the answers.",
+    components: ["text-field", "chip", "progress", "button", "switch", "alert", "shape"],
+    layout: "page",
+    sourcePath: "components/blocks/onboarding.tsx",
+    displayPath: "components/expressive/blocks/onboarding.tsx",
+    exportName: "OnboardingBlock",
+  },
+  {
+    slug: "photo-gallery",
+    title: "Photo gallery",
+    category: "media",
+    categoryLabel: "Media",
+    description:
+      "Explore a Material 3 Memories carousel and asymmetric editorial bento or compact contact-sheet grids, multi-select photos with Shift+click and a floating toolbar, inspect shots in an ambient fullscreen slideshow viewer with pan, zoom, rotate and editable EXIF/tags, and organize albums, favorites and archived photos.",
+    components: [
+      "carousel",
+      "navigation-rail",
+      "navigation-bar",
+      "fab",
+      "toolbar",
+      "dialog",
+      "alert-dialog",
+      "slider",
+      "progress",
+      "checkbox",
+      "chip",
+      "menu",
+      "text-field",
+      "button-group",
+      "shape",
+    ],
+    layout: "page",
+    sourcePath: "components/blocks/photo-gallery.tsx",
+    displayPath: "components/expressive/blocks/photo-gallery.tsx",
+    exportName: "PhotoGalleryBlock",
   },
 ];
 
