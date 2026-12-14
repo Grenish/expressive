@@ -101,16 +101,16 @@ export function FrameworkCards() {
           key={guide.slug}
           href={`/docs/installation/${guide.slug}`}
           className={cn(
-            "state-layer focus-ring group flex items-center gap-4 rounded-shape-large border border-outline-variant/65 bg-surface-container-low p-4 sm:p-5",
-            "transition-[background-color,border-color,border-radius] spring-spatial-fast hover:border-outline hover:bg-surface-container active:rounded-shape-medium",
+            "state-layer focus-ring group flex items-center gap-4 rounded-3xl bg-on-surface/5 p-4 sm:p-5",
+            "transition-[background-color,border-radius] spring-spatial-fast hover:bg-on-surface/10 active:rounded-shape-medium",
           )}
         >
-          <span className="grid size-12 shrink-0 place-items-center rounded-shape-medium bg-surface-container-high text-on-surface transition-colors spring-effects-fast group-hover:bg-primary-container group-hover:text-on-primary-container">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-container-lowest text-on-surface transition-colors spring-effects-fast group-hover:bg-primary-container group-hover:text-on-primary-container">
             <FrameworkLogo slug={guide.slug} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="font-display text-title-medium font-semibold text-on-surface">{guide.name}</span>
-            <span className="truncate text-body-small text-on-surface-variant">{guide.tagline}</span>
+            <span className="font-display text-lg font-bold tracking-tight">{guide.name}</span>
+            <span className="text-body-small text-on-surface/75">{guide.tagline}</span>
           </span>
           <Icon
             name="arrow"

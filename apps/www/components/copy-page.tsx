@@ -20,7 +20,7 @@ export function CopyPage({ href, className }: { href: string; className?: string
   };
   return (
     <Button variant="text" size="xs" icon={<Icon name={state === "copied" ? "check" : "copy"} />} onClick={copy} aria-live="polite" className={className}>
-      {state === "copied" ? "Copied" : state === "failed" ? "Not available" : "Copy as Markdown"}
+      {state === "copied" ? "Copied" : state === "failed" ? "Not available" : <span>Copy<span className="max-[460px]:sr-only"> as Markdown</span></span>}
     </Button>
   );
 }

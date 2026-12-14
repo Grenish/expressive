@@ -7,8 +7,10 @@
   --font-mono: var(--font-code), ui-monospace, monospace;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Shiki output: let our surface show through; swap to dark token colors in dark mode. */

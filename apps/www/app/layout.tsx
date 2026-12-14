@@ -65,7 +65,7 @@ export default function RootLayout({
     .map((font) => font.variable)
     .join(" ");
   return (
-    <html lang="en" className={fontVars} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={fontVars} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
         <Playground>
           {children}

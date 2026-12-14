@@ -2,6 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowUpRightIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
+import { collectionAction, collectionTitle } from "@/components/landing/tokens";
+import { GalleryFilter } from "@/components/gallery-filter";
 import { useRouter } from "next/navigation";
 import { Button } from "@/registry/components/button";
 import { ConnectedButton, ConnectedButtonGroup } from "@/registry/components/button-group";
@@ -29,8 +32,9 @@ import { TextField } from "@/registry/components/text-field";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 import { cn } from "@/registry/lib/utils";
 import { StatusBadge } from "@/components/docs/status-badge";
-import { OnThisPage } from "@/components/docs/toc";
-import { SiteFooter } from "@/components/site-footer";
+import { DocsShell } from "@/components/docs/docs-shell";
+import { sectionArt } from "@/lib/docs-nav";
+import { titles } from "@/lib/site";
 import { Icon } from "@/components/icons";
 import { usePlayground } from "@/lib/playground";
 
@@ -189,7 +193,7 @@ function GrainStage({ settings, mode }: { settings: Settings; mode: Mode }) {
 
 /** Display type that scales with the stage, and shrinks past eight characters so an edited word stays on one line. */
 function wordStyle(mode: Mode, word: string): React.CSSProperties {
-  const size = mode === "full" ? "clamp(3rem, 9vw, 9rem)" : "clamp(3rem, 8vw, 5.5rem)";
+  const size = mode === "full" ? "clamp(3rem, 9vw, 9rem)" : "min(15cqw, 5.5rem)";
   return { fontSize: `calc(${size} * ${Math.min(1, 8 / Math.max(word.length, 1)).toFixed(3)})` };
 }
 
@@ -562,7 +566,7 @@ export const labs: Record<ShaderSlug, Lab> = {
 function useSettings(lab: Lab) {
   const [settings, setSettings] = React.useState<Settings>(lab.defaults);
   const set = React.useCallback((key: string, value: Value) => setSettings((current) => ({ ...current, [key]: value })), []);
-  return [settings, set] as const;
+  return [settings, set, () => setSettings(lab.defaults)] as const;
 }
 
 function LabControls({ lab, settings, set, mode }: { lab: Lab; settings: Settings; set: (key: string, value: Value) => void; mode: Mode }) {
@@ -643,43 +647,99 @@ export interface ShaderInfo {
   tagline: string;
 }
 
-/** The /shaders gallery: every shader running live, each card opening its full-screen view. */
-export function ShaderGallery({ items }: { items: ShaderInfo[] }) {
+const genre: Record<ShaderSlug, string> = {
+  "ascii-peaks": "Scenes", echo: "Backgrounds", "neon-script": "Type", silk: "Backgrounds",
+  sunset: "Scenes", aurora: "Scenes", meadow: "Scenes", "mesh-gradient": "Backgrounds",
+  "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
+  grain: "Effects", liquid: "Type", goo: "Effects", halftone: "Effects", chromatic: "Type",
+};
+
+const categories = [...new Set(Object.values(genre))];
+const shaderSections = categories.map((title) => ({
+  title,
+  links: Object.entries(genre)
+    .filter(([, group]) => group === title)
+    .map(([slug]) => ({ title: titles[slug] ?? slug, href: `/shaders/${slug}#docs` })),
+}));
+
+export function ShaderGallery({ items, install }: { items: ShaderInfo[]; install: React.ReactNode }) {
+  const [category, setCategory] = React.useState("All");
+  const [paused, setPaused] = React.useState(false);
+  const [showInstall, setShowInstall] = React.useState(false);
+  const reduced = useReducedMotion();
+  const visible = items.filter((item) => category === "All" || genre[item.slug] === category);
+  const Playback = paused ? PlayIcon : PauseIcon;
+
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
-      {items.map((item, i) => {
-        const lab = labs[item.slug];
-        // The first tile leads full width; so does the last when it would otherwise sit alone.
-        const wide = i === 0 || (i === items.length - 1 && items.length % 2 === 0);
-        return (
-          <li key={item.slug} className={cn(wide && "md:col-span-2")}>
-            <Link
-              href={`/shaders/${item.slug}`}
-              className={cn(
-                "group focus-ring relative block overflow-hidden rounded-shape-extra-large bg-surface-container-low",
-                i === 0 ? "h-[28rem] md:h-[34rem]" : "h-80 md:h-96",
-              )}
-            >
-              <div className={lab.landscape ? "h-[calc(100%-5rem)]" : "h-full"}>
-                <lab.Stage settings={lab.defaults} mode="tile" />
-              </div>
-              <span className={cn(
-                "pointer-events-none flex items-center justify-between gap-3 py-3 ps-4 pe-3",
-                lab.landscape ? "h-20" : "absolute inset-x-3 bottom-3 rounded-shape-large bg-surface-container-lowest/92 shadow-elevation-1 sm:inset-x-4 sm:bottom-4",
-              )}>
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-display text-title-large font-semibold text-on-surface">{item.title}</span>
-                  <span className="truncate text-body-medium text-on-surface-variant">{item.tagline}</span>
-                </span>
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-shape-full bg-primary text-on-primary transition-transform spring-spatial-fast group-hover:translate-x-0.5">
-                  <Icon name="arrow" className="size-5" />
-                </span>
-              </span>
+    <>
+      <header className="relative isolate overflow-hidden rounded-[2rem] bg-[#130832] text-white sm:rounded-[2.5rem]">
+        <Silk
+          focus="left" playing={!paused && !reduced} interactive={!paused && !reduced}
+          className="flex flex-col items-start px-6 py-8 sm:p-11 lg:px-16 lg:py-12"
+        >
+          <div className="pointer-events-none absolute inset-0 -z-1 bg-linear-to-r from-[#0e092d]/85 via-[#0e092d]/40 to-transparent max-sm:bg-[#0e092d]/40" />
+          <h1 className={collectionTitle}>Shaders</h1>
+          <p className="mt-4 max-w-[28rem] text-base leading-snug text-pretty sm:w-[58%] sm:text-xl">
+            Interactive SVG scenes, backgrounds, and type effects for React. Open a shader to tune it live.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Link href="/shaders/silk" className={`${collectionAction} bg-white text-[#211337] hover:bg-white/90`}>
+              Try Silk <ArrowUpRightIcon aria-hidden weight="bold" className="size-4" />
             </Link>
-          </li>
-        );
-      })}
-    </ul>
+            <button
+              type="button" aria-expanded={showInstall} aria-controls="install-shaders" onClick={() => setShowInstall(!showInstall)}
+              className={`${collectionAction} cursor-pointer bg-black/45 hover:bg-black/60`}
+            >
+              <Icon name="terminal" className="size-4" /> Install all
+            </button>
+          </div>
+          {!reduced && (
+            <button
+              type="button" aria-label={paused ? "Play Silk" : "Pause Silk"} onClick={() => setPaused(!paused)}
+              className="focus-ring absolute top-4 right-4 grid size-10 cursor-pointer place-items-center rounded-full bg-black/50 text-white hover:bg-black/70 sm:top-7 sm:right-7"
+            >
+              <Playback weight="fill" aria-hidden className="size-4" />
+            </button>
+          )}
+        </Silk>
+      </header>
+      <section id="install-shaders" aria-label="Install all shaders" hidden={!showInstall} className="grid items-center gap-5 rounded-3xl bg-on-surface/5 p-5 sm:p-7 lg:grid-cols-[1fr_2fr]">
+        <div>
+          <h2 className="font-display text-2xl font-bold tracking-tight">Install all {items.length} shaders</h2>
+          <p className="mt-2 text-sm text-current/75">Shaders are in preview. Install them with the <Link href="/docs/cli" className="focus-ring underline underline-offset-4">Expressive CLI</Link>.</p>
+        </div>
+        {install}
+      </section>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <GalleryFilter label="Shader category" categories={categories} value={category} onChange={setCategory} />
+          <span role="status" className="text-sm text-current/65">{visible.length} shaders</span>
+        </div>
+        <ul className="grid gap-x-5 gap-y-9 md:grid-cols-2 xl:grid-cols-3">
+          {visible.map(({ slug, title, tagline }) => {
+            const { Stage, defaults } = labs[slug];
+            return (
+              <li key={slug} className="min-w-0">
+                <Link href={`/shaders/${slug}`} className="focus-ring group block rounded-[1.75rem]">
+                  <div className="@container aspect-[1.4] overflow-hidden rounded-[1.75rem] bg-on-surface/5 transition-[border-radius] spring-spatial-fast group-hover:rounded-[2.5rem]">
+                    <Stage settings={defaults} mode="tile" />
+                  </div>
+                  <div className="mt-4 flex items-start justify-between gap-3 px-1">
+                    <div>
+                      <h2 className="font-display text-2xl font-bold tracking-tight">{title}</h2>
+                      <p className="mt-1 text-sm text-pretty text-current/70">{tagline}</p>
+                    </div>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-on-surface/6 transition-colors group-hover:bg-on-surface group-hover:text-surface">
+                      <ArrowUpRightIcon aria-hidden weight="bold" className="size-5" />
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
   );
 }
 
@@ -710,7 +770,7 @@ export function ShaderViewer({
   next: ShaderInfo;
 }) {
   const lab = labs[slug];
-  const [settings, set] = useSettings(lab);
+  const [settings, set, reset] = useSettings(lab);
   const [panel, setPanel] = React.useState(!["ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
@@ -720,7 +780,7 @@ export function ShaderViewer({
   const { state, update } = usePlayground();
   const router = useRouter();
   const hero = React.useRef<HTMLElement>(null);
-  // Docked: scrolled into the docs, where the chrome gets a backdrop of its own.
+  // Only capture the navigation shortcuts while the full-screen preview is in view.
   const [docked, setDocked] = React.useState(false);
 
   React.useEffect(() => {
@@ -738,7 +798,7 @@ export function ShaderViewer({
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (target?.closest("#shader-controls, #docs, input, textarea, select, [contenteditable]")) return;
+      if (target?.closest("#shader-controls, #docs, [role=dialog], input, textarea, select, [contenteditable]")) return;
       if (event.key === "ArrowLeft") router.push(`/shaders/${previous.slug}`);
       else if (event.key === "ArrowRight") router.push(`/shaders/${next.slug}`);
       else if (event.key === "Escape") router.push("/shaders");
@@ -747,25 +807,19 @@ export function ShaderViewer({
     return () => window.removeEventListener("keydown", onKey);
   }, [docked, router, previous.slug, next.slug]);
 
-  const chrome = cn(
-    "pointer-events-auto flex items-center rounded-shape-full bg-surface-container-high/90 p-1.5 text-on-surface",
-    !docked && "shadow-elevation-2",
-  );
+  const chrome = "pointer-events-auto flex items-center rounded-full bg-surface-container-lowest/95 p-1.5 text-on-surface shadow-elevation-2 backdrop-blur-lg dark:bg-surface-container/95";
   const hint = reducedMotion ? undefined : lab.hint?.(settings);
+  const category = genre[slug];
+  const art = sectionArt[category]!;
 
   return (
     <>
-      <header
-        className={cn(
-          "pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-3 p-3 transition-colors sm:p-5",
-          docked && "border-b border-outline-variant/60 bg-surface/85 backdrop-blur-md",
-        )}
-      >
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-3 p-3 sm:p-5">
         <div className={cn(chrome, "min-w-0 gap-2 pe-4")}>
           <Button size="icon" variant="standard" aria-label="All shaders" render={<Link href="/shaders" />} nativeButton={false}>
             <Icon name="back" />
           </Button>
-          <h1 className="truncate font-display text-title-large font-semibold">{title}</h1>
+          <h1 className="truncate font-display text-xl font-bold tracking-tight">{title}</h1>
           <StatusBadge status="preview" className="max-sm:hidden" />
         </div>
         <nav aria-label="Shaders" className={cn(chrome, "gap-0.5")}>
@@ -785,110 +839,126 @@ export function ShaderViewer({
             aria-label="Controls"
             aria-pressed={panel}
             aria-controls="shader-controls"
-            onClick={() => {
-              // From the docs, bring the stage back with its controls open.
-              if (docked) {
-                setPanel(true);
-                hero.current?.scrollIntoView({ block: "start" });
-              } else setPanel((open) => !open);
-            }}
+            onClick={() => setPanel((open) => !open)}
           >
             <Icon name="settings" />
           </Button>
         </nav>
       </header>
 
-      <main>
-        <section ref={hero} aria-label={`${title} preview`} className="relative h-dvh w-full overflow-hidden bg-surface">
-          <div className={cn("absolute inset-0", panel && "sm:[--stage-inset:23.25rem]")}>
-            <lab.Stage settings={settings} mode="full" />
-          </div>
+      <section id="preview" ref={hero} aria-label={`${title} preview`} className="relative h-dvh w-full overflow-hidden bg-surface">
+        <div className={cn("absolute inset-0", panel && "sm:[--stage-inset:23.25rem]")}>
+          <lab.Stage settings={settings} mode="full" />
+        </div>
 
-          <div
-            className={cn(
-              "pointer-events-none absolute bottom-5 left-1/2 flex w-max max-w-[90vw] -translate-x-1/2 flex-col items-center gap-2.5 text-center",
-              panel && "max-sm:hidden sm:left-[calc(50%-11.625rem)]",
-            )}
-          >
-            {hint && (
-              <span className="rounded-shape-full bg-surface-container-lowest/90 px-3.5 py-1.5 text-label-large text-on-surface shadow-elevation-1">{hint}</span>
-            )}
-            <div className="flex gap-2">
-              {(slug === "neon-script" || slug === "echo") && !reducedMotion && settings.playing && num(settings.speed) > 0 && (
-                <button
-                  type="button"
-                  onClick={() => set("replay", num(settings.replay) + 1)}
-                  className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
-                >
-                  <Icon name="redo" className="size-4" /> Replay
-                </button>
-              )}
-              {slug === "silk" && !panel && (
-                <button
-                  type="button"
-                  aria-pressed={Boolean(settings.preview)}
-                  onClick={() => set("preview", !settings.preview)}
-                  className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
-                >
-                  {settings.preview ? "Hide content" : "Preview content"}
-                </button>
-              )}
-              <a
-                href="#docs"
-                className="focus-ring pointer-events-auto flex items-center gap-1.5 rounded-shape-full bg-surface-container-high/90 py-1.5 ps-3.5 pe-2.5 text-label-large text-on-surface shadow-elevation-1"
+        <div
+          className={cn(
+            "pointer-events-none absolute bottom-5 left-1/2 flex w-max max-w-[90vw] -translate-x-1/2 flex-col items-center gap-2.5 text-center",
+            panel && "max-sm:hidden sm:left-[calc(50%-11.625rem)]",
+          )}
+        >
+          {hint && (
+            <span className="rounded-shape-full bg-surface-container-lowest/90 px-3.5 py-1.5 text-label-large text-on-surface shadow-elevation-1">{hint}</span>
+          )}
+          <div className="flex gap-2">
+            {(slug === "neon-script" || slug === "echo") && !reducedMotion && settings.playing && num(settings.speed) > 0 && (
+              <button
+                type="button"
+                onClick={() => set("replay", num(settings.replay) + 1)}
+                className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
               >
-                Docs <Icon name="arrow" className="size-4 rotate-90" />
-              </a>
-            </div>
-          </div>
-
-          <aside
-            id="shader-controls"
-            aria-label={`${title} controls`}
-            hidden={!panel}
-            className="absolute inset-x-3 bottom-3 flex max-h-[58dvh] flex-col gap-5 overflow-y-auto rounded-shape-extra-large bg-surface-container-high/95 p-5 text-on-surface shadow-elevation-3 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:max-h-[calc(100dvh-7rem)] sm:w-[22rem]"
-          >
-            <p className="text-body-medium text-on-surface-variant">{tagline}</p>
-            <LabControls lab={lab} settings={settings} set={set} mode="full" />
-            <div className="flex flex-col gap-3 border-t border-outline-variant pt-4">
-              {install}
-              <a href="#docs" className="focus-ring inline-flex items-center gap-1.5 self-start rounded-shape-small text-label-large text-primary">
-                Props, usage and accessibility <Icon name="arrow" className="size-4 rotate-90" />
-              </a>
-            </div>
-            <nav aria-label="More shaders" className="flex justify-between gap-2 sm:hidden">
-              <Button size="sm" variant="tonal" render={<Link href={`/shaders/${previous.slug}`} />} nativeButton={false}>
-                <Icon name="back" className="size-4" /> {previous.title}
-              </Button>
-              <Button size="sm" variant="tonal" render={<Link href={`/shaders/${next.slug}`} />} nativeButton={false}>
-                {next.title} <Icon name="arrow" className="size-4" />
-              </Button>
-            </nav>
-          </aside>
-        </section>
-
-        <div id="docs" className="border-t border-outline-variant/60 bg-surface">
-          <div className="mx-auto grid w-full max-w-7xl gap-12 px-4 pt-28 pb-16 lg:px-6 xl:grid-cols-[minmax(0,48rem)_13rem] xl:justify-center">
-            {/* The same structure as a docs page, so "On this page" finds the headings. */}
-            <div id="content" className="mx-auto w-full max-w-3xl min-w-0">
-              <article data-pagefind-body="" className="flex flex-col">
-                <header className="flex flex-col gap-4">
-                  <p className="text-label-large text-primary">Docs</p>
-                  <h2 className="font-display text-[clamp(2rem,4vw,2.75rem)] leading-[1.05] font-bold tracking-[-0.035em] text-balance text-on-surface">{title}</h2>
-                  <p className="max-w-2xl text-[1.125rem] leading-7 text-pretty text-on-surface-variant">{lead}</p>
-                </header>
-                <div className="flex flex-col gap-5 pt-10">{docs}</div>
-              </article>
-            </div>
-            <aside className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] self-start overflow-y-auto overscroll-contain xl:block">
-              <OnThisPage />
-            </aside>
+                <Icon name="redo" className="size-4" /> Replay
+              </button>
+            )}
+            {slug === "silk" && !panel && (
+              <button
+                type="button"
+                aria-pressed={Boolean(settings.preview)}
+                onClick={() => set("preview", !settings.preview)}
+                className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
+              >
+                {settings.preview ? "Hide content" : "Preview content"}
+              </button>
+            )}
+            <a
+              href="#docs"
+              className="focus-ring pointer-events-auto flex items-center gap-1.5 rounded-shape-full bg-surface-container-high/90 py-1.5 ps-3.5 pe-2.5 text-label-large text-on-surface shadow-elevation-1"
+            >
+              Docs <Icon name="arrow" className="size-4 rotate-90" />
+            </a>
           </div>
         </div>
-      </main>
 
-      <div className="border-t border-outline-variant/60">
-        <SiteFooter className="mx-auto max-w-7xl px-4 lg:px-6" />
+        <aside
+          id="shader-controls"
+          aria-label={`${title} controls`}
+          hidden={!panel}
+          className="absolute inset-x-3 bottom-3 flex max-h-[58dvh] flex-col gap-5 overflow-y-auto rounded-[2rem] bg-surface-container-lowest/95 p-5 text-on-surface shadow-elevation-3 backdrop-blur-lg dark:bg-surface-container/95 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:max-h-[calc(100dvh-7rem)] sm:w-[22rem]"
+        >
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-2xl font-bold tracking-tight">Controls</h2>
+              <button type="button" onClick={reset} className="focus-ring flex cursor-pointer items-center gap-1.5 rounded-full bg-on-surface/6 px-3 py-2 text-sm hover:bg-on-surface/10">
+                <Icon name="undo" className="size-4" /> Reset
+              </button>
+            </div>
+            <p className="mt-1 text-sm text-current/70">{tagline}</p>
+          </div>
+          <LabControls lab={lab} settings={settings} set={set} mode="full" />
+          <div className="flex flex-col gap-3 border-t border-outline-variant pt-4">
+            {install}
+            <a href="#docs" className="focus-ring inline-flex items-center gap-1.5 self-start rounded-shape-small text-label-large text-primary">
+              Props, usage and accessibility <Icon name="arrow" className="size-4 rotate-90" />
+            </a>
+          </div>
+          <nav aria-label="More shaders" className="flex flex-wrap justify-between gap-2 sm:hidden">
+            <Button size="sm" variant="tonal" render={<Link href={`/shaders/${previous.slug}`} />} nativeButton={false}>
+              <Icon name="back" className="size-4" /> {previous.title}
+            </Button>
+            <Button size="sm" variant="tonal" render={<Link href={`/shaders/${next.slug}`} />} nativeButton={false}>
+              {next.title} <Icon name="arrow" className="size-4" />
+            </Button>
+          </nav>
+        </aside>
+      </section>
+
+      <div id="docs">
+        <DocsShell sections={shaderSections}>
+          <article data-pagefind-body="" className="flex min-w-0 flex-col">
+            <header className={cn(
+              "grid items-center gap-5 rounded-[1.75rem] p-3 sm:grid-cols-[minmax(0,1fr)_40%] sm:gap-6 sm:rounded-[2.25rem] sm:p-4",
+              art.surface,
+            )}>
+              <div className="flex min-w-0 flex-col items-start gap-4 px-3 pt-3 sm:py-5 sm:ps-5">
+                <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  <Link href="/shaders" className="focus-ring rounded-sm opacity-75 hover:opacity-100">Shaders</Link>
+                  <span aria-hidden className="opacity-40">/</span>
+                  <Shape name={art.current} className={cn("size-4", art.color)} />
+                  {category}
+                  <StatusBadge status="preview" className="ms-1 bg-black/8 text-inherit dark:bg-white/12" />
+                </nav>
+                <h2 className="font-display text-[clamp(2.25rem,4.5vw,4rem)] leading-none font-extrabold tracking-[-0.02em] text-balance wrap-anywhere">
+                  {title}
+                </h2>
+                <p className="text-base leading-snug tracking-[-0.015em] text-pretty text-current/80 sm:text-lg">{lead}</p>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  <a href="#preview" onClick={() => setPanel(false)} className={`${collectionAction} bg-(--landing-ink) text-surface-container-lowest dark:text-surface`}>
+                    <Icon name="expand" className="size-4" /> Full screen
+                  </a>
+                  <a href="#preview" onClick={() => setPanel(true)} className={`${collectionAction} bg-black/8 hover:bg-black/15 dark:bg-white/10 dark:hover:bg-white/15`}>
+                    <Icon name="settings" className="size-4" /> Controls
+                  </a>
+                </div>
+              </div>
+              <div aria-hidden="true" className="@container relative aspect-[2/1] overflow-hidden rounded-[1.25rem] sm:aspect-auto sm:min-h-52 sm:self-stretch sm:rounded-[1.5rem]">
+                <div className="absolute inset-0">
+                  <lab.Stage settings={settings} mode="tile" />
+                </div>
+              </div>
+            </header>
+            {docs}
+          </article>
+        </DocsShell>
       </div>
     </>
   );

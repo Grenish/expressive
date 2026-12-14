@@ -1,12 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CopyPage } from "@/components/copy-page";
 import { Icon } from "@/components/icons";
 import { JsonLd } from "@/components/seo/json-ld";
 import { spec } from "@/components/landing/tokens";
+import { OnThisPage } from "@/components/docs/toc";
 import { Specimen } from "@/components/docs/specimen";
 import { StatusBadge } from "@/components/docs/status-badge";
 import type { DocStatus } from "@/lib/site";
-import { type NavLink, neighbours, sectionOf, sectionShapes } from "@/lib/docs-nav";
+import { type NavLink, neighbours, sectionOf, sectionArt } from "@/lib/docs-nav";
 import { PAGES, markdownPath, pageJsonLd } from "@/lib/seo";
 import { Shape } from "@/registry/components/shape";
 import { cn } from "@/registry/lib/utils";
@@ -32,6 +34,8 @@ export function DocsPage({
   eyebrow,
   title,
   lead,
+  actions,
+  shortcuts,
   specs,
   preview,
   status,
@@ -43,6 +47,8 @@ export function DocsPage({
   /** Shown beside the title. */
   status?: DocStatus;
   lead: React.ReactNode;
+  actions?: React.ReactNode;
+  shortcuts?: React.ReactNode;
   /** Short facts shown as a spec strip under the lead, e.g. a component's files and install command. */
   specs?: [label: string, value: React.ReactNode][];
   /** A live example, shown on the specimen canvas under the header. */
@@ -52,7 +58,7 @@ export function DocsPage({
   const { prev, next } = neighbours(href);
   const seo = PAGES[href];
   const section = sectionOf(href);
-  const mark = section ? sectionShapes[section.title]?.[1] : undefined;
+  const art = section && sectionArt[section.title];
   // Search indexes only the article (data-pagefind-body); the Markdown copy drops anything marked data-md-skip.
   return (
     <article
@@ -61,38 +67,54 @@ export function DocsPage({
       data-pagefind-filter={seo?.section ? `section:${seo.section}` : undefined}
     >
       {seo && <JsonLd data={pageJsonLd(href)} />}
-      <header className="flex flex-col gap-5">
+      <header className={cn("relative isolate flex flex-col gap-4 overflow-hidden rounded-[1.75rem] p-5 sm:rounded-[2.25rem] sm:p-8 lg:p-9", art?.surface)}>
         <div className="flex flex-wrap items-center justify-between gap-2" data-pagefind-ignore="all" data-md-skip="">
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-2 text-label-large text-on-surface-variant">
-              {mark && <Shape name={mark} className="size-4 text-primary" />}
-              {href !== "/docs" && (
-                <li className="flex items-center gap-2">
-                  <Link href="/docs" className="focus-ring rounded-shape-extra-small hover:text-on-surface">
-                    Docs
-                  </Link>
-                  <span aria-hidden="true" className="text-outline">
-                    /
-                  </span>
-                </li>
-              )}
-              {eyebrow && <li className="text-on-surface">{eyebrow}</li>}
-            </ol>
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm font-semibold">
+            {href !== "/docs" && (
+              <>
+                <Link href="/docs" className="focus-ring rounded-sm opacity-70 hover:opacity-100">Docs</Link>
+                <span aria-hidden="true" className="opacity-40">/</span>
+              </>
+            )}
+            {art && <Shape name={art.current} className={cn("size-4", art.color)} />}
+            {eyebrow}
           </nav>
-          {seo && <CopyPage href={markdownPath(href)} className="-me-2" />}
+          {seo && <CopyPage href={markdownPath(href)} className="bg-white/55 text-inherit dark:bg-black/20" />}
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="font-display text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance text-on-surface">
-            {title}
-          </h1>
-          {status && <StatusBadge status={status} size="md" className="mt-1" data-md-skip="" />}
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_17%] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_24%] sm:gap-x-6 sm:pe-[3%]">
+          <div className="min-w-0 sm:self-end">
+            <h1 className={cn(
+              "font-display font-extrabold tracking-[-0.02em] text-balance wrap-anywhere",
+              href === "/docs" ? "text-[clamp(2rem,7vw,5.25rem)]" : "text-[clamp(2rem,5vw,4.25rem)]",
+              "leading-[1.02]",
+            )}>
+              {title}
+            </h1>
+            {status && <StatusBadge status={status} size="md" className="mt-3" data-md-skip="" />}
+          </div>
+          {art?.sculpture && (
+            <div aria-hidden="true" data-md-skip="" className="relative col-start-2 row-start-1 aspect-square w-full max-w-44 justify-self-center sm:row-span-2">
+              <Image
+                src={`/landing/${art.sculpture}.webp`} width={660} height={660} alt="" unoptimized draggable={false}
+                className="size-full select-none motion-safe:transition-transform motion-safe:spring-spatial-slow motion-safe:hover:scale-110 motion-safe:hover:rotate-12"
+              />
+              <Image src="/landing/bead.webp" width={180} height={180} alt="" unoptimized className="absolute -left-[12%] top-0 w-[19%]" />
+              <Image src="/landing/glint.webp" width={660} height={660} alt="" unoptimized className="absolute -right-[16%] bottom-0 w-[31%]" />
+            </div>
+          )}
+          <p className="col-span-full max-w-xl text-base leading-snug tracking-[-0.015em] text-pretty text-current/80 sm:col-span-1 sm:self-start sm:text-lg">
+            {lead}
+          </p>
         </div>
-        <p className="max-w-2xl text-[1.125rem] leading-7 text-pretty text-on-surface-variant">{lead}</p>
+        {actions}
+      </header>
+      {shortcuts}
+      <DocsBody prev={prev} next={next}>
         {specs && (
           <dl
             data-pagefind-ignore="all"
             data-md-skip=""
-            className="mt-1 grid divide-outline-variant/60 border-y border-outline-variant/60 max-sm:divide-y sm:grid-flow-col sm:auto-cols-fr sm:divide-x"
+            className="grid rounded-3xl bg-on-surface/5 px-5 py-2 divide-on-surface/10 max-sm:divide-y sm:grid-flow-col sm:auto-cols-fr sm:divide-x"
           >
             {specs.map(([label, value]) => (
               <div key={label} className="flex min-w-0 items-baseline gap-4 py-2.5 sm:flex-col sm:gap-1 sm:px-4 sm:py-3 sm:first:ps-0 sm:last:pe-0">
@@ -102,36 +124,51 @@ export function DocsPage({
             ))}
           </dl>
         )}
-      </header>
-      {preview && (
-        <div className="mt-8">
-          <Specimen>{preview}</Specimen>
-        </div>
-      )}
-      <div className="flex flex-col gap-5 pt-10">{children}</div>
-      {(prev || next) && (
-        <nav
-          aria-label="Pagination"
-          data-pagefind-ignore="all"
-          data-md-skip=""
-          className="mt-16 grid gap-3 border-t border-outline-variant/60 pt-8 pb-12 sm:grid-cols-2"
-        >
-          {prev && <PageLink link={prev} direction="previous" />}
-          {next && <PageLink link={next} direction="next" />}
-        </nav>
-      )}
+        {preview}
+        <div className="flex flex-col gap-5">{children}</div>
+      </DocsBody>
     </article>
   );
 }
 
-/** A previous/next link: a hairline card with its direction and title. */
+/** Shared reading column, section index and pagination for guides and shader references. */
+export function DocsBody({ children, prev, next, top }: {
+  children: React.ReactNode;
+  prev?: NavLink;
+  next?: NavLink;
+  top?: string;
+}) {
+  return (
+    <div className="mt-8 grid min-w-0 gap-10 xl:grid-cols-[minmax(0,1fr)_12rem]">
+      <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-8">
+        {children}
+        {(prev || next) && (
+          <nav
+            aria-label="Pagination"
+            data-pagefind-ignore="all"
+            data-md-skip=""
+            className="mt-6 grid gap-3 border-t border-on-surface/10 pt-8 pb-12 sm:grid-cols-2"
+          >
+            {prev && <PageLink link={prev} direction="previous" />}
+            {next && <PageLink link={next} direction="next" />}
+          </nav>
+        )}
+      </div>
+      <aside data-pagefind-ignore="all" data-md-skip="" className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] self-start overflow-y-auto overscroll-contain xl:block">
+        <OnThisPage top={top} />
+      </aside>
+    </div>
+  );
+}
+
+/** A previous/next link: a card with its direction and title. */
 function PageLink({ link, direction }: { link: NavLink; direction: "previous" | "next" }) {
   const isNext = direction === "next";
   return (
     <Link
       href={link.href}
       className={cn(
-        "focus-ring group flex flex-col gap-1 rounded-shape-medium border border-outline-variant/70 px-4 py-3.5 transition-colors hover:border-outline hover:bg-surface-container-low",
+        "focus-ring group flex flex-col gap-1 rounded-3xl bg-on-surface/5 px-5 py-4 transition-colors hover:bg-on-surface/10",
         isNext && "sm:col-start-2 sm:items-end sm:text-right",
       )}
     >
@@ -140,7 +177,7 @@ function PageLink({ link, direction }: { link: NavLink; direction: "previous" | 
         {isNext ? "Next" : "Previous"}
         {isNext && <Icon name="arrow" className="size-3.5 transition-transform spring-spatial-fast group-hover:translate-x-0.5" />}
       </span>
-      <span className="text-title-medium text-on-surface">{link.title}</span>
+      <span className="font-display text-lg font-bold tracking-tight">{link.title}</span>
     </Link>
   );
 }
@@ -149,7 +186,7 @@ function PageLink({ link, direction }: { link: NavLink; direction: "previous" | 
 export function H2({ children }: { children: string }) {
   const id = slug(children);
   return (
-    <h2 id={id} className="group mt-12 scroll-mt-24 font-display text-headline-small font-bold tracking-[-0.02em] text-on-surface first:mt-0">
+    <h2 id={id} className="group mt-9 scroll-mt-28 font-display text-[1.75rem] leading-tight font-extrabold tracking-[-0.02em] sm:text-[2rem] first:mt-0">
       <a href={`#${id}`} className="focus-ring relative rounded-shape-small">
         {children}
         <span
@@ -167,22 +204,22 @@ export function H2({ children }: { children: string }) {
 
 export function H3({ children }: { children: string }) {
   return (
-    <h3 id={slug(children)} className="mt-4 scroll-mt-24 font-display text-title-large font-semibold tracking-tight text-on-surface">
+    <h3 id={slug(children)} className="mt-4 scroll-mt-28 font-display text-title-large font-semibold tracking-tight text-on-surface">
       {children}
     </h3>
   );
 }
 
 export function P({ children }: { children: React.ReactNode }) {
-  return <p className="max-w-3xl text-body-large text-on-surface-variant [&_strong]:text-on-surface">{children}</p>;
+  return <p className="max-w-3xl text-base leading-relaxed text-current/85 [&_strong]:text-on-surface">{children}</p>;
 }
 
 export function C({ children }: { children: React.ReactNode }) {
-  return <code className="rounded-shape-extra-small bg-surface-container-high px-1.5 py-0.5 font-mono text-[0.875em] text-on-surface">{children}</code>;
+  return <code className="rounded-md bg-on-surface/7 px-1.5 py-0.5 font-mono text-[0.875em] text-on-surface">{children}</code>;
 }
 
 export function List({ children }: { children: React.ReactNode }) {
-  return <ul className="flex max-w-3xl list-disc flex-col gap-2 pl-6 text-body-large text-on-surface-variant marker:text-outline [&_strong]:text-on-surface">{children}</ul>;
+  return <ul className="flex max-w-3xl list-disc flex-col gap-2 pl-6 text-base leading-relaxed text-current/85 marker:text-primary [&_strong]:text-on-surface">{children}</ul>;
 }
 
 export function Callout({ title, tone = "info", children }: { title?: string; tone?: "info" | "warning"; children: React.ReactNode }) {
@@ -191,7 +228,7 @@ export function Callout({ title, tone = "info", children }: { title?: string; to
     <aside
       className={cn(
         "flex max-w-3xl gap-3 rounded-shape-medium border px-4 py-3.5 text-body-medium",
-        "border-outline-variant/70 bg-surface-container-low",
+        "border-on-surface/10 bg-on-surface/4",
         warning ? "text-on-surface" : "text-on-surface-variant",
       )}
     >
@@ -228,9 +265,9 @@ export interface PropRow {
 /** Props as a reference table: the name, its type with what it does underneath, and the default. */
 export function PropsTable({ rows }: { rows: PropRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-shape-medium border border-outline-variant/70">
+    <div className="overflow-x-auto rounded-3xl border border-on-surface/10">
       <table className="w-full min-w-[34rem] border-collapse text-left">
-        <thead className="bg-surface-container-low">
+        <thead className="bg-on-surface/5">
           <tr className={cn(spec, "text-on-surface-variant")}>
             <th scope="col" className="w-[28%] px-4 py-2.5 font-normal">
               Prop
@@ -275,17 +312,17 @@ export function Preview({ children, className, label }: { children: React.ReactN
   );
 }
 
-/** A grid of hairline link cards: title, one line of description, an arrow that nudges on hover. */
+/** A grid of link cards: title, one line of description, an arrow that nudges on hover. */
 export function LinkTiles({ items }: { items: { href: string; title: string; description: string }[] }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2">
       {items.map((item) => (
         <li key={item.href}>
           <Link
             href={item.href}
-            className="focus-ring group flex h-full flex-col gap-1 rounded-shape-medium border border-outline-variant/70 px-4 py-3.5 transition-colors hover:border-outline hover:bg-surface-container-low"
+            className="focus-ring group flex h-full flex-col gap-1 rounded-3xl bg-on-surface/5 px-5 py-4 transition-colors hover:bg-on-surface/10"
           >
-            <span className="flex items-center justify-between gap-2 text-title-medium text-on-surface">
+            <span className="flex items-center justify-between gap-2 font-display text-lg font-bold tracking-tight">
               {item.title}
               <Icon name="arrow" className="size-4 shrink-0 text-on-surface-variant transition-transform spring-spatial-fast group-hover:translate-x-0.5" />
             </span>

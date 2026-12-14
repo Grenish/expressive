@@ -9,6 +9,7 @@ import { CopyButton } from "@/components/copy-button";
 import { BLOCKS, type BlockMeta } from "@/lib/blocks";
 import { titles } from "@/lib/site";
 import { Button } from "@/registry/components/button";
+import { Select } from "@/registry/components/select";
 import { ChainOfThought, type ChainOfThoughtStep, type ChainOfThoughtVariant } from "@/registry/components/chain-of-thought";
 import { VoiceOrb, useVoiceSession } from "@/registry/components/voice-orb";
 import { AgentSwarm, type SwarmAgent } from "@/registry/components/agent-swarm";
@@ -555,16 +556,27 @@ export const aiPlaygrounds = {
   "live-transcript": TranscriptDemo,
 };
 
+type PlaygroundSlug = keyof typeof aiPlaygrounds;
+const playgroundSlugs = Object.keys(aiPlaygrounds) as PlaygroundSlug[];
+
 export function AiPlayground({ titles }: { titles: Record<string, string> }) {
-  const [slug, set] = React.useState<keyof typeof aiPlaygrounds>("voice-orb");
+  const container = React.useRef<HTMLDivElement>(null);
+  const [slug, setSlug] = React.useState<PlaygroundSlug>("voice-orb");
   const Example = aiPlaygrounds[slug];
   return (
     <div className="mx-auto max-w-xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <select aria-label="Choose an AI component" className="focus-ring min-h-10 max-w-full cursor-pointer rounded-shape-full bg-primary-container px-4 text-label-large text-on-primary-container"
-          onChange={(event) => set(event.target.value as keyof typeof aiPlaygrounds)} value={slug}>
-          {Object.keys(aiPlaygrounds).map((key) => <option key={key} value={key}>{titles[key]}</option>)}
-        </select>
+      <div ref={container} className="flex flex-wrap items-center justify-between gap-2">
+        <Select
+          label="Choose an AI component"
+          labelPlacement="outside"
+          variant="pill"
+          size="sm"
+          className="w-56 max-w-full [&_[data-slot=select-label]]:sr-only [&_[data-slot=select-container]]:bg-primary-container [&_[data-slot=select-trigger]]:text-on-primary-container"
+          items={playgroundSlugs.map((value) => ({ value, label: titles[value] }))}
+          value={slug}
+          onValueChange={(value) => { if (value != null) setSlug(value); }}
+          portalContainer={container}
+        />
         <Link href={`/docs/components/${slug}`} className="focus-ring rounded-shape-small text-label-large text-primary hover:underline">
           View {titles[slug]} <span aria-hidden>↗</span>
         </Link>

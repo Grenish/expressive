@@ -45,7 +45,8 @@ export function CustomizeDialog({ children }: { children: React.ReactElement }) 
 
 export function SiteHeader({ menu }: { menu?: React.ReactNode }) {
   const pathname = usePathname();
-  const home = pathname === "/";
+  const docs = pathname.startsWith("/docs");
+  const wide = pathname === "/" || docs || pathname === "/blocks" || pathname.startsWith("/shaders");
   const { state, update } = usePlayground();
   const link = (href: string, label: string, active: boolean) => (
     <Link
@@ -54,6 +55,7 @@ export function SiteHeader({ menu }: { menu?: React.ReactNode }) {
       className={cn(
         "state-layer focus-ring rounded-shape-full px-3 py-2 text-label-large whitespace-nowrap text-on-surface-variant",
         active && "text-on-surface",
+        active && wide && "bg-on-surface/7 font-semibold",
       )}
     >
       {label}
@@ -65,7 +67,7 @@ export function SiteHeader({ menu }: { menu?: React.ReactNode }) {
       {link(
         "/docs",
         "Docs",
-        pathname.startsWith("/docs") &&
+        docs &&
           !pathname.startsWith("/docs/components") &&
           pathname !== "/docs/ai" &&
           pathname !== "/docs/changelog",
@@ -81,21 +83,21 @@ export function SiteHeader({ menu }: { menu?: React.ReactNode }) {
   return (
     <header className={cn(
       "sticky top-0 z-40 backdrop-blur-md",
-      home ? "bg-surface-container-lowest/90 dark:bg-surface/90" : "border-b border-outline-variant/50 bg-surface/85",
+      wide ? "bg-surface-container-lowest/90 dark:bg-surface/90" : "border-b border-outline-variant/50 bg-surface/85",
     )}>
       <div className={cn(
         "mx-auto flex h-16 items-center gap-2 px-4",
-        home ? "max-w-[85rem] max-[390px]:px-2 sm:h-20 sm:px-8 lg:px-12" : "max-w-7xl lg:px-6",
+        wide ? "max-w-[85rem] max-[390px]:px-2 sm:h-20 sm:px-8 lg:px-12" : "max-w-7xl lg:px-6",
       )}>
         {menu}
         <Logo />
-        <nav aria-label="Site" className={cn("ml-4 hidden items-center gap-1", home ? "min-[1200px]:flex" : "sm:flex")}>
+        <nav aria-label="Site" className={cn("ml-4 hidden items-center gap-1", wide ? "min-[1200px]:flex" : "sm:flex")}>
           {links}
         </nav>
-        <div className={cn("ml-auto flex items-center gap-1", home && "[&>button:first-child]:bg-on-surface/6 [&_kbd]:bg-on-surface/5 min-[1100px]:gap-2")}>
+        <div className={cn("ml-auto flex items-center gap-1", wide && "[&>button:first-child]:bg-on-surface/6 [&_kbd]:bg-on-surface/5 min-[1100px]:gap-2")}>
           <Search />
           <CustomizeDialog>
-            <Button variant="tonal" size="sm" icon={<Icon name="palette" />} aria-label="Customize theme" className={cn("max-sm:px-2.5", home && "bg-on-surface text-surface")}>
+            <Button variant="tonal" size="sm" icon={<Icon name="palette" />} aria-label="Customize theme" className={cn("max-sm:px-2.5", wide && "bg-on-surface text-surface")}>
               <span className="max-sm:sr-only">Customize</span>
             </Button>
           </CustomizeDialog>
@@ -106,13 +108,13 @@ export function SiteHeader({ menu }: { menu?: React.ReactNode }) {
           </Tooltip>
           {/* Hidden on narrow phones so the header fits; GitHub is linked from the landing page and footer too. */}
           <Tooltip content="GitHub">
-            <Button size="icon" variant="standard" aria-label="GitHub repository" render={<a href={GITHUB_URL} />} nativeButton={false} className={home ? "max-[480px]:hidden" : "max-[420px]:hidden"}>
+            <Button size="icon" variant="standard" aria-label="GitHub repository" render={<a href={GITHUB_URL} />} nativeButton={false} className={wide ? "max-[480px]:hidden" : "max-[420px]:hidden"}>
               <Icon name="github" />
             </Button>
           </Tooltip>
-          {home && (
+          {wide && (
             <Dialog>
-              <DialogTrigger render={<Button size="icon" variant="standard" aria-label="Open navigation" className="min-[1200px]:hidden" />}>
+              <DialogTrigger render={<Button size="icon" variant="standard" aria-label={menu ? "Open site navigation" : "Open navigation"} className={cn("min-[1200px]:hidden", menu && "max-lg:hidden")} />}>
                 <Icon name="menu" />
               </DialogTrigger>
               <DialogContent className="max-w-sm">
