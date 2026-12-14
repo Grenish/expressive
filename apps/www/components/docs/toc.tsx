@@ -19,7 +19,7 @@ const OFFSET = 140;
  * carry slug ids). A thin rail with one indicator that rides the spatial
  * spring to the current section as you scroll.
  */
-export function OnThisPage() {
+export function OnThisPage({ top = "#" }: { top?: string }) {
   const pathname = usePathname();
   const [items, setItems] = React.useState<Item[]>([]);
   const [active, setActive] = React.useState<string | null>(null);
@@ -74,11 +74,11 @@ export function OnThisPage() {
 
   return (
     <nav aria-label="On this page" className="flex flex-col gap-3">
-      <span className="flex items-center gap-2 text-label-large text-on-surface">
-        <Icon name="menu" className="size-4 text-on-surface-variant" />
+      <span className="flex items-center gap-2 font-display text-base font-bold tracking-tight">
+        <Icon name="menu" className="size-4" />
         On this page
       </span>
-      <ul ref={list} className="relative flex flex-col border-s border-outline-variant">
+      <ul ref={list} className="relative flex flex-col border-s border-on-surface/12">
         <span
           aria-hidden="true"
           className={cn(
@@ -96,9 +96,9 @@ export function OnThisPage() {
                 data-id={item.id}
                 aria-current={current ? "location" : undefined}
                 className={cn(
-                  "focus-ring block rounded-shape-extra-small py-1 pe-2 text-body-small transition-colors hover:text-on-surface",
+                  "focus-ring block rounded-shape-extra-small py-1.5 pe-2 text-sm transition-colors hover:text-on-surface",
                   item.level === 3 ? "ps-7" : "ps-4",
-                  current ? "font-medium text-primary" : "text-on-surface-variant",
+                  current ? "font-semibold text-primary" : "text-on-surface/70",
                 )}
               >
                 {item.text}
@@ -108,9 +108,8 @@ export function OnThisPage() {
         })}
       </ul>
       <a
-        href="#"
-        onClick={() => window.scrollTo({ top: 0 })}
-        className="focus-ring mt-1 flex items-center gap-1.5 self-start rounded-shape-extra-small text-label-medium text-on-surface-variant hover:text-on-surface"
+        href={top}
+        className="focus-ring mt-2 flex items-center gap-1.5 self-start rounded-full bg-on-surface/5 px-3 py-2 text-label-medium text-on-surface/75 hover:text-on-surface"
       >
         <Icon name="arrow" className="size-3.5 -rotate-90" />
         Back to top

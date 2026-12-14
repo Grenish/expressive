@@ -2,22 +2,25 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import { usePathname } from "next/navigation";
 import { NavigationDrawerItem } from "@/registry/components/navigation-drawer";
 import { Shape } from "@/registry/components/shape";
-import { docsNav, sectionShapes } from "@/lib/docs-nav";
+import { docsNav, navHref, sectionArt, type NavSection } from "@/lib/docs-nav";
 import { cn } from "@/registry/lib/utils";
 import { StatusBadge } from "@/components/docs/status-badge";
 
 /*
- * The docs navigation: every page visible at once, grouped under section
- * headings. Each heading carries its section's Material shape, which morphs
+ * The docs navigation: expandable groups of related pages. Each heading carries its section's Material shape, which morphs
  * on the spatial spring while you're inside that section. Links are
  * Expressive's own navigation drawer items, compacted for a reference site.
  * Used in the docked sidebar on large screens and the modal drawer on small ones.
  */
-export function DocsNavItems({ onNavigate }: { onNavigate?: () => void }) {
+export function DocsNavItems({ sections, onNavigate }: { sections?: NavSection[]; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const activeHref = navHref(pathname);
+  const guide = !pathname.startsWith("/docs/components") && pathname !== "/docs/ai";
+  const isActive = (href: string) => href.split("#")[0] === activeHref;
   const root = React.useRef<HTMLDivElement>(null);
 
   // Keep the current page in view inside the scrolling sidebar (deep links into the AI kit start far down).
@@ -26,50 +29,44 @@ export function DocsNavItems({ onNavigate }: { onNavigate?: () => void }) {
     let scroller = item?.parentElement ?? null;
     while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
     if (!item || !scroller) return;
+    item.closest("details")?.setAttribute("open", "");
     const top = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
     if (top < 0 || top > scroller.clientHeight - item.offsetHeight) scroller.scrollTop += top - scroller.clientHeight / 3;
   }, [pathname]);
 
   return (
-    <div ref={root} className="flex flex-col gap-7">
-      {docsNav.map((section) => {
-        const current = section.links.some((link) => link.href === pathname);
-        const [rest, inside] = sectionShapes[section.title] ?? ["circle", "cookie-4"];
-        const id = `docs-nav-${section.title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+    <div ref={root} className="flex flex-col gap-1.5">
+      {(sections ?? docsNav).map((section) => {
+        const current = section.links.some((link) => isActive(link.href));
+        const art = sectionArt[section.title];
+
         return (
-          <div key={section.title} className="flex flex-col gap-1">
-            <p id={id} className="flex items-center gap-2.5 px-3 pb-1 text-label-large text-on-surface">
+          <details key={section.title} open={!!sections || current || (guide && (section.title === "Getting started" || section.title === "Foundations"))} className="group/section">
+            <summary className="focus-ring flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-full px-3 font-display text-[15px] font-bold tracking-tight hover:bg-on-surface/5 [&::-webkit-details-marker]:hidden">
               <Shape
-                name={current ? inside : rest}
-                className={cn("size-3.5 shrink-0 transition-colors", current ? "text-primary" : "text-outline")}
+                name={(current ? art?.current : art?.rest) ?? "circle"}
+                className={cn("size-5 shrink-0", art?.color)}
               />
               {section.title}
-            </p>
-            <ul aria-labelledby={id} className="flex flex-col gap-px">
+              <CaretDownIcon aria-hidden weight="bold" className="ms-auto size-3.5 opacity-60 motion-safe:transition-transform group-open/section:rotate-180" />
+            </summary>
+            <ul aria-label={section.title} className="flex flex-col gap-px pb-2">
               {section.links.map((link) => (
                 <li key={link.href}>
                   <NavigationDrawerItem
                     render={<Link href={link.href} onClick={onNavigate} />}
-                    active={pathname === link.href}
+                    active={isActive(link.href)}
+                    aria-current={isActive(link.href) ? (pathname === activeHref ? "page" : "location") : undefined}
                     label={link.title}
-                    className="h-8 ps-9 pe-2 text-body-medium text-on-surface-variant hover:text-on-surface"
+                    className="h-9 gap-1.5 ps-5 pe-2 text-body-medium text-on-surface/75 hover:text-on-surface data-active:text-surface [&>span:first-child]:bg-on-surface"
                     badge={link.status ? <StatusBadge status={link.status} /> : undefined}
                   />
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         );
       })}
     </div>
-  );
-}
-
-/** The docked sidebar on large screens. */
-export function DocsSidebar({ className }: { className?: string }) {
-  return (
-    <nav aria-label="Documentation" className={cn("py-8 pe-4", className)}>
-      <DocsNavItems />
-    </nav>
   );
 }

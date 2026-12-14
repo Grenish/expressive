@@ -47,22 +47,40 @@ export const docsNav: NavSection[] = [
   })),
 ];
 
-/**
- * Each section's mark: a Material shape at rest, and the one it morphs into
- * while you're inside that section (sidebar heading, page eyebrow).
- */
-export const sectionShapes: Record<string, readonly [rest: MaterialShapeName, current: MaterialShapeName]> = {
-  "Getting started": ["arrow", "pill"],
-  Foundations: ["square", "cookie-4"],
-  Actions: ["soft-burst", "burst"],
-  "Selection & input": ["diamond", "puffy-diamond"],
-  Navigation: ["fan", "arch"],
-  Containment: ["clam-shell", "bun"],
-  Communication: ["oval", "ghostish"],
-  AI: ["sunny", "very-sunny"],
+const palette = {
+  sun: { color: "text-[#ec9c10]", surface: "bg-[#fff0bc] text-[#422809] dark:bg-[#392a12] dark:text-[#fff0bc]" },
+  mint: { color: "text-[#13b68b]", surface: "bg-[#ccf5e6] text-[#004e3c] dark:bg-[#09382e] dark:text-[#ccf5e6]" },
+  lilac: { color: "text-[#9970f5]", surface: "bg-[#e9e1ff] text-[#30205c] dark:bg-[#2c2247] dark:text-[#f3edff]" },
+  rose: { color: "text-[#eb4f8d]", surface: "bg-[#ffdfeb] text-[#691737] dark:bg-[#411a2b] dark:text-[#ffdfeb]" },
+  sky: { color: "text-[#508bea]", surface: "bg-[#dcebff] text-[#133e73] dark:bg-[#182945] dark:text-[#dcebff]" },
 };
 
-export const sectionOf = (href: string) => docsNav.find((section) => section.links.some((link) => link.href === href));
+/** Pair the morphing navigation marks with the landing page's studio renders. */
+export const sectionArt: Record<string, {
+  rest: MaterialShapeName;
+  current: MaterialShapeName;
+  color: string;
+  sculpture?: string;
+  surface: string;
+}> = {
+  "Getting started": { rest: "arrow", current: "sunny", sculpture: "sun", ...palette.sun },
+  Foundations: { rest: "square", current: "cookie-4", sculpture: "clover", ...palette.mint },
+  Actions: { rest: "soft-burst", current: "burst", sculpture: "star", ...palette.lilac },
+  "Selection & input": { rest: "diamond", current: "puffy-diamond", sculpture: "heart", ...palette.rose },
+  Navigation: { rest: "fan", current: "arch", sculpture: "rainbow", ...palette.sky },
+  Containment: { rest: "clam-shell", current: "bun", sculpture: "spring", ...palette.mint },
+  Communication: { rest: "oval", current: "ghostish", sculpture: "glint", ...palette.sun },
+  Scenes: { rest: "triangle", current: "arch", ...palette.lilac },
+  Backgrounds: { rest: "fan", current: "flower", ...palette.mint },
+  Type: { rest: "slanted", current: "puffy-diamond", ...palette.rose },
+  Effects: { rest: "soft-burst", current: "sunny", ...palette.sun },
+  AI: { rest: "sunny", current: "very-sunny", sculpture: "speech", ...palette.lilac },
+};
+
+/** Framework guides belong to Installation in the sidebar and breadcrumb. */
+export const navHref = (href: string) => href.startsWith("/docs/installation/") ? "/docs/installation" : href;
+
+export const sectionOf = (href: string) => docsNav.find((section) => section.links.some((link) => link.href === navHref(href)));
 
 const flat = docsNav.flatMap((section) => section.links);
 

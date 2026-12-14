@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShaderViewer, type ShaderSlug } from "@/components/shader-lab";
 import { ComponentDoc } from "@/components/docs/component-doc";
-import { rich } from "@/components/docs/prose";
+import { DocsBody, rich } from "@/components/docs/prose";
 import { PackageCommand } from "@/components/package-command";
 import { PAGES, fullTitle } from "@/lib/seo";
 import { manifest } from "@expressive/manifest";
@@ -40,6 +40,9 @@ export default async function ShaderPage({ params }: { params: Promise<{ slug: s
   if (index < 0) notFound();
   const at = (offset: number) => info(shaders[(index + offset + shaders.length) % shaders.length]!);
   const { title, tagline } = info(slug);
+  const previous = at(-1);
+  const next = at(1);
+  const reference = (item: typeof next) => ({ title: item.title, href: `/shaders/${item.slug}#docs` });
   const description = manifest.find((item) => item.name === slug)?.description ?? "";
   return (
     <ShaderViewer
@@ -48,9 +51,15 @@ export default async function ShaderPage({ params }: { params: Promise<{ slug: s
       tagline={tagline}
       lead={rich(description)}
       install={<PackageCommand args={`add ${slug}`} />}
-      docs={<ComponentDoc slug={slug} related={false} />}
-      previous={at(-1)}
-      next={at(1)}
+      docs={
+        <DocsBody prev={reference(previous)} next={reference(next)} top="#docs">
+          <div className="flex flex-col gap-5">
+            <ComponentDoc slug={slug} related={false} />
+          </div>
+        </DocsBody>
+      }
+      previous={previous}
+      next={next}
     />
   );
 }

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { components } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
+import Link from "next/link";
+import { CommandPill } from "@/components/command-tabs";
+import { Icon } from "@/components/icons";
+import { Shortcuts } from "@/components/docs/shortcuts";
 import { Code } from "@/components/code";
 import { C, Callout, DocsPage, H2, LinkTiles, List, P, TextLink } from "@/components/docs/prose";
 
@@ -12,7 +16,17 @@ export default function Introduction() {
       href="/docs"
       eyebrow="Getting started"
       title="Introduction"
-      lead="Expressive brings Material 3 Expressive's color, motion, shape and type systems to React and Tailwind CSS, as source code you copy into your app and own."
+      lead="Build with Material 3 Expressive in React and Tailwind CSS. Copy the components into your app and make them your own."
+      actions={
+        <div className="flex flex-wrap items-center gap-2 pt-2" data-md-skip="" data-pagefind-ignore="all">
+          <Link href="/docs/installation" className="focus-ring group inline-flex h-11 items-center gap-3 rounded-full bg-[#372307] px-5 font-medium text-white dark:bg-[#fff0bc] dark:text-[#372307]">
+            Installation
+            <Icon name="arrow" className="size-5 transition-transform spring-spatial-fast group-hover:translate-x-1" />
+          </Link>
+          <CommandPill args="init" copy className="min-h-11 max-w-full rounded-full bg-white/60 ps-4 pe-3 font-mono text-xs max-sm:text-[11px] max-[380px]:text-[10px] dark:bg-black/20 [&_code]:wrap-anywhere" />
+        </div>
+      }
+      shortcuts={<div className="mt-4"><Shortcuts /></div>}
     >
       <P>
         Most component libraries ship as a package: you install it, import from it, and work around it when it doesn&apos;t do what
