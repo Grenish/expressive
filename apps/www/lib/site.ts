@@ -104,7 +104,7 @@ export const titles: Record<string, string> = {
 /**
  * Components marked "New" in the sidebar. Clear it a release or two after they ship.
  */
-export const newComponents = new Set<string>();
+export const newComponents = new Set(["file-tree"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
@@ -122,7 +122,7 @@ export const deprecatedComponents: Record<string, string> = {
 export const previewComponents = new Set(components.filter((item) => item.cliOnly).map((item) => item.name));
 
 /** Existing components with a recent feature update. */
-export const updatedComponents = new Set(["chain-of-thought", "model-selector", "plan", "reasoning", "select", "tool-call", "voice-orb"]);
+export const updatedComponents = new Set(["alert", "calendar", "chain-of-thought", "loading", "model-selector", "plan", "progress", "reasoning", "select", "tool-call", "voice-orb"]);
 
 export type DocStatus = "new" | "updated" | "preview" | "deprecated";
 

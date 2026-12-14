@@ -1387,25 +1387,31 @@ toast.promise(upload(file), {
   },
   alert: {
     overview:
-      "Alerts are inline messages that stay on the page until the situation is resolved or dismissed: a failed sync, an expiring plan, an update. Four types set the color and icon. For a passing message use a snackbar or toast; to stop the user until they decide, an alert dialog.",
+      "Alerts are inline messages that stay on the page until the situation is resolved or dismissed: a failed sync, an expiring plan, an update. Four types set the color and icon, and three emphasis levels set how loud it is: `tonal` by default, `filled` for the one message that mustn't be missed, `outlined` for quiet notes in dense layouts. Info stays neutral in every variant, so it never reads as a warning whatever your theme's colors. An alert that appears after the page loads opens on the spatial spring, pushing the content below aside; dismissing it folds it away before `onDismiss` runs. For a passing message use a snackbar or toast; to stop the user until they decide, an alert dialog.",
     usage: `import { Alert } from "@/components/expressive/alert";
 
 <Alert type="warning" title="Storage almost full" actions={<Button variant="text" size="sm">Manage storage</Button>}>
   You've used 92% of your 15 GB.
 </Alert>
 
-<Alert type="error" title="Sync failed" onDismiss={() => setShown(false)}>
+<Alert type="error" variant="filled" title="Sync failed" onDismiss={() => setShown(false)}>
   Changes on this device haven't been saved yet.
-</Alert>`,
+</Alert>
+
+// Hides itself when closed
+<Alert type="success" variant="outlined" title="Profile updated" dismissible />`,
     props: {
       Alert: [
         { name: "type", type: '"info" | "success" | "warning" | "error"', default: '"info"', description: "Color, icon and how urgently it's announced." },
+        { name: "variant", type: '"tonal" | "filled" | "outlined"', default: '"tonal"', description: "Emphasis: tonal container colors, strong filled colors, or an outline on the surface behind it." },
         { name: "title", type: "ReactNode", description: "Short summary in bold." },
         { name: "children", type: "ReactNode", description: "Details." },
         { name: "icon", type: "ReactNode | null", description: "Replaces the type's icon; `null` removes it." },
         { name: "actions", type: "ReactNode", description: "Text buttons under the message; they take the alert's color." },
-        { name: "onDismiss", type: "() => void", description: "Shows a close button that calls this." },
+        { name: "onDismiss", type: "() => void", description: "Shows a close button. The alert folds away, then this runs: unmount the alert here." },
+        { name: "dismissible", type: "boolean", default: "false", description: "Shows a close button and hides the alert itself once it has folded away. `onDismiss` still runs." },
         { name: "dismissLabel", type: "string", default: '"Dismiss"', description: "Accessible name of the close button." },
+        motionProp,
         className,
       ],
     },
@@ -1413,6 +1419,8 @@ toast.promise(upload(file), {
       "Errors and warnings render `role=\"alert\"` (announced immediately); info and success `role=\"status\"` (announced politely). Override with `role`.",
       "Render the alert when the condition appears so the announcement happens then; an alert present on page load isn't announced.",
       "Color isn't the only signal: each type has its own icon, and the title says what happened.",
+      "Dismissing removes the close button that had focus. If the alert sat inside a form or flow, move focus somewhere sensible in `onDismiss`, such as the field that needs fixing.",
+      "Under reduced motion, alerts appear and disappear without the fold.",
     ],
   },
   "alert-dialog": {
@@ -1563,7 +1571,7 @@ import { Breadcrumb, BreadcrumbItem } from "@/components/expressive/breadcrumb";
   },
   calendar: {
     overview:
-      "The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style: circular days, today outlined, and ranges joined by a tonal band. It moves like the rest of Expressive: months slide in on the spatial spring as you page, and the selected day's circle springs open. The caption opens M3's year picker, a grid of years to jump straight to. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.",
+      "The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style: circular days, today outlined, and ranges joined by a tonal band. The band wraps from row to row as a rounded capsule, and once the first end is picked, pointing at (or arrowing to) another day previews the range in a lighter tone before you commit it. It moves like the rest of Expressive: months slide in on the spatial spring as you page, and the selected day's circle springs open. The caption opens M3's year picker, a grid of years to jump straight to. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.",
     usage: `import { Calendar } from "@/components/expressive/calendar";
 
 const [date, setDate] = useState<Date>();
@@ -1585,6 +1593,9 @@ const [date, setDate] = useState<Date>();
         { name: "defaultMonth / month", type: "Date", description: "The month shown first (or controlled)." },
         { name: "numberOfMonths", type: "number", default: "1", description: "Months side by side." },
         { name: "yearPicker", type: "boolean", default: "true", description: "The caption opens a year grid. Bounded by `startMonth` / `endMonth` (default: 100 years back, 25 ahead)." },
+        { name: "rangePreview", type: "boolean", default: "true", description: "In `range` mode, preview the range under the pointer or keyboard focus after the first pick. Respects `min` / `max`." },
+        { name: "min / max", type: "number", description: "In `range` mode, the shortest and longest range in days. A pick outside them starts a new range." },
+        { name: "excludeDisabled", type: "boolean", description: "In `range` mode, start over instead of spanning a disabled day." },
         { name: "animate", type: "boolean", default: "true", description: "Slide months in on the spatial spring when paging. Instant under reduced motion." },
         { name: "captionLayout", type: '"label" | "dropdown" | …', default: '"label"', description: "`dropdown` swaps the year picker for month and year menus in the caption (Expressive menus, not the browser's select list), spanning 100 years back to 25 ahead unless you set `startMonth` / `endMonth`." },
         { name: "locale / weekStartsOn / timeZone", type: "", description: "Localization, from react-day-picker." },
@@ -1595,6 +1606,7 @@ const [date, setDate] = useState<Date>();
     accessibility: [
       "A labelled grid: arrow keys move by day and week, Home/End to the week's ends, Page Up/Down by month (with Shift, by year).",
       "Days are buttons announced with the full date; selected and disabled states are exposed.",
+      "In a range, the ends are announced as selected; the preview band is visual only, so nothing is announced until you pick the second day.",
       "Month names, weekdays and the first day of the week follow `locale`.",
       "The caption is a button with `aria-expanded`. In the year grid, arrow keys move by year and row, Enter picks, Escape goes back to the days; focus returns to the caption either way.",
     ],

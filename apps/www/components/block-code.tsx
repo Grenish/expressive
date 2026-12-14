@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Loading } from "@/registry/components/loading";
 import { Button } from "@/registry/components/button";
 import { FileTree, type FileTreeNode } from "@/registry/components/file-tree";
 import { cn } from "@/registry/lib/utils";
@@ -85,7 +86,7 @@ function SourcePane({ source, path, wrap }: { source: string; path: string; wrap
             </Button>
           </>
         ) : (
-          "Loading source…"
+          <Loading variant="morph" size={44} label="Loading source…" labelPosition="bottom" />
         )}
       </div>
     );

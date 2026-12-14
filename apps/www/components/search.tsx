@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { Loading } from "@/registry/components/loading";
 import { Button } from "@/registry/components/button";
 import { Icon } from "@/components/icons";
 import { cn } from "@/registry/lib/utils";
@@ -243,15 +244,15 @@ export function Search() {
               </li>
             ))}
           </ul>
-          <p role="status" className="px-5 pb-4 text-body-small text-on-surface-variant empty:hidden">
+          <div role="status" className="px-5 pb-4 text-body-small text-on-surface-variant empty:hidden">
             {status === "unavailable"
               ? "Search needs the production index. Run pnpm build, then start the site."
               : status === "loading"
-                ? "Loading search…"
+                ? <Loading variant="dots" size={32} label="Loading search…" />
                 : query.trim() && status === "ready" && !options.length
                   ? `No results for “${query.trim()}”.`
                   : ""}
-          </p>
+          </div>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>

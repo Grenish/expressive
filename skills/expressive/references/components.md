@@ -450,7 +450,7 @@ Month grid for single, multiple or range selection, on react-day-picker.
 - npm dependencies: `react-day-picker`, `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/calendar
 
-The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style: circular days, today outlined, and ranges joined by a tonal band. It moves like the rest of Expressive: months slide in on the spatial spring as you page, and the selected day's circle springs open. The caption opens M3's year picker, a grid of years to jump straight to. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.
+The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style: circular days, today outlined, and ranges joined by a tonal band. The band wraps from row to row as a rounded capsule, and once the first end is picked, pointing at (or arrowing to) another day previews the range in a lighter tone before you commit it. It moves like the rest of Expressive: months slide in on the spatial spring as you page, and the selected day's circle springs open. The caption opens M3's year picker, a grid of years to jump straight to. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.
 
 ### Usage
 
@@ -482,6 +482,9 @@ const [date, setDate] = useState<Date>();
 | `defaultMonth / month` | `Date` |  | The month shown first (or controlled). |
 | `numberOfMonths` | `number` | `1` | Months side by side. |
 | `yearPicker` | `boolean` | `true` | The caption opens a year grid. Bounded by `startMonth` / `endMonth` (default: 100 years back, 25 ahead). |
+| `rangePreview` | `boolean` | `true` | In `range` mode, preview the range under the pointer or keyboard focus after the first pick. Respects `min` / `max`. |
+| `min / max` | `number` |  | In `range` mode, the shortest and longest range in days. A pick outside them starts a new range. |
+| `excludeDisabled` | `boolean` |  | In `range` mode, start over instead of spanning a disabled day. |
 | `animate` | `boolean` | `true` | Slide months in on the spatial spring when paging. Instant under reduced motion. |
 | `captionLayout` | `"label" \| "dropdown" \| …` | `"label"` | `dropdown` swaps the year picker for month and year menus in the caption (Expressive menus, not the browser's select list), spanning 100 years back to 25 ahead unless you set `startMonth` / `endMonth`. |
 | `locale / weekStartsOn / timeZone` |  |  | Localization, from react-day-picker. |
@@ -492,6 +495,7 @@ const [date, setDate] = useState<Date>();
 
 - A labelled grid: arrow keys move by day and week, Home/End to the week's ends, Page Up/Down by month (with Shift, by year).
 - Days are buttons announced with the full date; selected and disabled states are exposed.
+- In a range, the ends are announced as selected; the preview band is visual only, so nothing is announced until you pick the second day.
 - Month names, weekdays and the first day of the week follow `locale`.
 - The caption is a button with `aria-expanded`. In the year grid, arrow keys move by year and row, Enter picks, Escape goes back to the days; focus returns to the caption either way.
 
@@ -3020,7 +3024,7 @@ Inline info, success, warning and error messages with actions and dismissal.
 - npm dependencies: none
 - Docs: https://expressive.grenishrai.pro/docs/components/alert
 
-Alerts are inline messages that stay on the page until the situation is resolved or dismissed: a failed sync, an expiring plan, an update. Four types set the color and icon. For a passing message use a snackbar or toast; to stop the user until they decide, an alert dialog.
+Alerts are inline messages that stay on the page until the situation is resolved or dismissed: a failed sync, an expiring plan, an update. Four types set the color and icon, and three emphasis levels set how loud it is: `tonal` by default, `filled` for the one message that mustn't be missed, `outlined` for quiet notes in dense layouts. Info stays neutral in every variant, so it never reads as a warning whatever your theme's colors. An alert that appears after the page loads opens on the spatial spring, pushing the content below aside; dismissing it folds it away before `onDismiss` runs. For a passing message use a snackbar or toast; to stop the user until they decide, an alert dialog.
 
 ### Usage
 
@@ -3031,9 +3035,12 @@ import { Alert } from "@/components/expressive/alert";
   You've used 92% of your 15 GB.
 </Alert>
 
-<Alert type="error" title="Sync failed" onDismiss={() => setShown(false)}>
+<Alert type="error" variant="filled" title="Sync failed" onDismiss={() => setShown(false)}>
   Changes on this device haven't been saved yet.
 </Alert>
+
+// Hides itself when closed
+<Alert type="success" variant="outlined" title="Profile updated" dismissible />
 ```
 
 ### Props
@@ -3043,12 +3050,15 @@ import { Alert } from "@/components/expressive/alert";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `type` | `"info" \| "success" \| "warning" \| "error"` | `"info"` | Color, icon and how urgently it's announced. |
+| `variant` | `"tonal" \| "filled" \| "outlined"` | `"tonal"` | Emphasis: tonal container colors, strong filled colors, or an outline on the surface behind it. |
 | `title` | `ReactNode` |  | Short summary in bold. |
 | `children` | `ReactNode` |  | Details. |
 | `icon` | `ReactNode \| null` |  | Replaces the type's icon; `null` removes it. |
 | `actions` | `ReactNode` |  | Text buttons under the message; they take the alert's color. |
-| `onDismiss` | `() => void` |  | Shows a close button that calls this. |
+| `onDismiss` | `() => void` |  | Shows a close button. The alert folds away, then this runs: unmount the alert here. |
+| `dismissible` | `boolean` | `false` | Shows a close button and hides the alert itself once it has folded away. `onDismiss` still runs. |
 | `dismissLabel` | `string` | `"Dismiss"` | Accessible name of the close button. |
+| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -3056,6 +3066,8 @@ import { Alert } from "@/components/expressive/alert";
 - Errors and warnings render `role="alert"` (announced immediately); info and success `role="status"` (announced politely). Override with `role`.
 - Render the alert when the condition appears so the announcement happens then; an alert present on page load isn't announced.
 - Color isn't the only signal: each type has its own icon, and the title says what happened.
+- Dismissing removes the close button that had focus. If the alert sat inside a form or flow, move focus somewhere sensible in `onDismiss`, such as the field that needs fixing.
+- Under reduced motion, alerts appear and disappear without the fold.
 
 <a id="alert-dialog"></a>
 

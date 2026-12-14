@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Button } from "@/registry/components/button";
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/registry/components/accordion";
-import { Alert } from "@/registry/components/alert";
+import { Alert, type AlertVariant } from "@/registry/components/alert";
 import {
   AlertDialog,
   AlertDialogActions,
@@ -89,22 +89,37 @@ export function AccordionDemo() {
 
 export function AlertDemo() {
   const [shown, setShown] = React.useState(true);
+  const [look, setLook] = React.useState(["tonal"]);
+  const variant = look[0] as AlertVariant;
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
-      <Alert title="New version available">Reload to get the latest components.</Alert>
-      <Alert type="success" title="Payment received">Your receipt is on its way to your inbox.</Alert>
-      <Alert type="warning" title="Storage almost full" actions={<Button variant="text" size="sm">Manage storage</Button>}>
-        You&apos;ve used 92% of your 15 GB.
-      </Alert>
-      {shown ? (
-        <Alert type="error" title="Sync failed" onDismiss={() => setShown(false)} actions={<Button variant="text" size="sm">Retry</Button>}>
-          Changes on this device haven&apos;t been saved yet.
+    <div className="flex w-full max-w-xl flex-col gap-4">
+      <ConnectedButtonGroup aria-label="Emphasis" size="xs" value={look} onValueChange={setLook}>
+        <ConnectedButton value="tonal">Tonal</ConnectedButton>
+        <ConnectedButton value="filled">Filled</ConnectedButton>
+        <ConnectedButton value="outlined">Outlined</ConnectedButton>
+      </ConnectedButtonGroup>
+      <div className="flex flex-col gap-3">
+        <Alert variant={variant} title="New version available">Reload to get the latest components.</Alert>
+        <Alert variant={variant} type="success" title="Payment received">Your receipt is on its way to your inbox.</Alert>
+        <Alert variant={variant} type="warning" title="Storage almost full" actions={<Button variant="text" size="sm">Manage storage</Button>}>
+          You&apos;ve used 92% of your 15 GB.
         </Alert>
-      ) : (
-        <Button variant="outlined" className="self-start" onClick={() => setShown(true)}>
-          Show the error again
-        </Button>
-      )}
+        {shown ? (
+          <Alert
+            variant={variant}
+            type="error"
+            title="Sync failed"
+            onDismiss={() => setShown(false)}
+            actions={<Button variant="text" size="sm">Retry</Button>}
+          >
+            Changes on this device haven&apos;t been saved yet.
+          </Alert>
+        ) : (
+          <Button variant="outlined" className="self-start" onClick={() => setShown(true)}>
+            Show the error again
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
@@ -251,7 +266,7 @@ export function CalendarDemo() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [range, setRange] = React.useState<DateRange | undefined>(() => {
     const from = new Date();
-    return { from, to: new Date(from.getFullYear(), from.getMonth(), from.getDate() + 4) };
+    return { from, to: new Date(from.getFullYear(), from.getMonth(), from.getDate() + 9) };
   });
   return (
     <div className="flex flex-wrap gap-6">

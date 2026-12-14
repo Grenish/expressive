@@ -38,11 +38,135 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "blocks-file-tree-and-docs",
+    date: "2026-12-14",
+    displayDate: "December 14, 2026",
+    title: "Six new blocks, File tree and redesigned docs",
+    tag: "Latest",
+    shape: "clover-4",
+    summary:
+      "Browse 12 complete screens, inspect every file a block installs and try new ways to show AI activity. The redesigned docs bring live examples, code and controls together.",
+    highlights: [
+      { label: "Blocks", href: "/blocks" },
+      { label: "File tree", href: "/docs/components/file-tree" },
+      { label: "Voice assistant", href: "/blocks/voice-assistant" },
+      { label: "AI playground", href: "/docs/ai#ai-playground" },
+      { label: "Loading", href: "/docs/components/loading" },
+      { label: "Shaders", href: "/shaders" },
+    ],
+    changes: [
+      {
+        kind: "added",
+        category: "components",
+        title: "Six new blocks",
+        description:
+          "Schedule events with [Calendar & scheduler](/blocks/calendar-scheduler), organize uploads in [File manager](/blocks/file-manager) and browse albums in [Photo gallery](/blocks/photo-gallery). [Onboarding](/blocks/onboarding) keeps answers as you revisit steps, [Settings](/blocks/settings) previews theme changes, and [Voice assistant](/blocks/voice-assistant) supports speech, typing, live captions and transcript replay.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "File tree",
+        description:
+          "Navigate nested folders with the arrow keys or type a filename to jump to it. [File tree](/docs/components/file-tree) lets you control selection and expansion independently. Press Space to select a file or Enter to open it.",
+      },
+      {
+        kind: "added",
+        category: "registry",
+        title: "73 components and 12 blocks",
+        description:
+          "The Expressive and shadcn registries now include File tree and all six new blocks with their dependencies. Try `npx @grenishrai/expressive add file-manager` or copy the shadcn command from [Blocks](/blocks).",
+      },
+      {
+        kind: "improved",
+        category: "docs",
+        title: "Navigation and live examples",
+        description:
+          "The [docs](/docs) now share the homepage’s artwork and navigation. Expand a sidebar group, follow your reading progress in On this page, or switch between Preview and Usage. Each example has its own light and dark mode controls.",
+      },
+      {
+        kind: "added",
+        category: "docs",
+        title: "Browse a block’s source files",
+        description:
+          "Filter the [gallery](/blocks) by category and open Code to explore the usage example, block source and shared dependencies. Pick a file to view highlighted code, wrap long lines or copy the source. The selected file stays open when you go full screen.",
+      },
+      {
+        kind: "improved",
+        category: "docs",
+        title: "Shader gallery and controls",
+        description:
+          "Filter all 16 [shaders](/shaders) by category, pause the Silk preview or copy one command to install the collection. Each shader’s [documentation](/shaders/ascii-peaks#docs) shows a live sample and links to the full-screen controls. Reset restores the original settings.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "AI activity and reasoning",
+        description:
+          "[Chain of thought](/docs/components/chain-of-thought) adds `compact`, `cards` and `focus` layouts. Focus keeps running and failed steps visible, and `onRetry` lets people retry a failed step. [Reasoning](/docs/components/reasoning) adds `ghost`, `card` and `peek`. Peek follows the newest lines as they stream in.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Tool calls and plans",
+        description:
+          "[Tool call](/docs/components/tool-call) and [Plan](/docs/components/plan) use neutral backgrounds and small status icons. Completed calls show their name and duration. Plans show a step counter, a progress line and a strikethrough for skipped steps.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Voice orb ribbon",
+        description:
+          "Set `variant=\"ribbon\"` on [Voice orb](/docs/components/voice-orb) for a loop of strands that twists with speech. Move the pointer to tilt it or tap to send a ripple around the loop. The [voice assistant demo](/blocks/voice-assistant) includes prerecorded replies.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Alert emphasis and motion",
+        description:
+          "Choose `tonal`, `filled` or `outlined` for [Alert](/docs/components/alert). Info alerts stay neutral across themes. New alerts spring open and fold away before `onDismiss` runs. Set `dismissible` to let the alert hide itself.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Calendar range selection",
+        description:
+          "After picking a start date in [Calendar](/docs/components/calendar) or `DateRangePicker`, hover or use the arrow keys to preview a range within `min` and `max`. The highlight wraps across weeks with rounded ends. Set `rangePreview={false}` to disable the preview.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Loading and progress indicators",
+        description:
+          "[Loading](/docs/components/loading) and [Progress](/docs/components/progress) draw clearer gaps between the active arc and its track. Wavy bars keep their shape during indeterminate tasks. With reduced motion enabled, spinning arcs and bouncing dots use a gentle fade.",
+      },
+      {
+        kind: "improved",
+        category: "docs",
+        title: "Interactive playgrounds and update badges",
+        description:
+          "Try all six [Loading](/docs/components/loading) styles, adjust size and shape, and copy the resulting JSX. Drag the [Progress](/docs/components/progress) slider or switch to indeterminate mode. Both pages carry the Updated badge. The [AI playground](/docs/ai#ai-playground) now uses Expressive Select to switch examples.",
+      },
+      {
+        kind: "added",
+        category: "docs",
+        title: "Loading states across the site",
+        description:
+          "Skeletons and morphing indicators appear while docs, galleries and full-screen previews load. Search and the block source viewer also show when they’re waiting for content.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Range and progress display",
+        description:
+          "A one-day calendar range no longer draws a partial band. Wavy rings start at the top, and completed progress rings hide the last track dot. Loading keeps the displayed and announced values within 0–100 and falls back to the default morph sequence when given an empty list.",
+      },
+    ],
+  },
+  {
     id: "select-and-ai-tools",
     date: "2026-12-13",
     displayDate: "December 13, 2026",
     title: "Multi-select, reasoning effort & 11 new AI components",
-    tag: "Latest",
     shape: "soft-burst",
     summary:
       "Choose several labels in one field, set reasoning effort per model, and follow an assistant’s work from the first tool call to the final reply.",

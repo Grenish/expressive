@@ -29,7 +29,7 @@ export interface LinearProgressProps extends ProgressBaseProps {
 
 export function LinearProgress({ value, wavy = false, className, max = 100, min = 0, ...props }: LinearProgressProps) {
   const percent = value === null ? null : ((Math.min(Math.max(value, min), max) - min) / (max - min)) * 100;
-  const height = wavy ? 10 : 4;
+  const height = wavy ? 12 : 4;
   const activeStyle: React.CSSProperties = wavy
     ? ({
         "--ex-wave-length": "40px",
@@ -50,25 +50,29 @@ export function LinearProgress({ value, wavy = false, className, max = 100, min 
       {...props}
     >
       {percent === null ? (
-        <span className="relative h-1 w-full overflow-hidden rounded-shape-full bg-secondary-container">
-          <span className="absolute inset-y-0 rounded-shape-full bg-primary [animation:ex-progress-linear_1.5s_var(--ex-easing-emphasized)_infinite]" />
+        <span className="relative h-full w-full overflow-hidden rounded-shape-full">
+          <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-shape-full bg-secondary-container" />
+          <span
+            className="absolute inset-y-0 rounded-shape-full bg-primary motion-safe:[animation:ex-progress-linear_1.5s_var(--ex-easing-emphasized)_infinite] motion-reduce:inset-x-1/4 motion-reduce:animate-pulse"
+            style={activeStyle}
+          />
         </span>
       ) : (
         <>
           {/* Active part, a 4px gap, then the remaining track and its stop dot. */}
           <span
             className={cn(
-              "h-full rounded-shape-full bg-primary transition-[width] spring-spatial-slow",
+              "h-full shrink-0 rounded-shape-full bg-primary motion-safe:transition-[width] spring-spatial-slow",
               // A class rather than inline style, so Tailwind sees the keyframes are used.
-              wavy && "[animation:ex-progress-wave_1s_linear_infinite]",
+              wavy && "motion-safe:[animation:ex-progress-wave_1s_linear_infinite]",
             )}
             style={{ width: `${percent}%`, ...activeStyle }}
           />
           <span
-            className="ml-1 h-1 flex-1 rounded-shape-full bg-secondary-container"
+            className="ms-1 h-1 flex-1 rounded-shape-full bg-secondary-container"
             style={{ display: percent >= 100 ? "none" : undefined }}
           />
-          {percent < 100 && <span className="absolute right-0 size-1 rounded-shape-full bg-primary" />}
+          {percent < 100 && <span className="absolute end-0 size-1 rounded-shape-full bg-primary" />}
         </>
       )}
     </BaseProgress.Root>
@@ -82,12 +86,13 @@ export interface CircularProgressProps extends ProgressBaseProps {
 
 export function CircularProgress({ value, size = 48, className, max = 100, min = 0, ...props }: CircularProgressProps) {
   const percent = value === null ? null : ((Math.min(Math.max(value, min), max) - min) / (max - min)) * 100;
-  const stroke = 4;
+  const stroke = Math.min(4, size / 8);
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   // Leave a visual gap (in px of arc) on each side between the indicator and track.
   const gap = percent === null || percent === 0 || percent >= 100 ? 0 : stroke * 2;
   const active = percent === null ? 0 : (percent / 100) * circumference;
+  const track = Math.max(circumference - active - gap * 2, 0);
 
   return (
     <BaseProgress.Root
@@ -101,7 +106,7 @@ export function CircularProgress({ value, size = 48, className, max = 100, min =
     >
       <svg
         viewBox={`0 0 ${size} ${size}`}
-        className={cn("-rotate-90", percent === null && "[animation:ex-progress-spin_1.4s_linear_infinite]")}
+        className={cn("-rotate-90", percent === null && "motion-reduce:animate-pulse motion-safe:[animation:ex-progress-spin_1.4s_linear_infinite]")}
         aria-hidden="true"
       >
         {percent === null ? (
@@ -113,7 +118,8 @@ export function CircularProgress({ value, size = 48, className, max = 100, min =
             strokeWidth={stroke}
             strokeLinecap="round"
             pathLength={200}
-            className="stroke-primary [animation:ex-progress-arc_1.4s_var(--ex-easing-emphasized)_infinite]"
+            strokeDasharray="140 200"
+            className="stroke-primary motion-safe:[animation:ex-progress-arc_1.4s_var(--ex-easing-emphasized)_infinite]"
           />
         ) : (
           <>
@@ -124,8 +130,9 @@ export function CircularProgress({ value, size = 48, className, max = 100, min =
               fill="none"
               strokeWidth={stroke}
               strokeLinecap="round"
-              className="stroke-secondary-container transition-[stroke-dasharray,stroke-dashoffset] spring-spatial-slow"
-              strokeDasharray={`${Math.max(circumference - active - gap * 2, 0)} ${circumference}`}
+              className="stroke-secondary-container motion-safe:transition-[stroke-dasharray,stroke-dashoffset] spring-spatial-slow"
+              opacity={track === 0 ? 0 : 1}
+              strokeDasharray={`${track} ${circumference}`}
               strokeDashoffset={-(active + gap)}
             />
             <circle
@@ -135,7 +142,7 @@ export function CircularProgress({ value, size = 48, className, max = 100, min =
               fill="none"
               strokeWidth={stroke}
               strokeLinecap="round"
-              className="stroke-primary transition-[stroke-dasharray] spring-spatial-slow"
+              className="stroke-primary motion-safe:transition-[stroke-dasharray] spring-spatial-slow"
               strokeDasharray={`${active} ${circumference}`}
               style={{ opacity: active === 0 ? 0 : 1 }}
             />

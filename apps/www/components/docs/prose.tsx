@@ -139,7 +139,7 @@ export function DocsBody({ children, prev, next, top }: {
   top?: string;
 }) {
   return (
-    <div className="mt-8 grid min-w-0 gap-10 xl:grid-cols-[minmax(0,1fr)_12rem]">
+    <div className="mt-8 grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_13rem] xl:gap-9">
       <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-8">
         {children}
         {(prev || next) && (
@@ -154,7 +154,7 @@ export function DocsBody({ children, prev, next, top }: {
           </nav>
         )}
       </div>
-      <aside data-pagefind-ignore="all" data-md-skip="" className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] self-start overflow-y-auto overscroll-contain xl:block">
+      <aside data-pagefind-ignore="all" data-md-skip="" className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] xl:block">
         <OnThisPage top={top} />
       </aside>
     </div>

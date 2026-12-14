@@ -51,22 +51,25 @@ const morphSpring: Spring = { dampingRatio: 0.6, stiffness: 200 };
 /** Active indicator (38dp) inside its 48dp container. */
 const ACTIVE_SCALE = 38 / 48;
 
-const spin = "[animation:ex-progress-spin_1.4s_linear_infinite]";
+const spin = "motion-safe:[animation:ex-progress-spin_1.4s_linear_infinite] motion-reduce:animate-pulse";
 
 function Ring({ size, value, wavy }: { size: number; value: number | null; wavy: boolean }) {
-  const stroke = Math.max(3, size / 12);
+  const stroke = Math.min(size / 8, Math.max(3, size / 12));
   const r = (size - stroke) / 2 - (wavy ? stroke * 0.6 : 0);
   const c = size / 2;
-  const percent = value === null ? null : Math.min(Math.max(value, 0), 100);
+  // Match the ring and track to the normalized SVG path length.
+  const active = (value ?? 0) * 2;
+  const gap = active > 0 ? (200 * stroke) / (Math.PI * r) : 0;
+  const track = Math.max(0, 200 - active - 2 * gap);
 
   // A circle, or a circle with a sine wave around it (one wave per ~10px of circumference).
   const outline = React.useMemo(() => {
     if (!wavy) return null;
-    const waves = Math.max(6, Math.round((2 * Math.PI * r) / 10));
+    const waves = Math.max(5, Math.round((2 * Math.PI * r) / Math.max(10, stroke * 2.5)));
     const amplitude = stroke * 0.55;
     const points: string[] = [];
     for (let i = 0; i <= 240; i++) {
-      const a = (i / 240) * Math.PI * 2 - Math.PI / 2;
+      const a = (i / 240) * Math.PI * 2;
       const rr = r + amplitude * Math.sin(waves * a);
       points.push(`${(c + rr * Math.cos(a)).toFixed(2)} ${(c + rr * Math.sin(a)).toFixed(2)}`);
     }
@@ -78,16 +81,21 @@ function Ring({ size, value, wavy }: { size: number; value: number | null; wavy:
     outline ? <path d={outline} {...common} {...props} /> : <circle cx={c} cy={c} r={r} {...common} {...props} />;
 
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true" className={cn("shrink-0", percent === null && spin)}>
-      {percent === null ? (
-        shapeEl({ className: "stroke-primary [animation:ex-progress-arc_1.4s_var(--ex-easing-emphasized)_infinite]" })
+    <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true" className={cn("shrink-0", value === null && spin)}>
+      {value === null ? (
+        shapeEl({ strokeDasharray: "140 200", className: "stroke-primary motion-safe:[animation:ex-progress-arc_1.4s_var(--ex-easing-emphasized)_infinite]" })
       ) : (
         <g className="origin-center -rotate-90">
-          {shapeEl({ className: "stroke-secondary-container" })}
           {shapeEl({
-            className: "stroke-primary transition-[stroke-dasharray] spring-spatial-slow",
-            strokeDasharray: `${percent * 2} 200`,
-            opacity: percent === 0 ? 0 : 1,
+            className: "stroke-secondary-container motion-safe:transition-[stroke-dasharray,stroke-dashoffset] spring-spatial-slow",
+            strokeDasharray: `${track} 200`,
+            strokeDashoffset: -(active + gap),
+            opacity: track === 0 ? 0 : 1,
+          })}
+          {shapeEl({
+            className: "stroke-primary motion-safe:transition-[stroke-dasharray] spring-spatial-slow",
+            strokeDasharray: `${active} 200`,
+            opacity: active === 0 ? 0 : 1,
           })}
         </g>
       )}
@@ -132,7 +140,7 @@ function MorphIndicator({ shapes, size }: { shapes: MaterialShapeName[]; size: n
 
   return (
     <div ref={ref} className="flex items-center justify-center" style={{ width: size, height: size }}>
-      <Shape name={shapes[index]!} spring={morphSpring} style={{ width: size * ACTIVE_SCALE, height: size * ACTIVE_SCALE }} className="text-primary group-data-contained:text-on-primary-container" />
+      <Shape name={shapes[index % shapes.length]!} spring={morphSpring} style={{ width: size * ACTIVE_SCALE, height: size * ACTIVE_SCALE }} className="text-primary group-data-contained:text-on-primary-container" />
     </div>
   );
 }
@@ -151,23 +159,25 @@ export function Loading({
   ...props
 }: LoadingProps) {
   const labelId = React.useId();
-  const determinate = (variant === "circular" || variant === "wavy") && value !== null;
+  const progress = (variant === "circular" || variant === "wavy") && value !== null && Number.isFinite(value)
+    ? Math.min(100, Math.max(0, value))
+    : null;
 
   let indicator: React.ReactNode;
   switch (variant) {
     case "circular":
     case "wavy":
-      indicator = <Ring size={size} value={value} wavy={variant === "wavy"} />;
+      indicator = <Ring size={size} value={progress} wavy={variant === "wavy"} />;
       break;
     case "morph":
-      indicator = <MorphIndicator shapes={shapes} size={size} />;
+      indicator = <MorphIndicator shapes={shapes.length ? shapes : loadingSequence} size={size} />;
       break;
     case "shape":
       indicator = (
         <div className={spin} style={{ width: size, height: size, animationDuration: "2.4s" }}>
           <Shape
             name={shape}
-            className="size-full text-primary [animation:ex-loading-breathe_1.2s_var(--ex-easing-emphasized)_infinite] group-data-contained:text-on-primary-container"
+            className="size-full text-primary motion-safe:[animation:ex-loading-breathe_1.2s_var(--ex-easing-emphasized)_infinite] group-data-contained:text-on-primary-container"
             style={{ scale: ACTIVE_SCALE }}
           />
         </div>
@@ -175,12 +185,12 @@ export function Loading({
       break;
     case "dots":
       indicator = (
-        <div className="flex items-end justify-center gap-[12%]" style={{ width: size, height: size * 0.6 }}>
+        <div className="flex items-center justify-center gap-[12%]" style={{ width: size, height: size * 0.6 }}>
           {[0, 1, 2].map((i) => (
             <Shape
               key={i}
               name={shape}
-              className="text-primary [animation:ex-loading-bounce_1.1s_var(--ex-easing-emphasized)_infinite]"
+              className="text-primary motion-reduce:animate-pulse motion-safe:[animation:ex-loading-bounce_1.1s_var(--ex-easing-emphasized)_infinite]"
               style={{ width: size * 0.24, height: size * 0.24, animationDelay: `${i * 0.14}s` }}
             />
           ))}
@@ -194,8 +204,8 @@ export function Loading({
             <Shape
               key={i}
               name={shape}
-              className="absolute inset-0 size-full text-primary [animation:ex-loading-pulse_1.6s_var(--ex-easing-emphasized-decelerate)_infinite]"
-              style={{ animationDelay: `${i * 0.8}s` }}
+              className="absolute inset-0 size-full text-primary motion-reduce:animate-pulse motion-reduce:last:hidden motion-safe:[animation:ex-loading-pulse_1.6s_var(--ex-easing-emphasized-decelerate)_infinite]"
+              style={{ animationDelay: `${-i * 0.8}s` }}
             />
           ))}
         </div>
@@ -216,9 +226,9 @@ export function Loading({
       role="progressbar"
       aria-label={label ? undefined : (ariaLabel ?? "Loading")}
       aria-labelledby={label ? labelId : undefined}
-      aria-valuemin={determinate ? 0 : undefined}
-      aria-valuemax={determinate ? 100 : undefined}
-      aria-valuenow={determinate ? Math.round(value!) : undefined}
+      aria-valuemin={progress !== null ? 0 : undefined}
+      aria-valuemax={progress !== null ? 100 : undefined}
+      aria-valuenow={progress !== null ? Math.round(progress) : undefined}
       data-slot="loading"
       data-variant={variant}
       data-contained={contained ? "" : undefined}
