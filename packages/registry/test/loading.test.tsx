@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { Loading, loadingSequence } from "@/registry/components/loading";
+import { CircularProgress, LinearProgress } from "@/registry/components/progress";
 import { shapePaths } from "@/registry/tokens/material-shapes";
 
 async function expectNoAxeViolations(container: Element) {
@@ -35,6 +36,45 @@ describe("Loading", () => {
     const bar = screen.getByRole("progressbar", { name: "Upload" });
     expect(bar).toHaveAttribute("aria-valuenow", "42");
     expect(bar).toHaveAttribute("aria-valuemax", "100");
+  });
+
+  it.each(["circular", "wavy"] as const)("keeps %s progress and the visible ring in range", (variant) => {
+    const { rerender } = render(<Loading variant={variant} value={-8} />);
+    const bar = screen.getByRole("progressbar");
+    expect(bar).toHaveAttribute("aria-valuenow", "0");
+    expect(bar.querySelector("g > :last-child")).toHaveAttribute("opacity", "0");
+    rerender(<Loading variant={variant} value={120} />);
+    expect(bar).toHaveAttribute("aria-valuenow", "100");
+    expect(bar.querySelector("g > :first-child")).toHaveAttribute("opacity", "0");
+    rerender(<Loading variant={variant} value={NaN} />);
+    expect(bar).not.toHaveAttribute("aria-valuenow");
+  });
+
+  it("handles empty and shortened morph sequences", () => {
+    vi.useFakeTimers();
+    try {
+      const { container, rerender } = render(<Loading variant="morph" shapes={[]} />);
+      const path = () => container.querySelector("path")?.getAttribute("d");
+      expect(path()).toBe(shapePaths[loadingSequence[0]!]);
+      act(() => vi.advanceTimersByTime(650));
+      rerender(<Loading variant="morph" shapes={["heart"]} />);
+      expect(path()).toBe(shapePaths.heart);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the wave while progress is unknown and hides the empty arc when complete", () => {
+    render(
+      <>
+        <LinearProgress value={null} wavy aria-label="Sync" />
+        <CircularProgress value={100} aria-label="Upload" />
+      </>,
+    );
+    const linear = screen.getByRole("progressbar", { name: "Sync" });
+    expect(linear.querySelector("span > span:last-child")).toHaveStyle({ maskRepeat: "repeat-x" });
+    const circular = screen.getByRole("progressbar", { name: "Upload" });
+    expect(circular.querySelector("circle")).toHaveAttribute("opacity", "0");
   });
 
   it("morph steps through the Compose loading sequence every 650ms", () => {

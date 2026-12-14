@@ -15,7 +15,9 @@ import { CircularProgress, LinearProgress } from "@/registry/components/progress
 import { RichTooltip, Tooltip } from "@/registry/components/tooltip";
 import { useSnackbar } from "@/registry/components/snackbar";
 import { Shape } from "@/registry/components/shape";
-import { Loading } from "@/registry/components/loading";
+import { Loading, type LoadingVariant } from "@/registry/components/loading";
+import { Switch } from "@/registry/components/switch";
+import { CopyButton } from "@/components/copy-button";
 import { type MaterialShapeName, shapeLabels, shapeNames } from "@/registry/tokens/material-shapes";
 import { Icon } from "@/components/icons";
 
@@ -432,22 +434,41 @@ export function TopAppBarDemo() {
   );
 }
 
-export function ProgressDemo() {
-  const [value, setValue] = React.useState(35);
-  React.useEffect(() => {
-    const id = setInterval(() => setValue((v) => (v >= 100 ? 0 : Math.min(100, v + 7))), 900);
-    return () => clearInterval(id);
-  }, []);
+function ProgressControl({ value, setValue }: { value: number; setValue: (value: number) => void }) {
+  const id = React.useId();
   return (
-    <div className="flex w-full flex-col gap-6">
-      <LinearProgress value={value} aria-label="Upload" />
-      <LinearProgress value={value} wavy aria-label="Download" />
-      <LinearProgress value={null} aria-label="Loading" />
-      <div className="flex items-center gap-6">
-        <CircularProgress value={value} aria-label="Sync" />
-        <CircularProgress value={null} aria-label="Loading" />
-        <CircularProgress value={null} size={32} aria-label="Loading" />
+    <SliderRow id={id} label="Progress" value={`${value}%`}>
+      <Slider value={value} onValueChange={(next) => setValue(next as number)} aria-labelledby={id} thumbLabels={["Progress"]} />
+    </SliderRow>
+  );
+}
+
+export function ProgressDemo() {
+  const [value, setValue] = React.useState(64);
+  const [indeterminate, setIndeterminate] = React.useState(false);
+  const progress = indeterminate ? null : value;
+  return (
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-center gap-6 rounded-[1.75rem] bg-surface-container-lowest p-6 sm:p-8">
+        <div className="relative grid size-24 place-items-center">
+          <CircularProgress value={progress} size={96} aria-label="Circular progress" />
+          {!indeterminate && <span className="absolute font-display text-2xl font-bold tabular-nums">{value}%</span>}
+        </div>
+        <div className="flex min-w-0 grow basis-48 flex-col gap-5">
+          <div className="flex flex-col gap-3 text-label-large">
+            Linear
+            <LinearProgress value={progress} aria-label="Linear progress" />
+          </div>
+          <div className="flex flex-col gap-2 text-label-large">
+            Wavy
+            <LinearProgress value={progress} wavy aria-label="Wavy progress" />
+          </div>
+        </div>
       </div>
+      <label className="flex items-center justify-between gap-3 text-label-large">
+        Indeterminate <Switch checked={indeterminate} onCheckedChange={setIndeterminate} />
+      </label>
+      {!indeterminate && <ProgressControl value={value} setValue={setValue} />}
     </div>
   );
 }
@@ -546,59 +567,105 @@ export function ShapeDemo() {
   );
 }
 
-function DemoCell({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-36 flex-col items-center justify-between gap-4 rounded-shape-large bg-surface-container-low p-4">
-      <div className="flex flex-1 items-center justify-center">{children}</div>
-      <span className="text-label-medium text-on-surface-variant">{title}</span>
-    </div>
-  );
-}
+const loadingStyles = ["morph", "circular", "wavy", "shape", "dots", "pulse"] as const;
+const loadingShapes = ["flower", "heart", "sunny", "clover-4", "cookie-4"] as const;
+const customSequence: MaterialShapeName[] = ["heart", "flower", "clover-4", "burst"];
 
 export function LoadingDemo() {
-  const [value, setValue] = React.useState(20);
-  React.useEffect(() => {
-    const id = setInterval(() => setValue((v) => (v >= 100 ? 5 : Math.min(100, v + 11))), 900);
-    return () => clearInterval(id);
-  }, []);
+  const [variant, setVariant] = React.useState<LoadingVariant>("morph");
+  const [size, setSize] = React.useState(80);
+  const [shape, setShape] = React.useState<MaterialShapeName>("flower");
+  const [contained, setContained] = React.useState(true);
+  const [custom, setCustom] = React.useState(false);
+  const [determinate, setDeterminate] = React.useState(true);
+  const [value, setValue] = React.useState(64);
+  const ring = variant === "circular" || variant === "wavy";
+  const canContain = variant === "morph" || variant === "shape";
+  const withShape = !ring && variant !== "morph";
+  const sequence = variant === "morph" && custom ? customSequence : undefined;
+  const snippet = [
+    `<Loading variant="${variant}" size={${size}}`,
+    withShape && `shape="${shape}"`,
+    sequence && `shapes={${JSON.stringify(sequence)}}`,
+    canContain && contained && "contained",
+    ring && determinate && `value={${value}}`,
+    "/>",
+  ].filter(Boolean).join(" ");
+
   return (
-    <div className="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <DemoCell title="circular · label">
-        <Loading variant="circular" label="Loading…" size={40} />
-      </DemoCell>
-      <DemoCell title="wavy">
-        <Loading variant="wavy" />
-      </DemoCell>
-      <DemoCell title="wavy · label below">
-        <Loading variant="wavy" label="Syncing photos" labelPosition="bottom" />
-      </DemoCell>
-      <DemoCell title="morph (M3 Expressive)">
-        <Loading variant="morph" />
-      </DemoCell>
-      <DemoCell title="morph · contained">
-        <Loading variant="morph" contained size={56} />
-      </DemoCell>
-      <DemoCell title="shape · flower">
-        <Loading variant="shape" shape="flower" size={52} />
-      </DemoCell>
-      <DemoCell title="shape · contained heart">
-        <Loading variant="shape" shape="heart" contained size={56} />
-      </DemoCell>
-      <DemoCell title="dots">
-        <Loading variant="dots" shape="cookie-4" label="Thinking" />
-      </DemoCell>
-      <DemoCell title="pulse">
-        <Loading variant="pulse" shape="sunny" size={44} />
-      </DemoCell>
-      <DemoCell title={`circular · ${value}%`}>
-        <Loading variant="circular" value={value} aria-label="Upload" />
-      </DemoCell>
-      <DemoCell title={`wavy · ${value}%`}>
-        <Loading variant="wavy" value={value} size={56} aria-label="Download" />
-      </DemoCell>
-      <DemoCell title="custom morph sequence">
-        <Loading variant="morph" shapes={["heart", "flower", "clover-4", "burst"]} />
-      </DemoCell>
+    <div className="@container mx-auto flex w-full max-w-2xl flex-col gap-4">
+      <div className="grid gap-2 grid-cols-3 @lg:grid-cols-6" role="group" aria-label="Loading style">
+        {loadingStyles.map((style) => (
+          <button
+            key={style}
+            type="button"
+            aria-pressed={variant === style}
+            onClick={() => setVariant(style)}
+            className="focus-ring flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-2xl bg-surface-container-lowest px-1 py-3 text-label-medium capitalize transition-colors hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary-container aria-pressed:ring-2 aria-pressed:ring-primary aria-pressed:[&_[data-slot=loading]]:[--ex-color-primary:var(--ex-color-on-primary-container)]"
+          >
+            <span aria-hidden="true" className="grid size-8 place-items-center">
+              <Loading variant={style} size={28} shape={style === "pulse" ? "sunny" : "flower"} />
+            </span>
+            {style}
+          </button>
+        ))}
+      </div>
+      <div className="grid min-w-0 items-center gap-5 rounded-3xl bg-surface-container-lowest p-3 @lg:grid-cols-[42%_1fr] @lg:gap-6 @lg:pe-6">
+        <div className="grid min-h-44 place-items-center self-stretch rounded-2xl bg-surface-container-low @lg:min-h-52">
+          <Loading
+            variant={variant}
+            size={size}
+            shape={shape}
+            shapes={sequence}
+            contained={canContain && contained}
+            value={ring && determinate ? value : null}
+            aria-label={`${variant} preview`}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-3 px-1 pb-2 text-label-large @lg:p-0">
+          <SliderRow id="loading-size" label="Size" value={`${size} px`}>
+            <Slider value={size} min={16} max={128} step={4} onValueChange={(next) => setSize(next as number)} aria-labelledby="loading-size" thumbLabels={["Size"]} />
+          </SliderRow>
+          {canContain && (
+            <label className="flex items-center justify-between gap-2">
+              Contained <Switch checked={contained} onCheckedChange={setContained} />
+            </label>
+          )}
+          {variant === "morph" && (
+            <label className="flex items-center justify-between gap-2">
+              Custom sequence <Switch checked={custom} onCheckedChange={setCustom} />
+            </label>
+          )}
+          {withShape && (
+            <div role="group" aria-label="Shape" className="flex flex-wrap gap-1">
+              {loadingShapes.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-label={shapeLabels[name]}
+                  aria-pressed={name === shape}
+                  onClick={() => setShape(name)}
+                  className="focus-ring grid size-10 cursor-pointer place-items-center rounded-full text-primary hover:bg-surface-container-high aria-pressed:bg-primary aria-pressed:text-on-primary"
+                >
+                  <Shape name={name} className="size-6" />
+                </button>
+              ))}
+            </div>
+          )}
+          {ring && (
+            <>
+              <label className="flex items-center justify-between gap-2">
+                Determinate <Switch checked={determinate} onCheckedChange={setDeterminate} />
+              </label>
+              {determinate && <ProgressControl value={value} setValue={setValue} />}
+            </>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-2 rounded-2xl bg-surface-container-lowest py-2 ps-4 pe-2">
+        <code className="min-w-0 flex-1 font-mono text-xs leading-relaxed wrap-anywhere">{snippet}</code>
+        <CopyButton value={snippet} label="Copy loading example" />
+      </div>
     </div>
   );
 }

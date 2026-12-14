@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Button } from "@/registry/components/button";
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/registry/components/accordion";
-import { Alert } from "@/registry/components/alert";
+import { Alert, type AlertVariant } from "@/registry/components/alert";
 import {
   AlertDialog,
   AlertDialogActions,
@@ -15,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/registry/components/alert-dialog";
 import { Avatar, AvatarGroup } from "@/registry/components/avatar";
+import { FileTree, type FileTreeNode } from "@/registry/components/file-tree";
 import { Breadcrumb, BreadcrumbItem } from "@/registry/components/breadcrumb";
 import { Calendar } from "@/registry/components/calendar";
 import { DatePicker, type DateRange, DateRangePicker } from "@/registry/components/date-picker";
@@ -88,22 +89,37 @@ export function AccordionDemo() {
 
 export function AlertDemo() {
   const [shown, setShown] = React.useState(true);
+  const [look, setLook] = React.useState(["tonal"]);
+  const variant = look[0] as AlertVariant;
   return (
-    <div className="flex w-full max-w-xl flex-col gap-3">
-      <Alert title="New version available">Reload to get the latest components.</Alert>
-      <Alert type="success" title="Payment received">Your receipt is on its way to your inbox.</Alert>
-      <Alert type="warning" title="Storage almost full" actions={<Button variant="text" size="sm">Manage storage</Button>}>
-        You&apos;ve used 92% of your 15 GB.
-      </Alert>
-      {shown ? (
-        <Alert type="error" title="Sync failed" onDismiss={() => setShown(false)} actions={<Button variant="text" size="sm">Retry</Button>}>
-          Changes on this device haven&apos;t been saved yet.
+    <div className="flex w-full max-w-xl flex-col gap-4">
+      <ConnectedButtonGroup aria-label="Emphasis" size="xs" value={look} onValueChange={setLook}>
+        <ConnectedButton value="tonal">Tonal</ConnectedButton>
+        <ConnectedButton value="filled">Filled</ConnectedButton>
+        <ConnectedButton value="outlined">Outlined</ConnectedButton>
+      </ConnectedButtonGroup>
+      <div className="flex flex-col gap-3">
+        <Alert variant={variant} title="New version available">Reload to get the latest components.</Alert>
+        <Alert variant={variant} type="success" title="Payment received">Your receipt is on its way to your inbox.</Alert>
+        <Alert variant={variant} type="warning" title="Storage almost full" actions={<Button variant="text" size="sm">Manage storage</Button>}>
+          You&apos;ve used 92% of your 15 GB.
         </Alert>
-      ) : (
-        <Button variant="outlined" className="self-start" onClick={() => setShown(true)}>
-          Show the error again
-        </Button>
-      )}
+        {shown ? (
+          <Alert
+            variant={variant}
+            type="error"
+            title="Sync failed"
+            onDismiss={() => setShown(false)}
+            actions={<Button variant="text" size="sm">Retry</Button>}
+          >
+            Changes on this device haven&apos;t been saved yet.
+          </Alert>
+        ) : (
+          <Button variant="outlined" className="self-start" onClick={() => setShown(true)}>
+            Show the error again
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
@@ -165,6 +181,59 @@ export function AvatarDemo() {
   );
 }
 
+const projectFiles: FileTreeNode[] = [
+  { id: "src", name: "src", children: [
+    { id: "src/components", name: "components", children: [
+      { id: "src/components/button.tsx", name: "button.tsx", trailing: "3 KB" },
+      { id: "src/components/file-tree.tsx", name: "file-tree.tsx", trailing: "9 KB" },
+    ] },
+    { id: "src/styles", name: "styles", children: [
+      { id: "src/styles/theme.css", name: "theme.css", trailing: "4 KB" },
+    ] },
+    { id: "src/app.tsx", name: "app.tsx", trailing: "2 KB" },
+  ] },
+  { id: "public", name: "public", children: [
+    { id: "public/mark.svg", name: "mark.svg", trailing: "5 KB" },
+    { id: "public/cover.webp", name: "cover.webp", trailing: "82 KB" },
+  ] },
+  { id: "package.json", name: "package.json", trailing: "1 KB" },
+  { id: "README.md", name: "README.md", trailing: "2 KB" },
+];
+
+const projectFolders = ["src", "src/components", "src/styles", "public"];
+
+export function FileTreeDemo() {
+  const [expanded, setExpanded] = React.useState(["src", "src/components", "public"]);
+  const [selected, setSelected] = React.useState("src/components/file-tree.tsx");
+  const allOpen = expanded.length === projectFolders.length;
+  return (
+    <div className="mx-auto w-full max-w-md overflow-hidden rounded-shape-extra-large border border-outline-variant/60 bg-surface-container-lowest shadow-elevation-1">
+      <div className="flex flex-wrap items-center justify-between gap-1 px-4 pt-4 pb-2">
+        <div className="flex items-center gap-2 text-title-medium">
+          <Shape name="flower" className="size-7 text-primary" />
+          Expressive
+        </div>
+        <Button size="xs" variant="text" onClick={() => setExpanded(allOpen ? [] : projectFolders)}>
+          {allOpen ? "Collapse all" : "Expand all"}
+        </Button>
+      </div>
+      <FileTree
+        aria-label="Expressive project"
+        className="p-2"
+        items={projectFiles}
+        expandedIds={expanded}
+        onExpandedIdsChange={setExpanded}
+        selectedId={selected}
+        onSelectedIdChange={setSelected}
+      />
+      <div className="flex items-center gap-2 bg-surface-container-low px-5 py-3 text-body-small text-on-surface-variant">
+        <Icon name="terminal" className="size-4 shrink-0" />
+        <span className="truncate font-mono" title={selected}>{selected}</span>
+      </div>
+    </div>
+  );
+}
+
 export function BreadcrumbDemo() {
   return (
     <div className="flex flex-col gap-4">
@@ -197,7 +266,7 @@ export function CalendarDemo() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [range, setRange] = React.useState<DateRange | undefined>(() => {
     const from = new Date();
-    return { from, to: new Date(from.getFullYear(), from.getMonth(), from.getDate() + 4) };
+    return { from, to: new Date(from.getFullYear(), from.getMonth(), from.getDate() + 9) };
   });
   return (
     <div className="flex flex-wrap gap-6">

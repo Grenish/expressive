@@ -1,21 +1,17 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { canvas, frame } from "@/components/landing/tokens";
 import { Button } from "@/registry/components/button";
 import { ModalNavigationDrawer } from "@/registry/components/navigation-drawer";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { DocsNavItems, DocsSidebar } from "@/components/docs/sidebar";
-import { OnThisPage } from "@/components/docs/toc";
+import type { NavSection } from "@/lib/docs-nav";
+import { DocsNavItems } from "@/components/docs/sidebar";
 import { Icon } from "@/components/icons";
 
-/*
- * Docs frame: one centered column (the same 80rem as the site header), the
- * navigation on a hairline at the left, the article in the middle and "On this
- * page" as a thin rail at the right on wide screens. Structure comes from rules
- * and whitespace, not tinted panels. Small screens get the modal drawer.
- */
-export function DocsShell({ children }: { children: React.ReactNode }) {
+export function DocsShell({ children, sections }: { children: React.ReactNode; sections?: NavSection[] }) {
   const [open, setOpen] = React.useState(false);
   const menu = (
     <ModalNavigationDrawer
@@ -28,27 +24,33 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
         </Button>
       }
     >
-      <DocsNavItems onNavigate={() => setOpen(false)} />
+      <div className="mb-4 flex flex-wrap gap-2 border-b border-on-surface/10 pb-4">
+        {(sections ? ["Docs", "Blocks", "Shaders"] : ["Blocks", "Shaders"]).map((label) => (
+          <Link key={label} href={`/${label.toLowerCase()}`} onClick={() => setOpen(false)} className="focus-ring flex items-center gap-2 rounded-full bg-on-surface/6 px-4 py-2 text-label-large">
+            {label} <Icon name="arrow" className="size-4" />
+          </Link>
+        ))}
+      </div>
+      <DocsNavItems sections={sections} onNavigate={() => setOpen(false)} />
     </ModalNavigationDrawer>
   );
 
   return (
-    <>
+    <div className={canvas}>
       <SiteHeader menu={menu} />
-      <div className="mx-auto grid w-full max-w-7xl px-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 lg:px-6 xl:grid-cols-[15rem_minmax(0,1fr)_13rem] xl:gap-12">
-        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-e border-outline-variant/60 lg:block">
-          <DocsSidebar />
+      <div className={`${frame} grid gap-6 pt-2 sm:pt-4 lg:grid-cols-[15.5rem_minmax(0,1fr)] xl:gap-9`}>
+        <aside className="sticky top-24 hidden h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] bg-on-surface/4 [scrollbar-width:thin] lg:block">
+          <nav aria-label="Documentation" className="p-3">
+            <DocsNavItems sections={sections} />
+          </nav>
         </aside>
-        <main id="content" className="min-w-0 pt-8 lg:pt-12">
+        <main id="content" className="mx-auto w-full min-w-0 max-w-5xl">
           {children}
         </main>
-        <aside className="sticky top-16 hidden max-h-[calc(100dvh-4rem)] self-start overflow-y-auto overscroll-contain pt-12 pb-8 xl:block">
-          <OnThisPage />
-        </aside>
       </div>
-      <div className="border-t border-outline-variant/60">
-        <SiteFooter className="mx-auto max-w-7xl px-4 lg:px-6" />
+      <div className={frame}>
+        <SiteFooter className="border-t border-on-surface/10" />
       </div>
-    </>
+    </div>
   );
 }

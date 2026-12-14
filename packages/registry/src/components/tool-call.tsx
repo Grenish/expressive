@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Button } from "@/registry/components/button";
-import { CodeBlock } from "@/registry/components/code-block";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger, type CollapsibleProps } from "@/registry/components/collapsible";
 import { Loading } from "@/registry/components/loading";
 import { Shape } from "@/registry/components/shape";
@@ -12,8 +11,12 @@ import { cn } from "@/registry/lib/utils";
 import type { MotionProp } from "@/registry/lib/use-motion";
 
 /*
- * ToolCall: compact inline card for an agent tool invocation, with collapsible
+ * ToolCall: a quiet inline card for an agent tool invocation, with collapsible
  * input/output payloads and human-in-the-loop Approve / Deny controls.
+ *
+ * Every state shares one neutral surface. The state shows only in the small
+ * glyph and the status text, which turns tertiary when the call needs approval
+ * and error when it fails. A finished call shows just its name and duration.
  *
  * The six states map 1:1 to common agent SDKs (e.g. Vercel AI SDK ToolUIPart):
  *   pending           → input-streaming
@@ -35,33 +38,13 @@ const defaultStatusLabels: Record<ToolCallState, string> = {
   denied: "Denied",
 };
 
-const badgeTone: Record<ToolCallState, string> = {
-  pending: "bg-surface-container-high text-on-surface-variant",
-  running: "bg-tertiary-container text-on-tertiary-container",
-  "awaiting-approval": "bg-tertiary-container text-on-tertiary-container",
-  done: "bg-secondary-container text-on-secondary-container",
-  error: "bg-error-container text-on-error-container",
-  denied: "bg-surface-container-high text-on-surface-variant",
-};
-
-const containerTone: Record<ToolCallState, string> = {
-  pending: "border-outline-variant/70 bg-surface-container-low",
-  running: "border-tertiary/50 bg-surface-container-low shadow-elevation-1",
-  "awaiting-approval":
-    "border-tertiary/65 [background:color-mix(in_oklab,var(--ex-color-surface-container-low)_88%,var(--ex-color-tertiary-container))] shadow-elevation-1",
-  done: "border-outline-variant/70 bg-surface-container-low",
-  error:
-    "border-error/55 [background:color-mix(in_oklab,var(--ex-color-surface-container-low)_88%,var(--ex-color-error-container))]",
-  denied: "border-outline-variant/65 bg-surface-container-low",
-};
-
-const iconBadgeTone: Record<ToolCallState, string> = {
-  pending: "bg-surface-container-high text-on-surface-variant",
-  running: "bg-tertiary-container text-on-tertiary-container",
-  "awaiting-approval": "bg-tertiary-container text-on-tertiary-container",
-  done: "bg-primary-container text-on-primary-container",
-  error: "bg-error-container text-on-error-container",
-  denied: "bg-surface-container-high text-on-surface-variant",
+const statusTone: Record<ToolCallState, string> = {
+  pending: "text-on-surface-variant",
+  running: "text-on-surface-variant",
+  "awaiting-approval": "text-tertiary",
+  done: "text-on-surface-variant",
+  error: "text-error",
+  denied: "text-on-surface-variant",
 };
 
 interface ToolCallContextValue {
@@ -71,42 +54,39 @@ interface ToolCallContextValue {
 
 const ToolCallContext = React.createContext<ToolCallContextValue>({ state: "done" });
 
+const glyph = { viewBox: "0 0 24 24", "aria-hidden": true, fill: "currentColor", className: "size-4" } as const;
+// Outline circle shared by the queued, failed and denied glyphs.
+const ring =
+  "M12 22q-2.08 0-3.9-.79-1.82-.79-3.17-2.14-1.35-1.35-2.14-3.17Q2 14.08 2 12t.79-3.9q.79-1.82 2.14-3.17Q6.28 3.58 8.1 2.79 9.92 2 12 2t3.9.79q1.82.79 3.17 2.14 1.35 1.35 2.14 3.17Q22 9.92 22 12t-.79 3.9q-.79 1.82-2.14 3.17-1.35 1.35-3.17 2.14Q14.08 22 12 22Zm0-2q3.35 0 5.68-2.32Q20 15.35 20 12t-2.32-5.67Q15.35 4 12 4 8.65 4 6.33 6.33 4 8.65 4 12t2.33 5.68Q8.65 20 12 20Z";
+
 function StatusIcon({ state }: { state: ToolCallState }) {
   switch (state) {
     case "running":
-      return (
-        <Loading
-          variant="morph"
-          size={16}
-          role="presentation"
-          aria-hidden="true"
-          className="[&_[data-slot=shape]]:text-on-tertiary-container"
-        />
-      );
+      return <Loading variant="morph" size={16} role="presentation" aria-hidden="true" className="[&_[data-slot=shape]]:text-tertiary" />;
     case "awaiting-approval":
-      return <Shape name="soft-burst" className="size-4 text-on-tertiary-container" />;
+      return <Shape name="soft-burst" className="size-4 text-tertiary" />;
     case "done":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 text-on-primary-container">
+        <svg {...glyph} className="size-4 text-primary">
           <path d="M9.55 17.65 4.2 12.3l1.43-1.4 3.92 3.92 8.82-8.82 1.43 1.4Z" />
         </svg>
       );
     case "error":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4 text-on-error-container">
-          <path d="M12 17q.43 0 .71-.29Q13 16.43 13 16t-.29-.71Q12.43 15 12 15t-.71.29Q11 15.57 11 16t.29.71Q11.57 17 12 17Zm-1-4h2V7h-2Z" />
+        <svg {...glyph} className="size-4 text-error">
+          <path d={`${ring}M12 17q.43 0 .71-.29Q13 16.43 13 16t-.29-.71Q12.43 15 12 15t-.71.29Q11 15.57 11 16t.29.71Q11.57 17 12 17Zm-1-4h2V7h-2Z`} />
         </svg>
       );
     case "denied":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5 text-on-surface-variant">
-          <path d="M12 22q-2.08 0-3.9-.79-1.82-.79-3.17-2.14-1.35-1.35-2.14-3.17Q2 14.08 2 12t.79-3.9q.79-1.82 2.14-3.17Q6.28 3.58 8.1 2.79 9.92 2 12 2t3.9.79q1.82.79 3.17 2.14 1.35 1.35 2.14 3.17Q22 9.92 22 12t-.79 3.9q-.79 1.82-2.14 3.17-1.35 1.35-3.17 2.14Q14.08 22 12 22Zm0-2q1.28 0 2.44-.39 1.16-.39 2.11-1.09L5.48 7.45q-.7.95-1.09 2.11Q4 10.72 4 12q0 3.35 2.33 5.68Q8.65 20 12 20Zm6.52-3.45q.7-.95 1.09-2.11.39-1.16.39-2.44 0-3.35-2.32-5.67Q15.35 4 12 4q-1.28 0-2.44.39-1.16.39-2.11 1.09Z" />
+        <svg {...glyph} className="size-4 text-on-surface-variant">
+          <path d={`${ring}M6 7.4 7.4 6l10.6 10.6-1.4 1.4Z`} />
         </svg>
       );
     case "pending":
       return (
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-4.5 text-on-surface-variant">
-          <path d="M12 22q-2.08 0-3.9-.79-1.82-.79-3.17-2.14-1.35-1.35-2.14-3.17Q2 14.08 2 12t.79-3.9q.79-1.82 2.14-3.17Q6.28 3.58 8.1 2.79 9.92 2 12 2t3.9.79q1.82.79 3.17 2.14 1.35 1.35 2.14 3.17Q22 9.92 22 12t-.79 3.9q-.79 1.82-2.14 3.17-1.35 1.35-3.17 2.14Q14.08 22 12 22Zm0-2q3.35 0 5.68-2.32Q20 15.35 20 12t-2.32-5.67Q15.35 4 12 4 8.65 4 6.33 6.33 4 8.65 4 12t2.33 5.68Q8.65 20 12 20Zm3.3-3.3 1.4-1.4-3.7-3.7V7h-2v5.4Z" />
+        <svg {...glyph} className="size-4 text-on-surface-variant">
+          <path d={`${ring}m3.3-3.3 1.4-1.4-3.7-3.7V7h-2v5.4Z`} />
         </svg>
       );
   }
@@ -164,11 +144,7 @@ export function ToolCall({
         open={open}
         onOpenChange={handleOpenChange}
         motion={motion}
-        className={cn(
-          "w-full overflow-hidden rounded-shape-large border text-on-surface transition-[border-color,background-color] spring-effects-fast",
-          containerTone[state],
-          className,
-        )}
+        className={cn("w-full overflow-hidden rounded-shape-large border border-outline-variant/60 bg-surface-container-low text-on-surface", className)}
         {...props}
       >
         {children}
@@ -185,11 +161,11 @@ export interface ToolCallTriggerProps extends Omit<React.ComponentProps<typeof C
   name: React.ReactNode;
   /** Optional short target or argument summary shown beside the name. */
   summary?: React.ReactNode;
-  /** Optional elapsed time shown next to the status badge, e.g. `"140ms"`. */
+  /** Optional elapsed time shown before the status, e.g. `"140ms"`. */
   duration?: React.ReactNode;
   /** Replaces the state icon. */
   icon?: React.ReactNode;
-  /** Override any status pill label. */
+  /** Override any status label. The `done` label is read by screen readers but not shown. */
   statusLabels?: Partial<Record<ToolCallState, string>>;
   children?: React.ReactNode;
 }
@@ -206,18 +182,19 @@ export function ToolCallTrigger({
 }: ToolCallTriggerProps) {
   const { state, motion } = React.useContext(ToolCallContext);
   const statusText = statusLabels?.[state] ?? defaultStatusLabels[state];
+  const showStatus = state !== "done";
 
   return (
     <CollapsibleTrigger
       data-slot="tool-call-trigger"
       className={cn(
-        "state-layer flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2 text-start [--ex-focus-ring-offset:-2px]",
-          // The card clips overflow, so draw the focus ring inside the header.
+        // The card clips overflow, so draw the focus ring inside the header.
+        "state-layer flex min-h-10 w-full items-center gap-2.5 px-3 py-2 text-start [--ex-focus-ring-offset:-2px]",
         className,
       )}
       {...props}
     >
-      <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-shape-small", iconBadgeTone[state])}>
+      <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center">
         {icon ?? <StatusIcon state={state} />}
       </span>
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
@@ -229,9 +206,14 @@ export function ToolCallTrigger({
         {summary && <span className="min-w-0 truncate text-body-small text-on-surface-variant">{summary}</span>}
         {children}
       </span>
-      {duration && <span className="shrink-0 text-label-small tabular-nums text-on-surface-variant">{duration}</span>}
-      <span className={cn("shrink-0 rounded-shape-full px-2.5 py-0.5 text-label-small", badgeTone[state])}>
-        {statusText}
+      <span className="flex shrink-0 items-center gap-1.5 text-label-medium">
+        {duration && <span className="tabular-nums text-on-surface-variant">{duration}</span>}
+        {duration && showStatus && (
+          <span aria-hidden="true" className="text-outline">
+            ·
+          </span>
+        )}
+        <span className={showStatus ? statusTone[state] : "sr-only"}>{statusText}</span>
       </span>
       <svg
         viewBox="0 0 24 24"
@@ -250,7 +232,7 @@ export interface ToolCallContentProps extends React.ComponentProps<typeof Collap
 export function ToolCallContent({ className, children, ...props }: ToolCallContentProps) {
   return (
     <CollapsiblePanel data-slot="tool-call-content" {...props}>
-      <div className={cn("flex flex-col gap-3 border-t border-outline-variant/60 p-3.5", className)}>{children}</div>
+      <div className={cn("flex flex-col gap-2.5 px-3 pt-0.5 pb-3", className)}>{children}</div>
     </CollapsiblePanel>
   );
 }
@@ -269,9 +251,9 @@ export interface ToolCallSectionProps extends React.ComponentProps<"div"> {
   label: React.ReactNode;
   /** Structured JSON or string payload to format and make copyable. */
   value?: unknown;
-  /** Language passed to CodeBlock when rendering a formatted payload. */
+  /** Payload language, set as `data-language` on the payload. Objects default to `"json"`. */
   language?: string;
-  /** Pre-highlighted HTML for CodeBlock. */
+  /** Pre-highlighted HTML (a `<pre>`, e.g. Shiki's output) shown in place of the plain payload. Only pass trusted HTML. */
   html?: string;
   /** Maximum height of the payload area. */
   maxHeight?: string;
@@ -280,6 +262,9 @@ export interface ToolCallSectionProps extends React.ComponentProps<"div"> {
   /** Text copied by the copy button when rendering custom `children`. */
   copyText?: string;
 }
+
+const payloadClass =
+  "overflow-auto rounded-shape-medium bg-surface-container px-3 py-2.5 font-mono text-body-small whitespace-pre-wrap break-words focus-ring";
 
 export function ToolCallSection({
   label,
@@ -297,26 +282,11 @@ export function ToolCallSection({
   const formatted = value !== undefined ? formatPayload(value) : undefined;
   const resolvedLanguage = language ?? (value !== undefined && typeof value !== "string" ? "json" : undefined);
   const textToCopy = copyText ?? formatted;
-
-  // Structured non-error payloads delegate cleanly to CodeBlock (with copy and language badge built in).
-  if (formatted !== undefined && tone !== "error" && !children) {
-    return (
-      <div data-slot="tool-call-section" className={cn("flex flex-col gap-1.5", className)} {...props}>
-        <CodeBlock
-          title={label}
-          code={formatted}
-          html={html}
-          language={resolvedLanguage}
-          maxHeight={maxHeight}
-          className="rounded-shape-medium border border-outline-variant/45 bg-surface-container"
-        />
-      </div>
-    );
-  }
+  const toneClass = tone === "error" ? "text-error" : "text-on-surface";
 
   return (
-    <div data-slot="tool-call-section" className={cn("flex flex-col gap-1.5", className)} {...props}>
-      <div className="flex items-center justify-between gap-2">
+    <div data-slot="tool-call-section" className={cn("flex flex-col gap-1", className)} {...props}>
+      <div className="flex min-h-7 items-center justify-between gap-2">
         <span className={cn("text-label-medium", tone === "error" ? "text-error" : "text-on-surface-variant")}>{label}</span>
         {textToCopy && (
           <>
@@ -324,9 +294,14 @@ export function ToolCallSection({
               type="button"
               onClick={() => copy(textToCopy)}
               aria-label={copied ? "Copied" : `Copy ${typeof label === "string" ? label.toLowerCase() : "content"}`}
-              className="state-layer focus-ring inline-flex h-7 cursor-pointer items-center gap-1 rounded-shape-full px-2 text-label-small text-on-surface-variant hover:text-on-surface"
+              className="state-layer focus-ring relative -me-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-shape-full text-on-surface-variant"
             >
-              {copied ? "Copied" : "Copy"}
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("size-4 transition-[transform,opacity] spring-spatial-fast", copied && "scale-50 opacity-0")}>
+                <path d="M9 18q-.82 0-1.41-.59Q7 16.83 7 16V4q0-.82.59-1.41Q8.18 2 9 2h9q.82 0 1.41.59Q20 3.18 20 4v12q0 .83-.59 1.41Q18.82 18 18 18Zm0-2h9V4H9v12Zm-4 6q-.82 0-1.41-.59Q3 20.83 3 20V6h2v14h11v2Zm4-6V4v12Z" />
+              </svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("absolute size-4 text-primary transition-[transform,opacity] spring-spatial-fast", !copied && "scale-50 opacity-0")}>
+                <path d="M9.55 17.65 4.2 12.3l1.43-1.4 3.92 3.92 8.82-8.82 1.43 1.4Z" />
+              </svg>
             </button>
             <span aria-live="polite" className="sr-only">
               {copied ? "Copied" : ""}
@@ -334,20 +309,21 @@ export function ToolCallSection({
           </>
         )}
       </div>
-      {children ?? (
-        <pre
-          className={cn(
-            "overflow-auto rounded-shape-medium p-3 font-mono text-body-small whitespace-pre-wrap break-words",
-            tone === "error"
-              ? "border border-error/30 [background:color-mix(in_oklab,var(--ex-color-surface-container-low)_60%,var(--ex-color-error-container))] text-on-error-container"
-              : "border border-outline-variant/45 bg-surface-container text-on-surface",
-          )}
-          style={{ maxHeight }}
-          tabIndex={0}
-        >
-          <code>{formatted}</code>
-        </pre>
-      )}
+      {children ??
+        (html ? (
+          <div
+            data-language={resolvedLanguage}
+            className={cn(payloadClass, toneClass, "[&_code]:font-mono [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:font-mono [&_pre]:whitespace-pre-wrap [&_pre]:break-words")}
+            style={{ maxHeight }}
+            // A scrollable region must be reachable by keyboard.
+            tabIndex={0}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        ) : (
+          <pre data-language={resolvedLanguage} className={cn(payloadClass, toneClass)} style={{ maxHeight }} tabIndex={0}>
+            <code>{formatted}</code>
+          </pre>
+        ))}
     </div>
   );
 }
@@ -383,15 +359,12 @@ export function ToolCallApproval({
       data-slot="tool-call-approval"
       role="group"
       aria-label="Tool approval"
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-3 border-t border-tertiary/30 [background:color-mix(in_oklab,var(--ex-color-surface-container)_68%,var(--ex-color-tertiary-container))] px-3.5 py-2.5",
-        className,
-      )}
+      className={cn("flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-outline-variant/60 px-3 py-2", className)}
       {...props}
     >
-      <span className="text-body-medium font-medium text-on-surface">{message}</span>
-      <div className="flex items-center gap-2">
-        <Button size="xs" variant="outlined" motion={motion} disabled={disabled} onClick={onDeny} className="bg-surface-container-lowest/75">
+      <span className="text-body-medium text-on-surface">{message}</span>
+      <div className="flex items-center gap-1">
+        <Button size="xs" variant="text" motion={motion} disabled={disabled} onClick={onDeny}>
           {denyLabel}
         </Button>
         <Button size="xs" variant="filled" motion={motion} disabled={disabled} onClick={onApprove}>

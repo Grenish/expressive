@@ -15,9 +15,10 @@ export interface VoiceOrbProps {
   spectrum?: readonly number[];
   /** The caller owns the audio graph and any microphone permissions. */
   analyser?: AnalyserNode;
-  /** Base color of the fog. Accepts CSS colors and variables. */
+  variant?: "fog" | "ribbon";
+  /** Base color for the fog or starting hue of the ribbon. */
   color?: string;
-  /** Stir the fog with the pointer and scatter it on press. */
+  /** Stir the fog or tilt the ribbon. Press for a burst of motion. */
   interactive?: boolean;
   label?: string;
   motion?: MotionProp;
@@ -82,15 +83,18 @@ const size = 208;
 const radius = size * 0.334;
 const defaultColor = "#638aff";
 
-// Resolve CSS colors once per change, then map density to a transparent
-// shadow, saturated body and white-hot wisps of the chosen hue.
-function palette(node: HTMLCanvasElement) {
+function swatchColor(node: HTMLCanvasElement) {
   const swatch = document.createElement("canvas");
   swatch.width = swatch.height = 1;
   const ctx = swatch.getContext("2d")!;
   ctx.fillStyle = getComputedStyle(node).color;
   ctx.fillRect(0, 0, 1, 1);
-  const rgb = ctx.getImageData(0, 0, 1, 1).data;
+  return ctx.getImageData(0, 0, 1, 1).data;
+}
+
+// Map density to a transparent shadow, saturated body and white-hot wisps.
+function palette(node: HTMLCanvasElement) {
+  const rgb = swatchColor(node);
   const ramp = new Uint8ClampedArray(256 * 4);
   for (let i = 0; i < 256; i++) {
     const d = i / 255;
@@ -209,7 +213,83 @@ function renderer(output: CanvasRenderingContext2D) {
   return { draw, recolor() { colors = palette(output.canvas); } };
 }
 
-export function VoiceOrb({ state = "idle", level, spectrum, analyser, color = defaultColor, interactive = true, label, motion, className }: VoiceOrbProps) {
+// Project a band of closed strands onto the canvas. Each strand follows a
+// slightly different path around the same twisted loop. Drawing them in
+// order lets the folds shade one another without a mesh or a WebGL context.
+const ribbonSize = 600;
+function ribbonRenderer(ctx: CanvasRenderingContext2D) {
+  const strands = 76;
+  const paths = Array.from({ length: 144 }, (_, i) => {
+    const angle = i * Math.PI * 2 / 144;
+    return { angle, x: Math.cos(angle), y: Math.sin(angle), twist: 0, ripple: 0, depth: 0 };
+  });
+  const colors: CanvasGradient[] = [];
+  function recolor() {
+    const rgb = swatchColor(ctx.canvas);
+    const r = rgb[0]!, g = rgb[1]!, b = rgb[2]!;
+    const hue = Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180 / Math.PI;
+    for (let i = 0; i < strands; i++) {
+      const t = i / (strands - 1);
+      const base = hue + t * 17;
+      const sheen = Math.cos(t * 7 + 0.6);
+      const gradient = ctx.createLinearGradient(-70, -100, 65, 103);
+      gradient.addColorStop(0, `hsl(${base - 14} 88% ${43 + 13 * sheen}%)`);
+      gradient.addColorStop(0.32, `hsl(${base + 1} 88% ${40 + 15 * sheen}%)`);
+      gradient.addColorStop(0.66, `hsl(${base + 28} 88% ${42 + 18 * sheen}%)`);
+      gradient.addColorStop(1, `hsl(${base + 54} 88% ${54 + 13 * sheen}%)`);
+      colors[i] = gradient;
+    }
+  }
+  recolor();
+
+  function draw(p: Pose) {
+    const pulse = Math.sin(Math.PI * p.burst) ** 2;
+    const phase = p.time * 0.75 + 0.65 + p.hover * p.x * 0.6;
+    const lift = 0.36 + p.hover * p.y * 0.08;
+    const radius = 78 + 9 * p.listening + 11 * p.bass - 13 * p.connecting;
+    const width = 37 - 8 * p.listening - 9 * p.mid + 3 * p.thinking;
+    const spread = 1.84 + 0.35 * p.talking + p.mid * 0.4 + pulse * 0.9;
+
+    // Low notes open the loop, mids change its twist, and higher notes
+    // make small ripples along the outer edge.
+    for (const point of paths) {
+      const a = point.angle;
+      const wave = 2 * a - phase;
+      point.twist = 3 * a + phase + (p.thinking + pulse) * 0.38 * Math.sin(wave);
+      point.ripple = 7 * Math.sin(wave) + 7 * p.high * Math.cos(6 * a - phase * 2);
+      point.depth = 21 * Math.cos(wave) + 18 * pulse * Math.sin(5 * a - p.burst * 9);
+    }
+
+    ctx.clearRect(0, 0, ribbonSize, ribbonSize);
+    ctx.save();
+    ctx.translate(ribbonSize / 2, ribbonSize / 2);
+    ctx.scale(2, 2);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 1.24;
+    ctx.globalAlpha = 0.9;
+    for (let i = 0; i < strands; i++) {
+      const across = i * 2 / (strands - 1) - 1;
+      const angle = -across * 0.21 + pulse * 0.42;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      ctx.beginPath();
+      for (const point of paths) {
+        const twist = point.twist + across * spread;
+        const r = radius + width * Math.cos(twist) + point.ripple;
+        const z = 42 * Math.sin(twist) + point.depth;
+        const x = r * point.x, y = r * point.y * 0.93 + z * lift;
+        ctx.lineTo(x * cos - y * sin, x * sin + y * cos);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = colors[i]!;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  return { draw, recolor };
+}
+
+export function VoiceOrb({ state = "idle", variant = "fog", level, spectrum, analyser, color = defaultColor, interactive = true, label, motion, className }: VoiceOrbProps) {
+  const resolution = variant === "ribbon" ? ribbonSize : size;
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const input = React.useRef({ state, level, spectrum, analyser });
   const pointer = React.useRef({ x: 0, y: 0, inside: false });
@@ -245,7 +325,7 @@ export function VoiceOrb({ state = "idle", level, spectrum, analyser, color = de
     if (!node || typeof CanvasRenderingContext2D === "undefined") return;
     const ctx = node.getContext("2d");
     if (!ctx) return;
-    painter.current ??= renderer(ctx);
+    painter.current = variant === "ribbon" ? ribbonRenderer(ctx) : renderer(ctx);
     const { draw } = painter.current;
     const p = current.current;
     draw(p);
@@ -316,7 +396,7 @@ export function VoiceOrb({ state = "idle", level, spectrum, analyser, color = de
       document.removeEventListener("visibilitychange", update);
       cancelAnimationFrame(frame);
     };
-  }, [motion, reduced]);
+  }, [motion, reduced, variant]);
 
   function move(event: React.PointerEvent<HTMLCanvasElement>) {
     if (!canStir) return;
@@ -340,9 +420,9 @@ export function VoiceOrb({ state = "idle", level, spectrum, analyser, color = de
   function reset() { pointer.current.inside = false; }
 
   return (
-    <canvas ref={canvas} width={size} height={size} style={{ color }}
+    <canvas ref={canvas} width={resolution} height={resolution} style={{ color }}
       role={canStir ? "button" : "img"} tabIndex={canStir ? 0 : undefined}
-      aria-label={label ?? `Voice ${state}`} aria-description={canStir ? "Scatter the fog" : undefined}
+      aria-label={label ?? `Voice ${state}`} aria-description={canStir ? (variant === "ribbon" ? "Ripple the ribbon" : "Scatter the fog") : undefined}
       onPointerMove={move} onPointerDown={move} onPointerLeave={reset} onPointerCancel={reset}
       onPointerUp={(event) => { if (event.pointerType !== "mouse") reset(); }}
       onClick={(event) => scatter(event.detail === 0)}
@@ -352,7 +432,7 @@ export function VoiceOrb({ state = "idle", level, spectrum, analyser, color = de
           if (!event.repeat) scatter(true);
         }
       }}
-      data-slot="voice-orb" data-state={state}
+      data-slot="voice-orb" data-state={state} data-variant={variant}
       className={cn("aspect-square w-56 max-w-full", canStir && "focus-ring touch-pan-y cursor-pointer rounded-full", className)}
     />
   );

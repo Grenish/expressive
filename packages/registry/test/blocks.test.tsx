@@ -4,6 +4,7 @@ import axe from "axe-core";
 import { AiChatboxBlock } from "@/registry/components/blocks/ai-chatbox";
 import { AiCopilotBlock } from "@/registry/components/blocks/ai-copilot";
 import { MusicPlayerBlock } from "@/registry/components/blocks/music-player";
+import { SettingsBlock } from "@/registry/components/blocks/settings";
 import { SignInBlock } from "@/registry/components/blocks/sign-in";
 import { SignUpBlock } from "@/registry/components/blocks/sign-up";
 
@@ -206,5 +207,63 @@ describe("MusicPlayerBlock", () => {
     expect(screen.getByText("0%")).toBeInTheDocument();
 
     await expectNoAxeViolations(container);
+  });
+});
+
+describe("SettingsBlock", () => {
+  it("scopes the theme preview and cancels changes across sections", async () => {
+    const { container } = render(<SettingsBlock />);
+    const root = container.querySelector('[data-slot="settings"]')!;
+    await expectNoAxeViolations(container);
+    await userEvent.click(screen.getByLabelText("Dark"));
+    await userEvent.click(screen.getByLabelText("Teal"));
+    expect(root).toHaveStyle({ colorScheme: "dark" });
+    expect(document.documentElement.style.colorScheme).toBe("");
+    await userEvent.click(screen.getByText("Notifications"));
+    await userEvent.click(screen.getByRole("switch", { name: "Mentions" }));
+    expect(screen.getByRole("switch", { name: "Mentions" })).not.toBeChecked();
+    await userEvent.click(screen.getByText("Cancel"));
+    expect(screen.getByRole("switch", { name: "Mentions" })).toBeChecked();
+    expect(root).not.toHaveStyle({ colorScheme: "dark" });
+    expect(screen.queryByText("Save changes")).not.toBeInTheDocument();
+  });
+
+  it("previews text size with the keyboard and keeps the saved size after cancelling later edits", async () => {
+    const onSave = vi.fn();
+    const { container } = render(<SettingsBlock onSave={onSave} />);
+    const root = container.querySelector<HTMLElement>('[data-slot="settings"]')!;
+    const slider = screen.getByRole("slider", { name: "Text size" });
+    slider.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByText("110%")).toBeInTheDocument();
+    expect(root.style.getPropertyValue("--ex-type-body-large-size")).toBe("1.1rem");
+    await userEvent.click(screen.getByText("Save changes"));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ textSize: 110 }));
+    slider.focus();
+    await userEvent.keyboard("{End}");
+    expect(screen.getByText("130%")).toBeInTheDocument();
+    await userEvent.click(screen.getByText("Cancel"));
+    expect(screen.getByText("110%")).toBeInTheDocument();
+  });
+
+  it("validates the profile and retains the draft after a failed save", async () => {
+    const onSave = vi.fn().mockRejectedValueOnce(new Error()).mockResolvedValue(undefined);
+    render(<SettingsBlock onSave={onSave} initialValues={{ name: "Ada" }} />);
+    await userEvent.click(screen.getByText("Profile"));
+    await userEvent.clear(screen.getByLabelText("Display name"));
+    await userEvent.click(screen.getByText("Privacy"));
+    await userEvent.click(screen.getByRole("switch", { name: "Activity status" }));
+    await userEvent.click(screen.getByText("Save changes"));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByText("Enter a display name.")).toBeVisible();
+    await userEvent.type(screen.getByLabelText("Display name"), "Lin");
+    await userEvent.click(screen.getByText("Connections"));
+    await userEvent.click(screen.getByRole("button", { name: "Connect GitHub" }));
+    await userEvent.click(screen.getByText("Save changes"));
+    expect(await screen.findByText(/Couldn’t save/)).toBeVisible();
+    await userEvent.click(screen.getByText("Save changes"));
+    expect(await screen.findByText("Changes saved")).toBeVisible();
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ name: "Lin", activity: false, github: true }));
+    expect(screen.queryByText("Save changes")).not.toBeInTheDocument();
   });
 });

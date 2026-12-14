@@ -205,8 +205,8 @@ const docs: Array<Omit<PageSeo, "section">> = [
 
 /** Handwritten so each component page has a unique, specific search snippet. */
 const componentDescriptions: Record<string, string> = {
-  "chain-of-thought": "Build a chain of thought (CoT) timeline in React with streaming activity, expandable tool results, source previews and per-step timing.",
-  "voice-orb": "An audio-reactive orb with swirling fog, custom colors and five voice states. Built for React with Material 3 Expressive.",
+  "chain-of-thought": "Build a chain of thought (CoT) timeline in React with live progress, expandable tool results, source previews and retry controls.",
+  "voice-orb": "An audio-reactive ribbon or fog orb with custom colors and five voice states. Built for React with Material 3 Expressive.",
   "context-meter": "Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit. Built for React with Material 3 Expressive.",
   "agent-swarm": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently. Built for React with Material 3 Expressive.",
   "generative-diff": "Review suggested changes to prose or code with per-edit accept, reject and undo actions. Built for React with Material 3 Expressive.",
@@ -280,6 +280,7 @@ const componentDescriptions: Record<string, string> = {
   "alert-dialog":
     "Material 3 alert dialog for React that confirms destructive actions, traps focus and can't be dismissed by an outside click. Built on Base UI.",
   avatar: "Avatars for React with image loading and initials fallback, five sizes, any of the 35 Material 3 Expressive shapes, and avatar groups.",
+  "file-tree": "Browse nested files and folders in React with keyboard navigation, typeahead, controlled expansion and selection, and Material 3 file icons.",
   breadcrumb: "Accessible breadcrumb navigation for React with chevron separators, router links and the current page, styled with Material 3 tokens.",
   calendar: "Material 3 calendar for React with single, multiple and range selection, keyboard navigation and locales, built on react-day-picker.",
   "date-picker":
@@ -349,7 +350,7 @@ const componentDescriptions: Record<string, string> = {
 
 /** One short line for each component's social card. */
 const componentTaglines: Record<string, string> = {
-  "voice-orb": "An audio-reactive orb with swirling fog, custom colors and five voice states.",
+  "voice-orb": "An audio-reactive ribbon or fog orb with custom colors and five voice states.",
   "context-meter": "Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit.",
   "agent-swarm": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently.",
   "generative-diff": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
@@ -396,6 +397,7 @@ const componentTaglines: Record<string, string> = {
   alert: "Inline messages that stay until they're resolved.",
   "alert-dialog": "Confirm consequential actions before they happen.",
   avatar: "Initials fallback, five sizes, any Material shape.",
+  "file-tree": "Browse nested folders and select a file.",
   breadcrumb: "Where this page sits in the hierarchy.",
   calendar: "Single, multiple and range selection, keyboard first.",
   "date-picker": "A field that opens a calendar, for dates and ranges.",

@@ -48,6 +48,7 @@ export const titles: Record<string, string> = {
   "alert-dialog": "Alert dialog",
   avatar: "Avatar",
   breadcrumb: "Breadcrumb",
+  "file-tree": "File tree",
   calendar: "Calendar",
   "date-picker": "Date picker",
   carousel: "Carousel",
@@ -103,19 +104,7 @@ export const titles: Record<string, string> = {
 /**
  * Components marked "New" in the sidebar. Clear it a release or two after they ship.
  */
-export const newComponents = new Set([
-  "agent-swarm",
-  "ai-memory",
-  "chain-of-thought",
-  "checkpoint",
-  "context-meter",
-  "conversation-branch",
-  "generative-diff",
-  "inline-assistant",
-  "live-transcript",
-  "model-arena",
-  "voice-orb",
-]);
+export const newComponents = new Set(["file-tree"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
@@ -133,7 +122,7 @@ export const deprecatedComponents: Record<string, string> = {
 export const previewComponents = new Set(components.filter((item) => item.cliOnly).map((item) => item.name));
 
 /** Existing components with a recent feature update. */
-export const updatedComponents = new Set(["model-selector", "select"]);
+export const updatedComponents = new Set(["alert", "calendar", "chain-of-thought", "loading", "model-selector", "plan", "progress", "reasoning", "select", "tool-call", "voice-orb"]);
 
 export type DocStatus = "new" | "updated" | "preview" | "deprecated";
 
@@ -147,7 +136,7 @@ export function componentStatus(name: string): DocStatus | undefined {
 export const groups: Array<{ title: string; items: string[] }> = [
   { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip"] },
   { title: "Selection & input", items: ["calendar", "checkbox", "date-picker", "menu", "radio-group", "select", "slider", "switch", "text-field"] },
-  { title: "Navigation", items: ["breadcrumb", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "tabs", "toolbar", "top-app-bar"] },
+  { title: "Navigation", items: ["breadcrumb", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "tabs", "toolbar", "top-app-bar"] },
   { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "table"] },
   { title: "Communication", items: ["alert", "alert-dialog", "badge", "loading", "progress", "skeleton", "snackbar", "toast", "tooltip"] },
   { title: "AI", items: ["agent-swarm", "ai-memory", "artifact", "chain-of-thought", "checkpoint", "context-meter", "conversation", "conversation-branch", "generative-diff", "inline-assistant", "live-transcript", "message", "model-arena", "model-selector", "plan", "prompt-input", "reasoning", "sources", "tool-call", "voice-input", "voice-orb"] },

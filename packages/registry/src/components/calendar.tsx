@@ -1,7 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { type DayButtonProps, DayPicker, type DayPickerProps, type DropdownProps, type MonthCaptionProps, useDayPicker } from "react-day-picker";
+import {
+  type DateRange,
+  type DayButtonProps,
+  DayPicker,
+  type DayPickerProps,
+  type DayProps,
+  type DropdownProps,
+  type MonthCaptionProps,
+  useDayPicker,
+} from "react-day-picker";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { cn } from "@/registry/lib/utils";
 import { SelectItem } from "@/registry/components/select";
@@ -13,8 +22,11 @@ import { SelectItem } from "@/registry/components/select";
  * and motion:
  *
  * - Months slide in on the spatial spring as you page, captions cross-fade.
- * - The selected day's circle springs open; today is outlined; ranges are
- *   joined by a tonal band.
+ * - The selected day's circle springs open; today is outlined.
+ * - Ranges: the two ends are filled circles joined by a tonal band that fades
+ *   in, wraps from row to row as a rounded capsule, and never leaks out of a
+ *   one-day range. After the first pick, pointing at (or arrowing to) another
+ *   day previews the range in a lighter tone before you commit it.
  * - The caption opens M3's year picker: a grid of years, the current one
  *   selected. Pick one to jump straight there (Escape goes back).
  *
@@ -24,13 +36,16 @@ import { SelectItem } from "@/registry/components/select";
  * Every react-day-picker prop works: `disabled`, `startMonth`/`endMonth` (they
  * also bound the year picker), `captionLayout="dropdown"` (month and year
  * menus in the caption instead of the year picker), `locale`, `weekStartsOn`,
- * `timeZone`…
+ * `timeZone`, and for ranges `min`/`max` (the preview respects them) and
+ * `excludeDisabled`…
  */
 
 export type CalendarProps = DayPickerProps & {
   className?: string;
   /** Open a year grid from the month caption. Ignored with a dropdown `captionLayout`. */
   yearPicker?: boolean;
+  /** In `mode="range"`, preview the range under the pointer or keyboard focus once the first end is picked. */
+  rangePreview?: boolean;
 };
 
 function Chevron({ orientation = "left", className }: { orientation?: "up" | "down" | "left" | "right"; className?: string }) {
@@ -45,15 +60,107 @@ function Chevron({ orientation = "left", className }: { orientation?: "up" | "do
 const navButton =
   "state-layer focus-ring inline-flex size-10 cursor-pointer items-center justify-center rounded-shape-full text-on-surface-variant disabled:cursor-default disabled:opacity-(--ex-disabled-content)";
 
+/** Calendar days as whole numbers, read in the date's own zone (a `TZDate` with `timeZone`), so days compare and subtract exactly. */
+const dayIndex = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+
+/** The day the pointer or keyboard is on, while a range waits for its second end. */
+const RangePreviewContext = React.createContext<{ hovered: Date | undefined; setHovered: (date: Date | undefined) => void } | null>(null);
+
+/** The first end of a range still waiting for its second: `{ from }`, or `{ from, to }` on the same day (react-day-picker's first click). */
+function pendingStart(selected: unknown) {
+  const range = selected as DateRange | undefined;
+  if (!range?.from) return undefined;
+  return !range.to || dayIndex(range.from) === dayIndex(range.to) ? range.from : undefined;
+}
+
+/**
+ * A day cell. In range mode it carries the band: `data-band` says which part
+ * of it this day is (the ends draw half of it, toward the middle), and
+ * `data-band-preview` marks a range that's only being pointed at, with
+ * `data-band-pointed` on the day that would close it.
+ */
+function Day({ day, modifiers, children, ...props }: DayProps) {
+  const preview = React.useContext(RangePreviewContext);
+  const { selected, dayPickerProps } = useDayPicker();
+  let band: "start" | "middle" | "end" | undefined;
+  let tentative = false;
+  let pointed = false;
+  if (dayPickerProps.mode === "range" && !modifiers.hidden) {
+    const range = selected as DateRange | undefined;
+    let ends: [number, number] | undefined;
+    if (range?.from && range.to && dayIndex(range.from) !== dayIndex(range.to)) {
+      ends = [dayIndex(range.from), dayIndex(range.to)];
+    } else {
+      const from = pendingStart(selected);
+      if (from && preview?.hovered) {
+        const [a, b] = [dayIndex(from), dayIndex(preview.hovered)];
+        // Mirror react-day-picker: a pick past `max` or short of `min` starts over instead of closing the range.
+        const length = Math.abs(b - a);
+        const { min = 0, max = 0 } = dayPickerProps;
+        if (length > 0 && !(max > 0 && length > max) && !(min > 1 && length < min)) {
+          ends = a < b ? [a, b] : [b, a];
+          tentative = true;
+        }
+      }
+    }
+    const index = dayIndex(day.date);
+    if (ends && index >= ends[0] && index <= ends[1]) band = index === ends[0] ? "start" : index === ends[1] ? "end" : "middle";
+    pointed = tentative && band !== "middle" && dayIndex(preview!.hovered!) === index;
+  }
+  // Without outside days the month's first and last days are the band's visible edge, so it rounds off there too.
+  let cap: "start" | "end" | undefined;
+  if (band && !dayPickerProps.showOutsideDays) {
+    const date = day.date;
+    if (date.getDate() === 1) cap = "start";
+    else if (new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getMonth() !== date.getMonth()) cap = "end";
+  }
+  return (
+    <td
+      {...props}
+      data-band={band}
+      data-band-preview={tentative ? "" : undefined}
+      data-band-pointed={pointed ? "" : undefined}
+      data-band-cap={cap}
+    >
+      {children}
+    </td>
+  );
+}
+
 /** A day: the selection circle sits under the number and springs open when the day is picked. */
-function DayButton({ day, modifiers, children, ...props }: DayButtonProps) {
+function DayButton({ day, modifiers, children, onMouseEnter, onMouseLeave, onFocus, onBlur, ...props }: DayButtonProps) {
   const ref = React.useRef<HTMLButtonElement>(null);
+  const preview = React.useContext(RangePreviewContext);
+  const { selected } = useDayPicker();
   React.useEffect(() => {
     if (modifiers.focused) ref.current?.focus();
   }, [modifiers.focused]);
   const filled = Boolean(modifiers.selected) && !modifiers.range_middle;
+  // Only a range waiting for its second end needs to know where you are; otherwise hovering costs nothing.
+  const point = () => preview?.setHovered(pendingStart(selected) && !modifiers.disabled ? day.date : undefined);
+  const leave = () => preview?.setHovered(undefined);
   return (
-    <button ref={ref} data-filled={filled ? "" : undefined} {...props}>
+    <button
+      ref={ref}
+      data-filled={filled ? "" : undefined}
+      onMouseEnter={(event) => {
+        onMouseEnter?.(event);
+        point();
+      }}
+      onMouseLeave={(event) => {
+        onMouseLeave?.(event);
+        leave();
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        point();
+      }}
+      onBlur={(event) => {
+        onBlur?.(event);
+        leave();
+      }}
+      {...props}
+    >
       <span
         aria-hidden="true"
         className={cn(
@@ -227,8 +334,23 @@ function YearGrid({ id, current, onPick, onClose }: { id: string; current: numbe
   );
 }
 
-export function Calendar({ className, classNames, components, showOutsideDays = true, animate = true, yearPicker = true, ...props }: CalendarProps) {
+export function Calendar({
+  className,
+  classNames,
+  components,
+  showOutsideDays = true,
+  animate = true,
+  yearPicker = true,
+  rangePreview = true,
+  ...props
+}: CalendarProps) {
   const [yearsOpen, setYearsOpen] = React.useState(false);
+  const [hovered, setHoveredState] = React.useState<Date | undefined>();
+  const setHovered = React.useCallback(
+    (date: Date | undefined) => setHoveredState((current) => (current && date && dayIndex(current) === dayIndex(date) ? current : date)),
+    [],
+  );
+  const preview = React.useMemo(() => (props.mode === "range" && rangePreview ? { hovered, setHovered } : null), [props.mode, rangePreview, hovered, setHovered]);
   const id = React.useId();
   const dropdowns = Boolean(props.captionLayout?.startsWith("dropdown"));
   const years = yearPicker && !dropdowns ? { open: yearsOpen, setOpen: setYearsOpen, id: `${id}-years` } : null;
@@ -240,65 +362,82 @@ export function Calendar({ className, classNames, components, showOutsideDays = 
 
   return (
     <YearsContext value={years}>
-      <DayPicker
-        data-slot="calendar"
-        data-years={years?.open ? "" : undefined}
-        showOutsideDays={showOutsideDays}
-        animate={animate}
-        startMonth={dropdowns ? bounds.startMonth : undefined}
-        endMonth={dropdowns ? bounds.endMonth : undefined}
-        className={cn("group/calendar relative w-fit text-on-surface", className)}
-        classNames={{
-          root: "",
-          months: "relative flex flex-col gap-6 sm:flex-row",
-          month: "flex flex-col gap-2",
-          month_caption: "flex h-10 items-center pe-24",
-          caption_label: "inline-flex items-center gap-1 text-title-small [&_svg]:size-5",
-          dropdowns: "-ms-1 flex items-center",
-          // The year picker covers the grid, so the month arrows and days step aside while it's open.
-          nav: "absolute end-0 top-0 flex items-center transition-opacity spring-effects-fast group-data-years/calendar:invisible group-data-years/calendar:opacity-0",
-          button_previous: navButton,
-          button_next: navButton,
-          chevron: "",
-          month_grid: "border-collapse group-data-years/calendar:invisible",
-          weekdays: "",
-          weekday: "size-10 p-0 text-center text-body-medium text-on-surface",
-          weeks: "",
-          week: "",
-          week_number_header: "size-10 text-label-medium text-on-surface-variant",
-          week_number: "size-10 text-center text-label-medium text-on-surface-variant",
-          day: "relative size-10 p-0 text-center",
-          day_button: cn(
-            "state-layer focus-ring relative z-1 inline-flex size-10 cursor-pointer items-center justify-center rounded-shape-full text-body-large tabular-nums text-on-surface",
-            "transition-[color,box-shadow] spring-effects-fast disabled:cursor-default",
-            // Picked days: the circle (in DayButton) carries the color.
-            "data-filled:text-on-primary data-filled:shadow-none",
-          ),
-          // Modifiers land on the day cell; style its button through it.
-          today: "[&>button]:text-primary [&>button]:shadow-[inset_0_0_0_1px_var(--ex-color-primary)]",
-          selected: "",
-          outside: "[&>button]:text-on-surface-variant [&>button]:opacity-60",
-          disabled: "[&>button]:opacity-(--ex-disabled-content)",
-          hidden: "invisible",
-          focused: "",
-          // Ranges: a tonal band behind the days, half-width at the ends.
-          range_start: "bg-linear-to-r from-transparent from-50% to-secondary-container to-50% rtl:bg-linear-to-l",
-          range_end: "bg-linear-to-l from-transparent from-50% to-secondary-container to-50% rtl:bg-linear-to-r",
-          range_middle: "bg-secondary-container [&>button]:text-on-secondary-container",
-          // Paging: the new month slides in from the side it comes from, the old one slides out the other way.
-          weeks_after_enter: "animate-slide-from-end",
-          weeks_before_enter: "animate-slide-from-start",
-          weeks_before_exit: "animate-slide-to-start",
-          weeks_after_exit: "animate-slide-to-end",
-          caption_after_enter: "animate-fade-in",
-          caption_before_enter: "animate-fade-in",
-          caption_after_exit: "animate-fade-out",
-          caption_before_exit: "animate-fade-out",
-          ...classNames,
-        }}
-        components={{ Chevron, DayButton, Dropdown, ...(years && { MonthCaption }), ...components }}
-        {...props}
-      />
+      <RangePreviewContext value={preview}>
+        <DayPicker
+          data-slot="calendar"
+          data-years={years?.open ? "" : undefined}
+          showOutsideDays={showOutsideDays}
+          animate={animate}
+          startMonth={dropdowns ? bounds.startMonth : undefined}
+          endMonth={dropdowns ? bounds.endMonth : undefined}
+          className={cn("group/calendar relative w-fit text-on-surface", className)}
+          classNames={{
+            root: "",
+            months: "relative flex flex-col gap-6 sm:flex-row",
+            month: "flex flex-col gap-2",
+            month_caption: "flex h-10 items-center pe-24",
+            caption_label: "inline-flex items-center gap-1 text-title-small [&_svg]:size-5",
+            dropdowns: "-ms-1 flex items-center",
+            // The year picker covers the grid, so the month arrows and days step aside while it's open.
+            nav: "absolute end-0 top-0 flex items-center transition-opacity spring-effects-fast group-data-years/calendar:invisible group-data-years/calendar:opacity-0",
+            button_previous: navButton,
+            button_next: navButton,
+            chevron: "",
+            month_grid: "border-collapse group-data-years/calendar:invisible",
+            weekdays: "",
+            weekday: "size-10 p-0 text-center text-body-medium text-on-surface",
+            weeks: "",
+            week: "",
+            week_number_header: "size-10 text-label-medium text-on-surface-variant",
+            week_number: "size-10 text-center text-label-medium text-on-surface-variant",
+            day: cn(
+              "relative size-10 p-0 text-center",
+              // The range band: a layer behind the day. The ends draw the half toward the middle (under their circle), it
+              // rounds off where a row (or, without outside days, the month) breaks it, fades in, and deepens from preview
+              // to committed.
+              "before:pointer-events-none before:absolute before:inset-y-0 before:start-0 before:end-0 before:bg-secondary-container before:opacity-0",
+              "before:transition-[opacity,background-color] before:spring-effects-fast",
+              "data-band:before:opacity-100 data-band-preview:before:bg-secondary-container/55",
+              "data-[band=start]:before:start-1/2 data-[band=end]:before:end-1/2",
+            // A preview ends in a round cap under the day you're pointing at, outlined as the end you'd pick.
+            "data-band-preview:data-[band=start]:before:start-0 data-band-preview:data-[band=start]:before:rounded-s-full",
+            "data-band-preview:data-[band=end]:before:end-0 data-band-preview:data-[band=end]:before:rounded-e-full",
+            "data-band-pointed:[&>button]:shadow-[inset_0_0_0_1px_var(--ex-color-primary)]",
+              "first-of-type:before:rounded-s-full last-of-type:before:rounded-e-full",
+              "data-[band-cap=start]:before:rounded-s-full data-[band-cap=end]:before:rounded-e-full",
+            ),
+            day_button: cn(
+              "state-layer focus-ring relative z-1 inline-flex size-10 cursor-pointer items-center justify-center rounded-shape-full text-body-large tabular-nums text-on-surface",
+              "transition-[color,box-shadow] spring-effects-fast disabled:cursor-default",
+              // Picked days: the circle (in DayButton) carries the color.
+              "data-filled:text-on-primary data-filled:shadow-none",
+            ),
+            // Modifiers land on the day cell; style its button through it.
+            today: "[&>button]:text-primary [&>button]:shadow-[inset_0_0_0_1px_var(--ex-color-primary)]",
+            selected: "",
+            outside: "[&>button]:text-on-surface-variant [&>button]:opacity-60",
+            disabled: "[&>button]:opacity-(--ex-disabled-content)",
+            hidden: "invisible",
+            focused: "",
+            // Ranges: the band is drawn by the day cell (see `day` and Day); the days inside it take its text color.
+            range_start: "",
+            range_end: "",
+            range_middle: "[&>button]:text-on-secondary-container",
+            // Paging: the new month slides in from the side it comes from, the old one slides out the other way.
+            weeks_after_enter: "animate-slide-from-end",
+            weeks_before_enter: "animate-slide-from-start",
+            weeks_before_exit: "animate-slide-to-start",
+            weeks_after_exit: "animate-slide-to-end",
+            caption_after_enter: "animate-fade-in",
+            caption_before_enter: "animate-fade-in",
+            caption_after_exit: "animate-fade-out",
+            caption_before_exit: "animate-fade-out",
+            ...classNames,
+          }}
+          components={{ Chevron, Day, DayButton, Dropdown, ...(years && { MonthCaption }), ...components }}
+          {...props}
+        />
+      </RangePreviewContext>
     </YearsContext>
   );
 }

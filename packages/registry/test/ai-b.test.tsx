@@ -5,7 +5,7 @@ import axe from "axe-core";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger, type CollapsibleVariant } from "@/registry/components/collapsible";
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from "@/registry/components/preview-card";
 import { ShimmerText, Skeleton } from "@/registry/components/skeleton";
-import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/registry/components/reasoning";
+import { Reasoning, ReasoningContent, ReasoningTrigger, type ReasoningVariant } from "@/registry/components/reasoning";
 import {
   ToolCall,
   ToolCallApproval,
@@ -190,6 +190,70 @@ describe("Reasoning", () => {
     );
     expect(screen.getByRole("button", { name: "Thought for 2s" })).toHaveAttribute("aria-expanded", "true");
   });
+
+  it.each<ReasoningVariant>(["pill", "ghost", "card", "peek"])("renders the %s variant accessibly", async (variant) => {
+    const { container } = render(
+      <Reasoning variant={variant} duration={3} defaultOpen>
+        <ReasoningTrigger />
+        <ReasoningContent>Weighing two color roles.</ReasoningContent>
+      </Reasoning>,
+    );
+    expect(container.querySelector('[data-slot="reasoning"]')).toHaveAttribute("data-variant", variant);
+    expect(screen.getByRole("button", { name: "Thought for 3s" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Weighing two color roles.")).toBeVisible();
+    await expectNoAxeViolations(container);
+  });
+
+  it("peeks at the newest lines while streaming and shows the whole trace on press", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const trace = (streaming: boolean) => (
+      <Reasoning variant="peek" streaming={streaming} duration={streaming ? undefined : 6} onOpenChange={onOpenChange}>
+        <ReasoningTrigger />
+        <ReasoningContent>Line one. Line two. Line three.</ReasoningContent>
+      </Reasoning>
+    );
+    const { container, rerender } = render(trace(true));
+    const root = container.querySelector('[data-slot="reasoning"]')!;
+
+    // Opens capped, and says what a press will do.
+    expect(root).toHaveAttribute("data-peeking");
+    const trigger = screen.getByRole("button", { name: /Thinking.*show all/ });
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expectNoAxeViolations(container);
+
+    // The first press releases the cap instead of closing.
+    await user.click(trigger);
+    expect(root).not.toHaveAttribute("data-peeking");
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(trigger).not.toHaveAccessibleName(/show all/);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    // Pressed during the stream, so it stays open when thinking ends.
+    rerender(trace(false));
+    expect(screen.getByRole("button", { name: "Thought for 6s" })).toHaveAttribute("aria-expanded", "true");
+
+    // After that the trigger is an ordinary toggle.
+    await user.click(screen.getByRole("button", { name: "Thought for 6s" }));
+    expect(screen.getByRole("button", { name: "Thought for 6s" })).toHaveAttribute("aria-expanded", "false");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("collapses a peek that nobody touched once thinking ends", async () => {
+    const trace = (streaming: boolean) => (
+      <Reasoning variant="peek" streaming={streaming} duration={streaming ? undefined : 2}>
+        <ReasoningTrigger />
+        <ReasoningContent>Short thought.</ReasoningContent>
+      </Reasoning>
+    );
+    const { container, rerender } = render(trace(true));
+    expect(container.querySelector('[data-slot="reasoning"]')).toHaveAttribute("data-peeking");
+    rerender(trace(false));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Thought for 2s" })).toHaveAttribute("aria-expanded", "false");
+    });
+    expect(container.querySelector('[data-slot="reasoning"]')).not.toHaveAttribute("data-peeking");
+  });
 });
 
 describe("ToolCall", () => {
@@ -318,6 +382,7 @@ describe("Plan", () => {
     await expectNoAxeViolations(container);
 
     const trigger = screen.getByRole("button", { name: /Build AI components/ });
+    expect(trigger).toHaveAccessibleName(/2 of 5 done/);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "false");

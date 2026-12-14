@@ -14,6 +14,7 @@ import { Samples } from "@/components/landing/samples";
 import { SeedSwitcher } from "@/components/landing/seed-switcher";
 import { ShaderPoster } from "@/components/landing/shader-poster";
 import { ShapeBoard } from "@/components/landing/shape-board";
+import { canvas, frame } from "@/components/landing/tokens";
 import { PackageCommand } from "@/components/package-command";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SiteFooter } from "@/components/site-footer";
@@ -25,7 +26,6 @@ import { components, shaders } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata("/");
 
-const frame = "mx-auto w-full max-w-[85rem] px-4 sm:px-8 lg:px-12";
 const title = "font-display text-[clamp(2.65rem,5.7vw,5.4rem)] leading-[0.98] font-extrabold tracking-[-0.02em] text-balance";
 
 function Guide({ href, children }: { href: string; children: React.ReactNode }) {
@@ -241,7 +241,7 @@ function Start() {
 
 export default function Landing() {
   return (
-    <div id="top" className="bg-surface-container-lowest text-(color:--landing-ink) [--landing-ink:color-mix(in_oklab,var(--ex-color-on-surface)_50%,#19191b)] dark:bg-surface dark:[--landing-ink:var(--ex-color-on-surface)]">
+    <div id="top" className={canvas}>
       <SiteHeader />
       <JsonLd data={[...siteJsonLd(), faqJsonLd(FAQ)]} />
       <main data-pagefind-body="">

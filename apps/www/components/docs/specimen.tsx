@@ -5,15 +5,20 @@ import { colorRoles, toKebab } from "@/registry/tokens/colors";
 import { usePlayground } from "@/lib/playground";
 import { cn } from "@/registry/lib/utils";
 import { Icon } from "@/components/icons";
-import { spec } from "@/components/landing/tokens";
 
 /*
- * A live example on a specimen canvas: a dot grid inside a hairline frame, with
+ * A live example on a specimen canvas: a dot grid inside a rounded frame, with
  * a toolbar that flips just this example between light and dark. The page's
  * scheme stays put; the example re-reads every color role from the scheme you
  * pick, so you can check both without leaving the page.
  */
-export function Specimen({ children, label = "Preview", className }: { children: React.ReactNode; label?: string; className?: string }) {
+export function Specimen({ children, label = "Preview", className, usage }: {
+  children: React.ReactNode;
+  label?: string;
+  className?: string;
+  usage?: React.ReactNode;
+}) {
+  const [showUsage, setShowUsage] = React.useState(false);
   const { state, theme } = usePlayground();
   // null follows the page; a boolean pins this example to dark (true) or light (false).
   const [pinned, setPinned] = React.useState<boolean | null>(null);
@@ -29,10 +34,27 @@ export function Specimen({ children, label = "Preview", className }: { children:
   }, [forced, dark, theme]);
 
   return (
-    <figure data-md-skip="" className="overflow-hidden rounded-shape-large border border-outline-variant/70">
-      <div className="flex h-11 items-center justify-between gap-3 border-b border-outline-variant/70 bg-surface-container-low ps-4 pe-1.5">
-        <figcaption className={cn(spec, "text-on-surface-variant")}>{label}</figcaption>
-        <div role="group" aria-label="Example color scheme" className="flex items-center gap-0.5">
+    <figure data-md-skip="" className="overflow-hidden rounded-3xl border border-on-surface/10">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 bg-on-surface/4 px-2.5 py-2">
+        {usage ? (
+          <div role="group" aria-label="Component example" className="flex items-center gap-1">
+            {([false, true] as const).map((code) => (
+              <button
+                key={String(code)}
+                type="button"
+                aria-pressed={showUsage === code}
+                onClick={() => setShowUsage(code)}
+                className="focus-ring inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium hover:bg-on-surface/5 aria-pressed:bg-on-surface aria-pressed:text-surface sm:px-4"
+              >
+                <Icon name={code ? "code" : "eye"} className="size-4 max-[420px]:hidden" />
+                {code ? "Usage" : label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="ps-2.5 font-display text-base font-bold tracking-tight">{label}</span>
+        )}
+        <div hidden={showUsage} role="group" aria-label="Example color scheme" className="flex items-center gap-0.5 rounded-full bg-on-surface/6 p-1">
           {([false, true] as const).map((value) => (
             <button
               key={String(value)}
@@ -41,18 +63,20 @@ export function Specimen({ children, label = "Preview", className }: { children:
               aria-label={value ? "Dark" : "Light"}
               title={value ? "Show in dark" : "Show in light"}
               onClick={() => setPinned(value === state.dark ? null : value)}
-              className="state-layer focus-ring grid size-8 cursor-pointer place-items-center rounded-pill text-on-surface-variant transition-[border-radius,color] spring-spatial-fast [--ex-control-height:2rem] aria-pressed:rounded-shape-small aria-pressed:bg-secondary-container aria-pressed:text-on-secondary-container"
+              className="state-layer focus-ring grid size-8 cursor-pointer place-items-center rounded-pill text-on-surface-variant transition-[border-radius,color] spring-spatial-fast [--ex-control-height:2rem] aria-pressed:bg-on-surface aria-pressed:text-surface"
             >
               <Icon name={value ? "moon" : "sun"} className="size-4" />
             </button>
           ))}
         </div>
       </div>
+      {showUsage && <div data-pagefind-ignore="all">{usage}</div>}
       <div
+        hidden={showUsage}
         style={style}
         className={cn(
           "relative bg-surface px-5 py-10 text-on-surface sm:px-10 sm:py-12",
-          "bg-[radial-gradient(circle,var(--ex-color-outline-variant)_1px,transparent_1.25px)] bg-size-[20px_20px] bg-center",
+          "bg-[radial-gradient(circle,color-mix(in_oklab,var(--ex-color-on-surface)_14%,transparent)_1px,transparent_1.25px)] bg-size-[20px_20px] bg-center",
           forced && dark && "dark",
           className,
         )}

@@ -70,6 +70,20 @@ describe("Alert", () => {
     expect(onDismiss).toHaveBeenCalledOnce();
     await expectNoAxeViolations(container);
   });
+
+  it("hides itself when dismissible, and takes an emphasis variant", async () => {
+    const onDismiss = vi.fn();
+    const { container } = render(
+      <Alert type="success" variant="filled" title="Saved" dismissible onDismiss={onDismiss} dismissLabel="Close">
+        All changes are saved.
+      </Alert>,
+    );
+    expect(screen.getByRole("status")).toHaveAttribute("data-variant", "filled");
+    await expectNoAxeViolations(container);
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+    expect(onDismiss).toHaveBeenCalledOnce();
+  });
 });
 
 describe("AlertDialog", () => {
@@ -137,6 +151,40 @@ describe("Calendar", () => {
     await userEvent.click(screen.getByRole("button", { name: /October 20th, 2026/ }));
     expect(onSelect).toHaveBeenCalled();
     expect((onSelect.mock.calls[0]![0] as Date).getDate()).toBe(20);
+  });
+
+  it("draws a range band only between two different days, previewing it before the second pick", async () => {
+    const cell = (day: number) => document.querySelector(`[data-day="2026-10-${String(day).padStart(2, "0")}"]`)!;
+    const button = (day: number) => screen.getByRole("button", { name: new RegExp(`October ${day}(st|nd|rd|th), 2026`) });
+    render(<Calendar mode="range" defaultMonth={new Date(2026, 9, 1)} />);
+
+    // The first pick is a one-day range: a lone circle, no band leaking out of it.
+    await userEvent.click(button(20));
+    expect(cell(20)).not.toHaveAttribute("data-band");
+
+    // Pointing at a later day previews the range, ending on the pointed day.
+    await userEvent.hover(button(24));
+    expect(cell(20)).toHaveAttribute("data-band", "start");
+    expect(cell(22)).toHaveAttribute("data-band", "middle");
+    expect(cell(24)).toHaveAttribute("data-band", "end");
+    expect(cell(24)).toHaveAttribute("data-band-pointed");
+    expect(cell(22)).toHaveAttribute("data-band-preview");
+    expect(cell(25)).not.toHaveAttribute("data-band");
+
+    // Picking it commits the band.
+    await userEvent.click(button(24));
+    expect(cell(22)).toHaveAttribute("data-band", "middle");
+    expect(cell(22)).not.toHaveAttribute("data-band-preview");
+    expect(cell(24)).not.toHaveAttribute("data-band-pointed");
+  });
+
+  it("doesn't preview a range past max", async () => {
+    render(<Calendar mode="range" max={3} rangePreview defaultMonth={new Date(2026, 9, 1)} />);
+    await userEvent.click(screen.getByRole("button", { name: /October 10th, 2026/ }));
+    await userEvent.hover(screen.getByRole("button", { name: /October 12th, 2026/ }));
+    expect(document.querySelector('[data-day="2026-10-11"]')).toHaveAttribute("data-band", "middle");
+    await userEvent.hover(screen.getByRole("button", { name: /October 20th, 2026/ }));
+    expect(document.querySelector("[data-band]")).toBeNull();
   });
 });
 

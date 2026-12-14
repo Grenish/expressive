@@ -65,12 +65,58 @@ describe("resolveTree", () => {
     expect(names.indexOf("ripple")).toBeLessThan(names.indexOf("button"));
   });
 
+  it("resolves the standalone file tree and its interaction helpers", async () => {
+    const items = await resolveTree(registry, ["file-tree"], process.cwd());
+    expect(items.map((item) => item.name)).toEqual(expect.arrayContaining(["motion", "ripple", "styles", "utils"]));
+    expect(items.at(-1)?.name).toBe("file-tree");
+  });
+
+  it("installs the voice assistant with voice controls and transcript helpers", async () => {
+    const items = await resolveTree(registry, ["voice-assistant"], process.cwd());
+    expect(items.map((item) => item.name)).toEqual(expect.arrayContaining(["voice-orb", "voice-input", "message", "use-copy"]));
+    expect(items.at(-1)?.name).toBe("voice-assistant");
+  });
+
+  it("installs onboarding after its chips, progress, shapes and color tokens", async () => {
+    const items = await resolveTree(registry, ["onboarding"], process.cwd());
+    const names = items.map((item) => item.name);
+    for (const dependency of ["alert", "button", "chip", "progress", "shape", "switch", "text-field", "tokens", "material-shapes"]) {
+      expect(names).toContain(dependency);
+      expect(names.indexOf(dependency)).toBeLessThan(names.indexOf("onboarding"));
+    }
+    expect(names.at(-1)).toBe("onboarding");
+  });
+
   it("resolves block items and their component dependencies", async () => {
-    const items = await resolveTree(registry, ["sign-in", "ai-chatbox", "music-player"], process.cwd());
+    const items = await resolveTree(
+      registry,
+      ["sign-in", "ai-chatbox", "music-player", "settings", "file-manager", "calendar-scheduler", "photo-gallery"],
+      process.cwd(),
+    );
     const names = items.map((item) => item.name);
     expect(names).toContain("sign-in");
     expect(names).toContain("ai-chatbox");
     expect(names).toContain("music-player");
+    expect(names).toContain("settings");
+    expect(names).toContain("file-manager");
+    expect(names).toContain("calendar-scheduler");
+    expect(names).toContain("photo-gallery");
+    for (const dependency of ["tokens", "switch", "shape", "text-field"]) {
+      expect(names).toContain(dependency);
+      expect(names.indexOf(dependency)).toBeLessThan(names.indexOf("settings"));
+    }
+    for (const dependency of ["breadcrumb", "toolbar", "side-sheet", "table", "navigation-rail", "checkbox", "progress"]) {
+      expect(names).toContain(dependency);
+      expect(names.indexOf(dependency)).toBeLessThan(names.indexOf("file-manager"));
+    }
+    for (const dependency of ["calendar", "date-picker", "select", "switch", "side-sheet", "dialog", "alert-dialog"]) {
+      expect(names).toContain(dependency);
+      expect(names.indexOf(dependency)).toBeLessThan(names.indexOf("calendar-scheduler"));
+    }
+    for (const dependency of ["carousel", "progress", "navigation-rail", "navigation-bar", "toolbar", "dialog", "alert-dialog", "slider", "checkbox", "chip"]) {
+      expect(names).toContain(dependency);
+      expect(names.indexOf(dependency)).toBeLessThan(names.indexOf("photo-gallery"));
+    }
     expect(names.indexOf("text-field")).toBeLessThan(names.indexOf("sign-in"));
     expect(names.indexOf("model-selector")).toBeLessThan(names.indexOf("ai-chatbox"));
     expect(names.indexOf("slider")).toBeLessThan(names.indexOf("music-player"));

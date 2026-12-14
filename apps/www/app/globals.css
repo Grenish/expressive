@@ -7,8 +7,10 @@
   --font-mono: var(--font-code), ui-monospace, monospace;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Shiki output: let our surface show through; swap to dark token colors in dark mode. */
@@ -30,4 +32,22 @@ html {
   to {
     left: calc(100% - 1.25rem);
   }
+}
+
+/* Block sources use Shiki's light-dark() tokens so a pinned preview can
+   override the surrounding page. Line numbers stay out of copied text. */
+.block-source .shiki {
+  background-color: transparent !important;
+  padding-inline: 3.75rem 1rem;
+  counter-reset: source-line;
+}
+.block-source .line::before {
+  counter-increment: source-line;
+  content: counter(source-line);
+  display: inline-block;
+  width: 3rem;
+  margin-inline: -3.75rem 0.75rem;
+  text-align: end;
+  color: var(--ex-color-outline);
+  user-select: none;
 }

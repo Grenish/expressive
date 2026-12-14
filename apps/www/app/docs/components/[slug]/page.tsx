@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Code } from "@/components/code";
+import { Specimen } from "@/components/docs/specimen";
 import { Demo, type DemoName } from "@/components/demos";
 import { ComponentDoc } from "@/components/docs/component-doc";
 import { DocsPage, rich } from "@/components/docs/prose";
@@ -31,7 +33,11 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       title={titles[slug] ?? slug}
       lead={rich(item.description)}
       status={componentStatus(slug)}
-      preview={<Demo name={slug as DemoName} />}
+      preview={
+        <Specimen usage={<Code code={doc.usage} scroll className="rounded-none!" />}>
+          <Demo name={slug as DemoName} />
+        </Specimen>
+      }
     >
       <ComponentDoc slug={slug} />
     </DocsPage>
