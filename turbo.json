@@ -32,6 +32,10 @@
         "^build"
       ]
     },
+    "@expressive/registry#test": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/skills/**"]
+    },
     "@grenishrai/expressive#test": {
       "dependsOn": [
         "@expressive/registry#build"

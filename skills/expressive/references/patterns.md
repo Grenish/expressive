@@ -1,7 +1,23 @@
 # Patterns: building screens with Expressive
 
 Recipes for common screens, with the reasoning behind each choice. Import paths use the default aliases; check
-`expressive.json`. Icons are placeholders (`<InboxIcon />`): use whatever icon set the project already has.
+`expressive.json` or `components.json`. Icons are placeholders (`<InboxIcon />`): use whatever icon set the project
+already has.
+
+## Start from a block when one fits
+
+Before composing a full screen from scratch, check whether one of Expressive's **12 installable blocks** already covers
+it (full props and callbacks are in `references/blocks.md`):
+
+- **Auth:** `sign-in` (`SignInBlock`), `sign-up` (`SignUpBlock`)
+- **AI:** `ai-chatbox` (`AiChatboxBlock`), `ai-copilot` (`AiCopilotBlock`), `voice-assistant` (`VoiceAssistantBlock`)
+- **App & productivity:** `analytics-dashboard` (`AnalyticsDashboardBlock`), `settings` (`SettingsBlock`),
+  `file-manager` (`FileManagerBlock`), `calendar-scheduler` (`CalendarSchedulerBlock`), `onboarding` (`OnboardingBlock`)
+- **Media:** `music-player` (`MusicPlayerBlock`), `photo-gallery` (`PhotoGalleryBlock`)
+
+Each block ships working interactive demo state out of the box and exposes typed callbacks (`onSubmit`, `onSend`,
+`onSave`, `onUpload`, `onSaveEvent`, `onRequest`, `onComplete`…) so you can wire your backend cleanly and edit the
+copied `.tsx` file however you need.
 
 ## Window size classes
 
@@ -11,12 +27,17 @@ Material sizes layouts by window width, not device. Map the classes to Tailwind 
 | --- | --- | --- | --- |
 | Compact | < 600px | `NavigationBar` at the bottom (or a `ModalNavigationDrawer` for many destinations) | default (no prefix) |
 | Medium | 600–839px | `NavigationRail` (collapsed) | `sm:` (640px) |
-| Expanded+ | ≥ 840px | `NavigationRail` expanded, or a standard `NavigationDrawer` | `lg:` (1024px) or a custom `--breakpoint-expanded: 840px` |
+| Expanded+ | ≥ 840px | `NavigationRail` expanded, `NavigationDrawer`, or `Sidebar` | `lg:` (1024px) or a custom `--breakpoint-expanded: 840px` |
 
 Tailwind's default `sm` / `lg` are close enough for most apps; define custom breakpoints in `@theme` if the design
 needs Material's exact numbers.
 
 ## App shell with adaptive navigation
+
+For **desktop-first workspaces** with collapsible sections, `⌘B` keyboard toggle, icon-rail collapse and an automatic
+phone drawer, prefer `Sidebar` + `SidebarProvider` + `SidebarInset` (see `references/components/navigation.md#sidebar`).
+
+For **consumer / mobile-first apps** following Material's bottom-bar ↔ rail adaptive layout:
 
 ```tsx
 "use client";
@@ -80,14 +101,16 @@ pass `scrollTarget` when a container scrolls instead of the window.
 
 ```tsx
 <form onSubmit={submit} className="flex max-w-md flex-col gap-4">
-  <TextField label="Full name" name="name" required invalid={!!errors.name} errorText={errors.name} />
+  <TextField label="Full name" name="name" required invalid={!!errors.name} errorText={errors.name} clearable />
   <TextField label="Email" name="email" type="email" supportingText="For receipts only" />
+  <TextField label="Password" name="password" type="password" />
   <RadioGroup aria-labelledby="shipping-label" defaultValue="standard" name="shipping">
     <span id="shipping-label" className="text-title-small text-on-surface-variant">Shipping</span>
     <label className="flex items-center gap-3 text-body-large"><Radio value="standard" /> Standard</label>
     <label className="flex items-center gap-3 text-body-large"><Radio value="express" /> Express</label>
   </RadioGroup>
   <Select label="Country" name="country" items={countries} />
+  <Select label="Topics" name="topics" multiple items={topics} />
   <DatePicker label="Delivery date" name="delivery" calendarProps={{ disabled: { before: new Date() } }} />
   <label className="flex items-center gap-3 text-body-large">
     <Checkbox name="terms" required /> I agree to the terms
@@ -99,11 +122,15 @@ pass `scrollTarget` when a container scrolls instead of the window.
 </form>
 ```
 
-Rules: every field has a visible `label` (placeholders aren't labels); errors go in `errorText` with `invalid`, so
-they're announced; one filled button per form, the rest lower emphasis; settings that apply instantly use `Switch`,
-choices submitted with a form use `Checkbox`. Pick filled or outlined text fields and use one style per form.
+Rules:
+- Every field has a visible `label` (placeholders aren't labels); errors go in `errorText` with `invalid` so they're announced.
+- `TextField` and `Select` share five styles (`filled`, `outlined`, `soft`, `pill`, `underlined`), three sizes (`sm`, `md`, `lg`) and `labelPlacement` (`inside` / `outside`). Pick one style and label placement per form.
+- `TextField` supports `prefix`, `suffix`, `clearable`, automatic `passwordToggle` (on by default when `type="password"`), `showCount`, and `multiline` with `maxRows`. `Select` supports `multiple` (renders wrapping chips) and per-option `icon`.
+- One filled button per form, the rest lower emphasis; settings that apply instantly use `Switch`, choices submitted with a form use `Checkbox`.
 
 ## Settings screen
+
+For a full account settings page with live theme preview, install `settings` (`SettingsBlock`). For a lightweight list:
 
 ```tsx
 <List aria-label="Settings" className="rounded-shape-large bg-surface-container-low">
@@ -126,7 +153,7 @@ Segmented lists for the master pane (M3 Expressive's look), with `selected` on t
       key={t.id}
       headline={t.from}
       supportingText={t.preview}
-      leading={<Avatar src={t.avatar} />}
+      leading={<Avatar src={t.avatar} alt={t.from} />}
       trailing={t.time}
       selected={t.id === openId}
       render={<Link href={`/inbox/${t.id}`} />}
@@ -135,13 +162,138 @@ Segmented lists for the master pane (M3 Expressive's look), with `selected` on t
 </List>
 ```
 
-Interactive items with `selected` get `aria-current`. On compact screens, show either the list or the detail, not both.
+Interactive items with `selected` get `aria-current`. Always pass `alt` to `Avatar` (required by the types, also used for initials fallback). On compact screens, show either the list or the detail, not both.
+
+## AI interfaces (chat, copilot & voice)
+
+If you want a ready-made layout, start from `ai-chatbox`, `ai-copilot`, or `voice-assistant` (`references/blocks.md`).
+When composing from the 21 AI components (`references/components/ai.md`), follow Expressive's AI conventions:
+
+- **Tertiary accent for active AI work:** thinking traces (`Reasoning`), running steps (`Plan`, `ChainOfThought`), and
+  `ShimmerText` use the seed-derived `tertiary` role so active AI states stand apart from primary user actions across
+  every light and dark theme.
+- **Zero SDK or Markdown lock-in:** chat statuses (`submitted | streaming | ready | error`) and tool states
+  (`pending | running | awaiting-approval | done | error | denied`) are independent of your SDK.
+  Map tool events to these states before rendering. Render Markdown inside `MessageContent` with `streamdown`, `react-markdown`, or your own renderer.
+- **Streaming-safe accessibility:** never attach `aria-live="polite"` to a token stream. Expressive components set
+  `aria-busy` while streaming and announce only coarse transitions (reply started/finished, approval requested).
+- **Full-page or side-sheet copilot:** the exact same `Conversation` + `Message` + `PromptInput` tree works full-height
+  or inside a `SideSheet` for an embedded copilot.
+
+```tsx
+"use client";
+
+import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/expressive/conversation";
+import { Message, MessageAvatar, MessageContent } from "@/components/expressive/message";
+import {
+  type PromptInputProps, PromptInput, PromptInputToolbar, PromptInputSubmit, PromptInputTextarea, PromptInputTools,
+} from "@/components/expressive/prompt-input";
+import { type ModelSelectorProps, ModelSelector } from "@/components/expressive/model-selector";
+import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/expressive/reasoning";
+import {
+  type ToolCallState, ToolCall, ToolCallApproval, ToolCallContent, ToolCallSection, ToolCallTrigger,
+} from "@/components/expressive/tool-call";
+
+type ChatTool = {
+  name: string;
+  input: unknown;
+  output?: unknown;
+} & (
+  | { state: "awaiting-approval"; approve: () => void; deny: () => void }
+  | { state: Exclude<ToolCallState, "awaiting-approval"> }
+);
+
+type ChatProps = {
+  messages: {
+    id: string;
+    role: "user" | "assistant";
+    text: string;
+    streaming?: boolean;
+    reasoning?: string;
+    tool?: ChatTool;
+  }[];
+  models: ModelSelectorProps["models"];
+  model: string;
+  onModelChange: NonNullable<ModelSelectorProps["onValueChange"]>;
+  renderMarkdown: (text: string) => React.ReactNode;
+} & Pick<PromptInputProps, "status" | "onSubmit" | "onStop">;
+
+export function ChatWorkspace({
+  messages, status, models, model, onModelChange, renderMarkdown, onSubmit, onStop,
+}: ChatProps) {
+  return (
+    <div className="flex h-dvh flex-col bg-surface text-on-surface">
+      <Conversation status={status} className="min-h-0 flex-1">
+        <ConversationContent>
+          {messages.map((m) => (
+            <Message key={m.id} from={m.role} streaming={m.streaming}>
+              {m.role === "assistant" && <MessageAvatar alt="Assistant" shape="clover-4" />}
+              <div className="flex min-w-0 flex-col gap-2">
+                {m.reasoning && (
+                  <Reasoning streaming={m.streaming} variant="peek">
+                    <ReasoningTrigger />
+                    <ReasoningContent>{m.reasoning}</ReasoningContent>
+                  </Reasoning>
+                )}
+                {m.tool && (
+                  <ToolCall state={m.tool.state}>
+                    <ToolCallTrigger name={m.tool.name} />
+                    <ToolCallContent>
+                      <ToolCallSection label="Input" value={m.tool.input} />
+                      {m.tool.output !== undefined && <ToolCallSection label="Output" value={m.tool.output} />}
+                    </ToolCallContent>
+                    {m.tool.state === "awaiting-approval" && (
+                      <ToolCallApproval onApprove={m.tool.approve} onDeny={m.tool.deny} />
+                    )}
+                  </ToolCall>
+                )}
+                <MessageContent>{renderMarkdown(m.text)}</MessageContent>
+              </div>
+            </Message>
+          ))}
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
+
+      <div className="mx-auto w-full max-w-3xl p-4">
+        <PromptInput status={status} onSubmit={onSubmit} onStop={onStop}>
+          <PromptInputTextarea aria-label="Message" placeholder="Ask anything…" />
+          <PromptInputToolbar>
+            <PromptInputTools>
+              <ModelSelector models={models} value={model} onValueChange={onModelChange} />
+            </PromptInputTools>
+            <PromptInputSubmit />
+          </PromptInputToolbar>
+        </PromptInput>
+      </div>
+    </div>
+  );
+}
+```
+
+Choose the right specialist AI component as the workflow grows:
+- **Search / tool timeline:** `ChainOfThought` (`compact`, `cards`, or `focus` layout with `onRetry`) + `Sources` / `InlineCitation`.
+- **Multi-step execution:** `Plan` + `PlanStep` alongside `ToolCall`.
+- **Generated code or previews:** `Artifact` (docks beside the chat on desktop, becomes a `BottomSheet` on phones).
+- **Voice:** `VoiceInput` + `useMicrophoneLevel` for dictation; `VoiceOrb` (`variant="ribbon"` or `"fog"`) + `LiveTranscript` for full voice sessions.
+- **Editing, versioning & comparison:** `InlineAssistant` + `GenerativeDiff`, `Checkpoint`, `ConversationBranch`, `ModelArena`, `ContextMeter`, `AiMemory`, `AgentSwarm`.
+
+## Charts and dashboards
+
+For a complete KPI + revenue + breakdown + orders screen, start from `analytics-dashboard` (`AnalyticsDashboardBlock`).
+When building custom dashboards, pair `Chart` (`AreaChart`, `LineChart`, `BarChart`, `DonutChart`, `Sparkline`,
+`ChartLegend` in `references/components/containment.md#chart`) with `Card` and `Table`:
+
+- `Chart` has zero external charting dependencies, derives series colors from your Material HCT roles, supports
+  Material shape markers, keyboard scrubbing, and renders an `sr-only` data table automatically.
+- Wrap dashboard grids so KPI cards sit on `bg-surface-container-low` (`Card variant="filled"` or `"outlined"`) and
+  wide tables scroll inside their container.
 
 ## Data tables
 
 Use `Table` for presentation and [TanStack Table](https://tanstack.com/table) for logic once you need more than a
 static list: multi-sort, filtering, pagination, column visibility. The full integration example is in
-`references/components.md` under **Table → With TanStack Table**. Key points: `onSort` takes TanStack's
+`references/components/containment.md` under **Table → With TanStack Table**. Key points: `onSort` takes TanStack's
 `getToggleSortingHandler()` directly (shift-click multi-sorts); map `false | "asc" | "desc"` to the `sort` prop; put
 `numeric` in column `meta`; selected rows get `selected={row.getIsSelected()}`.
 
@@ -155,8 +307,10 @@ For a simple sortable list without TanStack, keep `sort` state in the component 
 | Confirm a destructive action | `AlertDialog` | Can't be dismissed by an outside click, so the user decides; focus trapped; Escape cancels. |
 | A short focused task or decision | `Dialog` with `DialogClose` buttons | Interrupts on purpose; focus trapped; Escape cancels. |
 | Share targets, quick options, a picker on mobile | `BottomSheet` (with `snapPoints` for long content) | Reachable by thumb; swipe to dismiss. |
-| Filters or details beside the content on large screens | `SideSheet` | Keeps context visible. |
+| Filters, inspector or AI copilot beside content on large screens | `SideSheet` | Keeps context visible. |
+| Anchored panel with form controls or details | `Popover` | Flexible surface without blocking the page. |
 | A list of actions from a button | `Menu` | Light, dismisses on choice, keyboard navigable. |
+| Rich link or citation preview on hover | `PreviewCard` | Non-disruptive hover preview without stealing focus. |
 | A hint for an icon button | `Tooltip` | Never the only place information lives (no touch hover). |
 
 Overlays need a title component (`DialogTitle`, `AlertDialogTitle`, `BottomSheetTitle`, `SideSheetTitle`) for their accessible name.
@@ -171,9 +325,9 @@ somewhere sensible when it closes.
 | "Photo deleted" + Undo, "Saved" | `useSnackbar().show({ message, action })`: one at a time, bottom center. Material's choice. |
 | Several notifications that can pile up, with titles, types or async progress | `useToast()`: `success`, `error`, `warning`, `info`, `promise`. |
 | Something the user must act on before continuing | `AlertDialog` or `Dialog`, not a snackbar or toast (they disappear). |
-| A condition that persists until it's fixed (sync failing, plan expiring) | `Alert` inline, near what it's about. |
+| A condition that persists until it's fixed (sync failing, plan expiring) | `Alert` (`tonal`, `filled`, `outlined`; `dismissible`) inline, near what it's about. |
 | Inline problem with a field | `TextField` `invalid` + `errorText`. |
-| Page-level loading | `LinearProgress` under the app bar, or `Loading` for a branded moment. |
+| Page-level loading | `LinearProgress` under the app bar, `Skeleton` for layout, or `Loading` for a branded moment. |
 
 Both providers (`SnackbarProvider`, `ToastProvider`) go once near the root, inside any theme provider. Their hooks
 must be called from Client Components.
@@ -203,6 +357,6 @@ once per seed (memoize); for a fixed brand use the CLI instead so the CSS is sta
 - Expressive component files carry `"use client"` when `rsc` is on, so Server Components can render them and pass
   serializable props. Event handlers and hooks (`useSnackbar`, `useToast`, controlled state) need a Client
   Component wrapper.
-- Put `SnackbarProvider` / `ToastProvider` / `ThemeProvider` in a client `providers.tsx` used by `app/layout.tsx`.
+- Put `SnackbarProvider` / `ToastProvider` / `ThemeProvider` / `MotionAdapterContext` in a client `providers.tsx` used by `app/layout.tsx`.
 - Load fonts with `next/font` and point the theme at the CSS variable (`theme --font "var(--font-x)"`).
-- For dark mode without a flash, set the `.dark` class before paint (next-themes does this).
+- For dark mode without a flash, set the `.dark` class before paint (`next-themes` with `attribute="class"` and `suppressHydrationWarning` on `<html>`).
