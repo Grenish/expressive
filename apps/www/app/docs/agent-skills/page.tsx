@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { Code } from "@/components/code";
 import { C, Callout, DocsPage, H2, H3, LinkTiles, List, P, TextLink } from "@/components/docs/prose";
+import { BLOCKS } from "@/lib/blocks";
 import { GITHUB_URL } from "@/lib/links";
+import { components, groups, shaders } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata("/docs/agent-skills");
 
 const skills = `${GITHUB_URL}/tree/main/skills`;
+const aiCount = groups.find((group) => group.title === "AI")?.items.length ?? 0;
 
 export default function AgentSkills() {
   return (
@@ -14,19 +17,19 @@ export default function AgentSkills() {
       href="/docs/agent-skills"
       eyebrow="Getting started"
       title="Agent skills"
-      lead="Teach Claude Code, Codex, Cursor and other coding agents to build with Expressive: the right component, the token rules, motion, accessibility and common patterns."
+      lead="Teach Claude Code, Codex, Cursor and other coding agents to build with Expressive: components, AI interfaces, installable blocks, tokens, motion and accessibility."
       specs={[
         ["skills", "2"],
         ["format", "SKILL.md"],
-        ["source", "skills/ in the repo"],
+        ["coverage", `${components.length} components · ${BLOCKS.length} blocks · ${shaders.length} shaders`],
         ["install", "npx skills add"],
       ]}
     >
       <P>
         Coding agents write UI from what they already know, which usually means hex colors, <C>rounded-lg</C> and hand-rolled buttons.
-        An agent skill is a set of instructions the agent loads when a task needs it. Expressive&apos;s skills teach it to set the
-        project up, reach for the installed components, use tokens instead of raw values, keep things accessible, and explain how
-        Expressive compares with other libraries.
+        An agent skill is a set of instructions the agent loads when a task needs it. Expressive&apos;s skills teach it to inspect how
+        the project is wired (Expressive CLI or shadcn CLI), reach for installed components and ready-to-use blocks, use tokens
+        instead of raw values, keep things accessible, and explain how Expressive compares with other libraries.
       </P>
 
       <H2>Install</H2>
@@ -50,8 +53,9 @@ export default function AgentSkills() {
         </li>
       </List>
       <P>
-        Then ask for UI as usual (&ldquo;add a settings screen with a list of switches&rdquo;). Agents pick the skill up on their own when
-        the project has an <C>expressive.json</C>, imports Expressive components, or you ask for Material 3 UI.
+        Then ask for UI as usual (&ldquo;add an AI copilot panel with tool approvals&rdquo; or &ldquo;build a settings screen&rdquo;). Agents pick the
+        skill up on their own when the project has an <C>expressive.json</C>, configures <C>@expressive</C> in <C>components.json</C>,
+        imports Expressive components, or you ask for Material 3 UI.
       </P>
 
       <H2>The skills</H2>
@@ -60,44 +64,49 @@ export default function AgentSkills() {
       <P>For anyone building an app with Expressive. A short main file the agent always reads, plus references it loads only when needed:</P>
       <List>
         <li>
-          <strong>First steps in a project:</strong> read <C>expressive.json</C> for folders and import aliases, see which components are
-          installed, and add missing ones with the CLI instead of recreating them.
+          <strong>First steps in a project:</strong> detect <C>expressive.json</C> (Expressive CLI) or <C>@expressive</C> in{" "}
+          <C>components.json</C> (shadcn CLI), read folders and import aliases, check what&apos;s installed, and add missing components
+          or blocks with the right CLI instead of recreating them.
         </li>
         <li>
           <strong>Ten rules:</strong> tokens instead of hex, palette colors, pixel radii and durations; container colors paired with their{" "}
-          <C>on-</C> colors; <C>rounded-pill</C> for anything that morphs; <C>state-layer focus-ring</C> on custom controls; accessible
-          names everywhere; the <C>render</C> prop for links; and more.
+          <C>on-</C> colors (and <C>tertiary</C> for active AI states); <C>rounded-pill</C> for anything that morphs;{" "}
+          <C>state-layer focus-ring</C> on custom controls; accessible names everywhere; the <C>render</C> prop for links; and more.
         </li>
         <li>
-          <strong>A component picker:</strong> for each need, the component to use and the one not to (snackbar or toast, switch or
-          checkbox, dialog or bottom sheet).
+          <strong>Component, block &amp; shader pickers:</strong> when to install one of the {BLOCKS.length}{" "}
+          <TextLink href="/blocks">blocks</TextLink> vs compose from the {components.length} components (including {aiCount}{" "}
+          <TextLink href="/docs/ai">AI components</TextLink>) or {shaders.length} preview{" "}
+          <TextLink href="/shaders">SVG shaders</TextLink>.
         </li>
         <li>
-          <strong>Component reference:</strong> every component&apos;s install command, usage, props, accessibility and notes, generated
-          from the same data as these docs so it never drifts.
+          <strong>Generated API references:</strong> a compact index (<C>references/components.md</C>) linking category files (
+          <C>references/components/*.md</C>) and a dedicated <C>references/blocks.md</C> with extracted block prop interfaces, both
+          Expressive CLI and shadcn CLI install commands, and preview/deprecation notices — generated from the same data as these docs
+          so they never drift.
         </li>
         <li>
-          <strong>Setup and CLI, theming and tokens, motion:</strong> every flag, every color and type role with its purpose, the corner
-          scale, the three motion schemes and when to use each, fluid motion and engines.
+          <strong>Setup and CLI, theming and tokens, motion:</strong> Expressive CLI flags, shadcn registry setup (including{" "}
+          <C>MotionAdapterContext</C> engine switching), framework setup (Next.js, Vite, TanStack Start, Laravel, React Router, Astro),
+          color and type roles, corner scale, motion schemes and fluid motion.
         </li>
         <li>
-          <strong>Patterns:</strong> an adaptive app shell (navigation bar, rail and drawer by window size), forms, settings, list–detail,
-          data tables with TanStack Table, which overlay to use, notifications, per-customer themes, Next.js App Router notes.
+          <strong>Patterns:</strong> starting from blocks, adaptive app shells (<C>Sidebar</C>, rail, bar), 5-variant forms, settings,
+          list–detail, AI chat/copilot/voice workflows, charts and dashboards, TanStack Table integration, overlays, notifications, and
+          Next.js App Router notes.
         </li>
         <li>
-          <strong>Alternatives:</strong> the comparison on <TextLink href="/docs/why">Why Expressive</TextLink> in more depth, including
-          when another library is the better choice and migration tables from MUI and shadcn/ui.
-        </li>
-        <li>
-          <strong>Troubleshooting:</strong> symptom, cause and fix for setup, theme, motion and component problems.
+          <strong>Alternatives &amp; troubleshooting:</strong> the comparison on <TextLink href="/docs/why">Why Expressive</TextLink> in
+          depth (including shadcn/ui coexistence via <C>@expressive/*</C> and MUI/shadcn migration tables), plus symptom–cause–fix
+          tables for setup, shadcn CLI, theme, motion, components, AI, voice and shaders.
         </li>
       </List>
 
       <H3>expressive-contributor</H3>
       <P>
-        For agents working on Expressive itself: the repository map and commands, the full checklist for adding a component (about ten
-        files, including the docs site and the component count), component and testing conventions, Base UI quirks, and how to verify a
-        change in the browser. Install it in your clone of the repo:
+        For agents working on Expressive itself: the repository map and commands, full checklists for adding components, blocks and
+        preview shaders, Expressive and shadcn registry build rules (including flat-CSS constraints), testing and skill-sync guards,
+        Changesets releases, and browser verification. Install it in your clone of the repo:
       </P>
       <Code code="npx skills add Grenish/expressive --skill expressive-contributor" lang="bash" />
 
@@ -127,8 +136,8 @@ export default function AgentSkills() {
       <H2>Without skills</H2>
       <P>
         Agents that don&apos;t support skills can still read the documentation directly: <TextLink href="/llms.txt">llms.txt</TextLink>{" "}
-        lists every page, <TextLink href="/llms-full.txt">llms-full.txt</TextLink> has all of it in one file, and every page has a{" "}
-        <strong>Copy as Markdown</strong> button.
+        lists every docs page, blocks and both registries, <TextLink href="/llms-full.txt">llms-full.txt</TextLink> has all of it in
+        one file, and every page has a <strong>Copy as Markdown</strong> button.
       </P>
 
       <Callout title="Skills are plain files">
@@ -139,7 +148,8 @@ export default function AgentSkills() {
       <H2>Next steps</H2>
       <LinkTiles
         items={[
-          { href: "/docs/installation", title: "Install", description: "Set up Expressive in a React project with one command." },
+          { href: "/docs/installation", title: "Install", description: "Set up Expressive with the Expressive CLI or shadcn CLI." },
+          { href: "/blocks", title: "Blocks", description: `${BLOCKS.length} complete screens you can install in one command.` },
           { href: "/docs/why", title: "Why Expressive", description: "How it compares with MUI, Material Web and shadcn/ui." },
           { href: "/docs/accessibility", title: "Accessibility", description: "What's built in, and what's still up to you." },
         ]}

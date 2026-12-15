@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BLOCKS } from "@/lib/blocks";
 import { components } from "@/lib/site";
 import { pageMetadata } from "@/lib/seo";
 import { C, Callout, DocsPage, H2, H3, LinkTiles, List, P, TextLink } from "@/components/docs/prose";
@@ -100,19 +101,19 @@ export default function Why() {
       </List>
 
       <H2>At a glance</H2>
-      <P>Status of other projects as of October 2026.</P>
+      <P>Status of other projects as of December 2026.</P>
       <Compare
         label="Expressive compared with MUI, Material Web and shadcn/ui"
         columns={["Expressive", "MUI", "Material Web", "shadcn/ui"]}
         rows={[
           ["Design language", "Material 3 Expressive", "Material Design 2, themeable", "Material 3 (baseline)", "Neutral; you design it"],
-          ["Delivery", "Source copied in by a CLI", "npm package", "npm package (web components)", "Source copied in by a CLI"],
+          ["Delivery", "Source copied in (Expressive CLI or shadcn CLI)", "npm package", "npm package (web components)", "Source copied in by a CLI"],
           ["Styling", "Tailwind v4 utilities over CSS variables", "Emotion CSS-in-JS (sx, styled)", "CSS custom properties, shadow DOM", "Tailwind"],
           ["Theme", "One seed color → full light/dark scheme", "Palette object you define", "Set --md-sys-* CSS variables", "A few CSS variables you choose"],
           ["Motion", "Spring tokens, three schemes, swappable engine", "Duration and easing transitions", "Material motion (baseline)", "Per-component CSS animations"],
-          ["Behavior", "Base UI", "MUI's own", "Lit components", "Radix-based"],
+          ["Behavior", "Base UI", "MUI's own", "Lit components", "Radix / Base UI"],
           ["Frameworks", "React 19", "React", "Any (web components)", "React"],
-          ["Maturity", `${components.length} components`, "Very large; MUI X add-ons", "Maintenance mode since 2024", "Large ecosystem"],
+          ["Maturity", `${components.length} components, ${BLOCKS.length} blocks`, "Very large; MUI X add-ons", "Maintenance mode since 2024", "Large ecosystem"],
         ]}
       />
 
@@ -161,15 +162,19 @@ export default function Why() {
       <List>
         <li>
           <strong>Choose Expressive</strong> for a coherent Material system without designing tokens, motion and states yourself, and
-          for Material&apos;s navigation patterns and the new Expressive components.
+          for Material&apos;s navigation patterns, AI components, blocks and the new Expressive components.
         </li>
         <li>
-          <strong>Choose shadcn/ui</strong> if your brand needs its own look, or you want its large ecosystem of blocks, charts and
-          community components.
+          <strong>Choose shadcn/ui</strong> if your brand needs its own neutral look, or you rely on its large ecosystem of community
+          registries.
         </li>
         <li>
-          <strong>Don&apos;t install both in one app.</strong> Both define Tailwind colors like <C>primary</C> with different meanings, so
-          whichever loads last restyles the other.
+          <strong>Using both together:</strong> add Expressive through its{" "}
+          <TextLink href="/docs/installation#with-the-shadcn-cli">shadcn registry</TextLink> (<C>@expressive</C> in{" "}
+          <C>components.json</C>). Files install into <C>components/expressive/</C> and Expressive bridges shadcn&apos;s{" "}
+          <C>--primary</C>, <C>--secondary</C> and <C>--background</C> onto Material roles so both sets share one palette. Avoid
+          running <C>expressive init</C> on top of a separate shadcn theme, since two independent <C>--color-primary</C> definitions
+          will compete.
         </li>
       </List>
 
@@ -227,13 +232,17 @@ export default function Why() {
           [<C>{"<Chip>"}</C>, <>Assist, suggestion, filter or input chip, by purpose</>],
           [<C>{"<TextField>"}</C>, <><C>{"<TextField>"}</C>, with <C>invalid</C> and <C>errorText</C></>],
           [<C>{"<FormControlLabel>"}</C>, <>A plain <C>{"<label>"}</C> around the control</>],
-          [<C>{"<Select> / <Menu>"}</C>, <><C>{"<Menu>"}</C> with <C>MenuRadioGroup</C></>],
+          [<C>{"<Select>"}</C>, <><C>{"<Select>"}</C> (single or <C>multiple</C> with chips, 5 field styles)</>],
+          [<C>{"<Menu>"}</C>, <><C>{"<Menu>"}</C> (checkbox, radio and submenu items)</>],
+          [<C>{"<DatePicker>"}</C>, <><C>{"<DatePicker>"}</C> / <C>{"<DateRangePicker>"}</C> / <C>{"<Calendar>"}</C></>],
+          [<C>{"<TreeView>"}</C>, <C>{"<FileTree>"}</C>],
           [<C>{"<AppBar>"}</C>, <C>{"<TopAppBar>"}</C>],
           [<C>{"<BottomNavigation>"}</C>, <C>{"<NavigationBar>"}</C>],
-          [<C>{"<Drawer>"}</C>, <><C>{"<NavigationDrawer>"}</C>, <C>{"<ModalNavigationDrawer>"}</C> or <C>{"<SideSheet>"}</C></>],
+          [<C>{"<Drawer>"}</C>, <><C>{"<NavigationDrawer>"}</C>, <C>{"<ModalNavigationDrawer>"}</C>, <C>{"<Sidebar>"}</C> or <C>{"<SideSheet>"}</C></>],
           [<C>{'<SwipeableDrawer anchor="bottom">'}</C>, <C>{"<BottomSheet>"}</C>],
           [<C>{"<Snackbar>"}</C>, <><C>useSnackbar()</C>, or <C>useToast()</C> for stacked notifications</>],
           [<C>{"<DataGrid>"}</C>, <><C>{"<Table>"}</C> with TanStack Table</>],
+          [<C>MUI X Charts</C>, <><C>{"<Chart>"}</C> (Area, Line, Bar, Donut, Sparkline)</>],
           [<C>{"sx, styled()"}</C>, <>Tailwind classes with token utilities, merged with <C>cn()</C></>],
           [<C>theme.palette.primary.main</C>, <><C>bg-primary</C> or <C>var(--ex-color-primary)</C></>],
           [<C>theme.typography.h6</C>, <>A type role such as <C>text-title-large</C></>],
@@ -246,8 +255,11 @@ export default function Why() {
         from="shadcn/ui"
         rows={[
           [<C>default / secondary / outline / ghost</C>, <><C>filled</C> / <C>tonal</C> / <C>outlined</C> / <C>text</C></>],
-          [<C>variant=&quot;destructive&quot;</C>, <><C>className=&quot;bg-error text-on-error&quot;</C>, and confirm in a dialog</>],
+          [<C>variant=&quot;destructive&quot;</C>, <><C>className=&quot;bg-error text-on-error&quot;</C>, and confirm in an <C>AlertDialog</C></>],
           [<C>DropdownMenu</C>, <C>Menu</C>],
+          [<C>Select</C>, <><C>Select</C> (single or <C>multiple</C> with chips)</>],
+          [<C>Dialog / AlertDialog</C>, <><C>Dialog</C> / <C>AlertDialog</C></>],
+          [<C>HoverCard</C>, <C>PreviewCard</C>],
           [<C>Sheet / Drawer</C>, <><C>SideSheet</C> / <C>BottomSheet</C></>],
           [<C>Sonner</C>, <><C>useToast()</C>, or <C>useSnackbar()</C> for one message at a time</>],
           [<C>Input + Label</C>, <><C>TextField</C> (label built in)</>],

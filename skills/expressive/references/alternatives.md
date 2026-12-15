@@ -4,15 +4,16 @@ Use this when someone asks "why Expressive and not X?", when choosing a UI libra
 migrating. Be honest with the user: Expressive is the right call for some projects and the wrong one for others, and
 the "When X is the better choice" lines are as important as the rest.
 
-Status claims about other projects are as of **October 2026**; check the linked sources if it matters. The public,
+Status claims about other projects are as of **December 2026**; check the linked sources if it matters. The public,
 shorter version of this page is https://expressive.grenishrai.pro/docs/why.
 
 ## What Expressive is, in one paragraph
 
 Material 3 **Expressive** (the 2025 evolution of Material You: shape morphing, spring physics, button groups, split
-buttons, FAB menus, floating toolbars, the shape-morph loading indicator, 35 expressive shapes) implemented for React
-19 + Tailwind CSS v4, delivered as **source code copied into your project** by a CLI. Behavior and accessibility come
-from Base UI primitives; a whole color scheme is generated from one seed color with Google's
+buttons, FAB menus, floating toolbars, the shape-morph loading indicator, 35 expressive shapes, plus a 21-component AI
+kit, 12 installable blocks and 16 preview SVG shaders) implemented for React 19 + Tailwind CSS v4, delivered as
+**source code copied into your project** by the Expressive CLI or the shadcn CLI (`@expressive`). Behavior and
+accessibility come from Base UI primitives; a whole color scheme is generated from one seed color with Google's
 `material-color-utilities`; motion runs on CSS by default, or on Motion or GSAP. It's MIT licensed and isn't a Google
 project.
 
@@ -21,9 +22,9 @@ project.
 | If the project needs… | Prefer |
 | --- | --- |
 | Material 3 Expressive on the web, in React + Tailwind | **Expressive** |
-| Code you own and can edit, Material look | **Expressive** |
-| A neutral, unbranded look and the largest copy-paste ecosystem | shadcn/ui |
-| Enterprise data grid, date/time pickers, charts with commercial support | MUI (Material UI + MUI X), or Mantine / Ant Design |
+| Code you own and can edit, Material look (including AI chat/agent UI & blocks) | **Expressive** |
+| A neutral, unbranded look and the largest community registry ecosystem | shadcn/ui (or mix Expressive in via `@expressive/*`) |
+| Enterprise data grid, time pickers, autocomplete with commercial support | MUI (Material UI + MUI X), or Mantine / Ant Design |
 | Material Design 2 look, or an existing MUI codebase | MUI |
 | Material on Android | Jetpack Compose Material 3 |
 | Material in Flutter | Flutter's Material 3 |
@@ -46,21 +47,22 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | | Expressive | MUI |
 | --- | --- | --- |
 | Design spec | M3 Expressive | Material Design 2 (themeable) |
-| Delivery | Source copied in; you own it | npm package; you override it |
+| Delivery | Source copied in (Expressive CLI or shadcn CLI); you own it | npm package; you override it |
 | Styling | Tailwind v4 utilities over CSS variables | Emotion CSS-in-JS (`sx`, `styled`) |
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
 | Motion | Spring tokens, three schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
-| Component count | 61, growing | Very large, plus MUI X |
+| Catalog | 73 components (incl. 21 AI), 12 blocks, 16 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `add --overwrite`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
 **Why Expressive instead:** you want the current Material spec; you use Tailwind and don't want a second styling
 system; you want to read and change component code (and let AI agents do so) instead of fighting overrides; you
-care about bundle size and server rendering (most motion is CSS, no CSS-in-JS runtime).
+want zero-dependency M3 charts, AI/agent components, and installable blocks; you care about bundle size and server
+rendering (most motion is CSS, no CSS-in-JS runtime).
 
-**When MUI is the better choice:** you need DataGrid-class tables, date/time pickers, autocomplete, tree views or
-charts now; the codebase is already on MUI; the team doesn't use Tailwind; you need vendor support or SLAs.
+**When MUI is the better choice:** you need DataGrid-class virtualized tables, time pickers, or combobox/autocomplete
+today; the codebase is already on MUI; the team doesn't use Tailwind; you need vendor support or SLAs.
 
 **Mixing:** possible but discouraged in one screen: two theme systems and two visual languages. For tables, prefer
 Expressive's `Table` + TanStack Table over pulling in MUI X.
@@ -84,10 +86,11 @@ and baseline M3 with minimal maintenance is acceptable.
 ## Expressive vs shadcn/ui
 
 **What it is:** the project that popularized copy-the-source components: a CLI and registry, headless
-primitives (Radix-based by default), Tailwind, a deliberately neutral look you restyle, and a huge ecosystem of community registries and blocks.
+primitives, Tailwind, a deliberately neutral look you restyle, and a huge ecosystem of community registries and blocks.
 
 **Same model, different goal.** Expressive works the way shadcn/ui does (CLI, registry, source in your repo, `cn()`),
-but ships a complete **design language** instead of a neutral starting point:
+but ships a complete **design language** instead of a neutral starting point — and publishes its entire component and
+block catalog as a native shadcn registry (`@expressive/*`):
 
 | | Expressive | shadcn/ui |
 | --- | --- | --- |
@@ -95,18 +98,22 @@ but ships a complete **design language** instead of a neutral starting point:
 | Color | Generated from one seed: 40+ roles, light/dark, contrast levels | A handful of hand-picked CSS variables |
 | Type, shape, elevation, spacing, state layers | Full token systems as utilities | Up to you |
 | Motion | Spring tokens, schemes, engines, reduced motion built in | CSS animations per component |
-| Material components | Button groups, split button, FAB, FAB menu, toolbars, navigation bar/rail/drawer, shape loader… | Not Material; different set |
-| Ecosystem | Young | Very large (blocks, charts, community registries) |
+| Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 21 AI components, 12 blocks… | Not Material; very large community ecosystem |
+| Ecosystem | Young (growing; shadcn registry compatible) | Very large (community registries & blocks) |
 
 **Why Expressive instead:** you want a coherent, recognizable system (Material) without designing tokens, motion and
 states yourself; you want one-color theming that stays accessible in light, dark and high contrast; you want
-Material's navigation patterns and the new Expressive components.
+Material's navigation patterns, M3 Expressive components, or an integrated AI component kit.
 
-**When shadcn/ui is the better choice:** the brand needs its own look rather than Material; you want its blocks,
-charts and community components; the team already knows it.
+**When shadcn/ui is the better choice:** the brand needs its own neutral/bespoke look rather than Material; you rely
+heavily on third-party shadcn community registries; the team already has an established shadcn design system.
 
-**Mixing:** avoid installing both into one app. Both define Tailwind color names like `primary` and `secondary` with
-different meanings and variables, so whichever stylesheet loads last silently restyles the other's components.
+**Mixing / incremental adoption:** supported through the **shadcn registry** (`@expressive` in `components.json`).
+Components install into `components/expressive/` without touching `components/ui/`, and Expressive's `styles` registry
+item bridges shadcn's `--primary`, `--secondary` and `--background` (and their `-foreground` pairs) onto the Material
+color roles so both sets of components share one palette. What you **should avoid** is running `expressive init`
+alongside a separate manual shadcn CSS setup without using the `@expressive` registry, because two independent
+`--color-primary` definitions will compete.
 
 ## Expressive vs headless libraries (Base UI, Radix, React Aria)
 
@@ -119,8 +126,8 @@ use Expressive when you want Material done for you, and drop down to Base UI for
 
 Runtime component libraries, each with its own design language and styling approach (Mantine: CSS modules + many
 hooks and extensions; Chakra: style props; Ant Design: an enterprise design language with very rich data components).
-Choose them for their breadth (date pickers, rich text, notifications, data-heavy admin UIs) or if you like their
-look. Choose Expressive for Material 3 Expressive specifically, Tailwind-native styling and owned source.
+Choose them for their breadth (rich text, time pickers, enterprise data grids) or if you like their look. Choose
+Expressive for Material 3 Expressive specifically, Tailwind-native styling and owned source.
 
 ## Expressive vs native Material (Jetpack Compose, Flutter, Angular Material)
 
@@ -141,12 +148,13 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and small.** 73 components and growing, maintained by one person.
+- **Young and growing.** 73 components, 12 blocks and 16 preview shaders, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but
   can differ in details.
 - **Fluid motion costs JavaScript** (the Motion or GSAP engine and per-frame work); the default CSS engine doesn't.
+- **Shaders are in preview.** The 16 SVG shaders install through the Expressive CLI only (`cliOnly`) and their APIs may still change.
 
 ## Migrating from MUI
 
@@ -158,20 +166,25 @@ Tell users about these when they matter to their project:
 | `<ButtonGroup>` / `<ToggleButtonGroup>` | `<ButtonGroup>` / `<ConnectedButtonGroup>` |
 | `<Fab>` / `<SpeedDial>` | `<Fab>` / `<FabMenu>` |
 | `<Chip>` | `AssistChip`, `FilterChip`, `InputChip` or `SuggestionChip` by purpose |
-| `<TextField variant="filled|outlined">` | `<TextField variant="filled|outlined">`, with `invalid` + `errorText` |
+| `<TextField>` | `<TextField>` (`filled`, `outlined`, `soft`, `pill`, `underlined`), with `invalid` + `errorText` |
+| `<Select>` | `<Select>` (single or `multiple` with chips, 5 field styles) |
+| `<Menu>` | `<Menu>` (+ `MenuCheckboxItem`, `MenuRadioGroup`, submenus) |
 | `<Checkbox>`, `<Radio>`/`<RadioGroup>`, `<Switch>`, `<Slider>` | Same names; wrap in `<label>` instead of `FormControlLabel` |
-| `<Select>` / `<Menu>` | `<Menu>` with `MenuRadioGroup` for single choice (or Base UI `Select` styled with tokens) |
+| `<DatePicker>` / `<DateRangePicker>` | `<DatePicker>` / `<DateRangePicker>` / `<Calendar>` |
+| `<TreeView>` | `<FileTree>` |
 | `<Tabs>`/`<Tab>` | `<Tabs>`, `<TabsList>`, `<Tab>`, `<TabsPanel>` |
 | `<AppBar>` + `<Toolbar>` | `<TopAppBar>` (title, navigation, actions); `<Toolbar>` is the M3 floating/docked toolbar, a different thing |
 | `<BottomNavigation>` | `<NavigationBar>` |
-| `<Drawer variant="permanent">` / `"temporary"` | `<NavigationDrawer>` / `<ModalNavigationDrawer>` (navigation) or `<SideSheet>` (content) |
+| `<Drawer variant="permanent">` / `"temporary"` | `<NavigationDrawer>` / `<ModalNavigationDrawer>`, `<Sidebar>`, or `<SideSheet>` (content) |
 | `<SwipeableDrawer anchor="bottom">` | `<BottomSheet>` |
-| `<Dialog>` | `<Dialog>`, `<DialogContent>`, `<DialogTitle>`… |
+| `<Dialog>` | `<Dialog>` (or `<AlertDialog>` for consequential confirmations) |
+| `<Alert>` | `<Alert>` (`tonal`, `filled`, `outlined`; `dismissible`) |
 | `<Snackbar>` / notistack | `useSnackbar()` / `useToast()` |
 | `<Tooltip title>` | `<Tooltip content>` |
-| `<Card>`, `<List>`, `<Divider>`, `<Badge>` | Same names; `Badge` uses `BadgeAnchor` |
-| `<LinearProgress>`, `<CircularProgress>` | Same names; `value={null}` for indeterminate |
+| `<Card>`, `<List>`, `<Divider>`, `<Badge>`, `<Avatar>`, `<Skeleton>`, `<Accordion>`, `<Breadcrumbs>`, `<Pagination>` | Same names (`Badge` uses `BadgeAnchor`; `Avatar` requires `alt`; `Breadcrumb`) |
+| `<LinearProgress>`, `<CircularProgress>` | Same names; `value={null}` for indeterminate; `<Loading>` for branded loaders |
 | `<Table>` / DataGrid | `<Table>` + TanStack Table |
+| MUI X Charts | `<Chart>` (`AreaChart`, `LineChart`, `BarChart`, `DonutChart`, `Sparkline`, `ChartLegend`) |
 | `sx={{ … }}`, `styled()` | Tailwind classes with token utilities; `cn()` to merge |
 | `theme.palette.primary.main` | `bg-primary` / `var(--ex-color-primary)` |
 | `theme.typography.h6` | `text-title-large` (map by role, not by number) |
@@ -182,21 +195,28 @@ Migrate screen by screen, not all at once; don't render MUI and Expressive compo
 
 ## Migrating from shadcn/ui
 
+You can migrate incrementally in place by adding `"@expressive"` to `components.json` and adopting Expressive
+components one screen at a time (or replace shadcn's variables once fully moved over):
+
 | shadcn/ui | Expressive |
 | --- | --- |
 | `Button` `default` / `secondary` / `outline` / `ghost` / `link` | `filled` / `tonal` / `outlined` / `text` / `text` (or a styled link) |
-| `Button variant="destructive"` | No destructive variant: `className="bg-error text-on-error"`, and confirm in a `Dialog` |
+| `Button variant="destructive"` | `className="bg-error text-on-error"`, and confirm in an `AlertDialog` |
 | `DropdownMenu` | `Menu` |
-| `Dialog`, `AlertDialog` | `Dialog` |
+| `Select` | `Select` (single or `multiple` with chips) |
+| `Dialog`, `AlertDialog` | `Dialog`, `AlertDialog` |
 | `Sheet` / `Drawer` (vaul) | `SideSheet` / `BottomSheet` |
 | `Sonner` / `Toast` | `useToast()` (stacked) or `useSnackbar()` (single, Material) |
-| `Tabs`, `Table`, `Tooltip`, `Switch`, `Checkbox`, `RadioGroup`, `Slider`, `Separator` | `Tabs`, `Table`, `Tooltip`, `Switch`, `Checkbox`, `RadioGroup`, `Slider`, `Divider` |
-| `Input` + `Label` | `TextField` (label built in) |
+| `Accordion`, `Alert`, `Avatar`, `Breadcrumb`, `Calendar`, `Carousel`, `Chart`, `Collapsible`, `Pagination`, `Popover`, `ScrollArea`, `Sidebar`, `Skeleton`, `Tabs`, `Table`, `Tooltip`, `Switch`, `Checkbox`, `RadioGroup`, `Slider` | Same names (`Avatar` requires `alt`; `Sidebar` uses `SidebarProvider` + `SidebarInset`) |
+| `Separator` | `Divider` |
+| `Input` + `Label` | `TextField` (label built in; 5 variants; `multiline` for textarea) |
 | `ToggleGroup` | `ConnectedButtonGroup` |
+| `HoverCard` | `PreviewCard` |
 | `Badge` (a small label pill) | Not Expressive's `Badge`, which is a notification dot or count. Use a chip, or a span with `rounded-shape-small bg-secondary-container text-label-medium text-on-secondary-container` |
 | `bg-primary text-primary-foreground` | `bg-primary text-on-primary` |
 | `bg-muted text-muted-foreground` | `bg-surface-container text-on-surface-variant` |
 | `border-border`, `bg-background`, `text-foreground` | `border-outline-variant`, `bg-surface`, `text-on-surface` |
 | `rounded-md` / `rounded-lg` | `rounded-shape-small` / `rounded-shape-medium` (check the design) |
 
-Remove shadcn's color variables and `components.json` once migrated, so the two `primary` definitions don't collide.
+If you finish migrating off shadcn completely and switch to the Expressive CLI (`expressive init`), remove shadcn's
+old theme variables and `components.json` so only one token set defines `--color-primary`.

@@ -115,6 +115,7 @@ for (const page of pages) {
 
 // --- llms.txt -----------------------------------------------------------------
 const home = pages.find((page) => page.path === "/");
+const blocks = pages.find((page) => page.path === "/blocks");
 const link = (page) => `- [${page.heading}](${SITE}${mdPath(page.path)}): ${page.description}`;
 const sections = [];
 for (const page of pages.filter((p) => p.section)) {
@@ -128,14 +129,18 @@ const llms = [
   "",
   `> ${home?.description ?? ""}`,
   "",
-  "Expressive is a source-first design system: the CLI (`npx @grenishrai/expressive`) copies Material 3 Expressive components, tokens and the motion layer into a React 19 + Tailwind CSS v4 project, where you own the code. Commands in these docs use npx; `pnpm dlx`, `yarn dlx` and `bunx` work the same.",
+  "Expressive is a source-first design system: the CLI (`npx @grenishrai/expressive`) or the shadcn registry (`npx shadcn@latest add @expressive/<name>`) copies Material 3 Expressive components, blocks, tokens and the motion layer into a React 19 + Tailwind CSS v4 project, where you own the code. Commands in these docs use npx; `pnpm dlx`, `yarn dlx` and `bunx` work the same.",
   "",
   ...sections.flatMap((s) => [`## ${isComponent(s.title) ? `Components: ${s.title}` : s.title}`, "", ...s.pages.map(link), ""]),
+  ...(blocks ? ["## Blocks", "", link(blocks), ""] : []),
   "## Optional",
   "",
   `- [Overview](${SITE}/index.md): the landing page, with the FAQ`,
   `- [Full documentation](${SITE}/llms-full.txt): every page above in one file`,
-  `- [Component registry](${SITE}/r/index.json): machine-readable component index the CLI installs from`,
+  `- [Expressive component registry](${SITE}/r/index.json): machine-readable index of components, blocks and preview shaders for the Expressive CLI`,
+  `- [shadcn registry](${SITE}/r/shadcn/registry.json): machine-readable shadcn registry index for components and blocks (\`@expressive/*\`)`,
+  `- [Shaders gallery (preview)](${SITE}/shaders): 16 pure-SVG interactive shaders (installable via the Expressive CLI)`,
+  "- [Agent skills](https://github.com/Grenish/expressive/tree/main/skills): installable SKILL.md skills (`npx skills add Grenish/expressive --skill expressive`)",
   "- [Source code](https://github.com/Grenish/expressive): MIT-licensed repository",
   "- [npm package](https://www.npmjs.com/package/@grenishrai/expressive): the CLI",
   "",
