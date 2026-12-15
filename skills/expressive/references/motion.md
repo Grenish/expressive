@@ -28,6 +28,12 @@ property list. When one element animates both spatial and effects properties wit
 className="[transition:transform_var(--ex-spring-spatial-default-duration)_var(--ex-spring-spatial-default-easing),opacity_var(--ex-spring-effects-default-duration)_var(--ex-spring-effects-default-easing)]"
 ```
 
+Built-in spring keyframe utilities (all honor the active scheme, reduced motion, and RTL):
+
+- `animate-pop` — small scale-in spring pop for selection marks.
+- `animate-slide-from-start`, `animate-slide-from-end`, `animate-slide-to-start`, `animate-slide-to-end` — paged horizontal slides (flip automatically under `dir="rtl"`).
+- `animate-fade-in`, `animate-fade-out` — cross-fades synced to spatial default duration.
+
 **Never** write `duration-300 ease-in-out` or `cubic-bezier(...)` for UI state changes: they won't follow the motion
 scheme or reduced motion.
 
@@ -62,7 +68,7 @@ Fluid treats elements like droplets. Four behaviors, driven by real springs and 
 - **Gooey arrivals**: checkboxes, radios and navigation indicators swell in; dialogs swell up from below.
 
 Requirements: the **Motion** or **GSAP** engine. With the CSS engine, `fluid` falls back to `expressive` and logs one
-warning. The CLI won't pair fluid with CSS:
+warning. The Expressive CLI won't pair fluid with CSS:
 
 ```bash
 npx @grenishrai/expressive init --scheme fluid               # picks the Motion engine
@@ -115,26 +121,22 @@ import { useMotion } from "@/lib/expressive/use-motion";
 
 function Pop() {
   const ref = useRef<HTMLDivElement>(null);
-  const { animate, reducedMotion } = useMotion(); // or useMotion("standard")
+  const { animate, isFluid, reducedMotion, engine } = useMotion(); // or useMotion("standard")
   const pop = () => animate(ref.current, { transform: ["scale(0.8)", "scale(1)"] }, { type: "spatial", speed: "fast" });
   return <div ref={ref} onClick={pop} />;
 }
 ```
 
-`animate(element, keyframes, { type, speed, delay })` returns `{ finished, cancel }`. It reads the element's scheme
-(the `motion` argument, else `--ex-motion-scheme` from the theme), and under reduced motion or `"none"` jumps to the
-last keyframe. Override the engine for a subtree with `<MotionAdapterContext value={adapter}>`.
+- `animate(element, keyframes, { type, speed, delay })` returns `{ finished, cancel }`. It reads the element's scheme
+  (the `motion` argument, else `--ex-motion-scheme` from the theme), and under reduced motion or `"none"` jumps to the
+  last keyframe.
+- `isFluid(element)` reports whether `element` currently animates with the fluid scheme on a fluid-capable engine.
+- `reducedMotion` is `true` under OS reduced motion or `motion="none"`.
+- `engine` is the active adapter's name (`"css"`, `"motion"`, `"gsap"`, or custom).
+
+Override the engine for a subtree (or the whole app in shadcn CLI setups) with `<MotionAdapterContext value={adapter}>`.
 
 ## Engines
-
-`tokens/motion.ts` picks the engine with one export line. `npx @grenishrai/expressive theme --motion <engine>` edits it
-and installs the adapter.
-
-```tsx
-export { adapter } from "@/lib/expressive/adapters/css";       // default, no dependency
-// export { adapter } from "@/lib/expressive/adapters/motion"; // Motion (formerly Framer Motion)
-// export { adapter } from "@/lib/expressive/adapters/gsap";   // GSAP
-```
 
 | Engine | Dependency | Fluid | Choose when |
 | --- | --- | --- | --- |
@@ -142,7 +144,42 @@ export { adapter } from "@/lib/expressive/adapters/css";       // default, no de
 | Motion | `motion` | yes | The app already uses Motion, or you want fluid. |
 | GSAP | `gsap` | yes | The app already uses GSAP, or you want fluid. |
 
-Custom engine: implement `MotionAdapter` (`{ name, animate(element, keyframes, { spring, delay }) }`) using
+### Expressive CLI projects
+
+`tokens/motion.ts` picks the engine with one export line. `npx @grenishrai/expressive theme --motion <engine>` edits it
+and installs the adapter:
+
+```tsx
+export { adapter } from "@/lib/expressive/adapters/css";       // default, no dependency
+// export { adapter } from "@/lib/expressive/adapters/motion"; // Motion (formerly Framer Motion)
+// export { adapter } from "@/lib/expressive/adapters/gsap";   // GSAP
+```
+
+### shadcn CLI projects (`@expressive/*`)
+
+Leave `lib/expressive/tokens/motion.ts` untouched: `shadcn add` reinstalls `motion.ts` whenever you add a component that
+depends on `motion`, so editing it causes overwrite prompts on every future install. Instead, add the adapter and wrap
+your app in `MotionAdapterContext`:
+
+```bash
+npx shadcn@latest add @expressive/motion-adapter-motion
+```
+
+```tsx
+// app/providers.tsx
+"use client";
+
+import { adapter } from "@/lib/expressive/adapters/motion";
+import { MotionAdapterContext } from "@/lib/expressive/use-motion";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return <MotionAdapterContext value={adapter}>{children}</MotionAdapterContext>;
+}
+```
+
+### Custom engines
+
+Implement `MotionAdapter` (`{ name, animate(element, keyframes, { spring, delay }), fluid? }`) using
 `springDuration(spring)` and `springToLinear(spring)` from `@/lib/expressive/spring`.
 
 Using Motion or GSAP for your own animations alongside Expressive is fine. Read spring values with
@@ -161,4 +198,5 @@ className="origin-(--transform-origin) transition-[transform,opacity] spring-spa
 
 With `prefers-reduced-motion: reduce`, every spring duration becomes 0, `useMotion` jumps to the final state, ripples
 are skipped and fluid deformation is off. Nothing extra is needed when you use the utilities and hooks. Indeterminate
-progress keeps moving, because the movement is the information. `motion="none"` does the same for one component.
+progress keeps moving (and spinning arcs / bouncing dots in `Loading` switch to a gentle fade), because the activity
+is the information. `motion="none"` turns motion off for one component.

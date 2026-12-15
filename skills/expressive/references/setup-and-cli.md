@@ -1,6 +1,13 @@
 # Setup and the CLI
 
-The CLI is published as `@grenishrai/expressive`. Run it through the project's package manager:
+Expressive distributes source code in two ways:
+
+1. **The Expressive CLI (`@grenishrai/expressive`)** — full setup (`init`, `add`, `theme`, `list`, `diff`), static seed
+   theme generation, all 73 components, all 12 blocks, and all 16 preview SVG shaders.
+2. **The shadcn CLI (`@expressive` registry)** — drop Expressive components and blocks directly into an existing
+   shadcn/ui project without running `expressive init`.
+
+Run the Expressive CLI through the project's package manager:
 
 | npm | pnpm | Yarn | Bun |
 | --- | --- | --- | --- |
@@ -14,10 +21,16 @@ switch to whichever package manager the lockfile shows.
 - React 19 and TypeScript.
 - Tailwind CSS v4, with a global CSS file containing `@import "tailwindcss"`. If Tailwind isn't set up, set it up
   first (or pass `--css path/to/file.css`).
-- One of: Next.js, Vite, React Router / Remix, TanStack Start, Astro with React islands. The CLI detects the framework
-  from `package.json` and turns on `"use client"` directives (`rsc: true`) only for the Next.js App Router.
+- Any React 19 setup. The CLI auto-detects:
+  - **Next.js** (App Router sets `rsc: true` to keep `"use client"` directives; Pages Router sets `rsc: false`)
+  - **Vite** (`src/index.css`, `rsc: false`; also checks `tsconfig.app.json` for aliases)
+  - **TanStack Start** (`@tanstack/react-start`, `src/styles/app.css`, `rsc: false`)
+  - **Laravel (React + Inertia)** (`laravel-vite-plugin` or `artisan`; defaults to `resources/js/` when no alias is set, skips `vendor/` and `storage/` during CSS detection, `rsc: false`; start from `laravel new my-app --react`)
+  - **React Router v7 / Remix** (`@react-router/dev` or `@remix-run/react`; picks up `~/*` aliases automatically, `rsc: false`)
+  - **Astro** (`astro` with `@astrojs/react`; hydrate interactive components with `client:load` or `client:visible`, `rsc: false`)
+  - **Manual setup** (no CLI: copy source from https://expressive.grenishrai.pro/docs/installation/manual or fetch `/r/<name>.json`)
 
-## init (once per project)
+## init (once per Expressive CLI project)
 
 ```bash
 npx @grenishrai/expressive init
@@ -54,20 +67,28 @@ color and font if they care about branding; otherwise the defaults are fine and 
 ## add
 
 ```bash
+# Components
 npx @grenishrai/expressive add button dialog text-field
+# AI components
+npx @grenishrai/expressive add conversation message prompt-input reasoning tool-call
+# Complete blocks (installs the block and every component it composes)
+npx @grenishrai/expressive add sign-in ai-chatbox analytics-dashboard
+# Preview SVG shaders (Expressive CLI only)
+npx @grenishrai/expressive add mesh-gradient grain
+# Extras
+npx @grenishrai/expressive add theme-provider motion-adapter-motion motion-adapter-gsap
 ```
 
-- Copies each component and its Expressive dependencies (e.g. `split-button` brings `menu`, `ripple`, `utils`) and
-  installs npm dependencies (`@base-ui/react`, `class-variance-authority`…).
+- Copies each item and its Expressive dependencies (e.g. `split-button` brings `menu`, `ripple`, `utils`; a block like
+  `ai-copilot` brings all 13 of its composed components) and installs npm dependencies (`@base-ui/react`,
+  `class-variance-authority`, `react-day-picker`…).
 - Rewrites imports to the project's aliases, or to relative paths when there are none.
 - Existing files with local changes: asks before replacing. `--yes` keeps them (and lists them); `--overwrite`
   replaces them. Other flags: `--no-install`, `-c/--cwd`, `-r/--registry`.
-- Item names are kebab-case: `button`, `icon-button`, `button-group`, `split-button`, `fab`, `fab-menu`, `chip`,
-  `checkbox`, `menu`, `radio-group`, `slider`, `switch`, `text-field`, `navigation-bar`, `navigation-drawer`,
-  `navigation-rail`, `tabs`, `toolbar`, `top-app-bar`, `bottom-sheet`, `card`, `dialog`, `divider`, `list`, `shape`,
-  `side-sheet`, `table`, `badge`, `loading`, `progress`, `snackbar`, `toast`, `tooltip`, `accordion`, `alert`,
-  `alert-dialog`, `avatar`, `breadcrumb`, `calendar`, `date-picker`, `carousel`, `code-block`, `select`, `pagination`, `sidebar`. Extras: `theme-provider`,
-  `motion-adapter-motion`, `motion-adapter-gsap`.
+- Item names are kebab-case. Don't memorize slugs:
+  - **73 components & 16 preview shaders:** see `references/components.md` (or run `npx @grenishrai/expressive list`).
+  - **12 blocks:** see `references/blocks.md`.
+  - **Extras:** `theme-provider`, `motion-adapter-motion`, `motion-adapter-gsap`.
 
 ## theme
 
@@ -81,22 +102,53 @@ npx @grenishrai/expressive theme --shape soft
 npx @grenishrai/expressive theme --scheme fluid --motion motion
 ```
 
+Flags: `--seed`, `--variant`, `--contrast`, `--font`, `--shape`, `--scheme`, `--motion`, `--no-install`, `-c/--cwd`.
+
 `--motion` switches engines: it installs the adapter and repoints `tokens/motion.ts`. Anything between the markers is
 replaced, so custom CSS overrides go **below** `/* expressive:theme:end */`.
 
 ## list and diff
 
 ```bash
-npx @grenishrai/expressive list          # every component, marking installed ones
+npx @grenishrai/expressive list          # every public item (components, blocks, shaders, extras), marking installed ones
 npx @grenishrai/expressive diff button   # local copy vs the registry version
 ```
 
 Use `diff` before `add --overwrite` to see what local edits would be lost.
 
+## Using with the shadcn CLI
+
+In a project that already uses shadcn/ui (`components.json` exists), skip `expressive init` and add Expressive through
+its shadcn registry namespace. Register `@expressive` once in `components.json`:
+
+```json
+{
+  "registries": {
+    "@expressive": "https://expressive.grenishrai.pro/r/shadcn/{name}.json"
+  }
+}
+```
+
+Then install any component, block or helper:
+
+```bash
+npx shadcn@latest add @expressive/button @expressive/switch
+npx shadcn@latest add @expressive/ai-chatbox
+```
+
+Important differences from the Expressive CLI:
+
+- **No file collisions:** files land in `components/expressive/` and `lib/expressive/`, alongside shadcn's `components/ui/` and `lib/utils.ts`.
+- **Automatic CSS bridging:** the first component merges the default seed theme (`#6750A4`), Expressive's utilities, and points shadcn's `--primary`, `--secondary` and `--background` (and their `-foreground` pairs) at `--ex-color-*`, so shadcn and Expressive components share one Material palette. Typography inherits `--font-sans` (falling back to `"Roboto Flex"`).
+- **Custom seed color:** add `@expressive/theme-provider` and pass `<ThemeProvider theme={createTheme({ colors: { seed: "#…" } })}>` (or override `--ex-*` variables in CSS).
+- **Switching motion engines:** add `@expressive/motion-adapter-motion` (or `motion-adapter-gsap`) and pass `adapter` through `<MotionAdapterContext value={adapter}>` in your client `providers.tsx`. **Do not** edit `lib/expressive/tokens/motion.ts` in a shadcn project — shadcn reinstalls `motion.ts` with each component that depends on `motion`, which would trigger overwrite prompts on every later `shadcn add`.
+- **Preview shaders are CLI-only:** the 16 SVG shaders (`cliOnly: true`) are not published in `/r/shadcn/`; install them with the Expressive CLI or copy their source from https://expressive.grenishrai.pro/shaders.
+
 ## expressive.json
 
 ```json
 {
+  "$schema": "https://expressive.grenishrai.pro/schema.json",
   "registry": "https://expressive.grenishrai.pro/r",
   "framework": "next",
   "rsc": true,
@@ -125,8 +177,8 @@ Use `diff` before `add --overwrite` to see what local edits would be lost.
 ```
 
 - `rsc`: keep `"use client"` directives (Next.js App Router).
-- `aliases`: import prefixes matching `tsconfig.json` `paths`. Empty means relative imports.
-- `registry`: where components come from. A local path works for testing a fork.
+- `aliases`: import prefixes matching `tsconfig.json` / `tsconfig.app.json` / `jsconfig.json` `paths`. Empty means relative imports.
+- `registry`: where items come from. A local path works for testing a fork.
 
 ## Fonts
 
@@ -150,16 +202,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 npx @grenishrai/expressive theme --font "var(--font-geist)"
 ```
 
-Elsewhere, load it with `@font-face`, Fontsource or a `<link>`. Variable fonts work best (weights interpolate).
+Elsewhere, load it with `@fontsource-variable/roboto-flex`, `@font-face`, or a `<link>` (in `index.html`, `app/root.tsx`,
+`src/routes/__root.tsx`, or `resources/views/app.blade.php` in Laravel). Variable fonts work best (weights interpolate).
 
 ## Dark mode
 
-The dark scheme applies under a `.dark` class on any ancestor, usually `<html>`. With next-themes:
-`<ThemeProvider attribute="class">`. A plain toggle: `document.documentElement.classList.toggle("dark")`.
+The dark scheme applies under a `.dark` class on any ancestor, usually `<html>`. With `next-themes`:
+`<ThemeProvider attribute="class">` (plus `suppressHydrationWarning` on `<html>`). A plain toggle:
+`document.documentElement.classList.toggle("dark")`.
 
 ## Updating components later
 
-Components are copies, so updates are deliberate:
+Components and blocks are owned copies, so updates are deliberate:
 
 1. `npx @grenishrai/expressive diff <name>` to see local edits against the latest version.
 2. Either re-apply local edits after `add <name> --overwrite`, or merge the upstream change by hand.

@@ -8,9 +8,9 @@ the utilities. Change the theme and everything follows; no component code change
 
 | Situation | Do this |
 | --- | --- |
-| Fixed brand, chosen once | The CLI: `init`, then `npx @grenishrai/expressive theme --seed … --variant … --font …`. Static CSS, zero runtime cost. **Default choice.** |
+| Fixed brand, chosen once (Expressive CLI) | `init`, then `npx @grenishrai/expressive theme --seed … --variant … --font …`. Static CSS, zero runtime cost. **Default choice.** |
 | Fine control beyond the CLI's options (override one role, change corner values, tune state layers) | `createTheme()` + `themeToCss()` in a build step, or overrides below the theme markers in the global CSS. |
-| Theme only known at runtime (user-picked color, per-tenant brand) | `add theme-provider`, then `<ThemeProvider theme={createTheme(...)}>`. |
+| Theme only known at runtime (user-picked color, per-tenant brand, or custom seed in a shadcn CLI app) | Add `theme-provider` (`@expressive/theme-provider`), then `<ThemeProvider theme={createTheme(...)}>`. |
 
 ### createTheme
 
@@ -74,17 +74,22 @@ Material color algorithm. The provider is global (it writes `:root` rules), not 
 
 `expressive theme` replaces everything between the markers. Never hand-edit inside them.
 
+**In shadcn CLI projects (`@expressive/*`):** shadcn merges the default seed (`#6750A4`) variables and utilities directly
+into your global CSS, maps shadcn's `--primary`, `--secondary` and `--background` (plus their `-foreground` variables)
+to `--ex-color-*` so shadcn and Expressive components share one palette, and points `--ex-font-brand` / `--ex-font-plain`
+at `var(--font-sans, "Roboto Flex")`.
+
 ## Color
 
 One seed color becomes five tonal palettes (via Google's `material-color-utilities`, the Material You algorithm, in
-the HCT color space), then every role in light and dark. Components only ever use **roles**.
+the HCT color space), then every role in light and dark. Components, charts and shaders all read **roles**.
 
 | Role family | Use for |
 | --- | --- |
 | `primary` / `on-primary` | The most important actions and active states: filled buttons, selected switches, focused field outlines. |
-| `primary-container` / `on-primary-container` | Softer emphasis: FABs, selected items, highlighted panels. |
-| `secondary`, `secondary-container` (+ `on-`) | Less prominent: tonal buttons, selected chips, navigation indicators. |
-| `tertiary`, `tertiary-container` (+ `on-`) | Contrasting accents: selected menu items, a "vibrant" toolbar or FAB menu. |
+| `primary-container` / `on-primary-container` | Softer emphasis: FABs, selected items, highlighted panels, user chat bubbles. |
+| `secondary`, `secondary-container` (+ `on-`) | Less prominent: tonal buttons, selected chips, navigation indicators, select chips. |
+| `tertiary`, `tertiary-container` (+ `on-`) | Contrasting accents: selected menu items, "vibrant" toolbars or FAB menus, and **active AI states** (thinking indicators, running plan steps, `ShimmerText`, active tool work). |
 | `error`, `error-container` (+ `on-`) | Errors, destructive actions, badges. |
 | `surface`, `on-surface`, `on-surface-variant` | Page background, main text, secondary text and icons. |
 | `surface-container-lowest`, `-low`, (plain), `-high`, `-highest` | Containers by emphasis: cards and sheets on `-low`, nav rails and menus on plain, dialogs on `-high`, text field fills on `-highest`. |
@@ -147,7 +152,7 @@ values by 1.25, `sharp` by 0.5.
 
 - **`rounded-pill`**: half of `--ex-control-height`. Use it for anything round that changes shape, and set the
   height through the variable: `h-(--ex-control-height) [--ex-control-height:3rem] rounded-pill`.
-- **Corner styles**: `corner-squircle`, `corner-cut` (CSS `corner-shape`; unsupported browsers show round corners).
+- **Corner styles**: `corner-round`, `corner-squircle`, `corner-cut` (CSS `corner-shape`; unsupported browsers show round corners).
 - **Shape morphing** is how M3 Expressive shows state: corners spring toward square on press
   (`active:rounded-shape-medium`), and toggles swap round ↔ square when selected. Pair with
   `transition-[border-radius] spring-spatial-fast`.
@@ -174,7 +179,7 @@ A 4px-based scale as Tailwind spacing: `p-ex-md`, `gap-ex-sm`, `mt-ex-xl`.
 
 Tailwind's own numeric scale (`p-4`, `gap-2`) also works; the components themselves use it.
 
-## Interaction
+## Interaction & motion utilities
 
 - `state-layer`: a `::before` overlay in the current text color: 8% on hover (pointer devices only), 10% on focus
   and press, 16% while dragging (`data-dragged`). Needs `position` and a border radius, which it inherits. Put it on
@@ -185,8 +190,12 @@ Tailwind's own numeric scale (`p-4`, `gap-2`) also works; the components themsel
 - Variables: `--ex-state-hover`, `--ex-state-focus`, `--ex-state-pressed`, `--ex-state-dragged`,
   `--ex-disabled-content`, `--ex-disabled-container`, `--ex-focus-ring-width`, `--ex-focus-ring-offset`,
   `--ex-focus-ring-color`.
-- Ripple: buttons, icon buttons, FABs and chips include `<Ripple />` (pointer-origin, motion engine driven, skipped
-  under reduced motion). Reuse it in custom pressables: render it as the last child of a `relative` element.
+- Ripple: buttons, icon buttons, FABs, cards, file tree items and chips include `<Ripple />` (pointer-origin, motion
+  engine driven, skipped under reduced motion). Reuse it in custom pressables: render it as the last child of a
+  `relative` element.
+- Built-in motion utilities (all driven by `--ex-spring-*` variables and RTL-aware): `spring-spatial-{fast|default|slow}`,
+  `spring-effects-{fast|default|slow}`, `animate-pop`, `animate-slide-from-start|end`, `animate-slide-to-start|end`,
+  `animate-fade-in|out`, and the `fluid:` custom variant (`[data-fluid]`).
 
 ## Dark mode
 
