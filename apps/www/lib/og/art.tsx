@@ -4,6 +4,7 @@ import { Hct, argbFromHex, hexFromArgb } from "@material/material-color-utilitie
 import type { ColorRoles, generateScheme } from "@/registry/tokens/colors";
 import { type MaterialShapeName, shapePaths } from "@/registry/tokens/material-shapes";
 import { springAt } from "@/registry/lib/spring";
+import { changelog } from "@/lib/changelog";
 import type { OgArt } from "@/lib/seo";
 
 /*
@@ -167,6 +168,48 @@ function SpringGraph({ c }: { c: ColorRoles }) {
 
 function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
   switch (name) {
+    case "sign-in":
+    case "sign-up":
+      return (
+        <div style={col({ width: 420, padding: 36, gap: 20, borderRadius: 42, backgroundColor: c.surfaceContainerLowest, boxShadow: "0 16px 40px rgba(0,0,0,0.12)" })}>
+          <Glyph name="flower" size={62} color={c.primary} />
+          <span style={{ ...display(36), color: c.onSurface }}>{name === "sign-in" ? "Welcome back" : "Create account"}</span>
+          {["Email address", "••••••••••"].map((label) => (
+            <div key={label} style={row({ padding: 18, borderRadius: 14, border: `2px solid ${c.outline}`, color: c.onSurfaceVariant, ...body(23) })}>{label}</div>
+          ))}
+          <Pill label={name === "sign-in" ? "Sign in" : "Get started"} height={68} size={25} bg={c.primary} fg={c.onPrimary} />
+        </div>
+      );
+    case "music-player":
+      return (
+        <div style={col({ width: 440, padding: 30, gap: 24, borderRadius: 50, alignItems: "center", backgroundColor: c.primaryContainer })}>
+          <Glyph name="flower" size={200} color={c.onPrimaryContainer} rotate={12} />
+          <div style={row({ gap: 5, height: 76 })}>
+            {Array.from({ length: 42 }, (_, i) => (
+              <div key={i} style={{ width: 4, height: 10 + Math.abs(62 * Math.sin(i * 0.42) * Math.cos(i)), borderRadius: 3, backgroundColor: i < 25 ? c.primary : c.outlineVariant }} />
+            ))}
+          </div>
+          <div style={row({ gap: 48, color: c.onPrimaryContainer, ...mono(20) })}>
+            <span>2:08</span>
+            <div style={row({ width: 78, height: 78, borderRadius: 39, justifyContent: "center", backgroundColor: c.primary })}>
+              <Glyph name="triangle" size={36} color={c.onPrimary} rotate={90} />
+            </div>
+            <span>3:36</span>
+          </div>
+        </div>
+      );
+    case "file-manager":
+      return (
+        <div style={col({ width: 450, gap: 12, padding: 28, borderRadius: 36, backgroundColor: c.surfaceContainerLowest })}>
+          <span style={{ ...display(32), color: c.onSurface }}>My files</span>
+          {["Design", "Photos", "Project notes"].map((label, i) => (
+            <div key={label} style={row({ gap: 18, padding: 20, borderRadius: 18, backgroundColor: i === 1 ? c.secondaryContainer : c.surfaceContainerLow, color: c.onSurface, ...body(26) })}>
+              <svg width={42} height={36} viewBox="0 0 42 36"><path d="M1 5Q1 1 5 1H17L22 6H37Q41 6 41 10V31Q41 35 37 35H5Q1 35 1 31Z" fill={c.primary} /></svg>
+              {label}
+            </div>
+          ))}
+        </div>
+      );
     case "button":
       return (
         <div style={col({ gap: 24, alignItems: "flex-start" })}>
@@ -844,10 +887,10 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
     case "breadcrumb":
       return (
         <div style={row({ gap: 10, padding: "28px 34px", borderRadius: 30, backgroundColor: c.surfaceContainerLow, ...display(30, 600) })}>
-          {["Home", "Docs", "Components", "Breadcrumb"].map((label, i) => (
+          {["Home", "Docs", "Breadcrumb"].map((label, i) => (
             <div key={label} style={row({ gap: 10 })}>
               {i > 0 && <Glyph name="triangle" size={20} color={c.outline} rotate={90} />}
-              <span style={{ color: i === 3 ? c.onSurface : c.onSurfaceVariant }}>{label}</span>
+              <span style={{ color: i === 2 ? c.onSurface : c.onSurfaceVariant }}>{label}</span>
             </div>
           ))}
         </div>
@@ -977,7 +1020,7 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
       return (
         <div style={row({ gap: 8 })}>
           {["‹", "1", "…", "5", "6", "7", "…", "20", "›"].map((label, i) => (
-            <div key={i} style={row({ justifyContent: "center", minWidth: 58, height: 64, padding: "0 10px", borderRadius: 32, backgroundColor: label === "6" ? c.secondaryContainer : "transparent", ...display(28, 600), color: label === "6" ? c.onSecondaryContainer : c.onSurfaceVariant })}>
+            <div key={i} style={row({ justifyContent: "center", minWidth: 46, height: 56, padding: "0 6px", borderRadius: 32, backgroundColor: label === "6" ? c.secondaryContainer : "transparent", ...display(28, 600), color: label === "6" ? c.onSecondaryContainer : c.onSurfaceVariant })}>
               {label}
             </div>
           ))}
@@ -1213,10 +1256,10 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
     }
     case "voice-input":
       return (
-        <div style={row({ gap: 40 })}>
+        <div style={row({ gap: 22 })}>
           {(["circle", "cookie-9", "soft-burst"] as const).map((shape, i) => (
-            <div key={shape} style={{ display: "flex", position: "relative", width: 150 + i * 20, height: 150 + i * 20, alignItems: "center", justifyContent: "center" }}>
-              <svg width={150 + i * 20} height={150 + i * 20} viewBox="0 0 100 100" style={{ position: "absolute", left: 0, top: 0 }}>
+            <div key={shape} style={{ display: "flex", position: "relative", width: 134 + i * 18, height: 134 + i * 18, alignItems: "center", justifyContent: "center" }}>
+              <svg width={134 + i * 18} height={134 + i * 18} viewBox="0 0 100 100" style={{ position: "absolute", left: 0, top: 0 }}>
                 <path d={shapePaths[shape]} fill={c.tertiaryContainer} />
               </svg>
               <div style={col({ alignItems: "center", gap: 4 })}>
@@ -1687,7 +1730,21 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
 }
 
 export function Art({ art, c, p, seed }: ArtProps) {
-  if (typeof art === "object") return component(art.component, { c, p });
+  if (typeof art === "object") {
+    if ("component" in art) return component(art.component, { c, p });
+    return (
+      <Terminal
+        c={c}
+        lines={[
+          { cmd: art.framework === "Manual" ? "npm install @base-ui/react" : "npx @grenishrai/expressive init" },
+          { out: art.framework === "Manual" ? "React 19 · Tailwind v4" : `${art.framework} · Tailwind v4` },
+          { out: art.cssEntry },
+          { out: "lib/expressive/tokens/" },
+          { out: "components/expressive/button.tsx" },
+        ]}
+      />
+    );
+  }
   switch (art) {
     case "blocks":
       return (
@@ -1764,7 +1821,7 @@ export function Art({ art, c, p, seed }: ArtProps) {
       return (
         <Terminal
           c={c}
-          lines={[{ cmd: "npx @grenishrai/expressive init" }, { out: "Detected Next.js · Tailwind v4" }, { out: "Tokens → lib/expressive/" }, { out: "Theme written to globals.css" }, { cmd: "npx … add button dialog" }, { out: "components/expressive/button.tsx" }]}
+          lines={[{ cmd: "npx @grenishrai/expressive init" }, { out: "React 19 · Tailwind v4" }, { out: "Tokens → lib/expressive/" }, { out: "Theme written to globals.css" }, { cmd: "npx … add button dialog" }, { out: "components/expressive/button.tsx" }]}
         />
       );
     case "cli":
@@ -1817,17 +1874,17 @@ export function Art({ art, c, p, seed }: ArtProps) {
           ))}
         </div>
       );
-    case "shape": {
-      const names: MaterialShapeName[] = ["cookie-9", "flower", "clover-4", "sunny", "pill", "soft-burst", "heart", "gem", "cookie-4"];
-      const colors = [c.primary, p.tertiary[60], p.secondary[70], p.primary[80], c.tertiary, p.primary[60], p.error[70], p.secondary[60], p.tertiary[70]];
+    case "shape":
       return (
-        <div style={{ display: "flex", flexWrap: "wrap", width: 444, gap: 24 }}>
-          {names.map((name, i) => (
-            <Glyph key={name} name={name} size={132} color={colors[i]!} rotate={(i % 3) * 12} />
+        <div style={col({ gap: 22 })}>
+          {["None", "Small", "Large", "Full"].map((label, i) => (
+            <div key={label} style={row({ gap: 22 })}>
+              <div style={{ width: 268, height: 88, borderRadius: [0, 10, 26, 44][i]!, backgroundColor: [c.primary, c.tertiary, c.secondary, c.primary][i]! }} />
+              <span style={{ color: c.onSurface, ...mono(24) }}>{label}</span>
+            </div>
           ))}
         </div>
       );
-    }
     case "motion":
       return <SpringGraph c={c} />;
     case "elevation":
@@ -1906,12 +1963,9 @@ export function Art({ art, c, p, seed }: ArtProps) {
         />
       );
     case "changelog": {
-      const entries: Array<{ date: string; title: string; shape: MaterialShapeName; active?: boolean }> = [
-        { date: "DEC 12", title: "Blocks, SVG shaders & landing refresh", shape: "gem", active: true },
-        { date: "DEC 10", title: "Component craft & creative variants", shape: "flower" },
-        { date: "DEC 08", title: "AI components kit & docs redesign", shape: "sunny" },
-        { date: "DEC 07", title: "shadcn CLI registry", shape: "cookie-9" },
-      ];
+      const entries = changelog.slice(0, 4).map(({ date, title, shape }, i) => ({
+        date, title, shape, active: i === 0,
+      }));
       return (
         <div style={col({ width: 470, gap: 18 })}>
           {entries.map((entry) => (
@@ -1926,7 +1980,7 @@ export function Art({ art, c, p, seed }: ArtProps) {
               })}
             >
               <Glyph name={entry.shape} size={36} color={entry.active ? c.primary : c.onSurfaceVariant} />
-              <div style={col({ gap: 4 })}>
+              <div style={col({ gap: 4, width: 360 })}>
                 <span style={{ ...mono(15), color: entry.active ? c.primary : c.onSurfaceVariant }}>{entry.date}</span>
                 <span style={{ ...display(22, 600), color: entry.active ? c.onPrimaryContainer : c.onSurface }}>{entry.title}</span>
               </div>

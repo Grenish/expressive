@@ -500,7 +500,7 @@ export function BlockFullViewer({
             Blocks
           </Button>
           <span aria-hidden="true" className="text-outline-variant">/</span>
-          <span className="font-display text-lg font-bold tracking-tight">{block.title}</span>
+          <h1 className="font-display text-lg font-bold tracking-tight">{block.title}</h1>
           <span className="hidden rounded-full bg-on-surface/6 px-3 py-1 text-xs text-on-surface/75 md:inline-flex">
             {block.categoryLabel}
           </span>

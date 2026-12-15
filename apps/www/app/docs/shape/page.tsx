@@ -62,7 +62,7 @@ export default function Shape() {
 <img src={photo} alt="" className="size-16 object-cover shape-clover-4" />`}
       />
       <P>
-        Add them with the CLI. See the <TextLink href="/docs/components/shape">Shape component</TextLink> for the full list of
+        Add them with the CLI. See <TextLink href="/docs/components/shape">Material 3 Expressive shapes</TextLink> for the full list of
         names and options.
       </P>
       <PackageCommand args="add shape" />

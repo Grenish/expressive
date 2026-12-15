@@ -37,7 +37,19 @@ const builtFile = (route) => prerendered.get(route) ?? join(server, "app", route
 
 // Pages in navigation order, from the generated sitemap.
 const sitemap = await readFile(builtFile("sitemap.xml.body"), "utf8").catch(() => fail("sitemap.xml not found; run next build first"));
-const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+const dates = new Map();
+for (const [, entry] of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+  const url = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  const date = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  if (!url || new URL(url).origin !== SITE) fail(`invalid sitemap URL: ${url}`);
+  const path = new URL(url).pathname;
+  if (dates.has(path)) fail(`duplicate sitemap path: ${path}`);
+  if (!date || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) {
+    fail(`missing or invalid lastmod on ${path}`);
+  }
+  dates.set(path, date);
+}
+const paths = [...dates.keys()];
 const htmlFile = (path) => builtFile(path === "/" ? "index.html" : `${path.slice(1)}.html`);
 const mdPath = (path) => (path === "/" ? "/index.md" : `${path}.md`);
 
@@ -87,11 +99,57 @@ function convert(path, html) {
   return { path, title, heading, description, section, html, markdown: `${markdown}\n` };
 }
 
+// Check the actual HTML and generated assets, including dynamic routes and gallery previews.
+const titles = new Set();
+const descriptions = new Set();
+if (!paths.length) fail("empty sitemap");
+for (const file of prerendered.keys()) {
+  if (!file.endsWith("/opengraph-image.body")) continue;
+  const path = "/" + file.slice(0, -"/opengraph-image.body".length);
+  if (!dates.has(path)) fail(`social card for ${path} has no sitemap entry`);
+}
+
+async function checkMetadata(path, html) {
+  const head = parse(html.slice(0, html.indexOf("</head>")));
+  const canonical = SITE + (path === "/" ? "" : path);
+  const meta = (key) => head.querySelector(`meta[name="${key}"], meta[property="${key}"]`)?.getAttribute("content");
+  const title = head.querySelector("title")?.text.trim();
+  const description = meta("description");
+  if (!title || titles.has(title)) fail(`missing or duplicate title on ${path}`);
+  if (!description || descriptions.has(description)) fail(`missing or duplicate description on ${path}`);
+  titles.add(title);
+  descriptions.add(description);
+  if (head.querySelector('link[rel="canonical"]')?.getAttribute("href") !== canonical || meta("og:url") !== canonical) {
+    fail(`canonical or Open Graph URL mismatch on ${path}`);
+  }
+  if (meta("robots")?.includes("noindex")) fail(`noindex page in sitemap: ${path}`);
+  const schema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => JSON.parse(m[1]));
+  if (!schema.some((item) => item.url === canonical && item.dateModified === dates.get(path))) {
+    fail(`structured data URL or date mismatch on ${path}`);
+  }
+  for (const network of ["og", "twitter"]) {
+    if (meta(`${network}:title`) !== title || meta(`${network}:description`) !== description) fail(`${network} copy mismatch on ${path}`);
+    if (meta(`${network}:image`) !== canonical + "/opengraph-image" || !meta(`${network}:image:alt`)) {
+      fail(`missing or incorrect ${network} image on ${path}`);
+    }
+  }
+  const route = path === "/" ? "" : path.slice(1) + "/";
+  const png = await readFile(builtFile(route + "opengraph-image.body"));
+  if (png.toString("ascii", 1, 4) !== "PNG" || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) {
+    fail(`expected a 1200×630 PNG on ${path}`);
+  }
+  const markdown = head.querySelector('link[rel="alternate"][type="text/markdown"]');
+  if (markdown && markdown.getAttribute("href") !== SITE + mdPath(path)) fail(`incorrect Markdown URL on ${path}`);
+  return Boolean(markdown);
+}
+
 const pages = [];
 for (const path of paths) {
   const html = await readFile(htmlFile(path), "utf8").catch(() => fail(`missing prerendered page for ${path}`));
-  pages.push(convert(path, html));
+  // Only pages advertising a Markdown alternate participate in docs search and exports.
+  if (await checkMetadata(path, html)) pages.push(convert(path, html));
 }
+console.log(`postbuild: verified metadata and social cards for ${paths.length} pages`);
 
 // --- Search index -------------------------------------------------------------
 await rm(join(pub, "pagefind"), { recursive: true, force: true });

@@ -292,7 +292,7 @@ Collapsed or expanded navigation rail for larger screens.
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/navigation-rail
 
-The navigation rail is the side navigation for medium and large screens. Collapsed it shows icons with labels underneath; expanded it widens and lays items out in a row, with room for a menu button and FAB in its header.
+The navigation rail is the side navigation for medium and large screens. Collapsed it shows icons with labels underneath; expanded it widens and lays items out in a row, with room for a menu button and FAB in its header. For grouped navigation that turns into a drawer on phones, use a [sidebar](https://expressive.grenishrai.pro/docs/components/sidebar).
 
 ### Usage
 
@@ -393,7 +393,7 @@ App sidebar that collapses to an icon rail or off-canvas, becomes a drawer on ph
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/sidebar
 
-The sidebar is the persistent side panel of an app layout: a header, scrolling navigation in groups, and a footer. On wide screens it collapses to an 80px icon rail, where labels become tooltips and the active indicator matches the navigation rail, or slides away entirely. Three looks: flush to the edge, a floating card, or inset, where the main area becomes the card. Below 768px it becomes a modal drawer you can swipe closed. ⌘B or Ctrl+B toggles it, and the expanded state is remembered. For Material's standalone patterns, see the navigation rail and navigation drawer.
+The sidebar is the persistent side panel of an app layout: a header, scrolling navigation in groups, and a footer. On wide screens it collapses to an 80px icon rail, where labels become tooltips and the active indicator matches the navigation rail, or slides away entirely. Three looks: flush to the edge, a floating card, or inset, where the main area becomes the card. Below 768px it becomes a modal drawer you can swipe closed. ⌘B or Ctrl+B toggles it, and the expanded state is remembered.
 
 ### Usage
 

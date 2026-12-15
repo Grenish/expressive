@@ -3,6 +3,7 @@ import type { PropRow } from "@/components/docs/prose";
 export interface ComponentDoc {
   /** One-paragraph explanation of when to use it. */
   overview: string;
+  whenToUse?: string;
   usage: string;
   /** Named prop tables, e.g. { Button: [...], ToggleButton: [...] }. */
   props: Record<string, PropRow[]>;
@@ -376,7 +377,7 @@ import { NavigationBar, NavigationBarItem } from "@/components/expressive/naviga
   },
   "navigation-rail": {
     overview:
-      "The navigation rail is the side navigation for medium and large screens. Collapsed it shows icons with labels underneath; expanded it widens and lays items out in a row, with room for a menu button and FAB in its header.",
+      "The navigation rail is the side navigation for medium and large screens. Collapsed it shows icons with labels underneath; expanded it widens and lays items out in a row, with room for a menu button and FAB in its header. For grouped navigation that turns into a drawer on phones, use a [sidebar](/docs/components/sidebar).",
     usage: `import { NavigationRail, NavigationRailItem } from "@/components/expressive/navigation-rail";
 
 <NavigationRail
@@ -553,7 +554,7 @@ import { NavigationBar, NavigationBarItem } from "@/components/expressive/naviga
   },
   snackbar: {
     overview:
-      "Snackbars confirm what just happened and can offer one action, like Undo. Only one shows at a time; a new one replaces the current one.",
+      "Snackbars confirm what just happened and can offer one action, like Undo. Only one shows at a time; a new one replaces the current one. Use a [toast](/docs/components/toast) when several messages need to stack, or an [alert](/docs/components/alert) when the message should stay beside the affected content.",
     usage: `// app/layout.tsx
 import { SnackbarProvider } from "@/components/expressive/snackbar";
 
@@ -610,7 +611,7 @@ snackbar.show({ message: "Photo deleted", action: { label: "Undo", onClick: rest
   },
   shape: {
     overview:
-      "The 35 shapes of Material 3 Expressive: cookies, clovers, bursts, the flower, puffy and pixel shapes, and more. Use them for avatars, image crops, decorative accents and loading states. Change `name` and the shape morphs into the new one on the motion scheme's spring.",
+      "The 35 shapes of Material 3 Expressive: cookies, clovers, bursts, the flower, puffy and pixel shapes, and more. Use them for avatars, image crops, decorative accents and loading states. Change `name` and the shape morphs into the new one on the motion scheme's spring. For rounded rectangles, see the [corner scale and tokens](/docs/shape).",
     usage: `import { Shape } from "@/components/expressive/shape";
 
 <Shape name="flower" className="size-24 text-primary" />
@@ -1122,7 +1123,7 @@ import {
   },
   table: {
     overview:
-      "Tables show records in rows and columns so people can scan, compare and act on them. Headers can sort their column, rows can be selected (pair them with checkboxes), and numeric columns align to the right with tabular figures. Wide tables scroll sideways inside their container instead of the page.",
+      "Tables show records in rows and columns so people can scan, compare and act on them. Headers can sort their column, rows can be selected (pair them with checkboxes), and numeric columns align to the right with tabular figures. Wide tables scroll sideways inside their container instead of the page. If each record stands on its own and people rarely compare columns, use a [list](/docs/components/list).",
     usage: `import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/expressive/table";
 
 <Table aria-label="Invoices">
@@ -1955,8 +1956,10 @@ export function TaskFields() {
     notes: ["`paginationRange(page, pageCount, siblingCount)` is exported if you want the same page list in your own layout."],
   },
   sidebar: {
+    whenToUse:
+      "Use a sidebar when people switch between groups of destinations and need account controls or a workspace picker close at hand. For a handful of top-level destinations on a wide screen, use a [navigation rail](/docs/components/navigation-rail). For a panel that opens over the page, use a [navigation drawer](/docs/components/navigation-drawer).",
     overview:
-      "The sidebar is the persistent side panel of an app layout: a header, scrolling navigation in groups, and a footer. On wide screens it collapses to an 80px icon rail, where labels become tooltips and the active indicator matches the navigation rail, or slides away entirely. Three looks: flush to the edge, a floating card, or inset, where the main area becomes the card. Below 768px it becomes a modal drawer you can swipe closed. ⌘B or Ctrl+B toggles it, and the expanded state is remembered. For Material's standalone patterns, see the navigation rail and navigation drawer.",
+      "The sidebar is the persistent side panel of an app layout: a header, scrolling navigation in groups, and a footer. On wide screens it collapses to an 80px icon rail, where labels become tooltips and the active indicator matches the navigation rail, or slides away entirely. Three looks: flush to the edge, a floating card, or inset, where the main area becomes the card. Below 768px it becomes a modal drawer you can swipe closed. ⌘B or Ctrl+B toggles it, and the expanded state is remembered.",
     usage: `import Link from "next/link";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarInset,
@@ -2756,7 +2759,7 @@ function stop() {
   },
   collapsible: {
     overview:
-      "A single expandable disclosure built on Base UI with spatial-spring height and opacity transitions. Pick a styled variant (`filled`, `outlined`, `tonal`, `pill`, or `ghost`) for ready-to-use Material 3 Expressive disclosures with built-in icons, supporting text, metadata pills and animated indicators — or keep the default `plain` variant when composing custom triggers such as AI traces (`Reasoning`, `ToolCall`, `Sources`, `Plan`).",
+      "A single expandable disclosure built on Base UI with spatial-spring height and opacity transitions. For a group of related disclosures, use an [accordion](/docs/components/accordion). Pick a styled variant (`filled`, `outlined`, `tonal`, `pill`, or `ghost`) for ready-to-use Material 3 Expressive disclosures with built-in icons, supporting text, metadata pills and animated indicators — or keep the default `plain` variant when composing custom triggers such as AI traces (`Reasoning`, `ToolCall`, `Sources`, `Plan`).",
     usage: `import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/expressive/collapsible";
 
 <Collapsible variant="filled" defaultOpen>

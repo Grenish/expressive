@@ -10,7 +10,7 @@ export function CollectionLoading({ title }: { title: "Blocks" | "Shaders" }) {
       <div className={`flex min-h-64 flex-wrap items-center justify-between gap-4 rounded-[2rem] px-6 py-8 sm:min-h-80 sm:rounded-[2.5rem] sm:p-11 lg:px-16 ${
         blocks ? "bg-[#ffdfeb] text-[#561332] dark:bg-[#40162b] dark:text-[#ffdfeb]" : "bg-[#130832] text-white"
       }`}>
-        <h1 className={collectionTitle}>{title}</h1>
+        <p className={collectionTitle}>{title}</p>
         <Loading contained variant="morph" size={72} aria-label={`Loading ${title.toLowerCase()}`} />
       </div>
       <div className="flex flex-col gap-6">

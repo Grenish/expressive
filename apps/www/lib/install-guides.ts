@@ -50,7 +50,7 @@ export const FRAMEWORK_GUIDES: FrameworkGuide[] = [
     tagline: "App Router & Pages Router",
     lead: "Install and configure Expressive in a Next.js App Router or Pages Router project with Tailwind CSS v4.",
     description:
-      "Step-by-step guide to install Material 3 Expressive components in Next.js with Tailwind CSS v4, next/font, and App Router RSC support.",
+      "Add Material 3 Expressive to Next.js with Tailwind CSS v4. Configure next/font, global styles and React Server Components in the App Router.",
     cssEntry: "app/globals.css",
     componentsDir: "components/expressive",
     rsc: "Auto (App Router)",
@@ -143,7 +143,7 @@ export default function Page() {
     tagline: "React 19 + @tailwindcss/vite",
     lead: "Install and configure Expressive in a Vite + React 19 TypeScript app with Tailwind CSS v4.",
     description:
-      "Step-by-step guide to install Material 3 Expressive components in Vite with React 19, @tailwindcss/vite, path aliases, and variable fonts.",
+      "Set up Material 3 Expressive in a Vite React project. Configure Tailwind CSS v4, TypeScript path aliases and variable fonts, then add a component.",
     cssEntry: "src/index.css",
     componentsDir: "src/components/expressive",
     rsc: "Off (strips use client)",
@@ -265,7 +265,7 @@ export default function App() {
     tagline: "Full-stack React + TanStack Router",
     lead: "Install and configure Expressive in a TanStack Start project with Tailwind CSS v4 and Vite.",
     description:
-      "Step-by-step guide to install Material 3 Expressive components in TanStack Start with Tailwind CSS v4, __root.tsx CSS links, and TypeScript aliases.",
+      "Connect Material 3 Expressive to TanStack Start. Register the theme stylesheet in the root route and configure Tailwind CSS v4 and TypeScript aliases.",
     cssEntry: "src/styles/app.css",
     componentsDir: "src/components/expressive",
     rsc: "Off (strips use client)",
@@ -385,7 +385,7 @@ export const Route = createFileRoute("/")({
     tagline: "React starter kit · Inertia + Vite",
     lead: "Install and configure Expressive in a Laravel project using the React + Inertia starter kit with Vite and Tailwind CSS v4.",
     description:
-      "Step-by-step guide to install Material 3 Expressive components in Laravel with Inertia, React 19, Vite, and Tailwind CSS v4.",
+      "Add Material 3 components to the Laravel React starter kit. Configure Inertia, Vite and Tailwind CSS v4 and render your first Expressive button.",
     cssEntry: "resources/css/app.css",
     componentsDir: "resources/js/components/expressive",
     rsc: "Off (strips use client)",
@@ -468,7 +468,7 @@ export default function Welcome() {
     tagline: "React Router v7 / Remix",
     lead: "Install and configure Expressive in a React Router v7 (or Remix) app with Vite and Tailwind CSS v4.",
     description:
-      "Step-by-step guide to install Material 3 Expressive components in React Router v7 with Tailwind CSS v4, path aliases, and font links.",
+      "Install Material 3 Expressive in React Router v7. Set up Tailwind CSS v4 with Vite, configure path aliases and load fonts from the root route.",
     cssEntry: "app/app.css",
     componentsDir: "app/components/expressive",
     rsc: "Off (strips use client)",
@@ -564,7 +564,7 @@ export default function Home() {
     tagline: "React 19 islands + Tailwind v4",
     lead: "Install and configure Expressive in an Astro site using React 19 islands and Tailwind CSS v4.",
     description:
-      "Step-by-step guide to install Material 3 Expressive components in Astro with @astrojs/react islands, @tailwindcss/vite, and client directives.",
+      "Use Material 3 Expressive in Astro with React islands. Set up the Tailwind CSS v4 Vite plugin and choose a client directive for interactive components.",
     cssEntry: "src/styles/global.css",
     componentsDir: "src/components/expressive",
     rsc: "Off (strips use client)",
@@ -673,7 +673,7 @@ import { Button } from "@/components/expressive/button";
     tagline: "Zero CLI · copy source directly",
     lead: "Add Expressive to any React 19 + Tailwind CSS v4 project manually without running the CLI.",
     description:
-      "Manual setup guide for Material 3 Expressive in any React 19 and Tailwind CSS v4 project: dependencies, tokens, expressive.css, and copying components.",
+      "Set up Material 3 Expressive without the CLI. Install dependencies, copy tokens and components and import the theme CSS in a React 19 project.",
     cssEntry: "Any Tailwind v4 CSS",
     componentsDir: "components/expressive",
     rsc: "Keep or strip per app",
