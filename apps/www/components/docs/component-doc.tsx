@@ -72,6 +72,12 @@ export async function ComponentDoc({ slug, related = true }: { slug: string; rel
         </Callout>
       )}
       <P>{rich(doc.overview)}</P>
+      {doc.whenToUse && (
+        <>
+          <H2>When to use</H2>
+          <P>{rich(doc.whenToUse)}</P>
+        </>
+      )}
 
       <H2>Installation</H2>
       {item.cliOnly ? (

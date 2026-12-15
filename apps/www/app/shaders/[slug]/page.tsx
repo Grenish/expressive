@@ -1,10 +1,11 @@
+import { JsonLd } from "@/components/seo/json-ld";
+import { PAGES, pageJsonLd, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ShaderViewer, type ShaderSlug } from "@/components/shader-lab";
 import { ComponentDoc } from "@/components/docs/component-doc";
 import { DocsBody, rich } from "@/components/docs/prose";
 import { PackageCommand } from "@/components/package-command";
-import { PAGES, fullTitle } from "@/lib/seo";
 import { manifest } from "@expressive/manifest";
 import { shaders, titles } from "@/lib/site";
 
@@ -22,16 +23,8 @@ const info = (slug: string) => ({
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const page = PAGES[`/shaders/${slug}`];
-  if (!page) return {};
-  const title = fullTitle(page);
-  return {
-    title: page.title,
-    description: page.description,
-    alternates: { canonical: page.path },
-    openGraph: { type: "article", url: page.path, title, description: page.description },
-    twitter: { card: "summary_large_image", title, description: page.description },
-  };
+  if (!shaders.includes(slug)) notFound();
+  return pageMetadata(`/shaders/${slug}`);
 }
 
 export default async function ShaderPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -45,21 +38,24 @@ export default async function ShaderPage({ params }: { params: Promise<{ slug: s
   const reference = (item: typeof next) => ({ title: item.title, href: `/shaders/${item.slug}#docs` });
   const description = manifest.find((item) => item.name === slug)?.description ?? "";
   return (
-    <ShaderViewer
-      slug={slug as ShaderSlug}
-      title={title}
-      tagline={tagline}
-      lead={rich(description)}
-      install={<PackageCommand args={`add ${slug}`} />}
-      docs={
-        <DocsBody prev={reference(previous)} next={reference(next)} top="#docs">
-          <div className="flex flex-col gap-5">
-            <ComponentDoc slug={slug} related={false} />
-          </div>
-        </DocsBody>
-      }
-      previous={previous}
-      next={next}
-    />
+    <>
+      <JsonLd data={pageJsonLd(`/shaders/${slug}`)} />
+      <ShaderViewer
+        slug={slug as ShaderSlug}
+        title={title}
+        tagline={tagline}
+        lead={rich(description)}
+        install={<PackageCommand args={`add ${slug}`} />}
+        docs={
+          <DocsBody prev={reference(previous)} next={reference(next)} top="#docs">
+            <div className="flex flex-col gap-5">
+              <ComponentDoc slug={slug} related={false} />
+            </div>
+          </DocsBody>
+        }
+        previous={previous}
+        next={next}
+      />
+    </>
   );
 }
