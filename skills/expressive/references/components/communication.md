@@ -369,7 +369,7 @@ One-at-a-time snackbars with an optional action, via useSnackbar().
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/snackbar
 
-Snackbars confirm what just happened and can offer one action, like Undo. Only one shows at a time; a new one replaces the current one.
+Snackbars confirm what just happened and can offer one action, like Undo. Only one shows at a time; a new one replaces the current one. Use a [toast](https://expressive.grenishrai.pro/docs/components/toast) when several messages need to stack, or an [alert](https://expressive.grenishrai.pro/docs/components/alert) when the message should stay beside the affected content.
 
 ### Usage
 

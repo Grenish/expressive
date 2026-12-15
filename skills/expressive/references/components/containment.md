@@ -600,7 +600,7 @@ Expandable single disclosure in filled, outlined, tonal, pill, ghost and plain v
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/collapsible
 
-A single expandable disclosure built on Base UI with spatial-spring height and opacity transitions. Pick a styled variant (`filled`, `outlined`, `tonal`, `pill`, or `ghost`) for ready-to-use Material 3 Expressive disclosures with built-in icons, supporting text, metadata pills and animated indicators — or keep the default `plain` variant when composing custom triggers such as AI traces (`Reasoning`, `ToolCall`, `Sources`, `Plan`).
+A single expandable disclosure built on Base UI with spatial-spring height and opacity transitions. For a group of related disclosures, use an [accordion](https://expressive.grenishrai.pro/docs/components/accordion). Pick a styled variant (`filled`, `outlined`, `tonal`, `pill`, or `ghost`) for ready-to-use Material 3 Expressive disclosures with built-in icons, supporting text, metadata pills and animated indicators — or keep the default `plain` variant when composing custom triggers such as AI traces (`Reasoning`, `ToolCall`, `Sources`, `Plan`).
 
 ### Usage
 
@@ -1029,7 +1029,7 @@ All 35 Material 3 Expressive shapes (flower, cookies, bursts, clovers…) that m
 - npm dependencies: none
 - Docs: https://expressive.grenishrai.pro/docs/components/shape
 
-The 35 shapes of Material 3 Expressive: cookies, clovers, bursts, the flower, puffy and pixel shapes, and more. Use them for avatars, image crops, decorative accents and loading states. Change `name` and the shape morphs into the new one on the motion scheme's spring.
+The 35 shapes of Material 3 Expressive: cookies, clovers, bursts, the flower, puffy and pixel shapes, and more. Use them for avatars, image crops, decorative accents and loading states. Change `name` and the shape morphs into the new one on the motion scheme's spring. For rounded rectangles, see the [corner scale and tokens](https://expressive.grenishrai.pro/docs/shape).
 
 ### Usage
 
@@ -1162,7 +1162,7 @@ Data tables with sortable headers, selectable rows, numeric columns and a sticky
 - npm dependencies: none
 - Docs: https://expressive.grenishrai.pro/docs/components/table
 
-Tables show records in rows and columns so people can scan, compare and act on them. Headers can sort their column, rows can be selected (pair them with checkboxes), and numeric columns align to the right with tabular figures. Wide tables scroll sideways inside their container instead of the page.
+Tables show records in rows and columns so people can scan, compare and act on them. Headers can sort their column, rows can be selected (pair them with checkboxes), and numeric columns align to the right with tabular figures. Wide tables scroll sideways inside their container instead of the page. If each record stands on its own and people rarely compare columns, use a [list](https://expressive.grenishrai.pro/docs/components/list).
 
 ### Usage
 
