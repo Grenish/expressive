@@ -173,8 +173,8 @@ When composing from the 21 AI components (`references/components/ai.md`), follow
   `ShimmerText` use the seed-derived `tertiary` role so active AI states stand apart from primary user actions across
   every light and dark theme.
 - **Zero SDK or Markdown lock-in:** chat statuses (`submitted | streaming | ready | error`) and tool states
-  (`pending | running | awaiting-approval | done | error | denied`) map 1:1 from the Vercel AI SDK (`useChat`) without
-  importing it. Render Markdown inside `MessageContent` with `streamdown`, `react-markdown`, or your own renderer.
+  (`pending | running | awaiting-approval | done | error | denied`) are independent of your SDK.
+  Map tool events to these states before rendering. Render Markdown inside `MessageContent` with `streamdown`, `react-markdown`, or your own renderer.
 - **Streaming-safe accessibility:** never attach `aria-live="polite"` to a token stream. Expressive components set
   `aria-busy` while streaming and announce only coarse transitions (reply started/finished, approval requested).
 - **Full-page or side-sheet copilot:** the exact same `Conversation` + `Message` + `PromptInput` tree works full-height
@@ -185,19 +185,49 @@ When composing from the 21 AI components (`references/components/ai.md`), follow
 
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/expressive/conversation";
 import { Message, MessageAvatar, MessageContent } from "@/components/expressive/message";
-import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea, PromptInputTools } from "@/components/expressive/prompt-input";
-import { ModelSelector } from "@/components/expressive/model-selector";
+import {
+  type PromptInputProps, PromptInput, PromptInputToolbar, PromptInputSubmit, PromptInputTextarea, PromptInputTools,
+} from "@/components/expressive/prompt-input";
+import { type ModelSelectorProps, ModelSelector } from "@/components/expressive/model-selector";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/expressive/reasoning";
-import { ToolCall, ToolCallApproval } from "@/components/expressive/tool-call";
+import {
+  type ToolCallState, ToolCall, ToolCallApproval, ToolCallContent, ToolCallSection, ToolCallTrigger,
+} from "@/components/expressive/tool-call";
 
-export function ChatWorkspace({ messages, status, model, onModelChange, onSubmit, onStop }: ChatProps) {
+type ChatTool = {
+  name: string;
+  input: unknown;
+  output?: unknown;
+} & (
+  | { state: "awaiting-approval"; approve: () => void; deny: () => void }
+  | { state: Exclude<ToolCallState, "awaiting-approval"> }
+);
+
+type ChatProps = {
+  messages: {
+    id: string;
+    role: "user" | "assistant";
+    text: string;
+    streaming?: boolean;
+    reasoning?: string;
+    tool?: ChatTool;
+  }[];
+  models: ModelSelectorProps["models"];
+  model: string;
+  onModelChange: NonNullable<ModelSelectorProps["onValueChange"]>;
+  renderMarkdown: (text: string) => React.ReactNode;
+} & Pick<PromptInputProps, "status" | "onSubmit" | "onStop">;
+
+export function ChatWorkspace({
+  messages, status, models, model, onModelChange, renderMarkdown, onSubmit, onStop,
+}: ChatProps) {
   return (
     <div className="flex h-dvh flex-col bg-surface text-on-surface">
-      <Conversation className="min-h-0 flex-1">
+      <Conversation status={status} className="min-h-0 flex-1">
         <ConversationContent>
           {messages.map((m) => (
-            <Message key={m.id} from={m.role}>
-              {m.role === "assistant" && <MessageAvatar name="Assistant" shape="clover-4" />}
+            <Message key={m.id} from={m.role} streaming={m.streaming}>
+              {m.role === "assistant" && <MessageAvatar alt="Assistant" shape="clover-4" />}
               <div className="flex min-w-0 flex-col gap-2">
                 {m.reasoning && (
                   <Reasoning streaming={m.streaming} variant="peek">
@@ -206,13 +236,18 @@ export function ChatWorkspace({ messages, status, model, onModelChange, onSubmit
                   </Reasoning>
                 )}
                 {m.tool && (
-                  <ToolCall name={m.tool.name} state={m.tool.state} input={m.tool.input} output={m.tool.output}>
+                  <ToolCall state={m.tool.state}>
+                    <ToolCallTrigger name={m.tool.name} />
+                    <ToolCallContent>
+                      <ToolCallSection label="Input" value={m.tool.input} />
+                      {m.tool.output !== undefined && <ToolCallSection label="Output" value={m.tool.output} />}
+                    </ToolCallContent>
                     {m.tool.state === "awaiting-approval" && (
                       <ToolCallApproval onApprove={m.tool.approve} onDeny={m.tool.deny} />
                     )}
                   </ToolCall>
                 )}
-                <MessageContent streaming={m.streaming}>{renderMarkdown(m.text)}</MessageContent>
+                <MessageContent>{renderMarkdown(m.text)}</MessageContent>
               </div>
             </Message>
           ))}
@@ -222,13 +257,13 @@ export function ChatWorkspace({ messages, status, model, onModelChange, onSubmit
 
       <div className="mx-auto w-full max-w-3xl p-4">
         <PromptInput status={status} onSubmit={onSubmit} onStop={onStop}>
-          <PromptInputTextarea placeholder="Ask anything…" />
-          <PromptInputFooter>
+          <PromptInputTextarea aria-label="Message" placeholder="Ask anything…" />
+          <PromptInputToolbar>
             <PromptInputTools>
               <ModelSelector models={models} value={model} onValueChange={onModelChange} />
             </PromptInputTools>
             <PromptInputSubmit />
-          </PromptInputFooter>
+          </PromptInputToolbar>
         </PromptInput>
       </div>
     </div>

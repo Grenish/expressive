@@ -68,7 +68,8 @@ A new component touches about ten files. Missing one usually still type-checks, 
    - A demo function (in `apps/www/components/demos*.tsx`) and its entry in the `demos` map in `demos.tsx`. **The
      map ends with `} as const;`**: insert before that, or the page renders an undefined component and the build fails
      while `typecheck` still passes.
-   - `apps/www/lib/seo.ts`: `componentDescriptions` (120–160 characters, specific) and `componentTaglines` (one line).
+   - In `apps/www/lib/seo.ts`, add a search description and one-line social tagline next to a similar component.
+     If the site tracks per-page dates, update the entry for this route in `apps/www/lib/page-dates.ts`.
    - `apps/www/lib/og/art.tsx`: a `case "<name>":` in the social-card art (Satori rules: explicit `display: flex`
      on any element with several children, flexbox only, inline SVG; use `Glyph` shapes and the `c` color roles).
    - `apps/www/lib/changelog.ts`: add or update the release entry when shipping a user-facing release.
@@ -98,6 +99,7 @@ registry (`registry:block`).
    `category`, `categoryLabel`, `description`, `components`, `layout: "page" | "panel"`, `sourcePath`, `displayPath`,
    `exportName`). `apps/www/lib/block-files.ts` and `/blocks/source` resolve its install tree automatically.
 4. **Wire the live preview** in `apps/www/components/blocks-gallery.tsx` and `apps/www/app/blocks/[slug]/page.tsx`.
+   Follow the other blocks for search metadata, social artwork and sitemap dates.
 5. **Write tests** in `packages/registry/test/<slug>.test.tsx` (and `test/blocks.test.tsx`).
 6. **Rebuild & sync skills:** run `pnpm --filter @expressive/registry build` (updates `/r/`, `/r/shadcn/`, and
    `skills/expressive/references/blocks.md`), then update block counts and tables in `skills/expressive/SKILL.md`,
@@ -106,15 +108,15 @@ registry (`registry:block`).
 
 ## Adding a shader (preview): the checklist
 
-Shaders are pure-SVG backgrounds, lettering or filter wrappers marked `cliOnly: true` (Expressive CLI only; skipped by
-`build-shadcn.ts` and kept out of the docs sitemap while in preview).
+Shaders are pure-SVG backgrounds, lettering or filter wrappers. The Expressive CLI installs them.
+`build-shadcn.ts` excludes them from the shadcn registry.
 
 1. **Write `packages/registry/src/components/shaders/<slug>.tsx`** using `@/registry/lib/shader` (and `scenery` where
    applicable) so it reads theme color roles, pauses off-screen, and respects `prefers-reduced-motion` and `motion="none"`.
-2. **Add a manifest entry in `packages/registry/registry.ts`** with `type: "component"` and `cliOnly: true` (any
-   helper it depends on must also be `cliOnly: true` or `build-shadcn.ts` will fail).
+2. **Add a manifest entry in `packages/registry/registry.ts`** with `type: "component"` and `cliOnly: true`.
+   Shared helpers can stay public. A published shadcn item cannot depend on a CLI-only helper.
 3. **Register on the site:** `apps/www/lib/site.ts` (`titles`; `shaders` auto-populates from `components/shaders/`),
-   `apps/www/lib/component-docs.ts`, `apps/www/lib/seo.ts` (`componentDescriptions` + `componentTaglines`),
+   `apps/www/lib/component-docs.ts`, `apps/www/lib/seo.ts` (search copy and social tagline),
    `apps/www/lib/og/art.tsx`, and the live controls in `apps/www/components/shader-lab.tsx`.
 4. **Write tests** in `packages/registry/test/shaders.test.tsx`.
 5. **Rebuild & sync skills:** run `pnpm --filter @expressive/registry build` (updates `/r/` and

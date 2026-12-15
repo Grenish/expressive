@@ -85,7 +85,7 @@ for (const group of groups) {
   for (const name of names) {
     const item = publicComponents.find((component) => component.name === name);
     const doc = componentDocs[name];
-    if (!item || !doc) continue;
+    if (!item || !doc) throw new Error(`build-skills: missing component or docs for "${name}"`);
 
     const npm = npmDeps(item);
     const isShader = shaderSet.has(name);
@@ -109,7 +109,7 @@ for (const group of groups) {
       `- npm dependencies: ${npm.length ? npm.map((dep) => `\`${dep}\``).join(", ") : "none"}`,
       `- Docs: ${SITE}/${isShader ? "shaders" : "docs/components"}/${name}`,
       "",
-      doc.overview,
+      absolutizeLinks(doc.overview),
       "",
       "### Usage",
       "",
@@ -228,6 +228,7 @@ for (const item of blocks) {
   const npm = npmDeps(item);
   const importPath = `@/${meta.displayPath.slice(0, -4)}`;
   const propsBlock = extractBlockProps(meta.sourcePath, meta.exportName);
+  if (!propsBlock) throw new Error(`build-skills: missing ${meta.exportName}Props in ${meta.sourcePath}`);
 
   blockLines.push(
     `<a id="${item.name}"></a>`,
@@ -257,9 +258,7 @@ for (const item of blocks) {
     "",
   );
 
-  if (propsBlock) {
-    blockLines.push("### Props", "", "```ts", propsBlock, "```", "");
-  }
+  blockLines.push("### Props", "", "```ts", propsBlock, "```", "");
 }
 
 writeFileSync(blocksOut, `${blockLines.join("\n").trimEnd()}\n`);

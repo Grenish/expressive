@@ -539,13 +539,13 @@ export const PAGES: Record<string, PageSeo> = Object.fromEntries(
       name: "Blocks",
       title: "Blocks: Ready-to-use Material 3 Expressive screens & AI blocks",
       description:
-        "12 ready-to-use Material 3 Expressive screens for React and Tailwind CSS: authentication, AI chatbox, copilot, voice assistant, analytics dashboard, music player, settings, file manager, calendar scheduler, onboarding and photo gallery.",
+        "Ready-to-use Material 3 Expressive blocks for React and Tailwind CSS: sign-in, sign-up, AI chatbox and copilot panels you copy or install with the CLI.",
       og: {
         seed: "signature",
         art: "blocks",
         eyebrow: "Blocks",
         headline: "Ready-to-use Expressive blocks",
-        subtitle: "12 complete screens for auth, AI, dashboards, media and productivity — one seed, copy or install.",
+        subtitle: "Sign-in, sign-up, AI chatbox and copilot panels — one seed, copy or install.",
       },
     } satisfies PageSeo,
     ...docs,
