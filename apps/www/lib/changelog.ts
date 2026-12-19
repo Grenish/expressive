@@ -45,13 +45,12 @@ export const changelog: ChangelogRelease[] = [
     tag: "Latest",
     shape: "gem",
     summary:
-      "Thanks to nochilli for reporting these bugs in issue #22. Focused fields keep their theme color, chevrons animate again, and rounded controls keep their shape during a press.",
+      "Thanks to [@nochilli](https://github.com/nochilli) for reporting these bugs in [issue #22](https://github.com/Grenish/expressive/issues/22). Focused fields keep their theme color, chevrons animate again, and rounded controls keep their shape during a press.",
     highlights: [
       { label: "Text field", href: "/docs/components/text-field" },
       { label: "Select", href: "/docs/components/select" },
       { label: "Settings", href: "/blocks/settings" },
       { label: "Onboarding", href: "/blocks/onboarding" },
-      { label: "Issue #22", href: "https://github.com/Grenish/expressive/issues/22" },
     ],
     changes: [
       {
@@ -64,9 +63,9 @@ export const changelog: ChangelogRelease[] = [
       {
         kind: "fixed",
         category: "fixes",
-        title: "Chevrons and indicators animate again",
+        title: "Select chevron rotates on open and close",
         description:
-          "The [Select](/docs/components/select) chevron now rotates as the menu opens and closes. Transitions also include the separate `rotate`, `scale` and `translate` properties that Tailwind 4 uses for [Accordion](/docs/components/accordion), [Collapsible](/docs/components/collapsible), [FAB menu](/docs/components/fab-menu) and other controls.",
+          "The [Select](/docs/components/select) chevron now rotates as the menu opens and closes.",
       },
       {
         kind: "fixed",
@@ -77,10 +76,17 @@ export const changelog: ChangelogRelease[] = [
       },
       {
         kind: "improved",
+        category: "components",
+        title: "Smoother motion across components and blocks",
+        description:
+          "We also updated transitions in 27 other components, including [Accordion](/docs/components/accordion), [Collapsible](/docs/components/collapsible) and [FAB menu](/docs/components/fab-menu), plus the [Music player](/blocks/music-player) and [Photo gallery](/blocks/photo-gallery) blocks. They now animate Tailwind 4’s separate `rotate`, `scale` and `translate` properties.",
+      },
+      {
+        kind: "improved",
         category: "registry",
         title: "Update your copies",
         description:
-          "The Fixed badge marks 29 components and four blocks, including [Music player](/blocks/music-player) and [Photo gallery](/blocks/photo-gallery). Run `npx @grenishrai/expressive diff select` to compare your copy of Select with the registry. Save local edits before running `npx @grenishrai/expressive add select --overwrite`. Replace `select` with the name of the item you want to update.",
+          "Run `npx @grenishrai/expressive diff select` to compare your copy of Select with the registry. Save local edits before running `npx @grenishrai/expressive add select --overwrite`. Replace `select` with the name of the item you want to update.",
       },
     ],
   },

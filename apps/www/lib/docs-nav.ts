@@ -1,10 +1,10 @@
 import type { MaterialShapeName } from "@/registry/tokens/material-shapes";
-import { componentStatus, type DocStatus, groups, titles } from "@/lib/site";
+import { componentStatuses, type DocStatus, groups, titles } from "@/lib/site";
 
 export interface NavLink {
   title: string;
   href: string;
-  status?: DocStatus;
+  statuses?: DocStatus[];
 }
 
 export interface NavSection {
@@ -42,7 +42,7 @@ export const docsNav: NavSection[] = [
     links: [
       // The AI group opens with its overview and live showcase.
       ...(group.title === "AI" ? [{ title: "Overview", href: "/docs/ai" }] : []),
-      ...group.items.map((name) => ({ title: titles[name] ?? name, href: `/docs/components/${name}`, status: componentStatus(name) })),
+      ...group.items.map((name) => ({ title: titles[name] ?? name, href: `/docs/components/${name}`, statuses: componentStatuses(name) })),
     ],
   })),
 ];

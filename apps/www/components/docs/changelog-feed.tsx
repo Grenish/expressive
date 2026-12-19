@@ -194,7 +194,7 @@ export function ChangelogFeed({ releases }: { releases: ChangelogRelease[] }) {
                     </a>
                   </h2>
 
-                  <p className="max-w-3xl text-body-large text-pretty text-on-surface-variant">{release.summary}</p>
+                  <p className="max-w-3xl text-body-large text-pretty text-on-surface-variant"><RichInline text={release.summary} /></p>
                 </div>
 
                 {/* Change list */}

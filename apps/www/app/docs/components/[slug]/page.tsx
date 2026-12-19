@@ -7,7 +7,7 @@ import { ComponentDoc } from "@/components/docs/component-doc";
 import { DocsPage, rich } from "@/components/docs/prose";
 import { componentDocs } from "@/lib/component-docs";
 import { PAGES, pageMetadata } from "@/lib/seo";
-import { componentStatus, components, groups, titles } from "@/lib/site";
+import { componentStatuses, components, groups, titles } from "@/lib/site";
 
 export function generateStaticParams() {
   return components.map((item) => ({ slug: item.name }));
@@ -32,7 +32,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
       eyebrow={group}
       title={titles[slug] ?? slug}
       lead={rich(item.description)}
-      status={componentStatus(slug)}
+      statuses={componentStatuses(slug)}
       preview={
         <Specimen usage={<Code code={doc.usage} scroll className="rounded-none!" />}>
           <Demo name={slug as DemoName} />

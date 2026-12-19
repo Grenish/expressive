@@ -38,14 +38,14 @@ export function DocsPage({
   shortcuts,
   specs,
   preview,
-  status,
+  statuses,
   children,
 }: {
   href: string;
   eyebrow?: string;
   title: string;
   /** Shown beside the title. */
-  status?: DocStatus;
+  statuses?: DocStatus[];
   lead: React.ReactNode;
   actions?: React.ReactNode;
   shortcuts?: React.ReactNode;
@@ -90,7 +90,11 @@ export function DocsPage({
             )}>
               {title}
             </h1>
-            {status && <StatusBadge status={status} size="md" className="mt-3" data-md-skip="" />}
+            {statuses && statuses.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5" data-md-skip="">
+                {statuses.map((status) => <StatusBadge key={status} status={status} size="md" />)}
+              </div>
+            )}
           </div>
           {art?.sculpture && (
             <div aria-hidden="true" data-md-skip="" className="relative col-start-2 row-start-1 aspect-square w-full max-w-44 justify-self-center sm:row-span-2">
