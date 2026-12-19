@@ -2374,7 +2374,7 @@ export function DonutChart({
                   opacity: dimmed ? 0.36 : 1,
                 }}
                 className={cn(
-                  "transition-[transform,opacity] spring-spatial-fast",
+                  "transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
                   onSliceClick ? "cursor-pointer" : "cursor-default",
                 )}
               />

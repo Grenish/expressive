@@ -45,7 +45,7 @@ export function MenuContent({ className, color, side, align, sideOffset = 4, mot
           className={cn(
             "group/menu focus-ring flex max-h-(--available-height) min-w-28 max-w-70 flex-col gap-0.5 overflow-y-auto rounded-shape-large p-1 shadow-elevation-2",
             "bg-surface-container text-on-surface data-[color=vibrant]:bg-tertiary-container data-[color=vibrant]:text-on-tertiary-container",
-            "origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast",
+            "origin-(--transform-origin) transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
             "data-starting-style:scale-y-75 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none",
             className,
           )}

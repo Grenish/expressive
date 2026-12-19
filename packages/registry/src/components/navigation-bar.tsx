@@ -166,7 +166,7 @@ export function NavigationBarItem({ className, icon, activeIcon, label, active =
               <span
                 ref={indicator}
                 aria-hidden="true"
-                className="absolute inset-0 scale-x-[0.4] rounded-shape-full bg-secondary-container opacity-0 transition-[transform,opacity] spring-spatial-fast group-data-active:scale-x-100 group-data-active:opacity-100 fluid:transition-opacity"
+                className="absolute inset-0 scale-x-[0.4] rounded-shape-full bg-secondary-container opacity-0 transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast group-data-active:scale-x-100 group-data-active:opacity-100 fluid:transition-opacity"
               />
               <span aria-hidden="true" className="state-layer absolute inset-0 rounded-shape-full group-hover:before:opacity-(--ex-state-hover) group-active:before:opacity-(--ex-state-pressed)" />
               <span className="relative flex h-8 w-6 items-center justify-center group-data-active:text-on-secondary-container">

@@ -1553,7 +1553,7 @@ export function PhotoGalleryBlock({
 
           {/* Pure neutral photographic scrim caption — reveals smoothly on hover/focus */}
           {!compact && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-scrim/80 via-scrim/35 to-transparent px-3.5 pt-12 pb-3 text-surface-container-lowest opacity-0 translate-y-1 transition-[opacity,transform] spring-effects-fast group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 dark:text-on-surface">
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-scrim/80 via-scrim/35 to-transparent px-3.5 pt-12 pb-3 text-surface-container-lowest opacity-0 translate-y-1 transition-[opacity,transform,translate,scale,rotate] spring-effects-fast group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 dark:text-on-surface">
               <div className="flex min-w-0 flex-col">
                 <span className="truncate text-label-large font-semibold">{photo.title}</span>
                 <span className="truncate text-label-small opacity-85">{photo.location}</span>
@@ -2912,7 +2912,7 @@ export function PhotoGalleryBlock({
                         aria-current={active ? "true" : undefined}
                         onClick={() => openViewer(item.id, viewerPlaylistIds, false)}
                         className={cn(
-                          "focus-ring relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-shape-small transition-[opacity,transform,box-shadow] spring-spatial-fast",
+                          "focus-ring relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-shape-small transition-[opacity,transform,translate,scale,rotate,box-shadow] spring-spatial-fast",
                           active
                             ? "scale-105 opacity-100 shadow-[0_0_0_2px_var(--ex-color-primary)]"
                             : "opacity-55 hover:opacity-90",

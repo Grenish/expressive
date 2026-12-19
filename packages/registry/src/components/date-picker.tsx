@@ -112,7 +112,7 @@ function PickerField({
             <span
               id={`${id}-label`}
               className={cn(
-                "pointer-events-none absolute start-0 origin-top-left truncate text-body-large text-on-surface-variant transition-[transform,top,color] spring-spatial-fast",
+                "pointer-events-none absolute start-0 origin-top-left truncate text-body-large text-on-surface-variant transition-[transform,translate,scale,rotate,top,color] spring-spatial-fast",
                 "group-data-popup-open:text-primary group-data-invalid/picker:text-error",
                 floated ? (filled ? "top-2 scale-75" : "-top-2 -ms-1 scale-75 bg-(--ex-field-label-bg,var(--ex-color-surface)) px-1") : "top-1/2 -translate-y-1/2",
               )}
@@ -139,7 +139,7 @@ function PickerField({
               initialFocus={false}
               className={cn(
                 "rounded-shape-extra-large bg-surface-container-high p-3 shadow-elevation-3 outline-none",
-                "origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast",
+                "origin-(--transform-origin) transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
                 "data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
               )}
             >

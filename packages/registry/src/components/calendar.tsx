@@ -202,7 +202,7 @@ function Dropdown({ options = [], value, onChange, disabled, "aria-label": ariaL
             data-slot="calendar-dropdown"
             className={cn(
               "flex max-h-[min(20rem,var(--available-height))] min-w-(--anchor-width) flex-col overflow-y-auto overscroll-contain rounded-shape-large bg-surface-container p-1 text-on-surface shadow-elevation-2 outline-none",
-              "origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast",
+              "origin-(--transform-origin) transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
               "data-starting-style:scale-y-75 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
             )}
           >

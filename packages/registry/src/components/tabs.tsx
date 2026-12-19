@@ -69,22 +69,22 @@ const listVariants: Record<TabsVariant, string> = {
 
 const indicatorVariants: Record<Exclude<TabsVariant, "morph">, string> = {
   primary: [
-    "bottom-0 left-0 h-0.75 rounded-t-shape-full bg-primary transition-[transform,width,height] spring-spatial-fast",
+    "bottom-0 left-0 h-0.75 rounded-t-shape-full bg-primary transition-[transform,translate,scale,rotate,width,height] spring-spatial-fast",
     "group-data-[orientation=vertical]/tabs-list:top-0 group-data-[orientation=vertical]/tabs-list:bottom-auto group-data-[orientation=vertical]/tabs-list:left-auto group-data-[orientation=vertical]/tabs-list:right-0",
     "group-data-[orientation=vertical]/tabs-list:h-auto group-data-[orientation=vertical]/tabs-list:w-0.75 group-data-[orientation=vertical]/tabs-list:rounded-t-shape-none group-data-[orientation=vertical]/tabs-list:rounded-s-shape-full",
   ].join(" "),
   secondary: [
-    "bottom-0 left-0 h-0.5 bg-primary transition-[transform,width,height] spring-spatial-fast",
+    "bottom-0 left-0 h-0.5 bg-primary transition-[transform,translate,scale,rotate,width,height] spring-spatial-fast",
     "group-data-[orientation=vertical]/tabs-list:top-0 group-data-[orientation=vertical]/tabs-list:bottom-auto group-data-[orientation=vertical]/tabs-list:left-auto group-data-[orientation=vertical]/tabs-list:right-0",
     "group-data-[orientation=vertical]/tabs-list:h-auto group-data-[orientation=vertical]/tabs-list:w-0.5",
   ].join(" "),
-  pill: "top-0 left-0 z-0 rounded-shape-full bg-secondary-container transition-[transform,width,height] spring-spatial-fast group-data-[orientation=vertical]/tabs-list:rounded-shape-large",
+  pill: "top-0 left-0 z-0 rounded-shape-full bg-secondary-container transition-[transform,translate,scale,rotate,width,height] spring-spatial-fast group-data-[orientation=vertical]/tabs-list:rounded-shape-large",
   segmented:
-    "top-0 left-0 z-0 rounded-shape-full bg-surface-container-lowest shadow-elevation-1 transition-[transform,width,height] spring-spatial-fast dark:bg-surface-container-highest group-data-[orientation=vertical]/tabs-list:rounded-shape-large",
+    "top-0 left-0 z-0 rounded-shape-full bg-surface-container-lowest shadow-elevation-1 transition-[transform,translate,scale,rotate,width,height] spring-spatial-fast dark:bg-surface-container-highest group-data-[orientation=vertical]/tabs-list:rounded-shape-large",
   floating:
-    "top-0 left-0 z-0 rounded-shape-full bg-primary transition-[transform,width,height] spring-spatial-fast group-data-[orientation=vertical]/tabs-list:rounded-shape-large",
+    "top-0 left-0 z-0 rounded-shape-full bg-primary transition-[transform,translate,scale,rotate,width,height] spring-spatial-fast group-data-[orientation=vertical]/tabs-list:rounded-shape-large",
   folder: [
-    "top-0 left-0 z-0 bg-(--ex-folder-bg) rounded-t-shape-medium transition-[transform,width,height] spring-spatial-fast",
+    "top-0 left-0 z-0 bg-(--ex-folder-bg) rounded-t-shape-medium transition-[transform,translate,scale,rotate,width,height] spring-spatial-fast",
     // Concave outer fillets that seamlessly merge the rising folder tab into the panel below.
     "before:pointer-events-none before:absolute before:bottom-0 before:-left-3 before:size-3 before:content-[''] before:bg-[radial-gradient(circle_at_0_0,transparent_11.5px,var(--ex-folder-bg)_12.25px)]",
     "after:pointer-events-none after:absolute after:bottom-0 after:-right-3 after:size-3 after:content-[''] after:bg-[radial-gradient(circle_at_100%_0,transparent_11.5px,var(--ex-folder-bg)_12.25px)]",
@@ -94,7 +94,7 @@ const indicatorVariants: Record<Exclude<TabsVariant, "morph">, string> = {
     "group-data-[orientation=vertical]/tabs-list:after:right-0 group-data-[orientation=vertical]/tabs-list:after:-bottom-3 group-data-[orientation=vertical]/tabs-list:after:bg-[radial-gradient(circle_at_0_100%,transparent_11.5px,var(--ex-folder-bg)_12.25px)]",
   ].join(" "),
   wavy: [
-    "bottom-px left-0 h-[7px] rounded-shape-full bg-primary transition-[transform,width,height] spring-spatial-fast",
+    "bottom-px left-0 h-[7px] rounded-shape-full bg-primary transition-[transform,translate,scale,rotate,width,height] spring-spatial-fast",
     "group-data-[orientation=vertical]/tabs-list:top-0 group-data-[orientation=vertical]/tabs-list:bottom-auto group-data-[orientation=vertical]/tabs-list:left-auto group-data-[orientation=vertical]/tabs-list:right-px",
     "group-data-[orientation=vertical]/tabs-list:h-auto group-data-[orientation=vertical]/tabs-list:w-[7px]",
   ].join(" "),

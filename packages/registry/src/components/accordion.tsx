@@ -89,7 +89,7 @@ export function AccordionTrigger({ className, icon, supportingText, children, ..
           {supportingText && <span className="text-body-medium text-on-surface-variant">{supportingText}</span>}
         </span>
         {/* Chevron in a tonal circle that flips when the section opens. */}
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-shape-full text-on-surface-variant transition-[transform,background-color] spring-spatial-fast group-data-panel-open:rotate-180 group-data-panel-open:bg-secondary-container group-data-panel-open:text-on-secondary-container">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-shape-full text-on-surface-variant transition-[transform,translate,scale,rotate,background-color] spring-spatial-fast group-data-panel-open:rotate-180 group-data-panel-open:bg-secondary-container group-data-panel-open:text-on-secondary-container">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-5!">
             <path d="m12 15.4-6-6L7.4 8l4.6 4.6L16.6 8 18 9.4Z" />
           </svg>

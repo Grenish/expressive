@@ -43,7 +43,7 @@ export function PopoverContent({ className, side = "bottom", align = "center", s
           data-motion={motion}
           className={cn(
             "flex max-h-(--available-height) w-80 max-w-(--available-width) flex-col gap-2 overflow-y-auto rounded-shape-large bg-surface-container p-4 text-body-medium text-on-surface-variant shadow-elevation-2 outline-none",
-            "origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast",
+            "origin-(--transform-origin) transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
             "data-starting-style:scale-90 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-instant:transition-none",
             className,
           )}

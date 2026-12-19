@@ -143,7 +143,7 @@ function EffortPicker({ model, effort, effortName, effortLabels, disabled, readO
       <Select.Portal container={portalContainer}>
         <Select.Positioner positionMethod="fixed" alignItemWithTrigger={false} side={side} align="end" sideOffset={8} collisionPadding={8} className="z-50 outline-none">
           <Select.Popup data-slot="model-selector-effort-menu" data-motion={motion}
-            className="max-h-(--available-height) w-48 max-w-(--available-width) origin-(--transform-origin) overflow-y-auto rounded-shape-large border border-outline-variant/65 bg-surface-container-lowest p-1.5 text-on-surface shadow-elevation-3 outline-none transition-[transform,opacity] spring-spatial-fast data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 dark:bg-surface-container-high">
+            className="max-h-(--available-height) w-48 max-w-(--available-width) origin-(--transform-origin) overflow-y-auto rounded-shape-large border border-outline-variant/65 bg-surface-container-lowest p-1.5 text-on-surface shadow-elevation-3 outline-none transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 dark:bg-surface-container-high">
             <Select.List>
               <Select.Group>
                 <Select.GroupLabel className="px-3 py-2 text-label-medium text-on-surface-variant">Reasoning effort</Select.GroupLabel>
@@ -308,7 +308,7 @@ export function ModelSelector({
             className={cn(
               "flex max-h-[min(32rem,var(--available-height))] max-w-(--available-width) flex-col overflow-hidden rounded-shape-extra-large border border-outline-variant/65 bg-surface-container-lowest text-on-surface shadow-elevation-3 outline-none dark:bg-surface-container-high",
               showDetails ? "w-[25rem]" : "w-[19rem]",
-              "origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast",
+              "origin-(--transform-origin) transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
               "data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
             )}
           >

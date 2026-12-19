@@ -102,7 +102,7 @@ function Indicator({ kind, variant }: { kind: Exclude<CollapsibleIndicator, "non
       >
         {/* Horizontal bar stays steady; vertical bar rotates flat to morph `+` into `−`. */}
         <span className="absolute h-0.5 w-3 rounded-shape-full bg-current" />
-        <span className="absolute h-3 w-0.5 rounded-shape-full bg-current transition-[transform,opacity] spring-spatial-fast group-data-panel-open:rotate-90 group-data-panel-open:opacity-0" />
+        <span className="absolute h-3 w-0.5 rounded-shape-full bg-current transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast group-data-panel-open:rotate-90 group-data-panel-open:opacity-0" />
       </span>
     );
   }
@@ -126,7 +126,7 @@ function Indicator({ kind, variant }: { kind: Exclude<CollapsibleIndicator, "non
       aria-hidden="true"
       data-slot="collapsible-indicator"
       className={cn(
-        "flex size-7 shrink-0 items-center justify-center rounded-shape-full transition-[transform,background-color,color] spring-spatial-fast group-data-panel-open:rotate-180",
+        "flex size-7 shrink-0 items-center justify-center rounded-shape-full transition-[transform,translate,scale,rotate,background-color,color] spring-spatial-fast group-data-panel-open:rotate-180",
         variant === "tonal"
           ? "bg-surface/40 text-current"
           : "text-on-surface-variant group-data-panel-open:bg-secondary-container group-data-panel-open:text-on-secondary-container",
