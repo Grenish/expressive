@@ -21,12 +21,16 @@ import { cn } from "@/registry/lib/utils";
 import { BlockCode, type BlockEntry } from "@/components/block-code";
 import { CopyButton } from "@/components/copy-button";
 import { Icon } from "@/components/icons";
+import { StatusBadge } from "@/components/docs/status-badge";
 import { GalleryFilter } from "@/components/gallery-filter";
 import { spec } from "@/components/landing/tokens";
 import { type BlockMeta, type BlockSlug } from "@/lib/blocks";
 import { SITE_URL } from "@/lib/links";
 import { usePlayground } from "@/lib/playground";
 import { titles } from "@/lib/site";
+
+/** Blocks patched in the December 20 release. */
+const fixedBlocks = new Set<BlockSlug>(["music-player", "onboarding", "photo-gallery", "settings"]);
 
 type Viewport = "desktop" | "tablet" | "mobile";
 type ViewMode = "preview" | "code";
@@ -226,9 +230,10 @@ function BlockIndex({ blocks, onJump }: { blocks: BlockEntry[]; onJump: (event: 
                 <a
                   href={`#${block.slug}`}
                   onClick={(event) => onJump(event, block.slug)}
-                  className="block font-display text-2xl font-bold tracking-tight outline-none after:absolute after:inset-0 after:rounded-[2rem] focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-primary sm:text-[1.75rem]"
+                  className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold tracking-tight outline-none after:absolute after:inset-0 after:rounded-[2rem] focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-primary sm:text-[1.75rem]"
                 >
                   {block.title}
+                  {fixedBlocks.has(block.slug) && <StatusBadge status="fixed" data-md-skip="" />}
                 </a>
                 <p className="mt-1 text-sm text-current/70">{block.categoryLabel} · {block.components.length} components</p>
               </div>
@@ -263,6 +268,7 @@ function BlockShowcase({ block, index, total, mountAll }: { block: BlockEntry; i
               {pad(index + 1)} / {pad(total)}
             </span>
             <span className={cn(spec, "text-primary")}>{block.categoryLabel}</span>
+            {fixedBlocks.has(block.slug) && <StatusBadge status="fixed" size="md" />}
             <a href="#gallery" className="focus-ring inline-flex items-center gap-1 rounded-full bg-on-surface/5 px-3 py-1 text-sm">
               Gallery <Icon name="arrow" className="size-3.5 -rotate-90" />
             </a>
@@ -501,6 +507,7 @@ export function BlockFullViewer({
           </Button>
           <span aria-hidden="true" className="text-outline-variant">/</span>
           <h1 className="font-display text-lg font-bold tracking-tight">{block.title}</h1>
+          {fixedBlocks.has(block.slug) && <StatusBadge status="fixed" data-md-skip="" />}
           <span className="hidden rounded-full bg-on-surface/6 px-3 py-1 text-xs text-on-surface/75 md:inline-flex">
             {block.categoryLabel}
           </span>

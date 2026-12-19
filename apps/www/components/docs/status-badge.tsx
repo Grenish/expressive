@@ -4,13 +4,14 @@ import { cn } from "@/registry/lib/utils";
 const styles: Record<DocStatus, { label: string; className: string }> = {
   new: { label: "New", className: "bg-tertiary-container text-on-tertiary-container" },
   updated: { label: "Updated", className: "bg-primary-container text-on-primary-container" },
+  fixed: { label: "Fixed", className: "border border-outline-variant bg-surface-container-low text-on-surface-variant" },
   // Early and CLI-only: tonal, a step quieter than "New".
   preview: { label: "Preview", className: "bg-secondary-container text-on-secondary-container" },
   // Quiet on purpose: an outline in the muted text color, so it informs without pulling the eye.
   deprecated: { label: "Deprecated", className: "border border-outline-variant text-on-surface-variant" },
 };
 
-/** Shared status label for the docs sidebar and page titles. */
+/** Shared status label for docs and block previews. */
 export function StatusBadge({
   status,
   size = "sm",

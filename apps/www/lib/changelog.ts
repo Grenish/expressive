@@ -38,11 +38,57 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "field-fills-and-motion-fixes",
+    date: "2026-12-20",
+    displayDate: "December 20, 2026",
+    title: "Field colors, chevron animations and rounded corners",
+    tag: "Latest",
+    shape: "gem",
+    summary:
+      "Thanks to nochilli for reporting these bugs in issue #22. Focused fields keep their theme color, chevrons animate again, and rounded controls keep their shape during a press.",
+    highlights: [
+      { label: "Text field", href: "/docs/components/text-field" },
+      { label: "Select", href: "/docs/components/select" },
+      { label: "Settings", href: "/blocks/settings" },
+      { label: "Onboarding", href: "/blocks/onboarding" },
+      { label: "Issue #22", href: "https://github.com/Grenish/expressive/issues/22" },
+    ],
+    changes: [
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Soft fields keep their fill on focus",
+        description:
+          "The `soft` and `pill` variants of [Text field](/docs/components/text-field) no longer turn pure white in light mode or pure black in dark mode when focused. The fill stays the same and the ring thickens, matching [Select](/docs/components/select). Invalid fields keep their error tint while focused.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Chevrons and indicators animate again",
+        description:
+          "The [Select](/docs/components/select) chevron now rotates as the menu opens and closes. Transitions also include the separate `rotate`, `scale` and `translate` properties that Tailwind 4 uses for [Accordion](/docs/components/accordion), [Collapsible](/docs/components/collapsible), [FAB menu](/docs/components/fab-menu) and other controls.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Pill shapes stay round when pressed",
+        description:
+          "The section buttons in [Settings](/blocks/settings) and role icons in [Onboarding](/blocks/onboarding) keep rounded corners throughout a press or selection. Each starting radius now matches half the control’s height.",
+      },
+      {
+        kind: "improved",
+        category: "registry",
+        title: "Update your copies",
+        description:
+          "The Fixed badge marks 29 components and four blocks, including [Music player](/blocks/music-player) and [Photo gallery](/blocks/photo-gallery). Run `npx @grenishrai/expressive diff select` to compare your copy of Select with the registry. Save local edits before running `npx @grenishrai/expressive add select --overwrite`. Replace `select` with the name of the item you want to update.",
+      },
+    ],
+  },
+  {
     id: "blocks-file-tree-and-docs",
     date: "2026-12-14",
     displayDate: "December 14, 2026",
     title: "Six new blocks, File tree and redesigned docs",
-    tag: "Latest",
     shape: "clover-4",
     summary:
       "Browse 12 complete screens, inspect every file a block installs and try new ways to show AI activity. The redesigned docs bring live examples, code and controls together.",

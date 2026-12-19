@@ -124,12 +124,46 @@ export const previewComponents = new Set(components.filter((item) => item.cliOnl
 /** Existing components with a recent feature update. */
 export const updatedComponents = new Set(["alert", "calendar", "chain-of-thought", "loading", "model-selector", "plan", "progress", "reasoning", "select", "tool-call", "voice-orb"]);
 
-export type DocStatus = "new" | "updated" | "preview" | "deprecated";
+/** Fixes shipped in the December 20 release. Retire these badges with the next release. */
+const fixedComponents = new Set([
+  "accordion",
+  "artifact",
+  "calendar",
+  "chart",
+  "checkbox",
+  "code-block",
+  "collapsible",
+  "conversation",
+  "date-picker",
+  "fab-menu",
+  "menu",
+  "message",
+  "model-selector",
+  "navigation-bar",
+  "navigation-drawer",
+  "navigation-rail",
+  "popover",
+  "preview-card",
+  "prompt-input",
+  "select",
+  "sidebar",
+  "snackbar",
+  "sources",
+  "table",
+  "tabs",
+  "text-field",
+  "toast",
+  "tool-call",
+  "tooltip",
+]);
+
+export type DocStatus = "new" | "updated" | "fixed" | "preview" | "deprecated";
 
 export function componentStatus(name: string): DocStatus | undefined {
   if (name in deprecatedComponents) return "deprecated";
   if (previewComponents.has(name)) return "preview";
   if (newComponents.has(name)) return "new";
+  if (fixedComponents.has(name)) return "fixed";
   if (updatedComponents.has(name)) return "updated";
 }
 
