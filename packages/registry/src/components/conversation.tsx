@@ -205,7 +205,7 @@ export function ConversationScrollButton({ label = "Scroll to latest message", m
       data-slot="conversation-scroll-button"
       inert={atBottom}
       className={cn(
-        "absolute bottom-4 left-1/2 z-10 -translate-x-1/2 transition-[transform,opacity] spring-spatial-fast",
+        "absolute bottom-4 left-1/2 z-10 -translate-x-1/2 transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
         atBottom && "pointer-events-none translate-y-2 scale-75 opacity-0",
         className,
       )}

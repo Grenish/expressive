@@ -600,7 +600,7 @@ export function OnboardingBlock({
                             onChange={() => update({ role: item.id })}
                           />
                           <span className="relative flex h-full flex-col gap-4 rounded-shape-large bg-surface-container-low p-3.5 transition-[border-radius,background-color,color] spring-spatial-fast group-hover/role:bg-surface-container peer-checked:rounded-shape-extra-large peer-checked:bg-primary-container peer-checked:text-on-primary-container peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary @lg/step:p-4">
-                            <span className="grid size-11 place-items-center rounded-full bg-surface-container-highest transition-[background-color,border-radius] spring-spatial-default group-has-checked/role:rounded-shape-large group-has-checked/role:bg-surface/70">
+                            <span className="grid size-11 place-items-center rounded-[1.375rem] bg-surface-container-highest transition-[background-color,border-radius] spring-spatial-default group-has-checked/role:rounded-shape-large group-has-checked/role:bg-surface/70">
                               <Shape
                                 name={item.shape ?? "circle"}
                                 className="size-7 text-primary transition-transform spring-spatial-default group-hover/role:rotate-12 group-has-checked/role:scale-110 group-has-checked/role:rotate-45"

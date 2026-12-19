@@ -190,7 +190,7 @@ export function Select<Value, Multiple extends boolean = false>({
               {renderValue}
             </BaseSelect.Value>
             <BaseSelect.Icon data-slot="select-icon"
-              className="flex shrink-0 text-on-surface-variant transition-[transform,color] spring-spatial-fast data-popup-open:rotate-180 data-popup-open:text-(--select-accent)">
+              className="flex shrink-0 text-on-surface-variant transition-[transform,translate,scale,rotate,color] spring-spatial-fast data-popup-open:rotate-180 data-popup-open:text-(--select-accent)">
               <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m6 9 6 6 6-6" />
               </svg>
@@ -236,7 +236,7 @@ export function Select<Value, Multiple extends boolean = false>({
               data-motion={motion}
               className={cn(
                 "max-h-[min(22rem,var(--available-height))] min-w-[min(var(--anchor-width),var(--available-width))] max-w-[min(var(--available-width),max(22rem,var(--anchor-width)))] overflow-y-auto overscroll-contain rounded-shape-large border border-outline-variant/65 bg-surface-container-lowest p-1.5 text-on-surface shadow-elevation-3 outline-none dark:bg-surface-container-high",
-                "origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast",
+                "origin-(--transform-origin) transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
                 "data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
               )}
             >

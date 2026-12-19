@@ -85,7 +85,7 @@ function SnackbarList() {
       data-slot="snackbar"
       className={cn(
         "absolute bottom-0 flex min-h-12 w-full max-w-[42rem] items-center gap-2 rounded-shape-extra-small bg-inverse-surface py-1 pr-2 pl-4 text-body-medium text-inverse-on-surface shadow-elevation-3 sm:w-auto sm:min-w-[22rem]",
-        "[transform:translateY(var(--toast-swipe-movement-y))] transition-[transform,opacity] spring-spatial-default",
+        "[transform:translateY(var(--toast-swipe-movement-y))] transition-[transform,translate,scale,rotate,opacity] spring-spatial-default",
         "data-starting-style:translate-y-4 data-starting-style:opacity-0 data-ending-style:opacity-0 data-limited:opacity-0",
       )}
     >

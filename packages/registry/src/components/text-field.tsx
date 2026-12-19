@@ -373,7 +373,7 @@ export function TextField({
             // Resting 1px baseline + center-blooming 2px spring indicator.
             "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-on-surface-variant/55 before:transition-colors before:spring-effects-fast",
             "group-not-data-focused/field:group-not-data-invalid/field:hover:before:bg-on-surface/80 group-data-invalid/field:before:bg-error",
-            "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-primary after:transition-[transform,background-color] after:spring-spatial-fast",
+            "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-primary after:transition-[transform,translate,scale,rotate,background-color] after:spring-spatial-fast",
             "group-data-focused/field:after:scale-x-100 group-data-invalid/field:after:scale-x-100 group-data-invalid/field:after:bg-error",
           ],
 
@@ -393,8 +393,8 @@ export function TextField({
             "rounded-shape-large bg-surface-container-high ring-1 ring-inset ring-outline-variant/45",
             "group-not-data-focused/field:group-not-data-invalid/field:hover:bg-surface-container-highest/90 group-not-data-focused/field:group-not-data-invalid/field:hover:ring-outline/60",
             "group-data-readonly/field:bg-surface-container/75 group-data-readonly/field:ring-outline-variant/35",
-            "group-data-focused/field:bg-surface-container-lowest group-data-focused/field:ring-2 group-data-focused/field:ring-primary",
-            "group-data-invalid/field:bg-[color-mix(in_srgb,var(--ex-color-error-container)_42%,var(--ex-color-surface))] group-data-invalid/field:ring-error group-data-invalid/field:group-data-focused/field:bg-surface-container-lowest group-data-invalid/field:group-data-focused/field:ring-2",
+            "group-data-focused/field:ring-2 group-data-focused/field:ring-primary",
+            "group-data-invalid/field:bg-[color-mix(in_srgb,var(--ex-color-error-container)_42%,var(--ex-color-surface))] group-data-invalid/field:ring-error group-data-invalid/field:group-data-focused/field:ring-2",
             focusHalo,
           ],
 
@@ -403,8 +403,8 @@ export function TextField({
             "bg-surface-container-high ring-1 ring-inset ring-outline-variant/50",
             "group-not-data-focused/field:group-not-data-invalid/field:hover:bg-surface-container-highest/90 group-not-data-focused/field:group-not-data-invalid/field:hover:ring-outline/65",
             "group-data-readonly/field:bg-surface-container/75",
-            "group-data-focused/field:bg-surface-container-lowest group-data-focused/field:ring-2 group-data-focused/field:ring-primary",
-            "group-data-invalid/field:bg-[color-mix(in_srgb,var(--ex-color-error-container)_42%,var(--ex-color-surface))] group-data-invalid/field:ring-error group-data-invalid/field:group-data-focused/field:bg-surface-container-lowest group-data-invalid/field:group-data-focused/field:ring-2",
+            "group-data-focused/field:ring-2 group-data-focused/field:ring-primary",
+            "group-data-invalid/field:bg-[color-mix(in_srgb,var(--ex-color-error-container)_42%,var(--ex-color-surface))] group-data-invalid/field:ring-error group-data-invalid/field:group-data-focused/field:ring-2",
             "group-data-focused/field:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ex-color-primary)_16%,transparent),var(--ex-elevation-1)]",
             "group-data-invalid/field:group-data-focused/field:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ex-color-error)_18%,transparent),var(--ex-elevation-1)]",
           ],
@@ -413,7 +413,7 @@ export function TextField({
             "rounded-none bg-transparent",
             "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-px before:bg-outline-variant before:transition-colors before:spring-effects-fast",
             "group-not-data-focused/field:group-not-data-invalid/field:hover:before:bg-on-surface/75 group-data-invalid/field:before:bg-error",
-            "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-primary after:transition-[transform,background-color] after:spring-spatial-fast",
+            "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-center after:scale-x-0 after:bg-primary after:transition-[transform,translate,scale,rotate,background-color] after:spring-spatial-fast",
             "group-data-focused/field:after:scale-x-100 group-data-invalid/field:after:scale-x-100 group-data-invalid/field:after:bg-error",
           ],
         )}
@@ -468,7 +468,7 @@ export function TextField({
             className={cn(
               "pointer-events-none absolute z-10 max-w-[calc(100%-2rem)] origin-top-left truncate text-on-surface-variant",
               textSize,
-              "transition-[transform,top,inset-inline-start,color] spring-spatial-fast",
+              "transition-[transform,translate,scale,rotate,top,inset-inline-start,color] spring-spatial-fast",
               labelRestStart,
               labelRestTop,
               labelFloatTop,

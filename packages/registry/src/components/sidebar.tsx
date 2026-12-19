@@ -421,7 +421,7 @@ export function SidebarMenuButton({ className, icon, activeIcon, active = false,
             <span
               ref={indicator}
               aria-hidden="true"
-              className="absolute inset-0 scale-x-[0.6] rounded-shape-full bg-secondary-container opacity-0 transition-[transform,opacity] spring-spatial-fast group-data-active/button:scale-x-100 group-data-active/button:opacity-100 fluid:transition-opacity"
+              className="absolute inset-0 scale-x-[0.6] rounded-shape-full bg-secondary-container opacity-0 transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast group-data-active/button:scale-x-100 group-data-active/button:opacity-100 fluid:transition-opacity"
             />
             <span
               aria-hidden="true"

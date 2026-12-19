@@ -20,12 +20,12 @@ export default function ChangelogPage() {
         ["Latest", latest?.displayDate ?? "—"],
         ["Releases", `${changelog.length} updates`],
         ["Entries", `${totalChanges} changes`],
-        ["Upgrade", "expressive diff"],
+        ["Compare", "expressive diff <name>"],
       ]}
     >
       <Callout title="Pulling updates into your project">
-        Expressive is source-first: compare your local copies against the latest registry with{" "}
-        <C>npx @grenishrai/expressive diff</C>, or update a single component with{" "}
+        Compare a local component with the latest registry using{" "}
+        <C>npx @grenishrai/expressive diff &lt;name&gt;</C>. Save your local edits before updating with{" "}
         <C>npx @grenishrai/expressive add &lt;name&gt; --overwrite</C>. See the{" "}
         <TextLink href="/docs/cli">CLI reference</TextLink> for details.
       </Callout>

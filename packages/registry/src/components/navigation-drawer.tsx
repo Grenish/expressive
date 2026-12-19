@@ -115,7 +115,7 @@ export function NavigationDrawerItem({ className, icon, activeIcon, label, activ
             <span
               ref={indicator}
               aria-hidden="true"
-              className="absolute inset-0 scale-x-[0.6] rounded-shape-full bg-secondary-container opacity-0 transition-[transform,opacity] spring-spatial-fast group-data-active:scale-x-100 group-data-active:opacity-100 fluid:transition-opacity"
+              className="absolute inset-0 scale-x-[0.6] rounded-shape-full bg-secondary-container opacity-0 transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast group-data-active:scale-x-100 group-data-active:opacity-100 fluid:transition-opacity"
             />
             <span
               aria-hidden="true"

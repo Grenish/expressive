@@ -296,10 +296,10 @@ export function ToolCallSection({
               aria-label={copied ? "Copied" : `Copy ${typeof label === "string" ? label.toLowerCase() : "content"}`}
               className="state-layer focus-ring relative -me-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-shape-full text-on-surface-variant"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("size-4 transition-[transform,opacity] spring-spatial-fast", copied && "scale-50 opacity-0")}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("size-4 transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast", copied && "scale-50 opacity-0")}>
                 <path d="M9 18q-.82 0-1.41-.59Q7 16.83 7 16V4q0-.82.59-1.41Q8.18 2 9 2h9q.82 0 1.41.59Q20 3.18 20 4v12q0 .83-.59 1.41Q18.82 18 18 18Zm0-2h9V4H9v12Zm-4 6q-.82 0-1.41-.59Q3 20.83 3 20V6h2v14h11v2Zm4-6V4v12Z" />
               </svg>
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("absolute size-4 text-primary transition-[transform,opacity] spring-spatial-fast", !copied && "scale-50 opacity-0")}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("absolute size-4 text-primary transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast", !copied && "scale-50 opacity-0")}>
                 <path d="M9.55 17.65 4.2 12.3l1.43-1.4 3.92 3.92 8.82-8.82 1.43 1.4Z" />
               </svg>
             </button>

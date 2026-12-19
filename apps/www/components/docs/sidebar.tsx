@@ -59,7 +59,11 @@ export function DocsNavItems({ sections, onNavigate }: { sections?: NavSection[]
                     aria-current={isActive(link.href) ? (pathname === activeHref ? "page" : "location") : undefined}
                     label={link.title}
                     className="h-9 gap-1.5 ps-5 pe-2 text-body-medium text-on-surface/75 hover:text-on-surface data-active:text-surface [&>span:first-child]:bg-on-surface"
-                    badge={link.status ? <StatusBadge status={link.status} /> : undefined}
+                    badge={link.statuses?.length ? (
+                      <span className="inline-flex gap-1">
+                        {link.statuses.map((status) => <StatusBadge key={status} status={status} />)}
+                      </span>
+                    ) : undefined}
                   />
                 </li>
               ))}

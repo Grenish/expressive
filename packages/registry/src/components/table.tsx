@@ -140,7 +140,7 @@ export function TableHead({ className, numeric, sort, onSort, children, ...props
             aria-hidden="true"
             fill="currentColor"
             className={cn(
-              "size-4.5 shrink-0 transition-[transform,opacity] spring-spatial-fast",
+              "size-4.5 shrink-0 transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
               "opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60",
               "group-data-[sort=ascending]/sort:opacity-100 group-data-[sort=descending]/sort:rotate-180 group-data-[sort=descending]/sort:opacity-100",
             )}

@@ -166,7 +166,7 @@ function ToastList({ motion }: { motion?: MotionProp }) {
           "data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-var(--toast-offset-y)-(var(--toast-index)*var(--ex-gap))))]",
           // A hit area across the gap, so moving between toasts doesn't collapse the stack.
           "after:absolute after:top-full after:left-0 after:h-[calc(var(--ex-gap)+1px)] after:w-full after:content-['']",
-          "transition-[transform,opacity,height] spring-spatial-default data-swiping:transition-none",
+          "transition-[transform,translate,scale,rotate,opacity,height] spring-spatial-default data-swiping:transition-none",
           "data-starting-style:[transform:translateY(150%)] data-limited:opacity-0",
           "data-ending-style:opacity-0 [&[data-ending-style]:not([data-swipe-direction])]:[transform:translateY(150%)]",
           "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",

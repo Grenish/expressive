@@ -85,14 +85,14 @@ export function FabMenu({
         )}
       >
         <span className="grid [&>*]:col-start-1 [&>*]:row-start-1">
-          <span className="flex transition-[transform,opacity] spring-spatial-fast group-data-popup-open/fab:rotate-90 group-data-popup-open/fab:opacity-0">
+          <span className="flex transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast group-data-popup-open/fab:rotate-90 group-data-popup-open/fab:opacity-0">
             {icon}
           </span>
           <svg
             viewBox="0 0 24 24"
             aria-hidden="true"
             fill="currentColor"
-            className="-rotate-90 opacity-0 transition-[transform,opacity] spring-spatial-fast group-data-popup-open/fab:rotate-0 group-data-popup-open/fab:opacity-100"
+            className="-rotate-90 opacity-0 transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast group-data-popup-open/fab:rotate-0 group-data-popup-open/fab:opacity-100"
           >
             <path d="M6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6Z" />
           </svg>
@@ -140,7 +140,7 @@ export function FabMenuItem({ className, icon, children, ...props }: FabMenuItem
         "data-disabled:cursor-default data-disabled:opacity-(--ex-disabled-content)",
         "[&_svg]:pointer-events-none [&_svg]:size-6 [&_svg]:shrink-0",
         // Springs up from the FAB, staggered (the delay is a stagger offset, not a duration).
-        "origin-bottom-right transition-[transform,opacity] spring-spatial-default [transition-delay:calc(var(--ex-stagger,0)*25ms)]",
+        "origin-bottom-right transition-[transform,translate,scale,rotate,opacity] spring-spatial-default [transition-delay:calc(var(--ex-stagger,0)*25ms)]",
         "group-data-starting-style/fab-menu:translate-y-4 group-data-starting-style/fab-menu:scale-75 group-data-starting-style/fab-menu:opacity-0",
         "group-data-ending-style/fab-menu:scale-90 group-data-ending-style/fab-menu:opacity-0 group-data-ending-style/fab-menu:[transition-delay:0ms]",
         items[color],

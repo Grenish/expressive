@@ -121,16 +121,59 @@ export const deprecatedComponents: Record<string, string> = {
  */
 export const previewComponents = new Set(components.filter((item) => item.cliOnly).map((item) => item.name));
 
-/** Existing components with a recent feature update. */
-export const updatedComponents = new Set(["alert", "calendar", "chain-of-thought", "loading", "model-selector", "plan", "progress", "reasoning", "select", "tool-call", "voice-orb"]);
+/** Recent improvements, including motion updates beyond the original report. */
+export const updatedComponents = new Set([
+  "accordion",
+  "alert",
+  "artifact",
+  "calendar",
+  "chain-of-thought",
+  "chart",
+  "checkbox",
+  "code-block",
+  "collapsible",
+  "conversation",
+  "date-picker",
+  "fab-menu",
+  "loading",
+  "menu",
+  "message",
+  "model-selector",
+  "navigation-bar",
+  "navigation-drawer",
+  "navigation-rail",
+  "plan",
+  "popover",
+  "preview-card",
+  "progress",
+  "prompt-input",
+  "reasoning",
+  "select",
+  "sidebar",
+  "snackbar",
+  "sources",
+  "table",
+  "tabs",
+  "toast",
+  "tool-call",
+  "tooltip",
+  "voice-orb",
+]);
 
-export type DocStatus = "new" | "updated" | "preview" | "deprecated";
+/** Components directly reported in issue #22. */
+const fixedComponents = new Set(["select", "text-field"]);
 
-export function componentStatus(name: string): DocStatus | undefined {
-  if (name in deprecatedComponents) return "deprecated";
-  if (previewComponents.has(name)) return "preview";
-  if (newComponents.has(name)) return "new";
-  if (updatedComponents.has(name)) return "updated";
+export type DocStatus = "new" | "updated" | "fixed" | "preview" | "deprecated";
+
+export function componentStatuses(name: string): DocStatus[] {
+  if (name in deprecatedComponents) return ["deprecated"];
+  if (previewComponents.has(name)) return ["preview"];
+  if (newComponents.has(name)) return ["new"];
+
+  const statuses: DocStatus[] = [];
+  if (updatedComponents.has(name)) statuses.push("updated");
+  if (fixedComponents.has(name)) statuses.push("fixed");
+  return statuses;
 }
 
 export const groups: Array<{ title: string; items: string[] }> = [

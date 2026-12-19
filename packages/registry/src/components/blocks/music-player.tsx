@@ -681,7 +681,7 @@ function TrackArtwork({
         onClick={onTogglePlay}
         aria-label={playing ? `Pause ${track.title}` : `Play ${track.title}`}
         className={cn(
-          "group/art focus-ring relative isolate grid aspect-square w-full cursor-pointer place-items-center overflow-hidden rounded-shape-extra-large border border-outline-variant/40 text-start shadow-elevation-2 transition-[transform,background-color] spring-spatial-slow active:scale-[0.985]",
+          "group/art focus-ring relative isolate grid aspect-square w-full cursor-pointer place-items-center overflow-hidden rounded-shape-extra-large border border-outline-variant/40 text-start shadow-elevation-2 transition-[transform,translate,scale,rotate,background-color] spring-spatial-slow active:scale-[0.985]",
           !track.coverUrl && cn(tone.bg, tone.ink, "p-6"),
           track.coverUrl && "bg-surface-container",
         )}

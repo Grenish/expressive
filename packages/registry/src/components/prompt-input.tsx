@@ -341,10 +341,10 @@ export function PromptInputSubmit({ labels, motion, className, disabled, onClick
       className={className}
       {...props}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("transition-[transform,opacity] spring-spatial-fast", busy && "scale-50 opacity-0")}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast", busy && "scale-50 opacity-0")}>
         <path d="M11 20V7.83l-5.6 5.6L4 12l8-8 8 8-1.4 1.43-5.6-5.6V20Z" />
       </svg>
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("absolute transition-[transform,opacity] spring-spatial-fast", !busy && "scale-50 opacity-0")}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={cn("absolute transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast", !busy && "scale-50 opacity-0")}>
         <path d="M7 17V7h10v10Z" />
       </svg>
     </Button>

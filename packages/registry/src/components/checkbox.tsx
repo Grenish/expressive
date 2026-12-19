@@ -38,7 +38,7 @@ export function Checkbox({ className, motion, ref, ...props }: CheckboxProps) {
         className={cn(
           // Border color is explicit: currentColor is the check mark's color.
           "flex size-5 items-center justify-center rounded-shape-extra-small corner-squircle border-2 border-on-surface-variant text-on-primary",
-          "transition-[background-color,border-color,border-radius,transform] spring-spatial-fast group-active:scale-90",
+          "transition-[background-color,border-color,border-radius,transform,translate,scale,rotate] spring-spatial-fast group-active:scale-90",
           "group-data-invalid:border-error group-data-disabled:border-on-surface",
           "group-data-checked:animate-pop group-data-indeterminate:animate-pop",
           // Fluid: the jelly pop is script-driven, so drop the CSS pop and transform transition.

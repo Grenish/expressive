@@ -89,7 +89,7 @@ export function InlineCitation({
         aria-label={ariaLabel}
         className={cn(
           "mx-0.5 inline-flex h-5 min-w-5 -translate-y-[0.06em] align-baseline items-center justify-center gap-1 rounded-shape-full bg-tertiary-container px-1.5 text-label-small font-medium tabular-nums text-on-tertiary-container no-underline ring-1 ring-tertiary/25",
-          "transition-[background-color,transform] spring-effects-fast hover:bg-tertiary hover:text-on-tertiary hover:no-underline data-popup-open:bg-tertiary data-popup-open:text-on-tertiary",
+          "transition-[background-color,transform,translate,scale,rotate] spring-effects-fast hover:bg-tertiary hover:text-on-tertiary hover:no-underline data-popup-open:bg-tertiary data-popup-open:text-on-tertiary",
           className,
         )}
       >

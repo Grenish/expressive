@@ -369,7 +369,7 @@ export function SettingsBlock({ className, initialValues, appSeed = DEFAULT_SEED
                 key={label}
                 aria-pressed={section === label}
                 variant={section === label ? "filled" : "standard"}
-                className="h-auto min-w-0 flex-col gap-1 rounded-shape-large px-0 py-2 @3xl/settings:h-13 @3xl/settings:flex-row @3xl/settings:justify-start @3xl/settings:gap-4 @3xl/settings:rounded-full @3xl/settings:px-5 @3xl/settings:text-title-medium"
+                className="h-auto min-w-0 flex-col gap-1 rounded-shape-large px-0 py-2 @3xl/settings:h-(--ex-control-height) @3xl/settings:[--ex-control-height:3.25rem] @3xl/settings:flex-row @3xl/settings:justify-start @3xl/settings:gap-4 @3xl/settings:rounded-pill @3xl/settings:px-5 @3xl/settings:text-title-medium"
                 onClick={() => setSection(label)}
               >
                 <Icon path={path} />

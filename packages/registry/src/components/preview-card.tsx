@@ -59,7 +59,7 @@ export function PreviewCardContent({
           data-motion={motion}
           className={cn(
             "w-72 max-w-[calc(100vw-2rem)] rounded-shape-large border border-outline-variant/60 bg-surface-container-high p-4 text-body-medium text-on-surface shadow-elevation-2 outline-none",
-            "origin-(--transform-origin) transition-[transform,opacity] spring-spatial-fast",
+            "origin-(--transform-origin) transition-[transform,translate,scale,rotate,opacity] spring-spatial-fast",
             "data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
             className,
           )}
