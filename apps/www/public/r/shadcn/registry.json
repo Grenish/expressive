@@ -410,6 +410,30 @@
       ]
     },
     {
+      "name": "morphing",
+      "type": "registry:ui",
+      "description": "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/morphing.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/morphing.tsx"
+        },
+        {
+          "path": "registry/expressive/lib/word-morph.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/word-morph.ts"
+        }
+      ]
+    },
+    {
       "name": "loading",
       "type": "registry:ui",
       "description": "Loading indicators: circular, wavy, the M3 Expressive shape morph, a spinning shape, bouncing dots and a pulse.",
@@ -1143,6 +1167,25 @@
           "path": "registry/expressive/components/model-arena.tsx",
           "type": "registry:component",
           "target": "@components/expressive/model-arena.tsx"
+        }
+      ]
+    },
+    {
+      "name": "image-generation",
+      "type": "registry:ui",
+      "description": "Show an image developing like a diffusion model: latent color, a tile mosaic that resolves into focus, then a radial reveal.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/image-generation.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/image-generation.tsx"
         }
       ]
     },

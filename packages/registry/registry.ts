@@ -274,6 +274,16 @@ export const manifest: ManifestItem[] = [
     registryDependencies: ["material-shapes", "motion", "utils", "styles"],
   },
   {
+    name: "morphing",
+    type: "component",
+    description: "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+    files: [
+      { path: "components/morphing.tsx", target: "components" },
+      { path: "lib/word-morph.ts", target: "lib" },
+    ],
+    registryDependencies: ["material-shapes", "motion", "utils", "styles"],
+  },
+  {
     name: "loading",
     type: "component",
     description: "Loading indicators: circular, wavy, the M3 Expressive shape morph, a spinning shape, bouncing dots and a pulse.",
@@ -560,6 +570,13 @@ export const manifest: ManifestItem[] = [
     description: "Send a shared prompt, compare streaming responses side by side and choose a winner.",
     files: [{ path: "components/model-arena.tsx", target: "components" }],
     registryDependencies: ["button", "shape", "utils", "styles"],
+  },
+  {
+    name: "image-generation",
+    type: "component",
+    description: "Show an image developing like a diffusion model: latent color, a tile mosaic that resolves into focus, then a radial reveal.",
+    files: [{ path: "components/image-generation.tsx", target: "components" }],
+    registryDependencies: ["shape", "motion", "utils", "styles"],
   },
   {
     name: "inline-assistant",

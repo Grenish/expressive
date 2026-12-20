@@ -644,6 +644,89 @@ snackbar.show({ message: "Photo deleted", action: { label: "Undo", onClick: rest
       "Morphing samples both outlines and interpolates between them. Sharp shapes (the pixel ones) land on their exact outline when the morph ends.",
     ],
   },
+  morphing: {
+    overview:
+      "Morphing unfolds an icon into a word, one letter at a time. Each letter takes its strokes from part of the icon. Reverse the animation and those strokes retrace their paths. Use it for a wordmark, a reveal or a compact action that expands into a label.",
+    usage: `"use client";
+
+import { Heart } from "lucide-react";
+import { Morphing } from "@/components/expressive/morphing";
+
+export function Examples() {
+  return (
+    <div className="flex flex-col items-center gap-8 text-5xl text-primary">
+      <Morphing icon={Heart} word="Love" />
+      <Morphing icon={<Heart strokeWidth={3} />} word="Like" start="word" />
+      <Morphing shape="flower" word="Bloom" />
+    </div>
+  );
+}`,
+    props: {
+      Morphing: [
+        { name: "word", type: "string", description: "The word to form. Its font, weight, spacing and color come from CSS." },
+        { name: "icon", type: "React.ComponentType | React.ReactElement", description: "Pass an imported icon component, JSX or an inline SVG. Supply either `icon` or `shape`." },
+        { name: "shape", type: "MaterialShapeName", description: "Use one of the 35 [Material shapes](/docs/components/shape) in place of an icon." },
+        { name: "show", type: '"icon" | "word"', description: "Animate to this side and stay there. Omit to loop back and forth." },
+        { name: "start", type: '"icon" | "word"', default: '"icon"', description: "Which side the automatic loop starts on." },
+        { name: "duration", type: "number", default: "950", description: "Milliseconds for the full trip in one direction." },
+        { name: "hold", type: "number", default: "1400", description: "Milliseconds to stay at each end of the loop." },
+        { name: "paused", type: "boolean", default: "false", description: "Freeze playback in place. Resume from the same frame." },
+        { name: "progress", type: "number", description: "Set an exact frame from 0 (icon) to 1 (word). Takes precedence over playback." },
+        { name: "onProgressChange", type: "(progress: number) => void", description: "Read playback position, for example to sync a scrubber." },
+        motionProp,
+        className,
+      ],
+    },
+    guides: [
+      {
+        title: "Use your own icon",
+        intro: [
+          "Pass a component directly when it can render without props. Use JSX to customize its weight, stroke or other props. The component reads the first SVG it renders, so you can use any icon library that outputs SVG.",
+          "An inline logo works the same way. Give it a viewBox and use currentColor to match the word.",
+        ],
+        code: `<Morphing
+  word="Home"
+  className="text-6xl text-primary"
+  icon={
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={2} strokeLinejoin="round">
+      <path d="M3 10 12 2l9 8v11h-6v-7H9v7H3Z" />
+    </svg>
+  }
+/>`,
+      },
+      {
+        title: "Reverse on demand",
+        intro: [
+          "Change `show` to steer the animation, even halfway through. This button starts on the word. Press it again to bring the label back.",
+        ],
+        code: `"use client";
+
+import { useState } from "react";
+import { Morphing } from "@/components/expressive/morphing";
+
+export function Wordmark() {
+  const [expanded, setExpanded] = useState(true);
+
+  return (
+    <button type="button" aria-label="Show wordmark" aria-pressed={expanded}
+      onClick={() => setExpanded(!expanded)}>
+      <Morphing shape="soft-burst" word="Surprise" aria-hidden
+        show={expanded ? "word" : "icon"} className="text-5xl" />
+    </button>
+  );
+}`,
+      },
+    ],
+    accessibility: [
+      "The word gives the graphic one stable accessible name. Override it with `aria-label`, or use `aria-hidden` when a nearby label says the same thing.",
+      "Offer a pause control for a continuous loop. Reduced motion and `motion=\"none\"` keep the loop still and switch controlled states immediately.",
+    ],
+    notes: [
+      "The icon is one em square. The component reserves room for both ends, so nearby content stays in place.",
+      "A canvas draws intermediate frames from the SVG silhouette and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.",
+    ],
+  },
   loading: {
     overview:
       "Loading indicators show that something is happening. Use `morph`, the M3 Expressive loading indicator, for short waits of a few seconds; `circular` or `wavy` when you can show progress; `shape`, `dots` or `pulse` for lighter, branded moments. For long, measurable tasks prefer a progress bar.",
@@ -2278,6 +2361,45 @@ export function History() {
       ],
     },
     accessibility: ["The current step and the selected preview are distinct. Buttons allow keyboard navigation through the timeline."],
+  },
+  "image-generation": {
+    overview: "Pass your image API's state straight through. While the image generates, update progress (0 to 1). Until a partial image arrives, the frame shows a living grid of dots: they swirl into place, ride a rolling swell and bulge under a drifting lens, which follows the pointer when you hover the frame. If your provider streams partial images, set previewSrc: it becomes a mosaic of rounded tiles that multiply and merge into focus as progress grows. Set status to done with src to play the reveal. An image that is already done when it mounts appears without the reveal. The preview simulates a generation with a photo.",
+    usage: `"use client";
+
+import * as React from "react";
+import { ImageGeneration } from "@/components/expressive/image-generation";
+
+export function GeneratedImage({ job }: { job: { status: "generating" | "done"; progress: number; partial?: string; url?: string } }) {
+  return (
+    <ImageGeneration
+      aspectRatio="4:5"
+      status={job.status}
+      progress={job.progress}
+      previewSrc={job.partial}
+      src={job.url}
+      alt="A lighthouse at dusk"
+    />
+  );
+}`,
+    props: {
+      ImageGeneration: [
+        { name: "status", type: `"queued" | "generating" | "done" | "error"`, description: "Where the generation is." },
+        { name: "progress", type: "number", description: "0 to 1 while generating. Sparse or uneven updates are fine: the frame glides between them." },
+        { name: "previewSrc", type: "string", description: "A streamed partial image. It resolves from tiles as progress grows." },
+        { name: "src", type: "string", description: "The final image, revealed when status becomes done." },
+        { name: "alt", type: "string", description: "Alternative text for the final image." },
+        { name: "aspectRatio", type: "`${number}:${number}`", default: `"1:1"`, description: "Frame shape, width to height." },
+        { name: "error", type: "string", description: "Message shown when status is error." },
+        { name: "seed", type: "number", description: "Varies the latent pattern, e.g. the generation seed." },
+        { name: "motion", type: `MotionScheme | "none"`, description: "none, like reduced motion, keeps the latent field still and skips the reveal." },
+        className,
+      ],
+    },
+    accessibility: [
+      "The frame is aria-busy while queued or generating, and a polite status announces each change (queued, generating, ready, failed), not every progress tick.",
+      "The final image uses alt. The latent field, mosaic and glow are hidden from assistive technology.",
+      "With reduced motion, the latent field stays still and the image appears without the reveal.",
+    ],
   },
   "model-arena": {
     overview: "Pass a response per model. Dispatch the same prompt to each provider in onSend and update content as each answer streams. Voting becomes available when streaming ends. The playground uses local sample responses.",

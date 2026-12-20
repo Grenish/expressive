@@ -62,11 +62,11 @@ npx @grenishrai/expressive diff button
   Motion or GSAP (`fluid` needs one of those two).
 - **Typography, shape, elevation and interaction tokens**, exposed as Tailwind utilities such as `bg-primary`,
   `text-title-large`, `rounded-shape-large` and `shape-flower`.
-- **73 components and counting**, on [Base UI](https://base-ui.com): button, icon button, button group, split button,
+- **75 components and counting**, on [Base UI](https://base-ui.com): button, icon button, button group, split button,
   FAB, FAB menu, chips, calendar, checkbox, date picker, menu, radio group, select, slider, switch, text field,
   breadcrumb, file tree, navigation bar, drawer and rail, pagination, sidebar, tabs, toolbar, top app bar, accordion, avatar, bottom sheet,
   card, carousel, chart, code block, collapsible, dialog, divider, list, popover, preview card, scroll area, side sheet, table,
-  shape, alert, alert dialog, badge, loading, progress, skeleton, snackbar, toast and tooltip, plus AI components:
+  shape, morphing, alert, alert dialog, badge, loading, progress, skeleton, snackbar, toast and tooltip, plus AI components:
   conversation, message, prompt input, model selector, voice input, reasoning, tool call, sources, plan, artifact,
   agent swarm, AI memory, chain of thought, checkpoint, context meter, conversation branch, generative diff, inline assistant,
   live transcript, model arena and voice orb.

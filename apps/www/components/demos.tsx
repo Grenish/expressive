@@ -18,6 +18,7 @@ import {
   CardTitle,
 } from "@/registry/components/card";
 import { Shape } from "@/registry/components/shape";
+import { MorphingDemo } from "@/components/demos-morphing";
 import {
   Dialog,
   DialogActions,
@@ -442,6 +443,7 @@ export const demos = {
   snackbar: SnackbarDemo,
   tooltip: TooltipDemo,
   shape: ShapeDemo,
+  morphing: MorphingDemo,
   loading: LoadingDemo,
   "button-group": ButtonGroupDemo,
   "split-button": SplitButtonDemo,

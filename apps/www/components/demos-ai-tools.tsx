@@ -21,6 +21,7 @@ import { ModelArena } from "@/registry/components/model-arena";
 import { InlineAssistant } from "@/registry/components/inline-assistant";
 import { AiMemory, type MemoryEntry } from "@/registry/components/ai-memory";
 import { LiveTranscript } from "@/registry/components/live-transcript";
+import { ImageGeneration } from "@/registry/components/image-generation";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 
 function Studio({ children }: { children: React.ReactNode }) {
@@ -542,6 +543,36 @@ function TranscriptDemo() {
   );
 }
 
+const generationPhoto = (width: number) => `https://images.unsplash.com/photo-1697438858951-b57b577db305?auto=format&fit=crop&w=${width}&q=80`;
+
+function ImageGenerationDemo() {
+  const [progress, setProgress] = React.useState<number | null>(null);
+  const [played, setPlayed] = React.useState(false);
+  const playing = progress !== null;
+  React.useEffect(() => {
+    if (progress === null) return;
+    if (progress >= 1) { setProgress(null); return; }
+    const timer = window.setTimeout(() => setProgress((p) => Math.min(1, (p ?? 0) + 0.009)), 70);
+    return () => window.clearTimeout(timer);
+  }, [progress]);
+  return (
+    <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-5">
+      <ImageGeneration
+        className="w-full"
+        aspectRatio="4:5"
+        status={playing ? "generating" : "done"}
+        progress={progress ?? 1}
+        previewSrc={playing && progress > 0.2 ? generationPhoto(160) : undefined}
+        src={generationPhoto(800)}
+        alt="Milky Way above a quiet rocky bay"
+      />
+      <Button size="sm" variant="tonal" disabled={playing} onClick={() => { setPlayed(true); setProgress(0); }}>
+        {playing ? "Generating…" : played ? "Replay" : "Play"}
+      </Button>
+    </div>
+  );
+}
+
 export const aiPlaygrounds = {
   "voice-orb": VoiceOrbDemo,
   "chain-of-thought": ChainOfThoughtDemo,
@@ -554,6 +585,7 @@ export const aiPlaygrounds = {
   "inline-assistant": InlineDemo,
   "ai-memory": MemoryDemo,
   "live-transcript": TranscriptDemo,
+  "image-generation": ImageGenerationDemo,
 };
 
 type PlaygroundSlug = keyof typeof aiPlaygrounds;

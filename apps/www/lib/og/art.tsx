@@ -504,6 +504,16 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
+    case "morphing":
+      return (
+        <div style={row({ gap: 30, color: c.primary })}>
+          <Glyph name="flower" size={124} color={c.primary} />
+          <svg width="70" height="52" viewBox="0 0 70 52" fill="none">
+            <path d="M4 16H65L52 3M66 36H5L18 49" stroke={c.outline} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span style={{ ...display(100), letterSpacing: -5 }}>Bloom</span>
+        </div>
+      );
     case "shape": {
       const arrow = <span style={{ ...display(54), color: c.outline }}>→</span>;
       const small: MaterialShapeName[] = ["sunny", "gem", "pill", "heart", "soft-burst"];

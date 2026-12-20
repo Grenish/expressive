@@ -276,7 +276,7 @@ Choose the right specialist AI component as the workflow grows:
 - **Multi-step execution:** `Plan` + `PlanStep` alongside `ToolCall`.
 - **Generated code or previews:** `Artifact` (docks beside the chat on desktop, becomes a `BottomSheet` on phones).
 - **Voice:** `VoiceInput` + `useMicrophoneLevel` for dictation; `VoiceOrb` (`variant="ribbon"` or `"fog"`) + `LiveTranscript` for full voice sessions.
-- **Editing, versioning & comparison:** `InlineAssistant` + `GenerativeDiff`, `Checkpoint`, `ConversationBranch`, `ModelArena`, `ContextMeter`, `AiMemory`, `AgentSwarm`.
+- **Editing, versioning & comparison:** `InlineAssistant` + `GenerativeDiff`, `Checkpoint`, `ConversationBranch`, `ModelArena`, `ImageGeneration`, `ContextMeter`, `AiMemory`, `AgentSwarm`.
 
 ## Charts and dashboards
 

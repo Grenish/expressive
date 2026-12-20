@@ -461,6 +461,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React chat message bubbles and actions",
     description: "Render user and assistant messages in React with avatars, action controls and space for a Markdown renderer. Add a caret while text streams.",
   },
+  "image-generation": {
+    title: "React AI image generation component",
+    description: "Show an AI image developing from noise in React: latent color, a resolving tile mosaic and a radial reveal. Works with any image model API.",
+  },
   "model-arena": {
     title: "React AI model comparison view",
     description: "Compare answers from different AI models side by side in React. Explore the response layout, comparison controls and component API.",
@@ -565,6 +569,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "Material 3 Expressive shapes: 35 SVG shapes",
     description: "All 35 Material 3 Expressive shapes for React, from flower and cookies to clovers and bursts, as SVG components and masks that morph into each other.",
   },
+  "morphing": {
+    title: "Morph an SVG icon into text in React",
+    description: "Animate a React icon, inline SVG or Material shape into a word and back. Type your own word, slow down the animation and scrub through each letter.",
+  },
 };
 
 /** One short line for each component's social card. */
@@ -575,6 +583,7 @@ const componentTaglines: Record<string, string> = {
   "generative-diff": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
   "conversation-branch": "Explore alternate replies in a conversation tree and fork a new path from any message.",
   "checkpoint": "Preview saved versions, compare an earlier draft with the current one and restore a checkpoint.",
+  "image-generation": "Show an image developing like a diffusion model: latent color, a tile mosaic that resolves into focus, then a radial reveal.",
   "model-arena": "Send a shared prompt, compare streaming responses side by side and choose a winner.",
   "inline-assistant": "Edit a draft, request a change to a selection, review the replacement in context and undo it.",
   "ai-memory": "Choose which preferences an assistant uses. Add, edit, temporarily exclude or forget individual memories.",
@@ -597,6 +606,7 @@ const componentTaglines: Record<string, string> = {
   snackbar: "One-at-a-time messages with an optional action.",
   tooltip: "Plain and rich tooltips with hover and keyboard triggers.",
   shape: "All 35 Material 3 Expressive shapes, morphing on springs.",
+  morphing: "From an icon to a word and back, letter by letter.",
   loading: "The shape-morphing loader, plus five more variants.",
   "button-group": "Buttons that react to each other, and connected toggles.",
   "split-button": "A main action plus a menu that morphs open.",

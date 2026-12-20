@@ -52,7 +52,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
 | Motion | Spring tokens, three schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
-| Catalog | 73 components (incl. 21 AI), 12 blocks, 16 preview shaders | Very large, plus MUI X |
+| Catalog | 75 components (incl. 22 AI), 12 blocks, 16 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `add --overwrite`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
@@ -98,7 +98,7 @@ block catalog as a native shadcn registry (`@expressive/*`):
 | Color | Generated from one seed: 40+ roles, light/dark, contrast levels | A handful of hand-picked CSS variables |
 | Type, shape, elevation, spacing, state layers | Full token systems as utilities | Up to you |
 | Motion | Spring tokens, schemes, engines, reduced motion built in | CSS animations per component |
-| Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 21 AI components, 12 blocks… | Not Material; very large community ecosystem |
+| Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 22 AI components, 12 blocks… | Not Material; very large community ecosystem |
 | Ecosystem | Young (growing; shadcn registry compatible) | Very large (community registries & blocks) |
 
 **Why Expressive instead:** you want a coherent, recognizable system (Material) without designing tokens, motion and
@@ -148,7 +148,7 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and growing.** 73 components, 12 blocks and 16 preview shaders, maintained by one person.
+- **Young and growing.** 75 components, 12 blocks and 16 preview shaders, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but

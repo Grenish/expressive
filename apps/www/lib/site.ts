@@ -28,6 +28,7 @@ export const titles: Record<string, string> = {
   snackbar: "Snackbar",
   tooltip: "Tooltip",
   shape: "Shape",
+  morphing: "Morphing",
   loading: "Loading",
   "button-group": "Button group",
   "split-button": "Split button",
@@ -66,6 +67,7 @@ export const titles: Record<string, string> = {
   "conversation-branch": "Conversation branch",
   "checkpoint": "Checkpoint",
   "model-arena": "Model arena",
+  "image-generation": "Image generation",
   "inline-assistant": "Inline assistant",
   "ai-memory": "AI memory",
   "live-transcript": "Live transcript",
@@ -104,7 +106,7 @@ export const titles: Record<string, string> = {
 /**
  * Components marked "New" in the sidebar. Clear it a release or two after they ship.
  */
-export const newComponents = new Set(["file-tree"]);
+export const newComponents = new Set(["file-tree", "image-generation", "morphing"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
@@ -180,7 +182,7 @@ export const groups: Array<{ title: string; items: string[] }> = [
   { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip"] },
   { title: "Selection & input", items: ["calendar", "checkbox", "date-picker", "menu", "radio-group", "select", "slider", "switch", "text-field"] },
   { title: "Navigation", items: ["breadcrumb", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "tabs", "toolbar", "top-app-bar"] },
-  { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "table"] },
+  { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "morphing", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "table"] },
   { title: "Communication", items: ["alert", "alert-dialog", "badge", "loading", "progress", "skeleton", "snackbar", "toast", "tooltip"] },
-  { title: "AI", items: ["agent-swarm", "ai-memory", "artifact", "chain-of-thought", "checkpoint", "context-meter", "conversation", "conversation-branch", "generative-diff", "inline-assistant", "live-transcript", "message", "model-arena", "model-selector", "plan", "prompt-input", "reasoning", "sources", "tool-call", "voice-input", "voice-orb"] },
+  { title: "AI", items: ["agent-swarm", "ai-memory", "artifact", "chain-of-thought", "checkpoint", "context-meter", "conversation", "conversation-branch", "generative-diff", "image-generation", "inline-assistant", "live-transcript", "message", "model-arena", "model-selector", "plan", "prompt-input", "reasoning", "sources", "tool-call", "voice-input", "voice-orb"] },
 ];

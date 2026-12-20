@@ -512,6 +512,28 @@
     ]
   },
   {
+    "name": "morphing",
+    "type": "component",
+    "description": "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+    "internal": false,
+    "registryDependencies": [
+      "material-shapes",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "morphing.tsx",
+        "target": "components"
+      },
+      {
+        "path": "word-morph.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
     "name": "loading",
     "type": "component",
     "description": "Loading indicators: circular, wavy, the M3 Expressive shape morph, a spinning shape, bouncing dots and a pulse.",
@@ -1158,6 +1180,24 @@
     "files": [
       {
         "path": "model-arena.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "image-generation",
+    "type": "component",
+    "description": "Show an image developing like a diffusion model: latent color, a tile mosaic that resolves into focus, then a radial reveal.",
+    "internal": false,
+    "registryDependencies": [
+      "shape",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "image-generation.tsx",
         "target": "components"
       }
     ]

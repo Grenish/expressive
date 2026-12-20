@@ -17,7 +17,7 @@ generated references in `skills/expressive/references/components.md` (`component
 
 | Path | What |
 | --- | --- |
-| `packages/registry/src/components/*.tsx` | Components (one file each, including the 21 AI components) |
+| `packages/registry/src/components/*.tsx` | Components (one file each, including the 22 AI components) |
 | `packages/registry/src/components/blocks/*.tsx` | Installable multi-component screens (`type: "block"`) |
 | `packages/registry/src/components/shaders/*.tsx` | Pure-SVG preview shaders (`cliOnly: true`) |
 | `packages/registry/src/tokens/*` | Color, typography, shape, motion, elevation, spacing, interaction, `material-shapes.ts`, `theme.ts` |
