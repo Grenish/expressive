@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { groups, shaders, componentStatuses } from "../../../apps/www/lib/site";
 import { manifest } from "../registry";
 
 /**
@@ -41,13 +42,22 @@ for (const item of manifest) {
   writeFileSync(join(outDir, `${item.name}.json`), `${JSON.stringify(json, null, 2)}\n`);
 }
 
-const index = manifest.map(({ name, type, description, files, internal = false, registryDependencies = [] }) => ({
-  name,
-  type,
-  description,
-  internal,
-  registryDependencies,
-  files: files.map(({ path, target }) => ({ path: path.split("/").slice(1).join("/"), target })),
-}));
+const index = manifest.map((item) => {
+  const { name, type, description, files, internal = false, dependencies = [], registryDependencies = [] } = item;
+  const group = groups.find((group) => group.items.includes(name))?.title
+    ?? (shaders.includes(name) ? "Shaders" : type === "block" ? "Blocks" : "Libraries");
+  const status = item.cliOnly ? "preview" : componentStatuses(name).find((tag) => tag === "new" || tag === "deprecated");
+  return {
+    name,
+    type,
+    description,
+    internal,
+    group,
+    status,
+    dependencies,
+    registryDependencies,
+    files: files.map(({ path, target }) => ({ path: path.split("/").slice(1).join("/"), target })),
+  };
+});
 writeFileSync(join(outDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
 console.log(`registry: ${manifest.length} items → ${outDir}`);

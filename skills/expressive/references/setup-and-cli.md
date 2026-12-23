@@ -2,7 +2,7 @@
 
 Expressive distributes source code in two ways:
 
-1. **The Expressive CLI (`@grenishrai/expressive`)** — full setup (`init`, `add`, `theme`, `list`, `diff`), static seed
+1. **The Expressive CLI (`@grenishrai/expressive`)** — full setup (`init`, `add`, `theme`, `list`, `info`, `search`, `diff`), static seed
    theme generation, all 78 components, all 12 blocks, and all 18 preview SVG shaders.
 2. **The shadcn CLI (`@expressive` registry)** — drop Expressive components and blocks directly into an existing
    shadcn/ui project without running `expressive init`.
@@ -102,19 +102,40 @@ npx @grenishrai/expressive theme --shape soft
 npx @grenishrai/expressive theme --scheme fluid --motion motion
 ```
 
-Flags: `--seed`, `--variant`, `--contrast`, `--font`, `--shape`, `--scheme`, `--motion`, `--no-install`, `-c/--cwd`.
+Flags: `--seed`, `--variant`, `--contrast`, `--font`, `--brand-font`, `--plain-font`, `--shape`, `--scheme`, `--motion`, `--no-install`, `-r/--registry`, `-c/--cwd`.
 
 `--motion` switches engines: it installs the adapter and repoints `tokens/motion.ts`. Anything between the markers is
 replaced, so custom CSS overrides go **below** `/* expressive:theme:end */`.
 
-## list and diff
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `init` | Set up config, tokens, the motion layer, the stylesheet and your theme. |
+| `add [items...]` | Show a plan and copy items and dependencies. Use `--group ai`, `--group shaders`, `--group blocks` or `--all` for every public item. |
+| `theme` | Set `--seed`, `--variant`, `--contrast` (−1 to 1), `--font`, `--shape`, `--scheme` or `--motion`. Override either font with `--brand-font` or `--plain-font`. |
+| `list` | Browse groups and status badges. Filter by `--group`, `--type` (component, block, shader or lib), `--installed` or `--modified`. |
+| `search <query>` | Search names, descriptions and groups. |
+| `info <item>` | Show files, dependencies, install status and an import example. |
+| `diff [item]` | Compare one item or all installed items, including shared helpers. Use `--stat` for line counts and `--exit-code` to exit 1 on differences. |
+
+Use `add --dry-run` to see files and packages without writing or installing anything. For changed files,
+`add` asks before replacing them, `--yes` keeps them and `--overwrite` replaces them. Run `diff` first to see what
+you would lose.
+Every command accepts `--registry <url|path>` and `--cwd <path>`. Relative registry paths start in the project directory.
+
+Run any command with `--help` for its options. Install globally (`npm i -g @grenishrai/expressive`) to use the
+shorter `expressive` command.
 
 ```bash
-npx @grenishrai/expressive list          # every public item (components, blocks, shaders, extras), marking installed ones
-npx @grenishrai/expressive diff button   # local copy vs the registry version
+npx @grenishrai/expressive init --yes --seed "#0B57D0" --scheme fluid --motion motion
+npx @grenishrai/expressive theme --seed "#B3261E" --variant vibrant
+npx @grenishrai/expressive list --type shader
+npx @grenishrai/expressive search dialog
+npx @grenishrai/expressive info button
+npx @grenishrai/expressive add --group ai --dry-run
+npx @grenishrai/expressive diff --stat --exit-code
 ```
-
-Use `diff` before `add --overwrite` to see what local edits would be lost.
 
 ## Using with the shadcn CLI
 

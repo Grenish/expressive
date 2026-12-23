@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { SchemeVariant } from "@/registry/tokens/colors";
+import { schemeVariants, type SchemeVariant } from "@/registry/tokens/colors";
 import type { MotionScheme } from "@/registry/tokens/motion";
 import { CliError } from "./logger";
 
@@ -43,10 +43,59 @@ export interface Config {
   aliases: Partial<Record<Exclude<Target, "styles">, string>>;
 }
 
+export const HEX = /^#?[0-9a-f]{6}$/i;
+const engines: MotionEngine[] = ["css", "motion", "gsap"];
+const shapes: ShapeScale[] = ["expressive", "soft", "sharp"];
+
+export function validateTheme(theme: Config["theme"], motion: MotionEngine) {
+  if (typeof theme.seed !== "string" || !HEX.test(theme.seed)) throw new CliError("theme.seed must be a hex color like #6750A4.");
+  if (typeof theme.variant !== "string" || !Object.hasOwn(schemeVariants, theme.variant)) {
+    throw new CliError("theme.variant must be one of " + Object.keys(schemeVariants).join(", "));
+  }
+  if (!Number.isFinite(theme.contrast) || Math.abs(theme.contrast) > 1) throw new CliError("theme.contrast must be between -1 and 1.");
+  if (!shapes.includes(theme.shape)) throw new CliError("theme.shape must be one of " + shapes.join(", "));
+  if (!engines.includes(motion)) throw new CliError("motion must be one of " + engines.join(", "));
+  if (theme.motionScheme !== undefined && !MOTION_SCHEMES.includes(theme.motionScheme)) {
+    throw new CliError("theme.motionScheme must be one of " + MOTION_SCHEMES.join(", "));
+  }
+  assertSchemeEngine(theme.motionScheme ?? "expressive", motion);
+}
+
+function validateConfig(config: Config) {
+  function object(value: unknown, field: string) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new CliError(field + " must be an object.");
+  }
+  function string(value: unknown, field: string) {
+    if (typeof value !== "string") throw new CliError(field + " must be a string.");
+  }
+  object(config, CONFIG_FILE);
+  if (config.$schema !== undefined) string(config.$schema, "$schema");
+  for (const field of ["registry", "framework", "css"] as const) string(config[field], field);
+  if (typeof config.rsc !== "boolean") throw new CliError("rsc must be a boolean.");
+  object(config.dirs, "dirs");
+  object(config.aliases, "aliases");
+  for (const key of ["components", "lib", "tokens", "styles"] as const) {
+    string(config.dirs[key], "dirs." + key);
+    if (key !== "styles" && config.aliases[key] !== undefined) string(config.aliases[key], "aliases." + key);
+  }
+  object(config.theme, "theme");
+  object(config.theme.font, "theme.font");
+  string(config.theme.font.brand, "theme.font.brand");
+  string(config.theme.font.plain, "theme.font.plain");
+  validateTheme(config.theme, config.motion);
+}
+
 export function readConfig(cwd: string): Config {
   const file = join(cwd, CONFIG_FILE);
   if (!existsSync(file)) throw new CliError(`No ${CONFIG_FILE} found. Run \`npx @grenishrai/expressive init\` first.`);
-  return JSON.parse(readFileSync(file, "utf8")) as Config;
+  try {
+    const config = JSON.parse(readFileSync(file, "utf8"));
+    validateConfig(config);
+    return config;
+  } catch (error) {
+    const message = error instanceof SyntaxError ? "Invalid JSON. " + error.message : (error as Error).message;
+    throw new CliError(CONFIG_FILE + ": " + message);
+  }
 }
 
 export function writeConfig(cwd: string, config: Config) {

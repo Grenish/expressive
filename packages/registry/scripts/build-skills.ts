@@ -266,3 +266,11 @@ writeFileSync(blocksOut, `${blockLines.join("\n").trimEnd()}\n`);
 console.log(
   `skills: ${regularComponents.length} components + ${shaderComponents.length} shaders (${groups.length} group files) + ${blocks.length} blocks → ${refsDir}`,
 );
+
+// Keep the CLI examples and flag reference in sync with the published README.
+const setup = join(refsDir, "setup-and-cli.md");
+const guide = readFileSync(setup, "utf8");
+const readme = readFileSync(join(root, "packages/cli/README.md"), "utf8");
+const commands = readme.match(/## Commands\n[\s\S]*?(?=## What you get)/)?.[0];
+if (!commands) throw new Error("Missing CLI command reference in packages/cli/README.md");
+writeFileSync(setup, guide.replace(/## Commands\n[\s\S]*?(?=## Using with the shadcn CLI)/, () => commands));

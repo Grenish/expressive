@@ -3,11 +3,14 @@ import type { PackageManager } from "./project";
 import { logger } from "./logger";
 import { readPackageJson } from "./project";
 
-/** Install npm dependencies that the project doesn't already have. */
-export async function installDependencies(cwd: string, packageManager: PackageManager, specs: string[]) {
+export function missingDependencies(cwd: string, specs: string[]) {
   const pkg = readPackageJson(cwd);
   const existing = { ...pkg.dependencies, ...pkg.devDependencies };
-  const missing = [...new Set(specs)].filter((spec) => !(spec.replace(/(?<=.)@[^@]*$/, "") in existing));
+  return [...new Set(specs)].filter((spec) => !(spec.replace(/(?<=.)@[^@]*$/, "") in existing));
+}
+
+export async function installDependencies(cwd: string, packageManager: PackageManager, specs: string[]) {
+  const missing = missingDependencies(cwd, specs);
   if (missing.length === 0) return;
 
   logger.step(`Installing ${missing.join(", ")}`);

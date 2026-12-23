@@ -37,6 +37,9 @@
         "^build"
       ]
     },
+    "@expressive/registry#build": {
+      "cache": false
+    },
     "@expressive/registry#test": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/skills/**"]
