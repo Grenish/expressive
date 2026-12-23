@@ -6,7 +6,9 @@ import { Toggle as BaseToggle } from "@base-ui/react/toggle";
 import { type VariantProps, cva } from "class-variance-authority";
 import { cn } from "@/registry/lib/utils";
 import type { MotionProp } from "@/registry/lib/use-motion";
+import { type Spring, stepSpring } from "@/registry/lib/spring";
 import { useComposedRef, useFluidPress } from "@/registry/lib/use-fluid";
+import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 import { Ripple } from "@/registry/components/ripple";
 
 /*
@@ -21,6 +23,11 @@ import { Ripple } from "@/registry/components/ripple";
  *
  * `icon` is the default 40px icon button; `icon-xs` to `icon-xl` follow the
  * same 32–136px scale as the labeled sizes.
+ *
+ * `loading` puts a morphing shape where the icon was and ignores presses. The
+ * button keeps its size and its focus:
+ *
+ *   <Button icon={<SendIcon />} loading={sending} loadingText="Sending…">Send</Button>
  */
 
 const sm = ["xs", "sm", "icon-xs", "icon-sm", "icon"] as const;
@@ -73,8 +80,19 @@ export const buttonVariants = cva(
         true: "",
         false: "",
       },
+      loading: {
+        true: "",
+        false: "",
+      },
     },
     compoundVariants: [
+      // Loading: containers keep their own text color, which the shape shares; elsewhere it stands out in primary.
+      { loading: true, variant: "filled", className: "bg-primary-container text-on-primary-container" },
+      {
+        loading: true,
+        variant: ["outlined", "text", "elevated", "standard"],
+        className: "text-on-surface-variant [&_[data-slot=button-loading]]:text-primary",
+      },
       // Icon button widths per size.
       { size: "icon-xs", width: "narrow", className: "w-7" },
       { size: "icon-xs", width: "default", className: "w-8" },
@@ -96,9 +114,9 @@ export const buttonVariants = cva(
       { shape: "square", size: [...md], className: "rounded-shape-large" },
       { shape: "square", size: [...lg], className: "rounded-shape-extra-large" },
       // Pressed corners (both shapes morph toward the same pressed radius).
-      { size: [...sm], className: "active:rounded-shape-small" },
-      { size: [...md], className: "active:rounded-shape-medium" },
-      { size: [...lg], className: "active:rounded-shape-large" },
+      { loading: false, size: [...sm], className: "active:rounded-shape-small" },
+      { loading: false, size: [...md], className: "active:rounded-shape-medium" },
+      { loading: false, size: [...lg], className: "active:rounded-shape-large" },
       // Selected toggles swap round ↔ square.
       { toggle: true, shape: "round", size: [...sm], className: "data-pressed:rounded-shape-medium" },
       { toggle: true, shape: "round", size: [...md], className: "data-pressed:rounded-shape-large" },
@@ -111,11 +129,11 @@ export const buttonVariants = cva(
       { toggle: true, variant: "elevated", className: "data-pressed:bg-primary data-pressed:text-on-primary" },
       { toggle: true, variant: "standard", className: "data-pressed:text-primary" },
     ],
-    defaultVariants: { variant: "filled", size: "sm", width: "default", shape: "round", toggle: false },
+    defaultVariants: { variant: "filled", size: "sm", width: "default", shape: "round", toggle: false, loading: false },
   },
 );
 
-type Variants = Omit<VariantProps<typeof buttonVariants>, "toggle" | "size">;
+type Variants = Omit<VariantProps<typeof buttonVariants>, "toggle" | "size" | "loading">;
 
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type IconButtonSize = "icon" | "icon-xs" | "icon-sm" | "icon-md" | "icon-lg" | "icon-xl";
@@ -138,7 +156,15 @@ interface ButtonOwnProps extends Variants {
   icon?: React.ReactNode;
 }
 
-export type ButtonProps = ButtonOwnProps & Sizing & Omit<BaseButton.Props, "className"> & { className?: string };
+export type ButtonProps = ButtonOwnProps &
+  Sizing &
+  Omit<BaseButton.Props, "className"> & {
+    className?: string;
+    /** Work is under way: show a morphing shape and ignore presses. The button keeps keyboard focus. */
+    loading?: boolean;
+    /** Replaces the label while loading, e.g. "Sending…". Without it the size never changes. */
+    loadingText?: React.ReactNode;
+  };
 export type ToggleButtonProps = ButtonOwnProps & Sizing & Omit<BaseToggle.Props, "className"> & { className?: string };
 
 function slots(variant: string | null | undefined, size: string | null | undefined) {
@@ -150,21 +176,145 @@ function slots(variant: string | null | undefined, size: string | null | undefin
   };
 }
 
-export function Button({ className, variant, size, width, shape, motion, icon, children, disabled, ref, ...props }: ButtonProps) {
+/** The outlines the loading indicator morphs through, as [lobes, depth]: cookie, pentagon, sunny, clover, oval. */
+const loadingShapes = [[9, 0.06], [5, 0.045], [8, 0.1], [4, 0.1], [2, 0.16]] as const;
+/** M3's loading indicator timing. */
+const morphEvery = 650;
+const morphSpring: Spring = { dampingRatio: 0.6, stiffness: 200 };
+
+/** The outline `mix` of the way from shape `index` to the next. A spring can carry it past 1. */
+function loadingOutline(index: number, mix: number) {
+  const [fromLobes, fromDepth] = loadingShapes[index % loadingShapes.length]!;
+  const [toLobes, toDepth] = loadingShapes[(index + 1) % loadingShapes.length]!;
+  const reach = 11 / (1 + fromDepth + (toDepth - fromDepth) * mix);
+  const points: string[] = [];
+  for (let i = 0; i < 90; i++) {
+    const angle = (i / 90) * Math.PI * 2;
+    const r = reach * (1 + fromDepth * (1 - mix) * Math.cos(fromLobes * angle) + toDepth * mix * Math.cos(toLobes * angle));
+    points.push(`${(12 + r * Math.cos(angle)).toFixed(2)} ${(12 + r * Math.sin(angle)).toFixed(2)}`);
+  }
+  return `M${points.join("L")}Z`;
+}
+
+/**
+ * M3's loading indicator at icon size. The outlines are plain waves, not the
+ * Material shape set `Loading` uses, so a button doesn't ship that data.
+ */
+function LoadingShape() {
+  const path = React.useRef<SVGPathElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  React.useEffect(() => {
+    if (reducedMotion) return;
+    const mix = { value: 0, velocity: 0 };
+    let index = 0;
+    let started = performance.now();
+    let last = started;
+    let frame = requestAnimationFrame(function tick(now) {
+      stepSpring(mix, 1, morphSpring, Math.min(Math.max(now - last, 0) / 1000, 0.064));
+      last = now;
+      if (now - started >= morphEvery) {
+        started = now;
+        index++;
+        mix.value = mix.velocity = 0;
+      }
+      path.current?.setAttribute("d", loadingOutline(index, mix.value));
+      // A quarter turn with every morph, on top of the steady spin.
+      path.current?.setAttribute("transform", `rotate(${(((index + mix.value) * 90) % 360).toFixed(1)} 12 12)`);
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [reducedMotion]);
+
+  return (
+    <svg
+      data-slot="button-loading"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="currentColor"
+      className={cn(
+        "transition-[scale] spring-spatial-fast starting:scale-50",
+        "motion-safe:[animation:ex-progress-spin_4.6s_linear_infinite] motion-reduce:animate-pulse",
+      )}
+    >
+      <path ref={path} d={loadingOutline(0, 0)} />
+    </svg>
+  );
+}
+
+/** One of two labels that trade places: its width springs open or shut. */
+function LabelSwap({ show, children }: { show: boolean; children: React.ReactNode }) {
+  return (
+    <span
+      aria-hidden={show ? undefined : true}
+      className={cn("grid transition-[grid-template-columns,opacity] spring-spatial-fast", show ? "grid-cols-[1fr]" : "grid-cols-[0fr] opacity-0")}
+    >
+      <span className="overflow-hidden">{children}</span>
+    </span>
+  );
+}
+
+export function Button({
+  className,
+  variant,
+  size,
+  width,
+  shape,
+  motion,
+  icon,
+  children,
+  disabled,
+  loading = false,
+  loadingText,
+  focusableWhenDisabled,
+  ref,
+  ...props
+}: ButtonProps) {
   const local = React.useRef<HTMLElement>(null);
-  useFluidPress(local, motion, !disabled);
+  const inert = Boolean(disabled) || loading;
+  useFluidPress(local, motion, !inert);
+
+  const swaps = loadingText !== undefined && !isIconSize(size);
+  // With no icon to stand in for, the shape covers the content, which stays to hold the width and the name.
+  const covers = loading && !swaps && (!icon || isIconSize(size));
+
   return (
     <BaseButton
       ref={useComposedRef(local, ref)}
       {...slots(variant, size)}
       data-motion={motion}
-      disabled={disabled}
-      className={cn(buttonVariants({ variant, size, width, shape }), className)}
+      data-loading={loading ? "" : undefined}
+      aria-busy={loading || undefined}
+      disabled={inert}
+      // Loading must not drop keyboard focus, which a native `disabled` would.
+      focusableWhenDisabled={focusableWhenDisabled ?? (loading && !disabled)}
+      className={cn(buttonVariants({ variant, size, width, shape, loading }), className)}
       {...props}
     >
-      {icon}
-      {children}
-      <Ripple motion={motion} disabled={disabled} />
+      {covers ? (
+        <>
+          <span className="inline-flex items-center justify-center gap-[inherit] opacity-0">
+            {icon}
+            {children}
+          </span>
+          <span className="absolute inset-0 flex items-center justify-center">
+            <LoadingShape />
+          </span>
+        </>
+      ) : (
+        <>
+          {loading ? <LoadingShape /> : icon}
+          {swaps ? (
+            <span className="inline-flex">
+              <LabelSwap show={!loading}>{children}</LabelSwap>
+              <LabelSwap show={loading}>{loadingText}</LabelSwap>
+            </span>
+          ) : (
+            children
+          )}
+        </>
+      )}
+      <Ripple motion={motion} disabled={inert} />
     </BaseButton>
   );
 }
