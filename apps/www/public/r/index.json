@@ -211,7 +211,7 @@
   {
     "name": "button",
     "type": "component",
-    "description": "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons.",
+    "description": "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons, and `loading` shows a morphing shape.",
     "internal": false,
     "registryDependencies": [
       "utils",
@@ -339,6 +339,23 @@
     "files": [
       {
         "path": "slider.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "number-field",
+    "type": "component",
+    "description": "A field for numbers with − and + buttons: units, currencies, limits, and keys that step it.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "number-field.tsx",
         "target": "components"
       }
     ]

@@ -253,6 +253,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React dropdown menu with nested submenus",
     description: "Build a keyboard-friendly React menu with grouped commands, checkbox items, radio choices and nested submenus using Base UI.",
   },
+  "number-field": {
+    title: "React number input with plus and minus buttons",
+    description: "Enter a quantity, price or temperature, or step it with buttons and arrow keys. A Material 3 number field with units, limits and hold to repeat.",
+  },
   "radio-group": {
     title: "React radio group for forms",
     description: "Let people choose one option in a form. See how Material 3 radio buttons handle keyboard navigation, disabled choices and controlled React values.",
@@ -651,6 +655,7 @@ const componentTaglines: Record<string, string> = {
   chart: "Area, line, bar, donut and sparkline charts from your seed color.",
   "code-block": "Copyable snippets and synced tabs, with icons.",
   combobox: "Type to filter a long list, then pick.",
+  "number-field": "Type a number, or step it with − and +.",
   select: "Pick one option or choose several with chips.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",

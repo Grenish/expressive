@@ -45,9 +45,10 @@ export const changelog: ChangelogRelease[] = [
     tag: "Latest",
     shape: "puffy",
     summary:
-      "Search a long list as you type, follow an AI image from noise to finished, or review a model’s edits one change at a time. Put a live reading on a springy dial. Unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox and rounder Select menus in [issue #24](https://github.com/Grenish/expressive/issues/24).",
+      "Search a long list as you type, follow an AI image from noise to finished, or review a model’s edits one change at a time. Put a live reading on a springy dial, or step a number up and down. Unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox, Number field, loading buttons and several fixes in issues [#24](https://github.com/Grenish/expressive/issues/24) and [#27](https://github.com/Grenish/expressive/issues/27).",
     highlights: [
       { label: "Combobox", href: "/docs/components/combobox" },
+      { label: "Number field", href: "/docs/components/number-field" },
       { label: "Gauge", href: "/docs/components/gauge" },
       { label: "Image generation", href: "/docs/components/image-generation" },
       { label: "Generative diff", href: "/docs/components/generative-diff" },
@@ -62,6 +63,20 @@ export const changelog: ChangelogRelease[] = [
         title: "Combobox",
         description:
           "Type to narrow a long list, then pick with the arrow keys and Enter. [Combobox](/docs/components/combobox) supports groups, icons and loading messages. Set `multiple` to collect choices as removable chips, or `filter={null}` to let your server do the searching.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Number field",
+        description:
+          "Type a quantity, price or temperature, or step it with − and +. [Number field](/docs/components/number-field) repeats while you hold a button and stops at `min` and `max`. Set `format` for currencies and units, and `controls=\"split\"` to put the buttons on either side.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Loading buttons",
+        description:
+          "Set `loading` on a [Button](/docs/components/button) and its icon turns into a morphing Material shape. The button keeps its size and keyboard focus, and ignores presses until the work is done. Add `loadingText` to change the label too.",
       },
       {
         kind: "added",
@@ -94,7 +109,7 @@ export const changelog: ChangelogRelease[] = [
       {
         kind: "added",
         category: "registry",
-        title: "77 components and 18 shaders",
+        title: "78 components and 18 shaders",
         description:
           "Run `npx @grenishrai/expressive add combobox` to install one with its dependencies. The new components are in the shadcn registry too. Shaders are still in preview and install with the Expressive CLI only. ASCII Hand uses a CC BY 4.0 model by DJMaesen, so [credit the author](/shaders/ascii-hand#docs) wherever you use it.",
       },
@@ -125,6 +140,20 @@ export const changelog: ChangelogRelease[] = [
         title: "Scrollbars that match the theme",
         description:
           "Scrollbars across the site are now slim pills in your theme’s colors. They fill out on hover and turn primary while you drag. Sidebars show theirs only while you use them, and On this page no longer has one. Touch screens and high contrast mode keep the system’s scrollbars.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Slider dot at 100%",
+        description:
+          "The dot at the end of a [Slider](/docs/components/slider) track now disappears when the handle reaches it. It used to stay on top of the filled track in sizes `md` and up. Range and centered sliders had the same problem at the start, and that is fixed too.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Square FAB in a collapsed navigation rail",
+        description:
+          "The FAB in the [Navigation rail](/docs/components/navigation-rail) example and the [Analytics dashboard](/blocks/analytics-dashboard) block is square again when the rail is collapsed. The hidden label was still taking up 12px.",
       },
       {
         kind: "fixed",

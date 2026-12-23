@@ -135,7 +135,7 @@ export const manifest: ManifestItem[] = [
   {
     name: "button",
     type: "component",
-    description: "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons.",
+    description: "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons, and `loading` shows a morphing shape.",
     files: [{ path: "components/button.tsx", target: "components" }],
     dependencies: [BASE_UI, CVA],
     registryDependencies: ["utils", "ripple", "styles"],
@@ -192,6 +192,14 @@ export const manifest: ManifestItem[] = [
     type: "component",
     description: "Expressive slider with a bar handle; single value or range.",
     files: [{ path: "components/slider.tsx", target: "components" }],
+    dependencies: [BASE_UI],
+    registryDependencies: ["utils", "motion", "styles"],
+  },
+  {
+    name: "number-field",
+    type: "component",
+    description: "A field for numbers with − and + buttons: units, currencies, limits, and keys that step it.",
+    files: [{ path: "components/number-field.tsx", target: "components" }],
     dependencies: [BASE_UI],
     registryDependencies: ["utils", "motion", "styles"],
   },

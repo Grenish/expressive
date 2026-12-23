@@ -96,6 +96,7 @@ import {
   CarouselDemo,
   CodeBlockDemo,
   ComboboxDemo,
+  NumberFieldDemo,
   DatePickerDemo,
   PaginationDemo,
   SelectDemo,
@@ -103,6 +104,12 @@ import {
 } from "@/components/demos-essentials";
 
 export function ButtonDemo() {
+  const [busy, setBusy] = React.useState<string>();
+  // Stands in for a request: loads for a moment, then settles.
+  const run = (name: string) => () => {
+    setBusy(name);
+    window.setTimeout(() => setBusy((current) => (current === name ? undefined : current)), 3200);
+  };
   return (
     <div className="flex flex-col items-start gap-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -133,6 +140,17 @@ export function ButtonDemo() {
         <ToggleButton variant="outlined" shape="square">
           Outlined toggle
         </ToggleButton>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button icon={<Icon name="send" />} loading={busy === "send"} loadingText="Sending" onClick={run("send")}>
+          Send
+        </Button>
+        <Button variant="tonal" loading={busy === "save"} onClick={run("save")}>
+          Save changes
+        </Button>
+        <Button size="icon" variant="outlined" aria-label="Archive" loading={busy === "archive"} onClick={run("archive")}>
+          <Icon name="archive" />
+        </Button>
       </div>
     </div>
   );
@@ -474,6 +492,7 @@ export const demos = {
   chart: ChartDemo,
   "code-block": CodeBlockDemo,
   combobox: ComboboxDemo,
+  "number-field": NumberFieldDemo,
   select: SelectDemo,
   pagination: PaginationDemo,
   sidebar: SidebarDemo,

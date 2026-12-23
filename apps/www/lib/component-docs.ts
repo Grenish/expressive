@@ -51,7 +51,7 @@ const landscapeAccessibility = [
 export const componentDocs: Record<string, ComponentDoc> = {
   button: {
     overview:
-      "Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Icon buttons are the same component with an icon size, the shadcn way: `size=\"icon\"` (or `icon-xs` to `icon-xl`), usually with the `standard` variant. Corners spring toward square while pressed; as toggles, they swap between round and square.",
+      "Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Icon buttons are the same component with an icon size, the shadcn way: `size=\"icon\"` (or `icon-xs` to `icon-xl`), usually with the `standard` variant. Corners spring toward square while pressed; as toggles, they swap between round and square. While work is under way, `loading` swaps the icon for a morphing Material shape.",
     usage: `import { Button, ToggleButton } from "@/components/expressive/button";
 
 export function Actions() {
@@ -68,6 +68,25 @@ export function Actions() {
       </ToggleButton>
     </div>
   );
+}
+
+export function SendButton() {
+  const [sending, setSending] = useState(false);
+
+  async function send() {
+    setSending(true);
+    try {
+      await fetch("/api/messages", { method: "POST" });
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <Button icon={<SendIcon />} loading={sending} loadingText="Sending" onClick={send}>
+      Send
+    </Button>
+  );
 }`,
     props: {
       Button: [
@@ -76,6 +95,8 @@ export function Actions() {
         { name: "width", type: '"narrow" | "default" | "wide"', default: '"default"', description: "Icon sizes only: the container width relative to its height." },
         { name: "shape", type: '"round" | "square"', default: '"round"', description: "Resting corner shape." },
         { name: "icon", type: "ReactNode", description: "Leading icon for labeled sizes, sized automatically. For icon buttons, pass the icon as the child." },
+        { name: "loading", type: "boolean", default: "false", description: "Show a morphing shape in place of the icon and ignore presses. A button without an icon shows the shape over its label. The size stays the same." },
+        { name: "loadingText", type: "ReactNode", description: "Replaces the label while loading. The width springs to fit it. Labeled sizes only." },
         motionProp,
         { name: "render", type: "ReactElement", description: "Render as another element, e.g. `<a href>` (set `nativeButton={false}`)." },
         className,
@@ -83,7 +104,7 @@ export function Actions() {
       ToggleButton: [
         { name: "pressed / defaultPressed", type: "boolean", description: "Selected state (controlled / uncontrolled)." },
         { name: "onPressedChange", type: "(pressed: boolean) => void", description: "Called when the selection changes." },
-        { name: "…", type: "", description: "Accepts every Button prop above." },
+        { name: "…", type: "", description: "Accepts the Button props above, except `loading` and `loadingText`." },
       ],
     },
     accessibility: [
@@ -91,6 +112,8 @@ export function Actions() {
       "ToggleButton sets `aria-pressed`, so screen readers announce it as a toggle.",
       "Focus ring only appears for keyboard focus (`:focus-visible`).",
       "Disabled buttons keep their label legible at the disabled-content opacity.",
+      "A loading button sets `aria-busy` and `aria-disabled` instead of `disabled`, so keyboard focus stays on it. It also blocks form submits until `loading` is off.",
+      "With reduced motion, the loading shape fades in and out instead of spinning.",
       "Icon buttons have no visible text, so the types require an accessible name; pair them with a Tooltip to show it on hover and focus.",
     ],
     notes: [
@@ -2130,6 +2153,64 @@ export function PeopleField() {
       "Focus stays in the text field. Arrow keys move through the options, Enter picks and Escape closes the menu. Pressing Escape again clears the field.",
       "In multiple mode, Backspace in an empty field removes the last chip. Arrow keys move between chips.",
       "Loading and empty messages are announced politely. Helper and error text are associated with the field.",
+    ],
+  },
+  "number-field": {
+    overview:
+      "Number field takes a quantity, a price or a measurement. Type it, or step it with the − and + buttons, the arrow keys or a held press. Use `format` to show a currency or unit. For a rough value on a scale, where the exact number matters less, use a [Slider](/docs/components/slider).",
+    usage: `import { NumberField } from "@/components/expressive/number-field";
+
+export function OrderFields() {
+  return (
+    <div className="grid gap-5">
+      <NumberField label="Quantity" name="quantity" variant="outlined" defaultValue={1} min={1} max={99} />
+
+      {/* Buttons on both sides of a centered value. */}
+      <NumberField label="Guests" name="guests" controls="split" defaultValue={2} min={1} max={8} />
+
+      {/* People can type "€1,250" or just "1250". */}
+      <NumberField
+        label="Budget"
+        name="budget"
+        variant="soft"
+        step={50}
+        format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
+      />
+    </div>
+  );
+}`,
+    props: {
+      NumberField: [
+        { name: "label", type: "string", description: "Visible name for the field." },
+        { name: "value / defaultValue", type: "number | null / number", description: "Controlled or initial value. An empty field is `null`." },
+        { name: "onValueChange", type: "(value: number | null, eventDetails) => void", description: "Called with every change, including while typing and on each step of a held button." },
+        { name: "onValueCommitted", type: "(value: number | null, eventDetails) => void", description: "Called once when the change is finished: on blur, or when a button is released. Use it to save." },
+        { name: "min / max", type: "number", description: "Limits. The buttons turn off at each end, and a typed value is pulled back into range on blur." },
+        { name: "step / largeStep / smallStep", type: "number", default: "1 / 10 / 0.1", description: "How far one press moves the value: on its own, with Shift, and with Alt." },
+        { name: "snapOnStep", type: "boolean", default: "false", description: "Round to the nearest multiple of `step` when stepping." },
+        { name: "format / locale", type: "Intl.NumberFormatOptions / Intl.LocalesArgument", description: "Show a currency, percentage or unit. Forms still submit the plain number." },
+        { name: "controls", type: '"end" | "split" | "none"', default: '"end"', description: "Both buttons at the end, one on each side of a centered value, or no buttons." },
+        { name: "variant", type: '"filled" | "outlined" | "soft" | "pill" | "underlined"', default: '"filled"', description: "Surface and outline style, matching TextField and Select." },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Field height and spacing." },
+        { name: "labelPlacement", type: '"inside" | "outside"', default: '"inside"', description: "Float the label inside the field or keep it above the control." },
+        { name: "leadingIcon", type: "ReactNode", description: "Icon at the start of the field. Not shown with `controls=\"split\"`." },
+        { name: "placeholder", type: "string", description: "Hint for an empty field. Inside labels reveal it on focus." },
+        { name: "supportingText / errorText / invalid", type: "ReactNode / ReactNode / boolean", description: "Show helper text or replace it with an error when invalid." },
+        { name: "name / required / disabled / readOnly", type: "string / boolean", description: "Form field name and states. A read-only field hides its buttons." },
+        { name: "allowWheelScrub", type: "boolean", default: "false", description: "Let the mouse wheel change the value while the field has focus." },
+        { name: "decreaseLabel / increaseLabel", type: "string", default: '"Decrease …" / "Increase …"', description: "Accessible names of the buttons. They include the label by default; set them to translate." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Built on Base UI Number Field. Label, helper and error text are linked to the input.",
+      "Up and Down step the value, Shift and Alt change the step size, and Home and End jump to `min` and `max`.",
+      "The buttons are left out of the Tab order because the arrow keys do the same. Screen readers and touch still reach them by name.",
+      "Phones open a number keyboard.",
+    ],
+    notes: [
+      "Don’t use it for phone numbers, card numbers or postcodes. Those are text that happens to use digits, so use [Text field](/docs/components/text-field) with `inputMode=\"numeric\"`.",
     ],
   },
   select: {

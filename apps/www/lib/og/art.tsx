@@ -1077,6 +1077,24 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
+    case "number-field":
+      return (
+        <div style={row({ width: 460, height: 124, padding: "0 20px 0 36px", justifyContent: "space-between", borderRadius: 30, backgroundColor: c.surfaceContainer, border: `4px solid ${c.primary}`, color: c.onSurface })}>
+          <div style={col({ gap: 2 })}>
+            <span style={{ ...body(24), color: c.primary }}>Quantity</span>
+            <span style={display(44, 600)}>7</span>
+          </div>
+          <div style={row({ gap: 12 })}>
+            {["M5 12h14", "M12 5v14M5 12h14"].map((d, i) => (
+              <div key={d} style={row({ width: 76, height: 76, justifyContent: "center", borderRadius: i ? 22 : 38, backgroundColor: i ? c.primary : c.secondaryContainer })}>
+                <svg width="38" height="38" viewBox="0 0 24 24">
+                  <path d={d} stroke={i ? c.onPrimary : c.onSecondaryContainer} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+                </svg>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
     case "pagination":
       return (
         <div style={row({ gap: 8 })}>

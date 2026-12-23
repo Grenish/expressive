@@ -8,7 +8,7 @@ Back to the full catalog index: [`references/components.md`](../components.md).
 
 ## On this page
 
-- [Button](#button) (`button`) — Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size="icon"`) make icon buttons.
+- [Button](#button) (`button`) — Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size="icon"`) make icon buttons, and `loading` shows a morphing shape.
 - [Icon button](#icon-button) (`icon-button`) *(deprecated)* — Deprecated alias: IconButton and ToggleIconButton rendering Button with an icon size. Use `<Button size="icon">`.
 - [Button group](#button-group) (`button-group`) — Standard button groups whose buttons react to each other, and connected (segmented) toggle groups.
 - [Split button](#split-button) (`split-button`) — A main action joined to a menu button that morphs into a circle while its menu is open.
@@ -20,7 +20,7 @@ Back to the full catalog index: [`references/components.md`](../components.md).
 
 ## Button
 
-Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size="icon"`) make icon buttons.
+Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size="icon"`) make icon buttons, and `loading` shows a morphing shape.
 
 - Install (Expressive CLI): `npx @grenishrai/expressive add button`
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/button`
@@ -30,7 +30,7 @@ Filled, tonal, outlined, text, elevated and standard buttons with shape morphing
 - npm dependencies: `@base-ui/react`, `class-variance-authority`
 - Docs: https://expressive.grenishrai.pro/docs/components/button
 
-Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Icon buttons are the same component with an icon size, the shadcn way: `size="icon"` (or `icon-xs` to `icon-xl`), usually with the `standard` variant. Corners spring toward square while pressed; as toggles, they swap between round and square.
+Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Icon buttons are the same component with an icon size, the shadcn way: `size="icon"` (or `icon-xs` to `icon-xl`), usually with the `standard` variant. Corners spring toward square while pressed; as toggles, they swap between round and square. While work is under way, `loading` swaps the icon for a morphing Material shape.
 
 ### Usage
 
@@ -52,6 +52,25 @@ export function Actions() {
     </div>
   );
 }
+
+export function SendButton() {
+  const [sending, setSending] = useState(false);
+
+  async function send() {
+    setSending(true);
+    try {
+      await fetch("/api/messages", { method: "POST" });
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <Button icon={<SendIcon />} loading={sending} loadingText="Sending" onClick={send}>
+      Send
+    </Button>
+  );
+}
 ```
 
 ### Props
@@ -65,6 +84,8 @@ export function Actions() {
 | `width` | `"narrow" \| "default" \| "wide"` | `"default"` | Icon sizes only: the container width relative to its height. |
 | `shape` | `"round" \| "square"` | `"round"` | Resting corner shape. |
 | `icon` | `ReactNode` |  | Leading icon for labeled sizes, sized automatically. For icon buttons, pass the icon as the child. |
+| `loading` | `boolean` | `false` | Show a morphing shape in place of the icon and ignore presses. A button without an icon shows the shape over its label. The size stays the same. |
+| `loadingText` | `ReactNode` |  | Replaces the label while loading. The width springs to fit it. Labeled sizes only. |
 | `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `render` | `ReactElement` |  | Render as another element, e.g. `<a href>` (set `nativeButton={false}`). |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
@@ -75,7 +96,7 @@ export function Actions() {
 | --- | --- | --- | --- |
 | `pressed / defaultPressed` | `boolean` |  | Selected state (controlled / uncontrolled). |
 | `onPressedChange` | `(pressed: boolean) => void` |  | Called when the selection changes. |
-| `…` |  |  | Accepts every Button prop above. |
+| `…` |  |  | Accepts the Button props above, except `loading` and `loadingText`. |
 
 ### Accessibility
 
@@ -83,6 +104,8 @@ export function Actions() {
 - ToggleButton sets `aria-pressed`, so screen readers announce it as a toggle.
 - Focus ring only appears for keyboard focus (`:focus-visible`).
 - Disabled buttons keep their label legible at the disabled-content opacity.
+- A loading button sets `aria-busy` and `aria-disabled` instead of `disabled`, so keyboard focus stays on it. It also blocks form submits until `loading` is off.
+- With reduced motion, the loading shape fades in and out instead of spinning.
 - Icon buttons have no visible text, so the types require an accessible name; pair them with a Tooltip to show it on hover and focus.
 
 ### Notes
