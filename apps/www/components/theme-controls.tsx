@@ -2,8 +2,14 @@
 
 import { schemeVariants, type SchemeVariant } from "@/registry/tokens/colors";
 import type { MotionScheme } from "@/registry/tokens/motion";
+import { Button } from "@/registry/components/button";
 import { Switch } from "@/registry/components/switch";
+import { useCopy } from "@/registry/lib/use-copy";
+import { usePackageManager } from "@/components/command-tabs";
+import { Icon, type IconName } from "@/components/icons";
+import { cliCommand } from "@/lib/package-managers";
 import { SEASON } from "@/lib/season";
+import { themeLink } from "@/lib/theme-link";
 import { engines, fonts, usePlayground } from "@/lib/playground";
 
 const swatches = [
@@ -19,6 +25,39 @@ const swatches = [
 const field = "flex flex-col gap-1.5 text-label-medium text-on-surface-variant";
 const select =
   "focus-ring h-10 rounded-shape-small border border-outline-variant bg-surface-container-low px-3 text-body-medium text-on-surface";
+
+function CopyAction({ value, icon, children }: { value: string; icon: IconName; children: string }) {
+  const { copied, copy } = useCopy();
+  return (
+    <Button size="sm" variant="tonal" onClick={() => copy(value)}>
+      <Icon name={copied ? "check" : icon} />
+      {/* Both labels share one cell, so the button doesn't change width. */}
+      <span className="grid text-center *:[grid-area:1/1]">
+        <span className={copied ? "invisible" : undefined}>{children}</span>
+        <span className={copied ? undefined : "invisible"} role="status">{copied && "Copied"}</span>
+      </span>
+    </Button>
+  );
+}
+
+/** Take the theme to a project, or to someone else's browser. */
+function ShareTheme() {
+  const { state } = usePlayground();
+  const manager = usePackageManager();
+  const link = themeLink(state);
+  return (
+    <div role="group" aria-labelledby="share-label" className="flex flex-col gap-2 border-t border-outline-variant pt-5">
+      <span id="share-label" className="text-label-medium text-on-surface-variant">Use this theme</span>
+      <div className="flex flex-wrap gap-2">
+        <CopyAction icon="terminal" value={cliCommand(manager, `init --from "${link}"`)}>Copy CLI command</CopyAction>
+        <CopyAction icon="link" value={link}>Copy link</CopyAction>
+      </div>
+      <p className="text-body-small text-on-surface-variant">
+        The command sets up Expressive with this theme. Already set up? Change <code>init</code> to <code>theme</code>.
+      </p>
+    </div>
+  );
+}
 
 export function ThemeControls() {
   const { state, update, season } = usePlayground();
@@ -135,6 +174,8 @@ export function ThemeControls() {
           onCheckedChange={(dark) => update({ dark })}
         />
       </label>
+
+      <ShareTheme />
     </div>
   );
 }

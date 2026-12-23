@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import type { SchemeVariant } from "@/registry/tokens/colors";
+import { type SchemeVariant, schemeVariants } from "@/registry/tokens/colors";
 import { createTheme } from "@/registry/tokens/theme";
 import { PREVIOUS_SITE_SEED, SITE_SEED } from "@/lib/brand";
 import { SEASON, seasonOver } from "@/lib/season";
+import { readThemeLink } from "@/lib/theme-link";
 import type { MotionScheme } from "@/registry/tokens/motion";
 import { ThemeProvider } from "@/registry/lib/theme-provider";
 import { SnackbarProvider } from "@/registry/components/snackbar";
@@ -41,6 +42,10 @@ const initial: PlaygroundState = {
   engine: "css",
   font: "Roboto Flex",
 };
+
+/** Fluid needs per-frame velocity, which CSS can't give it. */
+const withEngine = (state: PlaygroundState): PlaygroundState =>
+  state.motion === "fluid" && state.engine === "css" ? { ...state, engine: "motion" } : state;
 
 const STORAGE_KEY = "expressive-playground";
 const SEASON_KEY = `expressive-season-${SEASON.name}`;
@@ -85,6 +90,17 @@ export function Playground({ children, season }: { children: React.ReactNode; se
   const [saved, setState] = React.useState(initial);
   const [available, setAvailable] = React.useState(season.active);
   const [choices, setChoices] = React.useState<SeasonChoices>({});
+  // Read once, before the address is cleaned up. It isn't rendered, so the server's `undefined` doesn't matter.
+  const [linked] = React.useState(() =>
+    typeof window === "undefined"
+      ? undefined
+      : readThemeLink(window.location.search, {
+          variant: Object.keys(schemeVariants),
+          font: Object.keys(fonts),
+          motion: ["expressive", "standard", "fluid"] satisfies MotionScheme[],
+          engine: Object.keys(engines),
+        }),
+  );
   const seasonActive = available && !choices.off;
   // Everyone starts the season in the holiday colors, including returning visitors with a saved theme. Only a color
   // or scheme picked during the season replaces them. `saved` stays as it was, so it's all back when the season ends.
@@ -138,15 +154,31 @@ export function Playground({ children, season }: { children: React.ReactNode; se
         const next = { ...initial, ...JSON.parse(saved) };
         // Every visit saved the full state, so an untouched seed is still the old default: move it to the new one.
         if (next.seed?.toUpperCase() === PREVIOUS_SITE_SEED) next.seed = SITE_SEED;
-        if (next.motion === "fluid" && next.engine === "css") next.engine = "motion";
-        setState(next);
+        setState(withEngine(next));
       }
       else if (window.matchMedia("(prefers-color-scheme: dark)").matches) setState((s) => ({ ...s, dark: true }));
     } catch {}
   }, []);
 
+  // A theme link wins over the saved theme and the season's colors.
+  React.useEffect(() => {
+    if (!linked) return;
+    const patch = { ...linked.theme } as Partial<PlaygroundState>;
+    if (season.active && patch.seed === SEASON.seed) {
+      // The holiday colors are already showing, and they're never saved.
+      delete patch.seed;
+      delete patch.variant;
+    }
+    if (season.active && patch.seed) choose({ seed: true });
+    if (season.active && patch.variant) choose({ variant: true });
+    setState((s) => withEngine({ ...s, ...patch }));
+    window.history.replaceState(window.history.state, "", window.location.pathname + linked.search + window.location.hash);
+  }, [linked, season.active, choose]);
+
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", saved.dark);
+    // Still the defaults: the saved theme hasn't been read yet, so don't write over it.
+    if (saved === initial) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     } catch {}
@@ -164,12 +196,7 @@ export function Playground({ children, season }: { children: React.ReactNode; se
         } else if (patch.seed) choose({ seed: true });
         if (patch.variant) choose({ variant: true });
       }
-      setState((s) => {
-        const next = { ...s, ...patch };
-        // Fluid needs per-frame velocity: move off the CSS engine when it's chosen.
-        if (next.motion === "fluid" && next.engine === "css") next.engine = "motion";
-        return next;
-      });
+      setState((s) => withEngine({ ...s, ...patch }));
     },
     [seasonActive, choices.seed, choose],
   );
