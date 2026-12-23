@@ -4,12 +4,11 @@ import { type Config, readConfig } from "../utils/config";
 import { hash, type Lock, pathKey, readLock, saveLock } from "../utils/lock";
 import { CliError, logger } from "../utils/logger";
 import { result } from "../utils/output";
+import { IGNORED } from "../utils/project";
 import { confirm, isInteractive } from "../utils/prompt";
 import { checkedPath } from "../utils/safety";
 import { qualify } from "../utils/sources";
 import { readText } from "../utils/write";
-
-const ignored = new Set([".git", ".next", "node_modules", "dist", "build", ".turbo", ".output", "coverage", "vendor"]);
 
 function moduleKey(path: string) {
   return path.replace(/\.(?:[cm]?[jt]sx?|css)$/i, "").replace(/\/index$/, "");
@@ -30,7 +29,7 @@ function importers(cwd: string, config: Config, removed: Set<string>, lock: Lock
   function scan(dir: string) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const file = join(dir, entry.name);
-      if (entry.isDirectory() && !ignored.has(entry.name)) scan(file);
+      if (entry.isDirectory() && !IGNORED.has(entry.name)) scan(file);
       if (!entry.isFile() || !/\.(?:[cm]?[jt]sx?|css|mdx|astro|vue|svelte)$/.test(file) || paths.has(pathKey(cwd, file))) continue;
       const source = readFileSync(file, "utf8");
       const imports = /(?:\bfrom|\bimport|\brequire|@import)\s*(?:\(\s*)?["'`]([^"'`\s]+)["'`]/g;

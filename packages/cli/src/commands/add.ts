@@ -1,16 +1,17 @@
 import type { Command } from "commander";
-import { prepareItems, readLock, saveLock } from "../utils/lock";
+import pc from "picocolors";
+import { groupItems, groupName, hasLocalFiles } from "../utils/catalog";
+import { type Config, readConfig } from "../utils/config";
+import { installDependencies, missingDependencies } from "../utils/install";
+import { prepareItems, readLock } from "../utils/lock";
+import { CliError, logger } from "../utils/logger";
 import { result } from "../utils/output";
+import { detectPackageManager } from "../utils/project";
+import { isInteractive, progress, search } from "../utils/prompt";
+import { itemMetadata, type RegistryIndexEntry, resolveTree } from "../utils/registry";
 import { itemParts, namespacePattern } from "../utils/safety";
 import { qualify } from "../utils/sources";
-import { isInteractive } from "../utils/prompt";
-import { groupItems } from "../utils/catalog";
-import { readConfig } from "../utils/config";
-import { installDependencies, missingDependencies } from "../utils/install";
-import { CliError, logger } from "../utils/logger";
-import { detectPackageManager } from "../utils/project";
-import { itemMetadata, resolveTree } from "../utils/registry";
-import { inspectItem, type WriteOptions, writeItem } from "../utils/write";
+import { askToReplace, inspectItem, type WriteOptions, writeItems } from "../utils/write";
 
 export interface AddOptions extends WriteOptions {
   cwd: string;
@@ -21,21 +22,47 @@ export interface AddOptions extends WriteOptions {
   dryRun?: boolean;
 }
 
+/** Let someone pick from everything public, group by group, with what's installed marked. */
+function pickItems(cwd: string, config: Config, index: RegistryIndexEntry[]) {
+  const items = index.filter((entry) => !entry.internal && entry.status !== "deprecated");
+  // Helpers come along with the components that need them, so they go last.
+  const groups = [...new Set(items.map(groupName))].sort((a, b) => Number(a === "Libraries") - Number(b === "Libraries"));
+  const width = Math.max(...items.map((entry) => entry.name.length));
+  const options = groups.flatMap((group) =>
+    items.filter((entry) => groupName(entry) === group).map((entry) => {
+      const notes = [group, entry.status, hasLocalFiles(cwd, config, entry) && "installed"].filter(Boolean).join(" · ");
+      // What's left of the line next to clack's own marks, so a long description doesn't wrap.
+      const room = (process.stdout.columns || 80) - width - notes.length - 12;
+      const { name, description } = entry;
+      return {
+        value: name,
+        label: `${name.padEnd(width)}  ${pc.dim(notes)}`,
+        hint: description.length > room ? `${description.slice(0, Math.max(0, room)).trimEnd()}…` : description,
+        keywords: `${name} ${notes}`,
+        description,
+      };
+    }));
+  return search({ message: "What would you like to add?", options });
+}
+
 export async function add(names: string[], options: AddOptions) {
   const config = readConfig(options.cwd);
   const registry = options.registry ?? config.registry;
-  if (!names.length && !options.all && !options.group) throw new CliError("Specify an item, --group or --all.");
-  const requested = new Set(names.map((name) => qualify(registry, name, options.cwd)));
-  const index = await itemMetadata(registry, options.cwd, [...requested], Boolean(options.all || options.group));
+  const pick = !names.length && !options.all && !options.group;
+  if (pick && !isInteractive()) throw new CliError("Specify an item, --group or --all.");
+  names = names.map((name) => qualify(registry, name, options.cwd));
+  const index = await itemMetadata(registry, options.cwd, names, Boolean(pick || options.all || options.group));
+  // Without a namespace: only the default registry's items, not those of a namespace that is named next to --group.
+  const scope = namespacePattern.test(registry) ? registry : "";
+  const own = index.filter((entry) => itemParts(entry.name).namespace === scope);
+  const requested = new Set(pick ? await pickItems(options.cwd, config, own) : names);
   if (options.all || options.group) {
-    const scope = namespacePattern.test(registry) ? registry : "";
-    const primary = index.filter((entry) => itemParts(entry.name).namespace === scope);
-    const selected = options.group ? groupItems(primary, options.group) : primary.filter((entry) => !entry.internal);
+    const selected = options.group ? groupItems(own, options.group) : own.filter((entry) => !entry.internal);
     for (const entry of selected) requested.add(entry.name);
   }
-  const items = await resolveTree(registry, [...requested], options.cwd, index);
-  const lock = readLock(options.cwd, config);
-  const records = prepareItems(options.cwd, config, items, lock);
+  const items = await progress("Reading the registry", () => resolveTree(registry, [...requested], options.cwd, index));
+  // Stops here when a file belongs to another item.
+  prepareItems(options.cwd, config, items, readLock(options.cwd, config));
   const dependencies = items.flatMap((item) => item.dependencies);
   const files = items.flatMap((item) => inspectItem(options.cwd, item, config).files);
   const created = files.filter((file) => file.local === undefined);
@@ -53,8 +80,10 @@ export async function add(names: string[], options: AddOptions) {
   const previews = items.map((item) => item.name).filter((name) => statusOf(name) === "preview");
   if (previews.length) logger.warn("In preview, so the API may change: " + previews.join(", "));
   const summary = {
-    items: items.map((item) => item.name), dependencies: missingDependencies(options.cwd, dependencies),
-    created: created.map((file) => file.path), changed: changed.map((file) => file.path),
+    items: items.map((item) => item.name),
+    dependencies: missingDependencies(options.cwd, dependencies),
+    created: created.map((file) => file.path),
+    changed: changed.map((file) => file.path),
     dryRun: Boolean(options.dryRun),
   };
   if (options.dryRun) {
@@ -64,23 +93,11 @@ export async function add(names: string[], options: AddOptions) {
     return { ...summary, written: [], skipped: [] };
   }
 
-  const written: string[] = [];
-  const skipped: string[] = [];
-  for (const [i, item] of items.entries()) {
-    const record = records[i]!;
-    record.direct ||= requested.has(item.name);
-    record.internal ||= Boolean(index.find((entry) => entry.name === item.name)?.internal);
-    const change = await writeItem(options.cwd, item, config, options, record);
-    const previous = lock.get(item.name);
-    if (change.skipped.length && previous) {
-      record.dependencies = [...new Set([...previous.dependencies, ...record.dependencies])];
-    }
-    written.push(...change.written);
-    skipped.push(...change.skipped);
-    if (record.files.length) lock.set(item.name, record);
-  }
-  saveLock(options.cwd, lock);
-
+  const replace = await askToReplace(options.cwd, items, config, options);
+  const { written, skipped } = writeItems(options.cwd, items, config, { ...options, replace }, {
+    direct: (name) => requested.has(name),
+    internal: (name) => Boolean(index.find((entry) => entry.name === name)?.internal),
+  });
   for (const path of written) logger.success(path);
   if (written.length === 0 && skipped.length === 0) logger.info("Everything is up to date.");
 
@@ -94,7 +111,7 @@ export function registerAdd(program: Command) {
   program
     .command("add")
     .description("add components to your project")
-    .argument("[components...]", "components to add, e.g. button dialog")
+    .argument("[components...]", "components to add, e.g. button dialog (none: pick from a list)")
     .option("--all", "add all public items")
     .option("--group <name>", "add a group, e.g. ai, shaders or blocks")
     .option("--dry-run", "show the plan without writing or installing anything")

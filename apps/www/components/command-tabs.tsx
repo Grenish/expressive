@@ -43,7 +43,7 @@ function choose(manager: PackageManager) {
   for (const listener of listeners) listener();
 }
 
-function usePackageManager() {
+export function usePackageManager() {
   return React.useSyncExternalStore(
     subscribe,
     () => (current ??= read()),

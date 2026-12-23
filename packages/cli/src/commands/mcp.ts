@@ -1,3 +1,4 @@
+import { relative, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -11,6 +12,8 @@ import { fetchIndex, fetchItem, resolveTree } from "../utils/registry";
 import { componentDocs } from "../utils/skill";
 import { buildThemeCss } from "../utils/theme";
 import { renderItem } from "../utils/write";
+import { runAudit } from "./audit";
+import { runDoctor } from "./doctor";
 
 async function response(run: () => unknown) {
   try {
@@ -81,6 +84,19 @@ export async function mcp(options: CatalogOptions) {
     if (contrast !== undefined) theme.contrast = contrast;
     validateTheme(theme, config?.motion ?? "css");
     return { css: buildThemeCss(theme) };
+  }));
+  server.registerTool("doctor", {
+    description: "Check the project's setup: versions, CSS imports, theme, aliases, motion engine, lock and packages. Repairs nothing.", annotations,
+    inputSchema: z.strictObject({}),
+  }, () => response(() => runDoctor({ cwd, registry: options.registry })));
+  server.registerTool("audit", {
+    description: "Find styling that goes around the theme: raw colors, corners and durations, and mismatched color pairs.", annotations,
+    inputSchema: z.strictObject({ paths: z.array(z.string().min(1).max(500)).max(100).optional() }),
+  }, ({ paths }) => response(() => {
+    for (const path of paths ?? []) {
+      if (/^\.\.(?:[\\/]|$)/.test(relative(cwd, resolve(cwd, path)))) throw new CliError("Paths must be inside the project.");
+    }
+    return runAudit({ cwd, paths });
   }));
   await server.connect(new StdioServerTransport());
 }

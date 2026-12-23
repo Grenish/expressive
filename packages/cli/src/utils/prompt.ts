@@ -1,41 +1,93 @@
-import prompts from "prompts";
+import * as clack from "@clack/prompts";
 import { CliError } from "./logger";
 import { jsonMode } from "./output";
 
-export function isInteractive(): boolean {
+export interface Choice<T> {
+  value: T;
+  label: string;
+  hint?: string;
+}
+
+/** Whether there is someone at the keyboard to answer. */
+export function isInteractive() {
   return Boolean(process.stdin.isTTY && process.stdout.isTTY && !process.env.CI && !jsonMode());
 }
 
-async function ask<T>(question: prompts.PromptObject): Promise<T> {
-  if (!isInteractive()) throw new CliError("A terminal is required for this choice.");
-  const answers = await prompts(question, { onCancel() { throw new CliError("Cancelled."); } });
-  return answers.value;
+/** The answer to a clack prompt. Ctrl+C and Esc stop the command. */
+async function ask<T>(prompt: Promise<unknown>) {
+  const answer = await prompt;
+  if (clack.isCancel(answer)) throw new CliError("Cancelled.");
+  return answer as T;
 }
 
-export function confirm(options: { message: string; initial?: boolean }): Promise<boolean> {
-  return ask({ type: "confirm", name: "value", ...options });
+export function confirm({ message, initial = false }: { message: string; initial?: boolean }) {
+  return ask<boolean>(clack.confirm({ message, initialValue: initial }));
 }
 
-interface Choices<T> {
+export function text({ message, initial, validate }: {
   message: string;
-  options: { value: T; label: string; hint?: string }[];
+  initial: string;
+  /** Returns what's wrong with the value, if anything. */
+  validate?: (value: string) => string | undefined;
+}) {
+  return ask<string>(clack.text({ message, initialValue: initial, validate: (value) => validate?.(value ?? "") }));
 }
 
-export function select<T>({ message, options, initial }: Choices<T> & { initial?: T }): Promise<T> {
-  return ask({
-    type: "select", name: "value", message,
-    initial: Math.max(0, options.findIndex((choice) => choice.value === initial)),
-    choices: options.map(({ label, value, hint }) => ({ title: label, value, description: hint })),
-  });
+export function select<T>({ message, options, initial }: { message: string; options: Choice<T>[]; initial?: T }) {
+  return ask<T>(clack.select<unknown>({ message, options, initialValue: initial }));
 }
 
-export function multiselect<T>({ message, options, initial, required }: Choices<T> & {
-  initial?: T[]; required?: boolean;
-}): Promise<T[]> {
-  return ask({
-    type: "multiselect", name: "value", message, min: required ? 1 : 0,
-    choices: options.map(({ label, value, hint }) => ({
-      title: label, description: hint, value, selected: initial?.includes(value),
-    })),
-  });
+export function multiselect<T>({ message, options, initial, required }: {
+  message: string;
+  options: Choice<T>[];
+  initial?: T[];
+  required?: boolean;
+}) {
+  return ask<T[]>(clack.multiselect<unknown>({ message, options, initialValues: initial, required }));
+}
+
+export interface SearchChoice extends Choice<string> {
+  /** What typing matches first. */
+  keywords: string;
+  /** Searched when no option's keywords match. */
+  description: string;
+}
+
+/** A multi-select to type into. */
+export function search({ message, options }: { message: string; options: SearchChoice[] }) {
+  const matching = (input: string) => {
+    const words = input.toLowerCase().split(/\s+/).filter(Boolean);
+    const find = (field: "keywords" | "description") =>
+      options.filter((option) => words.every((word) => option[field].toLowerCase().includes(word)));
+    const matches = find("keywords");
+    return matches.length ? matches : find("description");
+  };
+  return ask<string[]>(
+    clack.autocompleteMultiselect<string>({
+      message,
+      placeholder: "Type to search",
+      required: true,
+      maxItems: 14,
+      // Already filtered below.
+      filter: () => true,
+      options() {
+        return matching(this.userInput);
+      },
+    }),
+  );
+}
+
+/** Show a spinner while `task` runs. Without a terminal it just runs. */
+export async function progress<T>(message: string, task: () => Promise<T>) {
+  if (!isInteractive()) return task();
+  const spinner = clack.spinner();
+  spinner.start(message);
+  try {
+    const result = await task();
+    spinner.stop(message);
+    return result;
+  } catch (error) {
+    spinner.error(message);
+    throw error;
+  }
 }

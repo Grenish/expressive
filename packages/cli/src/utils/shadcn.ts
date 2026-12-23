@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { DEFAULT_REGISTRY } from "./config";
+import { DARK_SELECTOR, DEFAULT_REGISTRY } from "./config";
 import { patchConfig, readJsonc } from "./jsonc";
 import { CliError, logger } from "./logger";
 import { isInteractive, select } from "./prompt";
@@ -42,10 +42,11 @@ export function shadcnStyles(css: string) {
     .replace(/^@custom-variant dark [^;]+;/m, "");
 }
 
-export function colorBridge() {
+/** shadcn's color variables, pointed at the theme. */
+export function colorBridge(darkSelector = DARK_SELECTOR) {
   const declarations = ["primary", "secondary", "background"].flatMap((role) => [
     `  --${role}: var(--ex-color-${role});`,
     `  --${role === "background" ? "" : role + "-"}foreground: var(--ex-color-on-${role});`,
   ]);
-  return "\n:root, .dark {\n" + declarations.join("\n") + "\n}";
+  return "\n:root, " + darkSelector + " {\n" + declarations.join("\n") + "\n}";
 }

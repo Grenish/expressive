@@ -1,14 +1,16 @@
-import { registerCommands } from "./commands/register";
-import { jsonMode, result } from "./utils/output";
 import { Command, CommanderError } from "commander";
 import pkg from "../package.json" with { type: "json" };
 import { registerAdd } from "./commands/add";
+import { registerAudit } from "./commands/audit";
 import { registerDiff } from "./commands/diff";
+import { registerDoctor } from "./commands/doctor";
 import { registerInfo } from "./commands/info";
 import { registerInit } from "./commands/init";
 import { registerList } from "./commands/list";
+import { registerCommands } from "./commands/register";
 import { registerTheme } from "./commands/theme";
 import { logger } from "./utils/logger";
+import { jsonMode, result } from "./utils/output";
 
 const program = new Command()
   .name("expressive")
@@ -19,14 +21,15 @@ const program = new Command()
 if (jsonMode()) {
   program.exitOverride().configureOutput({ writeOut: () => {}, writeErr: () => {} });
 }
-registerCommands(program);
-
 registerInit(program);
 registerAdd(program);
 registerTheme(program);
 registerList(program);
 registerInfo(program);
 registerDiff(program);
+registerDoctor(program);
+registerAudit(program);
+registerCommands(program);
 
 program.parseAsync().catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);

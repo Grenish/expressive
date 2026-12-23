@@ -47,9 +47,9 @@ export async function skills({ cwd, overwrite, yes }: { cwd: string; overwrite?:
   return { directories: dirs, written: writes.size };
 }
 
-export async function setupSkills(options: { cwd: string; skills?: boolean; yes?: boolean }) {
-  if (options.skills || (options.skills === undefined && !options.yes && isInteractive() && agentDirs(options.cwd).length
-    && await confirm({ message: "Install the Expressive skill for project agents?" }))) {
-    return skills(options);
-  }
+/** Whether `init` should install the skill: by flag, or by asking when the project has agent folders. */
+export async function askSkills(options: { cwd: string; skills?: boolean; yes?: boolean }) {
+  if (options.skills !== undefined) return options.skills;
+  if (options.yes || !isInteractive() || !agentDirs(options.cwd).length) return false;
+  return confirm({ message: "Install the Expressive skill for your coding agents?" });
 }

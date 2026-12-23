@@ -171,21 +171,25 @@ it("rejects invalid configs, unknown names and unsafe registry destinations", ()
 it("emits one JSON result, including parser errors and package manager noise", () => {
   const { cwd, ok, run } = project();
   const bin = join(cwd, "npm");
-  writeFileSync(bin, "#!/bin/sh\necho package-manager-output\n", { mode: 0o755 });
+  writeFileSync(bin, "#!/bin/sh\necho package-manager-output\n: > npm-ran\n", { mode: 0o755 });
   writeFileSync(join(cwd, "package-lock.json"), "{}");
   const init = spawnSync(process.execPath, [join(outDir, "index.js"), "--json", "init", "-r", registry], {
     cwd, encoding: "utf8", env: { ...process.env, PATH: cwd, CI: "1" }, timeout: 10_000,
   });
   expect(init.status, init.stderr).toBe(0);
-  expect(init.stderr).toContain("package-manager-output");
+  expect(existsSync(join(cwd, "npm-ran"))).toBe(true);
   expect(JSON.parse(init.stdout).items).toContain("motion");
   for (const command of [["list"], ["search", "button"], ["info", "button"], ["add", "button", "--no-install"],
-    ["theme", "--motion", "motion", "--no-install"], ["diff"], ["update", "--dry-run"], ["remove", "button", "--dry-run"]]) {
+    ["theme", "--motion", "motion", "--no-install"], ["theme", "export"],
+    ["theme", "export", "--format", "css"], ["audit"], ["diff"], ["update", "--dry-run"], ["remove", "button", "--dry-run"]]) {
     const output = JSON.parse(ok(...command, "--json").stdout);
     expect(output).not.toHaveProperty("error");
     if (command[0] === "diff") expect(output.changed).toBe(0);
     if (command[0] === "update") expect(output.files.every((file: { action: string }) => file.action === "clean")).toBe(true);
   }
+  const doctor = run("doctor", "--json");
+  expect(doctor.status).toBe(1);
+  expect(JSON.parse(doctor.stdout)).toMatchObject({ ok: false, checks: expect.arrayContaining([{ id: "lock", status: "pass", message: expect.stringContaining("tracks") }]) });
   for (const command of [["info"], ["list", "--bad"], ["info", "../bad"], ["theme", "--contrast", "bad"]]) {
     const failure = run("--json", ...command);
     expect(failure.status).toBe(1);
@@ -299,6 +303,9 @@ it("preserves JSONC and bridges shared roles once, including after theme changes
   plain.init();
   expect(plain.read("index.css")).toContain("--primary: var(--ex-color-primary)");
   expect(plain.read("components.json")).toBe("{}");
+  plain.ok("theme", "--dark-selector", ".night");
+  expect(plain.read("index.css")).toContain(":root, .night {\n  --primary: var(--ex-color-primary);");
+  expect(plain.run("doctor").stdout).toContain("is up to date");
 }, 20_000);
 
 it("updates detected project skills and protects local changes", () => {
@@ -332,6 +339,7 @@ it("serves validated, read-only MCP calls over stdio", async () => {
     const requests = {
       search: { query: "button" }, info: { name: "button" }, docs: { name: "button" },
       source: { name: "button" }, install_plan: { names: ["button"] }, theme: { seed: "#123456" },
+      doctor: {}, audit: { paths: ["src"] },
     };
     expect(tools.map((tool) => tool.name).sort()).toEqual(Object.keys(requests).sort());
     for (const [name, args] of Object.entries(requests)) {
@@ -346,6 +354,7 @@ it("serves validated, read-only MCP calls over stdio", async () => {
     for (const args of [{ name: "../secret" }, { name: "button", cwd: ".." }, { name: 1 }]) {
       expect((await client.callTool({ name: "source", arguments: args })).isError).toBe(true);
     }
+    expect((await client.callTool({ name: "audit", arguments: { paths: [".."] } })).isError).toBe(true);
     expect(snapshot()).toEqual(before);
     expect(read("index.css")).not.toContain("#123456");
   } finally {
@@ -450,3 +459,32 @@ it("says what went wrong", () => {
   writeFileSync(join(cwd, "registry.json"), JSON.stringify({ items: [{ name: "x", type: "component", description: "", files: [], registryDependencies: ["y"] }] }));
   expect(run("registry", "build").stderr).toContain('unknown registry dependency "y"');
 }, 15_000);
+it("sets up a theme from a link, then exports, checks and audits it", () => {
+  const { cwd, ok, run, read } = project();
+  mkdirSync(join(cwd, "src"));
+  writeFileSync(join(cwd, "package.json"), '{"dependencies":{"react":"^19.0.0","tailwindcss":"^4.0.0"}}');
+  ok("init", "-y", "--no-install", "-r", registry, "--from", "https://expressive.grenishrai.pro/?seed=0B57D0&variant=vibrant&font=Inter&scheme=standard&motion=css", "--shape", "soft");
+  const config = JSON.parse(read("expressive.json"));
+  expect(config.theme).toMatchObject({ seed: "#0B57D0", variant: "vibrant", font: { brand: "Inter", plain: "Inter" }, motionScheme: "standard", shape: "soft" });
+  expect(ok("theme", "--fluid", "wobble=0.2", "--dark-selector", ".night").stdout).toContain("meets WCAG AA");
+  expect(new Ajv().validate(schema, JSON.parse(read("expressive.json")))).toBe(true);
+  expect(read("index.css")).toContain("--ex-fluid-wobble: 0.2;");
+
+  // Only the tokens go to stdout, so they can be piped into another tool.
+  expect(JSON.parse(ok("theme", "export", "-c", cwd).stdout)).toHaveProperty("color.light.primary");
+  expect(ok("theme", "export", "--format", "css").stdout).toContain(".night {");
+  ok("theme", "export", "--mode", "dark", "--out", "tokens/dark.json");
+  expect(JSON.parse(read("tokens/dark.json"))).toHaveProperty("color.primary");
+  expect(run("theme", "export", "--format", "css", "--mode", "dark").status).toBe(1);
+
+  const doctor = run("doctor");
+  expect(doctor.status).toBe(1);
+  expect(doctor.stdout).toContain("Missing packages: ");
+  expect(doctor.stderr).toContain("1 problem found");
+  expect(ok("audit").stdout).toContain("No problems");
+  writeFileSync(join(cwd, "src/page.tsx"), '<p className="text-red-500" />');
+  const audit = run("audit");
+  expect(audit.status).toBe(1);
+  expect(audit.stdout).toContain("1:15");
+  expect(audit.stdout).toContain("Use text-error");
+}, 20_000);

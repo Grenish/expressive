@@ -141,8 +141,8 @@ export default function AgentSkills() {
 
       <H2>Read-only MCP server</H2>
       <P>
-        Use <C>search</C>, <C>info</C>, <C>source</C>, <C>docs</C> (including props), <C>install_plan</C> and{" "}
-        <C>theme</C> without writing to your project. The server reads the registry from the working directory.
+        Use <C>search</C>, <C>info</C>, <C>source</C>, <C>docs</C> (including props), <C>install_plan</C>, <C>theme</C>,{" "}
+        <C>doctor</C> and <C>audit</C> without writing to your project. The server reads the registry from the working directory.
         Append <C>--cwd /absolute/project</C> to target another project.
       </P>
       <Code lang="bash" code={`# Claude Code

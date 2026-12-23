@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { schemeVariants } from "@/registry/tokens/colors";
 import schema from "../../../apps/www/public/schema.json";
 import itemSchema from "../../../apps/www/public/schema/registry-item.json";
-import { type Config, MOTION_SCHEMES } from "../src/utils/config";
+import { type Config, FLUID_RANGES, MOTION_SCHEMES } from "../src/utils/config";
 import { fetchIndex, fetchItem, type RegistryItem } from "../src/utils/registry";
 import { fileURLToPath } from "node:url";
 
@@ -23,6 +23,9 @@ it("describes legacy and current project settings", () => {
   expect(validate({ ...config, theme: { ...config.theme, motionScheme: "fluid" } })).toBe(false);
   expect(schema.properties.theme.properties.variant.enum).toEqual(Object.keys(schemeVariants));
   expect(schema.properties.theme.properties.motionScheme.enum).toEqual(MOTION_SCHEMES);
+  expect(validate({ ...config, theme: { ...config.theme, darkSelector: ".night", fluid: { wobble: 0.2 } } })).toBe(true);
+  const { fluid } = schema.properties.theme.properties;
+  expect(Object.fromEntries(Object.entries(fluid.properties).map(([name, { minimum, maximum }]) => [name, [minimum, maximum]]))).toEqual(FLUID_RANGES);
   expect(schema.required.sort()).toEqual(Object.keys(config).sort());
   expect(schema.properties.theme.required.sort()).toEqual(Object.keys(config.theme).sort());
 });
