@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Config } from "../src/utils/config";
-import { detectProject } from "../src/utils/project";
+import { detectPackageManager, detectProject } from "../src/utils/project";
 import { resolveTree } from "../src/utils/registry";
 import { assertSchemeEngine } from "../src/utils/config";
 import { buildThemeCss, writeThemeToCss } from "../src/utils/theme";
@@ -196,4 +196,54 @@ describe("detectProject", () => {
       expect(detectProject(cwd).framework).toBe(expected);
     }
   });
+});
+
+describe("project discovery", () => {
+  it("inherits package and relative configs, breaks cycles and uses the nearest lockfile", () => {
+    const root = mkdtempSync(join(tmpdir(), "expressive-workspace-"));
+    const cwd = join(root, "apps/web");
+    const pkg = join(root, "node_modules/@workspace/config");
+    mkdirSync(pkg, { recursive: true });
+    mkdirSync(cwd, { recursive: true });
+    writeFileSync(join(root, "yarn.lock"), "");
+    writeFileSync(join(root, "base.json"), '{"extends":"./apps/web/tsconfig","compilerOptions":{"baseUrl":"apps/web"}}');
+    writeFileSync(join(pkg, "tsconfig.json"), '{"compilerOptions":{"paths":{"~/*":["src/*"]}}}');
+    writeFileSync(join(cwd, "tsconfig.json"), '{"extends":["../../base","@workspace/config"]}');
+    symlinkSync(join(cwd, "missing"), join(cwd, "broken.css"));
+    expect(detectProject(cwd)).toMatchObject({ packageManager: "yarn", alias: { prefix: "~/", dir: "src/" } });
+    writeFileSync(join(cwd, "package-lock.json"), "");
+    writeFileSync(join(root, "base.json"), '{"compilerOptions":{"paths":{"@/*":["./apps/web/*"]}}}');
+    writeFileSync(join(cwd, "tsconfig.json"), '{"extends":"../../base.json"}');
+    expect(detectProject(cwd)).toMatchObject({ packageManager: "npm", alias: { prefix: "@/", dir: "" } });
+  });
+
+  it("ignores a lockfile above the repository", () => {
+    const home = mkdtempSync(join(tmpdir(), "expressive-home-"));
+    const cwd = join(home, "app");
+    mkdirSync(join(cwd, ".git"), { recursive: true });
+    vi.stubEnv("npm_config_user_agent", "pnpm/11.0.0");
+    writeFileSync(join(home, "yarn.lock"), "");
+    expect(detectPackageManager(cwd)).toBe("pnpm");
+    vi.unstubAllEnvs();
+  });
+});
+
+it.each([
+  "@import 'tailwindcss' source('../src') prefix(tw) layer(base);",
+  '@import "tailwindcss" layer(base);',
+  '@charset "UTF-8";',
+  "/* @import 'tailwindcss'; */",
+  "@import './expressive.css';",
+])("places exactly one import before rules after %s", (header) => {
+  const cwd = mkdtempSync(join(tmpdir(), "expressive-css-"));
+  const file = join(cwd, "app.css");
+  writeFileSync(file, header + "\nbody {}");
+  const base = config({ css: "app.css", dirs: { ...config().dirs, styles: "." } });
+  writeThemeToCss(cwd, base);
+  const once = readFileSync(file, "utf8");
+  writeThemeToCss(cwd, base);
+  expect(readFileSync(file, "utf8")).toBe(once);
+  expect(once.match(/expressive\.css/g)).toHaveLength(1);
+  expect(once.indexOf("expressive.css")).toBeLessThan(once.indexOf("body"));
+  if (header.startsWith("@")) expect(once.startsWith(header)).toBe(true);
 });

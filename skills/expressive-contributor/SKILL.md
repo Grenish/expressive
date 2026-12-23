@@ -26,7 +26,7 @@ generated references in `skills/expressive/references/components.md` (`component
 | `packages/registry/registry.ts` | The manifest: every installable item (`component`, `block`, `lib`, `token`, `style`), its files, npm deps, registry deps, `internal`, and `cliOnly` |
 | `packages/registry/scripts/` | `build-shapes`, `build-styles`, `build-registry` (`apps/www/public/r`), `build-shadcn` (`apps/www/public/r/shadcn`), `build-skills` (`skills/expressive/references/components.md`, `components/*.md`, `blocks.md`) |
 | `packages/registry/test/` | Vitest + Testing Library + axe (jsdom), plus `shape-lint.test.ts` and `skills.test.ts` |
-| `packages/cli` | The `@grenishrai/expressive` CLI (`init`, `add`, `theme`, `list`, `diff`); released via Changesets |
+| `packages/cli` | The `@grenishrai/expressive` CLI (`init`, `add`, `theme`, `list`, `info`, `search`, `diff`); released via Changesets |
 | `.changeset/` | Changesets for `@grenishrai/expressive` CLI releases |
 | `apps/www` | Next.js 16.5 docs site; `lib/site.ts`, `lib/component-docs.ts`, `lib/blocks.ts`, `lib/block-files.ts`, `lib/changelog.ts`, `lib/install-guides.ts`, `lib/seo.ts`, `lib/og/art.tsx`, `AGENTS.md` |
 | `skills/` | Published agent skills (`expressive` for consumers, `expressive-contributor` for this repo) |
@@ -44,6 +44,9 @@ pnpm changeset                             # add a changeset when a PR changes t
 ```
 
 Run a single test file: `cd packages/registry && npx vitest run test/<file>.test.tsx`.
+
+The registry build reads groups and release badges from `apps/www/lib/site.ts`. It also refreshes the command table
+in `skills/expressive/references/setup-and-cli.md` from the Commands section of `packages/cli/README.md`.
 
 ## Adding a component: the full checklist
 

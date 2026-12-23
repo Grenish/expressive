@@ -50,6 +50,9 @@ export default function Cli() {
       </P>
       <PropsTable
         rows={[
+          { name: "--dry-run", type: "flag", description: "Show the plan without writing files or installing packages." },
+          { name: "--group <name>", type: "string", description: "Add a whole group, such as `ai`, `shaders` or `blocks`." },
+          { name: "--all", type: "flag", description: "Add every public registry item." },
           { name: "-o, --overwrite", type: "flag", description: "Replace files that have local changes." },
           { name: "-y, --yes", type: "flag", description: "Don't prompt; keep locally changed files." },
           { name: "--no-install", type: "flag", description: "Don't install npm packages." },
@@ -68,21 +71,38 @@ export default function Cli() {
           { name: "--seed <hex>", type: "string", description: "New seed color." },
           { name: "--variant <scheme>", type: "string", description: "New color scheme." },
           { name: "--contrast <level>", type: "number", description: "From -1 (lower) through 0 (standard) to 1 (high contrast)." },
-          { name: "--font <family>", type: "string", description: "New font family." },
+          { name: "--font <family>", type: "string", description: "Set both font families." },
+          { name: "--brand-font <family>", type: "string", description: "Override the brand font." },
+          { name: "--plain-font <family>", type: "string", description: "Override the plain font." },
           { name: "--shape <scale>", type: "string", description: "New corner scale." },
           { name: "--scheme <scheme>", type: "expressive | standard | fluid", description: "New default motion scheme." },
           { name: "--motion <engine>", type: "css | motion | gsap", description: "Switch engine: installs its adapter and repoints `tokens/motion.ts`." },
-          { name: "-c, --cwd <path>", type: "path", description: "Project directory." },
+          { name: "--no-install", type: "flag", description: "Skip installing adapter packages." },
+          ...common,
         ]}
       />
 
       <H2>list</H2>
-      <P>Lists available components and marks the ones you&apos;ve installed.</P>
-      <PackageCommand args="list" />
+      <P>
+        Browse groups and release badges. A filled dot marks an installed item. Filter with <C>--group</C>,
+        <C>--type</C> (component, block, shader or lib), <C>--installed</C> or <C>--modified</C>.
+      </P>
+      <PackageCommand args={["list --group ai", "list --type shader", "list --modified"]} />
+
+      <H2>search and info</H2>
+      <P>
+        Search names, groups and descriptions. Inspect an item for its files, dependencies, local status and import example.
+        You can browse before running <C>init</C>. Every command accepts <C>--registry</C> and <C>--cwd</C>.
+        Relative registry paths start in the project directory.
+      </P>
+      <PackageCommand args={["search dialog", "info button"]} />
 
       <H2>diff</H2>
-      <P>Shows how your copy of a component differs from the registry version, for example before updating it.</P>
-      <PackageCommand args="diff button" />
+      <P>
+        Compare one item or all installed files, including shared helpers. Use <C>--stat</C> for line counts and
+        <C>--exit-code</C> to exit with code 1 when files differ.
+      </P>
+      <PackageCommand args={["diff button", "diff --stat --exit-code"]} />
 
       <H2>expressive.json</H2>
       <P>
@@ -92,6 +112,7 @@ export default function Cli() {
         lang="json"
         title="expressive.json"
         code={`{
+  "$schema": "https://expressive.grenishrai.pro/schema.json",
   "registry": "https://expressive.grenishrai.pro/r",
   "framework": "next",
   "rsc": true,

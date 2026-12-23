@@ -2,6 +2,7 @@ import { Command } from "commander";
 import pkg from "../package.json" with { type: "json" };
 import { registerAdd } from "./commands/add";
 import { registerDiff } from "./commands/diff";
+import { registerInfo } from "./commands/info";
 import { registerInit } from "./commands/init";
 import { registerList } from "./commands/list";
 import { registerTheme } from "./commands/theme";
@@ -16,6 +17,7 @@ registerInit(program);
 registerAdd(program);
 registerTheme(program);
 registerList(program);
+registerInfo(program);
 registerDiff(program);
 
 program.parseAsync().catch((error: unknown) => {
