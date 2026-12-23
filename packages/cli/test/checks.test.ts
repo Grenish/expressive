@@ -42,6 +42,7 @@ beforeEach(async () => {
   vi.mocked(execa).mockClear();
   cwd = mkdtempSync(join(root, "app-"));
   write("package.json", JSON.stringify({ dependencies: Object.fromEntries(packages.map((name) => [name, versions[name] ?? "*"])) }));
+  write("package-lock.json", "{}");
   write("src/index.css", '@import "tailwindcss";\n');
   write("tsconfig.json", '{"compilerOptions":{"paths":{"@/*":["./src/*"]}}}');
   await init({ cwd, yes: true, install: false, registry, motion: "motion" });
