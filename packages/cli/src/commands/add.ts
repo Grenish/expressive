@@ -1,11 +1,13 @@
 import type { Command } from "commander";
-import { groupItems } from "../utils/catalog";
-import { readConfig } from "../utils/config";
+import pc from "picocolors";
+import { groupItems, groupName, hasLocalFiles } from "../utils/catalog";
+import { type Config, readConfig } from "../utils/config";
 import { installDependencies, missingDependencies } from "../utils/install";
 import { CliError, logger } from "../utils/logger";
 import { detectPackageManager } from "../utils/project";
-import { fetchIndex, resolveTree } from "../utils/registry";
-import { inspectItem, type WriteOptions, writeItem } from "../utils/write";
+import { isInteractive, progress, search } from "../utils/prompt";
+import { fetchIndex, type RegistryIndexEntry, resolveTree } from "../utils/registry";
+import { askToReplace, inspectItem, type WriteOptions, writeItem } from "../utils/write";
 
 export interface AddOptions extends WriteOptions {
   cwd: string;
@@ -16,21 +18,45 @@ export interface AddOptions extends WriteOptions {
   dryRun?: boolean;
 }
 
+/** Let someone pick from everything public, group by group, with what's installed marked. */
+function pickItems(cwd: string, config: Config, index: RegistryIndexEntry[]) {
+  const items = index.filter((entry) => !entry.internal && entry.status !== "deprecated");
+  // Helpers come along with the components that need them, so they go last.
+  const groups = [...new Set(items.map(groupName))].sort((a, b) => Number(a === "Libraries") - Number(b === "Libraries"));
+  const width = Math.max(...items.map((entry) => entry.name.length));
+  const options = groups.flatMap((group) =>
+    items.filter((entry) => groupName(entry) === group).map((entry) => {
+      const notes = [group, entry.status, hasLocalFiles(cwd, config, entry) && "installed"].filter(Boolean).join(" · ");
+      // What's left of the line next to clack's own marks, so a long description doesn't wrap.
+      const room = (process.stdout.columns || 80) - width - notes.length - 12;
+      const { name, description } = entry;
+      return {
+        value: name,
+        label: `${name.padEnd(width)}  ${pc.dim(notes)}`,
+        hint: description.length > room ? `${description.slice(0, Math.max(0, room)).trimEnd()}…` : description,
+        keywords: `${name} ${notes}`,
+        description,
+      };
+    }));
+  return search({ message: "What would you like to add?", options });
+}
+
 export async function add(names: string[], options: AddOptions) {
   const config = readConfig(options.cwd);
   const registry = options.registry ?? config.registry;
-  if (!names.length && !options.all && !options.group) throw new CliError("Specify an item, --group or --all.");
+  const pick = !names.length && !options.all && !options.group;
+  if (pick && !isInteractive()) throw new CliError("Specify an item, --group or --all.");
   // Older private registries may serve individual items without an index.
   const index = await fetchIndex(registry, options.cwd).catch((error) => {
-    if (options.all || options.group) throw error;
+    if (options.all || options.group || pick) throw error;
     return [];
   });
-  const requested = new Set(names);
+  const requested = new Set(pick ? await pickItems(options.cwd, config, index) : names);
   if (options.all || options.group) {
     const selected = options.group ? groupItems(index, options.group) : index.filter((entry) => !entry.internal);
     for (const entry of selected) requested.add(entry.name);
   }
-  const items = await resolveTree(registry, [...requested], options.cwd, index);
+  const items = await progress("Reading the registry", () => resolveTree(registry, [...requested], options.cwd, index));
   const dependencies = items.flatMap((item) => item.dependencies);
   const files = items.flatMap((item) => inspectItem(options.cwd, item, config).files);
   const created = files.filter((file) => file.local === undefined);
@@ -49,15 +75,16 @@ export async function add(names: string[], options: AddOptions) {
   if (previews.length) logger.warn("In preview, so the API may change: " + previews.join(", "));
   if (options.dryRun) {
     for (const file of created) logger.info("Create " + file.path);
-    const action = options.overwrite ? "Replace" : options.yes ? "Skip" : "Confirm";
+    const action = options.overwrite ? "Replace" : options.yes || !isInteractive() ? "Skip" : "Confirm";
     for (const file of changed) logger.info(action + " " + file.path);
     return { items, written: [] };
   }
 
+  const replace = await askToReplace(options.cwd, items, config, options);
   const written: string[] = [];
   let skipped = 0;
   for (const item of items) {
-    const result = await writeItem(options.cwd, item, config, options);
+    const result = writeItem(options.cwd, item, config, { ...options, replace });
     written.push(...result.written);
     skipped += result.skipped.length;
   }
@@ -75,7 +102,7 @@ export function registerAdd(program: Command) {
   program
     .command("add")
     .description("add components to your project")
-    .argument("[components...]", "components to add, e.g. button dialog")
+    .argument("[components...]", "components to add, e.g. button dialog (none: pick from a list)")
     .option("--all", "add all public items")
     .option("--group <name>", "add a group, e.g. ai, shaders or blocks")
     .option("--dry-run", "show the plan without writing or installing anything")

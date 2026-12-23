@@ -2,10 +2,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { cornerScale } from "@/registry/tokens/shape";
 import { createTheme, themeToCss } from "@/registry/tokens/theme";
-import type { Config, ShapeScale } from "./config";
+import { type Config, DARK_SELECTOR, type ShapeScale } from "./config";
 
-const START = "/* expressive:theme:start */";
-const END = "/* expressive:theme:end */";
+export const START = "/* expressive:theme:start */";
+export const END = "/* expressive:theme:end */";
 
 const shapeFactor: Record<ShapeScale, number> = { expressive: 1, soft: 1.25, sharp: 0.5 };
 
@@ -15,45 +15,76 @@ export function fontStack(font: string) {
   return `"${name}", ui-sans-serif, system-ui, sans-serif`;
 }
 
-export function buildThemeCss(theme: Config["theme"]) {
+/** Every token, resolved from the settings in expressive.json. */
+export function buildTheme(theme: Config["theme"]) {
   const factor = shapeFactor[theme.shape];
   const corners = Object.fromEntries(
     Object.entries(cornerScale).map(([name, value]) => [name, name === "full" ? value : Math.round(value * factor)]),
   );
-  return themeToCss(
-    createTheme({
-      colors: { seed: theme.seed, variant: theme.variant, contrast: theme.contrast },
-      typography: { fonts: { brand: fontStack(theme.font.brand), plain: fontStack(theme.font.plain) } },
-      shape: { corners },
-      motion: { scheme: theme.motionScheme ?? "expressive" },
-    }),
-  );
+  return createTheme({
+    colors: { seed: theme.seed, variant: theme.variant, contrast: theme.contrast },
+    typography: { fonts: { brand: fontStack(theme.font.brand), plain: fontStack(theme.font.plain) } },
+    shape: { corners },
+    motion: { scheme: theme.motionScheme ?? "expressive", fluid: theme.fluid },
+  });
 }
 
-/**
- * Make sure the CSS entry imports expressive.css right after Tailwind and
- * contains the generated theme between markers (replaced on every run).
- */
+export function buildThemeCss(theme: Config["theme"]) {
+  const darkSelector = theme.darkSelector ?? DARK_SELECTOR;
+  const css = themeToCss(buildTheme(theme), { darkSelector });
+  if (darkSelector === DARK_SELECTOR) return css;
+  // expressive.css ties Tailwind's `dark:` variant to .dark. This one comes later, so it wins.
+  return `${css}\n\n@custom-variant dark (&:where(${darkSelector}, :is(${darkSelector}) *));`;
+}
+
+/** The CSS entry's imports, in order. Commented-out ones are left out; suffixes like source(...) and layer(...) are kept. */
+export function cssImports(css: string) {
+  return [...css.matchAll(/\/\*[\s\S]*?\*\/|@import\s+["']([^"']+)["'][^;{}]*;/g)]
+    .filter((match) => match[1])
+    .map((match) => ({ path: match[1]!, start: match.index, end: match.index + match[0].length }));
+}
+
+/** How the CSS entry refers to expressive.css. */
+export function stylesImport(cwd: string, config: Config) {
+  const path = relative(dirname(join(cwd, config.css)), join(cwd, config.dirs.styles, "expressive.css")).split("\\").join("/");
+  return path.startsWith(".") ? path : `./${path}`;
+}
+
+/** The generated block: the last start marker before the first end marker, so a stray one can't take in other CSS. */
+export function themeBlock(css: string) {
+  const end = css.indexOf(END);
+  const start = end === -1 ? -1 : css.lastIndexOf(START, end);
+  return start === -1 ? undefined : { start, end: end + END.length };
+}
+
+/** The CSS entry with expressive.css imported after Tailwind. */
+export function importStyles(css: string, cwd: string, config: Config) {
+  const path = stylesImport(cwd, config);
+  let imports = cssImports(css);
+  const styles = imports.find((entry) => entry.path === path);
+  const tailwind = imports.find((entry) => entry.path === "tailwindcss");
+  let statement = `@import "${path}";`;
+  if (styles && tailwind && styles.start < tailwind.start) {
+    // Moved as written: it may have a suffix like layer(...).
+    statement = css.slice(styles.start, styles.end);
+    css = css.slice(0, styles.start) + css.slice(styles.end).replace(/^\r?\n/, "");
+    imports = cssImports(css);
+  }
+  if (imports.some((entry) => entry.path === path)) return css;
+  const charset = css.match(/^\uFEFF?@charset\s+"[^"]+";/i);
+  const offset = imports.find((entry) => entry.path === "tailwindcss")?.end ?? charset?.[0].length ?? 0;
+  return css.slice(0, offset) + (offset ? "\n" : "") + statement + (offset ? "" : "\n") + css.slice(offset);
+}
+
+/** The CSS entry with expressive.css imported, and an up-to-date theme between the markers. */
+export function applyThemeCss(css: string, cwd: string, config: Config) {
+  css = importStyles(css, cwd, config);
+  const block = `${START}\n${buildThemeCss(config.theme)}\n${END}`;
+  const current = themeBlock(css);
+  return current ? css.slice(0, current.start) + block + css.slice(current.end) : `${css.trimEnd()}\n\n${block}\n`;
+}
+
 export function writeThemeToCss(cwd: string, config: Config) {
   const file = join(cwd, config.css);
-  let css = readFileSync(file, "utf8");
-
-  let stylesImport = relative(dirname(file), join(cwd, config.dirs.styles, "expressive.css")).split("\\").join("/");
-  if (!stylesImport.startsWith(".")) stylesImport = `./${stylesImport}`;
-  const importLine = `@import "${stylesImport}";`;
-  // Ignore commented-out imports and preserve suffixes like source(...) and layer(...).
-  const imports = [...css.matchAll(/\/\*[\s\S]*?\*\/|@import\s+["']([^"']+)["'][^;{}]*;/g)];
-  if (!imports.some((match) => match[1] === stylesImport)) {
-    const tailwind = imports.find((match) => match[1] === "tailwindcss");
-    const charset = css.match(/^\uFEFF?@charset\s+"[^"]+";/i);
-    const offset = tailwind ? tailwind.index! + tailwind[0].length : charset?.[0].length ?? 0;
-    css = css.slice(0, offset) + (offset ? "\n" : "") + importLine + (offset ? "" : "\n") + css.slice(offset);
-  }
-
-  const block = `${START}\n${buildThemeCss(config.theme)}\n${END}`;
-  const start = css.indexOf(START);
-  const end = css.indexOf(END);
-  css = start !== -1 && end > start ? css.slice(0, start) + block + css.slice(end + END.length) : `${css.trimEnd()}\n\n${block}\n`;
-
-  writeFileSync(file, css);
+  writeFileSync(file, applyThemeCss(readFileSync(file, "utf8"), cwd, config));
 }

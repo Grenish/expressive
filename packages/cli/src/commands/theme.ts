@@ -1,103 +1,111 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import type { Command } from "commander";
-import type { SchemeVariant } from "@/registry/tokens/colors";
-import type { MotionScheme } from "@/registry/tokens/motion";
-import {
-  type Config,
-  type MotionEngine,
-  type ShapeScale,
-  validateTheme,
-  readConfig,
-  writeConfig,
-} from "../utils/config";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { type Command, Option } from "commander";
+import { type Config, type MotionEngine, readConfig, validateTheme, writeConfig } from "../utils/config";
+import { prepareSwitch } from "../utils/engine";
+import { EXPORT_FORMATS, type ExportFormat, exportTheme, type Mode } from "../utils/export";
 import { CliError, logger } from "../utils/logger";
+import { isInteractive, select } from "../utils/prompt";
+import { printTheme } from "../utils/report";
 import { writeThemeToCss } from "../utils/theme";
+import { addThemeFlags, applyFlags, expandFlags, type ThemeFlags, type ThemeSources } from "../utils/theme-flags";
+import { editTheme } from "../utils/theme-prompts";
 import { add } from "./add";
 
-interface ThemeOptions {
+interface ThemeOptions extends ThemeFlags, ThemeSources {
   cwd: string;
-  seed?: string;
-  variant?: SchemeVariant;
-  contrast?: string;
-  font?: string;
-  brandFont?: string;
-  plainFont?: string;
+  yes?: boolean;
   registry?: string;
-  shape?: ShapeScale;
-  scheme?: MotionScheme;
-  motion?: MotionEngine;
   install?: boolean;
 }
 
-/** The adapter export in tokens/motion.ts, up to the engine's name. Formatters may have changed its quotes. */
-const ADAPTER_EXPORT = /^(export\s*\{\s*adapter\s*\}\s*from\s*["'][^"'\n]*adapters\/)(?:css|motion|gsap)(?=["'])/m;
-
-/**
- * Point tokens/motion.ts at another engine by rewriting only its adapter export.
- * Checks the file right away and returns the write, so a custom adapter stops the command before it changes anything.
- */
-function prepareSwitch(cwd: string, config: Config, engine: MotionEngine) {
-  const path = join(config.dirs.tokens, "motion.ts");
-  const file = join(cwd, path);
-  if (!existsSync(file)) throw new CliError(`${path} not found. Run \`npx @grenishrai/expressive init\` first.`);
-  const source = readFileSync(file, "utf8");
-  if (!ADAPTER_EXPORT.test(source)) {
-    throw new CliError(`${path} has a custom adapter export. Point it at the ${engine} adapter yourself, then set "motion": "${engine}" in expressive.json.`);
+/** Ask for every setting and show the result, until it's the one to keep. */
+async function studio(config: Config) {
+  let theme = config.theme;
+  let motion: MotionEngine = config.motion;
+  for (;;) {
+    const flags = await editTheme(theme, motion);
+    theme = applyFlags(theme, flags);
+    motion = flags.motion ?? motion;
+    printTheme(theme);
+    logger.info("");
+    const next = await select({
+      message: "Use this theme?",
+      options: [
+        { value: "apply", label: "Yes, write it" },
+        { value: "edit", label: "Change something" },
+        { value: "cancel", label: "No, keep the current one" },
+      ],
+    });
+    if (next === "cancel") throw new CliError("Cancelled.");
+    if (next === "apply") return { theme, motion };
   }
-  return () => {
-    writeFileSync(file, source.replace(ADAPTER_EXPORT, `$1${engine}`));
-    logger.success(`Switched ${path} to the ${engine} engine`);
-  };
 }
 
 export async function theme(options: ThemeOptions) {
-  const config = readConfig(options.cwd);
-  const next = { ...config.theme };
-  if (options.seed !== undefined) next.seed = options.seed.replace(/^#?/, "#");
-  if (options.variant !== undefined) next.variant = options.variant;
-  if (options.contrast !== undefined) next.contrast = options.contrast.trim() ? Number(options.contrast) : NaN;
-  next.font = {
-    brand: options.brandFont ?? options.font ?? next.font.brand,
-    plain: options.plainFont ?? options.font ?? next.font.plain,
-  };
-  if (options.shape !== undefined) next.shape = options.shape;
-  if (options.scheme !== undefined) next.motionScheme = options.scheme;
-  const engine = options.motion ?? config.motion;
-  validateTheme(next, engine);
+  const { cwd, yes, registry, install, ...given } = options;
+  const config = readConfig(cwd);
+  const edit = Object.keys(given).length === 0 && !yes && isInteractive();
+  const flags = edit ? {} : await expandFlags(given, cwd);
+  const next = edit ? await studio(config) : { theme: applyFlags(config.theme, flags), motion: flags.motion ?? config.motion };
+  validateTheme(next.theme, next.motion);
 
-  const updated = { ...config, motion: engine, theme: next };
-  if (engine !== config.motion) {
-    const switchEngine = prepareSwitch(options.cwd, config, engine);
-    if (engine !== "css") {
-      await add([`motion-adapter-${engine}`], {
-        cwd: options.cwd, yes: true, keep: true, install: options.install, registry: options.registry,
-      });
-    }
-    switchEngine();
+  const updated = { ...config, ...next };
+  if (next.motion !== config.motion) {
+    const switchEngine = prepareSwitch(cwd, config, next.motion);
+    if (next.motion !== "css") await add([`motion-adapter-${next.motion}`], { cwd, yes: true, keep: true, install, registry });
+    logger.success(`Switched ${switchEngine()} to the ${next.motion} engine`);
   }
-  writeThemeToCss(options.cwd, updated);
-  writeConfig(options.cwd, updated);
-  logger.success(`Regenerated theme in ${config.css} (${next.seed}, ${next.variant}, motion: ${next.motionScheme ?? "expressive"})`);
+  writeThemeToCss(cwd, updated);
+  writeConfig(cwd, updated);
+  if (!edit) printTheme(next.theme);
+  const { seed, variant, motionScheme = "expressive" } = next.theme;
+  logger.success(`Regenerated theme in ${config.css} (${seed}, ${variant}, motion: ${motionScheme})`);
+}
+
+interface ExportOptions {
+  cwd: string;
+  format: ExportFormat;
+  mode?: Mode;
+  out?: string;
+}
+
+export function themeExport({ cwd, format, mode, out }: ExportOptions) {
+  if (mode && format !== "dtcg") throw new CliError("--mode only works with --format dtcg.");
+  const output = exportTheme(readConfig(cwd).theme, format, mode);
+  if (!out) {
+    process.stdout.write(output);
+    return;
+  }
+  const file = resolve(cwd, out);
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, output);
+  } catch (error) {
+    throw new CliError(`Can't write ${out}: ${(error as Error).message}`);
+  }
+  logger.success(`Wrote ${out}`);
 }
 
 export function registerTheme(program: Command) {
-  program
+  const command = program
     .command("theme")
-    .description("regenerate theme CSS variables (seed color, scheme, contrast, font, corners, motion)")
-    .option("--seed <hex>", "seed color")
-    .option("--variant <scheme>", "color scheme, e.g. expressive, tonal-spot, vibrant")
-    .option("--contrast <level>", "contrast level from -1 to 1")
-    .option("--font <family>", "font family")
-    .option("--brand-font <family>", "override the brand font")
-    .option("--plain-font <family>", "override the plain font")
-    .option("-r, --registry <url|path>", "registry for motion adapters")
-    .option("--shape <scale>", "corner scale (expressive, soft, sharp)")
-    .option("--scheme <scheme>", "motion scheme (expressive, standard, fluid)")
-    .option("--motion <engine>", "switch motion engine (css, motion, gsap)")
+    .description("change the theme and regenerate its CSS variables (no flags: edit it step by step)")
+    // `theme export --cwd x` must reach export, not theme.
+    .enablePositionalOptions();
+  addThemeFlags(command)
+    .option("-y, --yes", "skip the questions and regenerate the theme from expressive.json")
     .option("--no-install", "don't install npm dependencies")
+    .option("-r, --registry <url|path>", "registry for motion adapters")
     .option("-c, --cwd <path>", "project directory", process.cwd())
-    .action(async (options: ThemeOptions) => {
-      await theme(options);
-    });
+    .action((options: ThemeOptions) => theme(options));
+
+  command
+    .command("export")
+    .description("print the theme as design tokens, JSON or CSS")
+    .addOption(new Option("--format <format>", "dtcg (W3C design tokens), json or css").choices(EXPORT_FORMATS).default("dtcg"))
+    .addOption(new Option("--mode <mode>", "dtcg only: one mode per file, as Figma imports them").choices(["light", "dark"]))
+    .option("-o, --out <file>", "write to a file instead of the terminal")
+    .option("-c, --cwd <path>", "project directory", process.cwd())
+    .action((options: ExportOptions) => themeExport(options));
 }

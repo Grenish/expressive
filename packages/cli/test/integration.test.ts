@@ -165,3 +165,33 @@ it("rejects invalid configs, unknown names and unsafe registry destinations", ()
   expect(error.stderr).toContain("expressive.json: Invalid JSON");
   expect(error.stderr).not.toContain("    at ");
 }, 20_000);
+
+it("sets up a theme from a link, then exports, checks and audits it", () => {
+  const { cwd, ok, run, read } = project();
+  mkdirSync(join(cwd, "src"));
+  writeFileSync(join(cwd, "package.json"), '{"dependencies":{"react":"^19.0.0","tailwindcss":"^4.0.0"}}');
+  ok("init", "-y", "--no-install", "-r", registry, "--from", "https://expressive.grenishrai.pro/?seed=0B57D0&variant=vibrant&font=Inter&scheme=standard&motion=css", "--shape", "soft");
+  const config = JSON.parse(read("expressive.json"));
+  expect(config.theme).toMatchObject({ seed: "#0B57D0", variant: "vibrant", font: { brand: "Inter", plain: "Inter" }, motionScheme: "standard", shape: "soft" });
+  expect(ok("theme", "--fluid", "wobble=0.2", "--dark-selector", ".night").stdout).toContain("meets WCAG AA");
+  expect(new Ajv().validate(schema, JSON.parse(read("expressive.json")))).toBe(true);
+  expect(read("index.css")).toContain("--ex-fluid-wobble: 0.2;");
+
+  // Only the tokens go to stdout, so they can be piped into another tool.
+  expect(JSON.parse(ok("theme", "export", "-c", cwd).stdout)).toHaveProperty("color.light.primary");
+  expect(ok("theme", "export", "--format", "css").stdout).toContain(".night {");
+  ok("theme", "export", "--mode", "dark", "--out", "tokens/dark.json");
+  expect(JSON.parse(read("tokens/dark.json"))).toHaveProperty("color.primary");
+  expect(run("theme", "export", "--format", "css", "--mode", "dark").status).toBe(1);
+
+  const doctor = run("doctor");
+  expect(doctor.status).toBe(1);
+  expect(doctor.stdout).toContain("Missing packages: ");
+  expect(doctor.stderr).toContain("1 problem found");
+  expect(ok("audit").stdout).toContain("No problems");
+  writeFileSync(join(cwd, "src/page.tsx"), '<p className="text-red-500" />');
+  const audit = run("audit");
+  expect(audit.status).toBe(1);
+  expect(audit.stdout).toContain("1:15");
+  expect(audit.stdout).toContain("Use text-error");
+}, 20_000);

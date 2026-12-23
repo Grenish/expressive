@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { schemeVariants, type SchemeVariant } from "@/registry/tokens/colors";
-import type { MotionScheme } from "@/registry/tokens/motion";
+import type { FluidTokens, MotionScheme } from "@/registry/tokens/motion";
 import { CliError } from "./logger";
 
 export const CONFIG_FILE = "expressive.json";
@@ -36,6 +36,10 @@ export interface Config {
     shape: ShapeScale;
     /** Default motion scheme. Older configs may not have it (→ "expressive"). */
     motionScheme?: MotionScheme;
+    /** Changes to the fluid scheme's stretch, squash and wobble. Missing settings keep their default. */
+    fluid?: Partial<FluidTokens>;
+    /** Selector the dark theme applies to. Default: `.dark`. */
+    darkSelector?: string;
   };
   /** Where each kind of file is written, relative to the project root. */
   dirs: Record<Target, string>;
@@ -43,6 +47,17 @@ export interface Config {
   aliases: Partial<Record<Exclude<Target, "styles">, string>>;
 }
 
+export const DARK_SELECTOR = ".dark";
+/** Allowed values for `theme.fluid`. A wobble of 0 would never settle. */
+export const FLUID_RANGES: Record<keyof FluidTokens, [min: number, max: number]> = {
+  viscosity: [0, 1],
+  maxStretch: [0, 1],
+  squash: [0, 0.5],
+  wobble: [0.05, 1],
+};
+
+/** Fonts and selectors go into the CSS as written, and a theme link can come from anyone: don't let them end the rule. */
+const UNSAFE_CSS = /[{};@\n\\]|\/\*|\*\//;
 export const HEX = /^#?[0-9a-f]{6}$/i;
 const engines: MotionEngine[] = ["css", "motion", "gsap"];
 const shapes: ShapeScale[] = ["expressive", "soft", "sharp"];
@@ -59,6 +74,21 @@ export function validateTheme(theme: Config["theme"], motion: MotionEngine) {
     throw new CliError("theme.motionScheme must be one of " + MOTION_SCHEMES.join(", "));
   }
   assertSchemeEngine(theme.motionScheme ?? "expressive", motion);
+  const { darkSelector, fluid } = theme;
+  for (const key of ["brand", "plain"] as const) {
+    if (!theme.font[key].trim() || UNSAFE_CSS.test(theme.font[key])) throw new CliError(`theme.font.${key} must be a font family, like Inter or "Roboto Flex", sans-serif.`);
+  }
+  if (darkSelector !== undefined && (typeof darkSelector !== "string" || !darkSelector.trim() || UNSAFE_CSS.test(darkSelector))) {
+    throw new CliError('theme.darkSelector must be a CSS selector, like .dark or [data-theme="dark"].');
+  }
+  if (fluid !== undefined && (!fluid || typeof fluid !== "object" || Array.isArray(fluid))) throw new CliError("theme.fluid must be an object.");
+  for (const [name, value] of Object.entries(fluid ?? {})) {
+    const range = Object.hasOwn(FLUID_RANGES, name) && FLUID_RANGES[name as keyof FluidTokens];
+    if (!range) throw new CliError(`theme.fluid.${name} is unknown. Use ${Object.keys(FLUID_RANGES).join(", ")}.`);
+    if (typeof value !== "number" || !(value >= range[0] && value <= range[1])) {
+      throw new CliError(`theme.fluid.${name} must be between ${range[0]} and ${range[1]}.`);
+    }
+  }
 }
 
 function validateConfig(config: Config) {

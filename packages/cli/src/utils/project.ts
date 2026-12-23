@@ -30,6 +30,15 @@ export function readPackageJson(cwd: string): { dependencies?: Record<string, st
   return readJson(join(cwd, "package.json")) ?? {};
 }
 
+/** Find a package the way Node does: in `node_modules` here or in a parent directory. */
+export function installedPackage(cwd: string, name: string): { version?: string } | undefined {
+  for (let dir = resolve(cwd); ; dir = dirname(dir)) {
+    const file = join(dir, "node_modules", name, "package.json");
+    if (existsSync(file)) return readJson(file) ?? {};
+    if (dirname(dir) === dir) return undefined;
+  }
+}
+
 export function detectPackageManager(cwd: string): PackageManager {
   const agent = process.env.npm_config_user_agent ?? "";
   for (let dir = resolve(cwd); ; dir = dirname(dir)) {
@@ -46,7 +55,7 @@ export function detectPackageManager(cwd: string): PackageManager {
   return "npm";
 }
 
-const IGNORED = new Set(["node_modules", ".next", ".git", "dist", "build", ".output", ".vercel", ".turbo", "vendor", "storage"]);
+export const IGNORED = new Set(["node_modules", ".next", ".git", "dist", "build", ".output", ".vercel", ".turbo", "vendor", "storage"]);
 
 function findCssFiles(dir: string, depth = 0, found: string[] = []): string[] {
   if (depth > 4) return found;
@@ -116,7 +125,9 @@ function aliasOptions(file: string, visiting = new Set<string>()): AliasOptions 
   return options;
 }
 
-export function detectAlias(cwd: string): ProjectInfo["alias"] {
+/** Every `"@/*": ["./src/*"]` style path, in order. A dir outside `cwd` starts with `../`. */
+export function pathAliases(cwd: string) {
+  const aliases: Array<{ prefix: string; dir: string }> = [];
   for (const name of ["tsconfig.json", "tsconfig.app.json", "jsconfig.json"]) {
     const { paths, pathsDir, baseUrl } = aliasOptions(resolve(cwd, name));
     if (!paths || !pathsDir) continue;
@@ -125,12 +136,17 @@ export function detectAlias(cwd: string): ProjectInfo["alias"] {
       for (const target of targets) {
         if (typeof target !== "string" || !target.endsWith("/*")) continue;
         const dir = relative(cwd, resolve(baseUrl ?? pathsDir, target.slice(0, -1)));
-        if (isAbsolute(dir) || dir.split(sep)[0] === "..") continue;
-        return { prefix: key.slice(0, -1), dir: dir ? dir.split(sep).join("/") + "/" : "" };
+        // On another drive on Windows.
+        if (isAbsolute(dir)) continue;
+        aliases.push({ prefix: key.slice(0, -1), dir: dir ? dir.split(sep).join("/") + "/" : "" });
       }
     }
   }
-  return undefined;
+  return aliases;
+}
+
+export function detectAlias(cwd: string): ProjectInfo["alias"] {
+  return pathAliases(cwd).find(({ dir }) => dir.split("/")[0] !== "..");
 }
 
 export function detectProject(cwd: string): ProjectInfo {
