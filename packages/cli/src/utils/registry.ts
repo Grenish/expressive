@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { checkDependencies, checkedPath, checkFiles, itemParts, namespacePattern } from "./safety";
+import { qualify, requestOptions, source } from "./sources";
 import { CliError } from "./logger";
 import type { Target } from "./config";
 
@@ -51,34 +53,41 @@ async function inTurn<T>(task: () => Promise<T>): Promise<T> {
   }
 }
 
-async function load<T>(registry: string, file: string, cwd: string): Promise<T> {
-  const remote = /^https?:\/\//.test(registry);
-  const path = remote ? `${registry.replace(/\/$/, "")}/${file}` : resolve(cwd, registry, file);
+async function load<T>(registry: string, file: string, cwd: string, namespace = ""): Promise<T> {
+  const { url, headers, parse } = requestOptions(source(registry, cwd, namespace));
+  const remote = /^https?:\/\//i.test(url);
   try {
-    if (!remote) return JSON.parse(readFileSync(path, "utf8"));
+    if (!remote) return parse(readFileSync(checkedPath(resolve(cwd, url), file), "utf8"));
     return await inTurn(async () => {
-      const response = await fetch(path, { signal: AbortSignal.timeout(15_000) });
-      if (response.status === 404) throw new NotFound(`Not found in registry (404): ${path}`);
-      if (!response.ok) throw new CliError(`Registry request failed (${response.status}): ${path}`);
-      return await response.json() as T;
+      const path = url.includes("{name}") ? url.replace("{name}", file.slice(0, -5)) : url.replace(/\/$/, "") + "/" + file;
+      const response = await fetch(path, { headers, redirect: "manual", signal: AbortSignal.timeout(15_000) });
+      if (response.status === 404) throw new NotFound(`Not found in registry (404): ${file}`);
+      if (!response.ok) throw new CliError(`Registry request failed (${response.status}): ${file}`);
+      return parse(await response.text());
     });
   } catch (error) {
     if (error instanceof CliError) throw error;
-    if (error instanceof SyntaxError) throw new CliError(`Invalid registry JSON at ${path}`);
+    if (error instanceof SyntaxError) throw new CliError("Invalid registry JSON in " + file);
     if (!remote) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") throw new NotFound(`Not found in registry: ${path}`);
-      throw new CliError(`Cannot read registry file: ${path}`);
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") throw new NotFound("Not found in registry: " + file);
+      throw new CliError("Cannot read registry file: " + file);
     }
     if (error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name)) {
-      throw new CliError(`Registry request timed out: ${path}`);
+      throw new CliError("Registry request timed out: " + file);
     }
-    throw new CliError(`Network error reaching registry: ${path}. Check your connection and registry URL.`);
+    throw new CliError("Network error reaching registry. Check your connection and registry URL.");
   }
 }
 
 export async function fetchIndex(registry: string, cwd: string) {
   const index = await load<RegistryIndexEntry[]>(registry, "index.json", cwd);
   if (!Array.isArray(index)) throw new CliError("Invalid registry index.json. Expected an array.");
+  for (const entry of index) {
+    if (itemParts(entry?.name).namespace) throw new CliError("Invalid registry index name.");
+    if (entry.files !== undefined) checkFiles(entry, true);
+    if (entry.group !== undefined && typeof entry.group !== "string") throw new CliError("Invalid registry group.");
+    if (namespacePattern.test(registry)) entry.name = registry + "/" + entry.name;
+  }
   return index;
 }
 
@@ -95,16 +104,18 @@ function distance(a: string, b: string) {
 }
 
 export async function fetchItem(registry: string, name: string, cwd: string, index?: RegistryIndexEntry[]) {
-  if (!/^[\w.-]+$/.test(name) || name === "index") throw new CliError(`Invalid registry item name "${name}".`);
+  const { namespace, slug } = itemParts(qualify(registry, name));
   try {
-    const item = await load<RegistryItem>(registry, `${name}.json`, cwd);
-    if (item?.name !== name || !Array.isArray(item.files) || !Array.isArray(item.registryDependencies) || !Array.isArray(item.dependencies)) {
-      throw new CliError(`Invalid registry item "${name}".`);
-    }
+    const item = await load<RegistryItem>(registry, slug + ".json", cwd, namespace);
+    if (item?.name !== slug) throw new CliError("Invalid registry item " + name + ".");
+    checkFiles(item);
+    checkDependencies(item);
+    item.name = namespace ? namespace + "/" + slug : slug;
+    item.registryDependencies = item.registryDependencies.map((dep) => qualify(namespace || registry, dep));
     return item;
   } catch (error) {
     if (!(error instanceof NotFound)) throw error;
-    const entries = index ?? await fetchIndex(registry, cwd).catch(() => []);
+    const entries = (namespace ? undefined : index) ?? await fetchIndex(namespace || registry, cwd).catch(() => []);
     let best = Math.min(3, Math.ceil(name.length / 3));
     let suggestion;
     for (const entry of entries) {
@@ -121,6 +132,7 @@ export async function fetchItem(registry: string, name: string, cwd: string, ind
 
 /** Fetch concurrently, then walk in declaration order so network timing cannot change the write order. */
 export async function resolveTree(registry: string, names: string[], cwd: string, index?: RegistryIndexEntry[]) {
+  names = names.map((name) => qualify(registry, name));
   const items = new Map<string, RegistryItem>();
   const seen = new Set<string>();
   async function collect(name: string): Promise<void> {

@@ -1,0 +1,31 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { applyEdits, modify, parse, type ParseError } from "jsonc-parser";
+import { CliError } from "./logger";
+
+export function readJsonc(text: string) {
+  const errors: ParseError[] = [];
+  const data = parse(text, errors, { allowTrailingComma: true });
+  if (errors.length || !data || typeof data !== "object" || Array.isArray(data)) throw new CliError("Invalid JSON.");
+  return data;
+}
+
+export function patchConfig(file: string, values: object) {
+  if (!existsSync(file)) return writeFileSync(file, JSON.stringify(values, null, 2) + "\n");
+  const original = readFileSync(file, "utf8");
+  let text = original;
+  const indent = text.match(/\n([ \t]+)"/)?.[1] ?? "  ";
+  const formattingOptions = { insertSpaces: !indent.includes("\t"), tabSize: indent.length, eol: text.includes("\r\n") ? "\r\n" : "\n" };
+  function patch(old: Record<string, unknown>, next: object, path: string[]) {
+    for (const [key, value] of Object.entries(next)) {
+      if (JSON.stringify(value) === JSON.stringify(old[key])) continue;
+      const field = [...path, key];
+      if (value && typeof value === "object" && !Array.isArray(value) && old[key] && typeof old[key] === "object") {
+        patch(old[key] as Record<string, unknown>, value, field);
+      } else {
+        text = applyEdits(text, modify(text, field, value, old[key] === undefined ? { formattingOptions } : {}));
+      }
+    }
+  }
+  patch(readJsonc(text), values, []);
+  if (text !== original) writeFileSync(file, text);
+}

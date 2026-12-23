@@ -1,7 +1,10 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { schemeVariants, type SchemeVariant } from "@/registry/tokens/colors";
 import type { MotionScheme } from "@/registry/tokens/motion";
+import { patchConfig, readJsonc } from "./jsonc";
+import { checkedPath } from "./safety";
+import { validateRegistries, type Registries } from "./sources";
 import { CliError } from "./logger";
 
 export const CONFIG_FILE = "expressive.json";
@@ -22,6 +25,8 @@ export type Target = "components" | "lib" | "tokens" | "styles";
 export interface Config {
   $schema?: string;
   registry: string;
+  registries?: Registries;
+  shadcn?: boolean;
   framework: string;
   /** Keep `"use client"` directives (React Server Components). */
   rsc: boolean;
@@ -72,6 +77,8 @@ function validateConfig(config: Config) {
   if (config.$schema !== undefined) string(config.$schema, "$schema");
   for (const field of ["registry", "framework", "css"] as const) string(config[field], field);
   if (typeof config.rsc !== "boolean") throw new CliError("rsc must be a boolean.");
+  if (config.registries !== undefined) validateRegistries(config.registries);
+  if (config.shadcn !== undefined && typeof config.shadcn !== "boolean") throw new CliError("shadcn must be a boolean.");
   object(config.dirs, "dirs");
   object(config.aliases, "aliases");
   for (const key of ["components", "lib", "tokens", "styles"] as const) {
@@ -89,7 +96,7 @@ export function readConfig(cwd: string): Config {
   const file = join(cwd, CONFIG_FILE);
   if (!existsSync(file)) throw new CliError(`No ${CONFIG_FILE} found. Run \`npx @grenishrai/expressive init\` first.`);
   try {
-    const config = JSON.parse(readFileSync(file, "utf8"));
+    const config = readJsonc(readFileSync(file, "utf8"));
     validateConfig(config);
     return config;
   } catch (error) {
@@ -99,5 +106,5 @@ export function readConfig(cwd: string): Config {
 }
 
 export function writeConfig(cwd: string, config: Config) {
-  writeFileSync(join(cwd, CONFIG_FILE), `${JSON.stringify(config, null, 2)}\n`);
+  patchConfig(checkedPath(cwd, CONFIG_FILE), config);
 }
