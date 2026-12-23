@@ -168,7 +168,7 @@ Interactive items with `selected` get `aria-current`. Always pass `alt` to `Avat
 ## AI interfaces (chat, copilot & voice)
 
 If you want a ready-made layout, start from `ai-chatbox`, `ai-copilot`, or `voice-assistant` (`references/blocks.md`).
-When composing from the 21 AI components (`references/components/ai.md`), follow Expressive's AI conventions:
+When composing from the 22 AI components (`references/components/ai.md`), follow Expressive's AI conventions:
 
 - **Tertiary accent for active AI work:** thinking traces (`Reasoning`), running steps (`Plan`, `ChainOfThought`), and
   `ShimmerText` use the seed-derived `tertiary` role so active AI states stand apart from primary user actions across
@@ -278,6 +278,87 @@ Choose the right specialist AI component as the workflow grows:
 - **Generated code or previews:** `Artifact` (docks beside the chat on desktop, becomes a `BottomSheet` on phones).
 - **Voice:** `VoiceInput` + `useMicrophoneLevel` for dictation; `VoiceOrb` (`variant="ribbon"` or `"fog"`) + `LiveTranscript` for full voice sessions.
 - **Editing, versioning & comparison:** `InlineAssistant` + `GenerativeDiff`, `Checkpoint`, `ConversationBranch`, `ModelArena`, `ImageGeneration`, `ContextMeter`, `AiMemory`, `AgentSwarm`.
+
+### Generate an image
+
+Keep one job object and pass it straight to `ImageGeneration`. Only set `progress` when the model really counts steps;
+without it the frame shows the elapsed time.
+
+```tsx
+"use client";
+
+import { type ImageGenerationStatus, ImageGeneration } from "@/components/expressive/image-generation";
+
+type ImageJob = {
+  status: ImageGenerationStatus;
+  prompt: string;
+  step?: number;
+  steps?: number;
+  partial?: string;
+  url?: string;
+  error?: string;
+};
+
+export function GeneratedImage({ job, onRun, onStop }: { job: ImageJob; onRun: () => void; onStop: () => void }) {
+  return (
+    <ImageGeneration
+      aspectRatio="2:3"
+      status={job.status}
+      progress={job.step !== undefined && job.steps ? job.step / job.steps : undefined}
+      previewSrc={job.partial}
+      src={job.url}
+      alt={job.prompt}
+      error={job.error}
+      onCancel={onStop}
+      onRetry={onRun}
+      downloadName="image.jpg"
+    />
+  );
+}
+```
+
+- Match `aspectRatio` to the size you ask the model for, so nothing is cropped.
+- `onCancel` must stop the request and set `status` to `canceled`. The component doesn't do either.
+- For streaming from OpenAI, see the guides in `references/components/ai.md#image-generation`.
+
+### Review an AI edit
+
+Give `GenerativeDiff` the full text before and after. It finds the changes, and `onChange` returns the text with the
+accepted ones in it, so don't build a list of edits or merge anything yourself.
+
+```tsx
+"use client";
+
+import { GenerativeDiff } from "@/components/expressive/generative-diff";
+
+type EditReviewProps = {
+  path: string;
+  original: string;
+  proposal: string;
+  writing: boolean;
+  onSave: (text: string) => void;
+};
+
+export function EditReview({ path, original, proposal, writing, onSave }: EditReviewProps) {
+  return (
+    <GenerativeDiff
+      format="code"
+      name={path}
+      before={original}
+      after={proposal}
+      streaming={writing}
+      onChange={(text, { pending }) => {
+        if (pending === 0) onSave(text);
+      }}
+    />
+  );
+}
+```
+
+- Keep `before` the same until the review is over. Passing the saved text back in starts a new review.
+- Leave out `format` for prose: it compares words and shows edits in the running text.
+- If the model answers with find-and-replace pieces, apply them to a copy and pass that as `after`.
+- If the stream fails partway, don't show the review: text that was never written would look removed.
 
 ## Charts and dashboards
 

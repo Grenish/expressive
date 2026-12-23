@@ -66,16 +66,16 @@ describe("agent skills stay in sync with the registry", () => {
     }
   });
 
-  it("type-checks the published chat workspace against the registry", () => {
+  it.each(["ChatWorkspace", "GeneratedImage", "EditReview"])("type-checks the published %s recipe against the registry", (name) => {
     const patterns = read(join(refsDir, "patterns.md"));
     const example = [...patterns.matchAll(/^```tsx\r?\n([\s\S]*?)^```/gm)]
       .map((match) => match[1])
-      .find((code) => code?.includes("export function ChatWorkspace("));
-    if (!example) throw new Error("Missing ChatWorkspace example in patterns.md");
+      .find((code) => code?.includes(`export function ${name}(`));
+    if (!example) throw new Error(`Missing ${name} example in patterns.md`);
 
     // Compile the Markdown directly so a separate test fixture cannot drift from the recipe.
     const root = join(repoRoot, "packages/registry");
-    const file = join(root, "chat-workspace.tsx");
+    const file = join(root, "recipe.tsx");
     const options = ts.getParsedCommandLineOfConfigFile(join(root, "tsconfig.json"), {}, {
       ...ts.sys,
       onUnRecoverableConfigFileDiagnostic: (error) => { throw new Error(String(error.messageText)); },
@@ -86,7 +86,7 @@ describe("agent skills stay in sync with the registry", () => {
     host.readFile = (path) => normalize(path) === file ? example : readFile(path);
     const program = ts.createProgram([file], options, host);
     const source = program.getSourceFile(file);
-    if (!source) throw new Error("Could not load the chat workspace example");
+    if (!source) throw new Error(`Could not load the ${name} example`);
     const errors = [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)];
     expect(ts.formatDiagnostics(errors, host)).toBe("");
   }, 20_000);
@@ -145,6 +145,14 @@ describe("agent skills stay in sync with the registry", () => {
     for (const count of altComponentCounts) expect(count).toBe(c);
     expect(alternativesMd).toContain(`${b} blocks`);
     expect(alternativesMd).toContain(`${s} preview shaders`);
+
+    const ai = sections(read(join(componentRefsDir, "ai.md"))).size;
+    const patternsMd = read(join(refsDir, "patterns.md"));
+    for (const [file, text] of Object.entries({ skillMd, contributorMd, alternativesMd, patternsMd })) {
+      const counts = [...text.matchAll(/\b(\d+) AI\b/g)].map((m) => Number(m[1]));
+      expect(counts.length, file).toBeGreaterThan(0);
+      for (const count of counts) expect(count, file).toBe(ai);
+    }
   });
 
   it("every reference file path mentioned in SKILL.md resolves to an existing file", () => {

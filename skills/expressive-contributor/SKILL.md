@@ -55,7 +55,7 @@ A new component touches about ten files. Missing one usually still type-checks, 
    Expressive guidelines for the spec.
 2. **Write `packages/registry/src/components/<name>.tsx`** following the conventions below.
 3. **Add a manifest entry in `packages/registry/registry.ts`**: `name` (kebab-case), `type: "component"`, a one-line
-   `description`, `files`, `dependencies` (`BASE_UI`, `CVA`, `DAY_PICKER` constants, versioned ranges),
+   `description`, `files`, `dependencies` (`BASE_UI`, `CVA`, `DAY_PICKER`, `DIFF` constants, versioned ranges),
    `registryDependencies` (always `utils` and `styles`; `motion` if you import from `lib/use-motion` or `lib/use-fluid`;
    `ripple`; other components you import). Set `cliOnly: true` only for preview items excluded from `/r/shadcn/`.
 4. **Write tests** in `packages/registry/test/` (see Testing).
