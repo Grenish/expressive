@@ -1,10 +1,15 @@
-import { dirname, join, relative } from "node:path";
+import { CliError } from "./logger";
+import { dirname, join, relative, win32 } from "node:path";
 import type { Config, Target } from "./config";
 
 const ENGINES = { css: "css", motion: "motion", gsap: "gsap" } as const;
 
 /** Absolute-ish (project-relative) path a registry file is written to. */
 export function targetPath(config: Config, target: Target, path: string) {
+  if (!["components", "lib", "tokens", "styles"].includes(target) || typeof path !== "string" ||
+      !path || win32.isAbsolute(path) || path.split(/[\\/]/).includes("..")) {
+    throw new CliError("Unsafe registry path: " + path);
+  }
   return join(config.dirs[target], path);
 }
 

@@ -14,6 +14,7 @@ import {
 import { CliError, logger } from "../utils/logger";
 import { writeThemeToCss } from "../utils/theme";
 import { transform } from "../utils/transform";
+import { projectPath } from "../utils/write";
 import { add } from "./add";
 
 interface ThemeOptions {
@@ -34,7 +35,7 @@ interface ThemeOptions {
 /** Point tokens/motion.ts at another engine by rewriting only its adapter export. */
 function switchEngine(cwd: string, config: Config, engine: MotionEngine) {
   const tokensDir = config.dirs.tokens;
-  const file = join(cwd, tokensDir, "motion.ts");
+  const file = projectPath(cwd, join(tokensDir, "motion.ts"));
   if (!existsSync(file)) throw new CliError(`${join(tokensDir, "motion.ts")} not found. Run \`npx @grenishrai/expressive init\` first.`);
   const source = readFileSync(file, "utf8");
   const path = join(tokensDir, "motion.ts");
