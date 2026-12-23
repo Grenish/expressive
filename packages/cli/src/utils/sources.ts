@@ -1,26 +1,16 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { CONFIG_FILE, DEFAULT_REGISTRY, readConfig, type Config } from "./config";
+import { CONFIG_FILE, DEFAULT_REGISTRY, readConfig } from "./config";
 import { CliError } from "./logger";
 import { itemParts, namespacePattern } from "./safety";
 
-export type Registries = Record<string, string | { url: string; headers?: Record<string, string> }>;
-
-export function validateRegistries(registries: Registries) {
-  if (!registries || typeof registries !== "object" || Array.isArray(registries)) throw new CliError("Invalid registries.");
-  for (const [name, entry] of Object.entries(registries)) {
-    const { url, headers = {} } = typeof entry === "string" ? { url: entry } : entry ?? {};
-    if (!namespacePattern.test(name) || !url || typeof url !== "string" || !headers || typeof headers !== "object"
-      || Array.isArray(headers) || Object.values(headers).some((value) => typeof value !== "string")) {
-      throw new CliError("Invalid registry configuration.");
-    }
-  }
-}
-
-export function qualify(registry: string, name: string, config?: Config) {
+export function qualify(registry: string, name: string, cwd: string, parent = "") {
   const { namespace, slug } = itemParts(name);
-  const scope = namespace || (namespacePattern.test(registry) ? registry : "");
-  if (scope === "@expressive" && !config?.registries?.[scope] && registry === DEFAULT_REGISTRY) return slug;
+  const scope = namespace || parent || (namespacePattern.test(registry) ? registry : "");
+  if (scope === "@expressive" && !namespacePattern.test(registry)) {
+    const entry = source(registry, cwd, scope);
+    if (entry.url === registry && !Object.keys(entry.headers).length) return slug;
+  }
   return scope ? scope + "/" + slug : slug;
 }
 
@@ -49,11 +39,17 @@ export function requestOptions(entry: ReturnType<typeof source>) {
     if (/^(host|connection|content-length|transfer-encoding)$/i.test(key)) throw new CliError("Invalid registry header.");
     const value = expand(template);
     headers[key] = value;
-    if (value) secrets.add(value);
+    if (value && (value.length > 4 || /auth|token|secret|key|cookie/i.test(key))) {
+      secrets.add(value);
+      if (/^Bearer /i.test(value)) secrets.add(value.slice(7));
+    }
   }
   if (/^https?:\/\//i.test(url)) {
     let parsed;
     try { parsed = new URL(url); } catch { throw new CliError("Invalid registry URL."); }
+    if (url.includes("{name}") && new URL(url.replace("{name}", "index")).origin !== parsed.origin) {
+      throw new CliError("Registry name placeholders must be in the URL path.");
+    }
     if (parsed.username || parsed.password || parsed.search || parsed.hash) {
       throw new CliError("Use a registry base URL without credentials or query parameters. Configure headers in expressive.json.");
     }
@@ -63,6 +59,7 @@ export function requestOptions(entry: ReturnType<typeof source>) {
   function parse(text: string) {
     const data = JSON.parse(text);
     // Reject reflected credentials even when the registry escaped them in JSON.
+    if (!secrets.size) return data;
     const encoded = JSON.stringify(data);
     for (const secret of secrets) {
       if (encoded.includes(JSON.stringify(secret).slice(1, -1))) throw new CliError("Registry returned a configured credential.");

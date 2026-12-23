@@ -49,7 +49,10 @@ export async function writeItem(cwd: string, item: RegistryItem, config: Config,
         recordFile(tracked, file);
         continue;
       }
-      if (options.keep) continue;
+      if (options.keep) {
+        skipped.push(path);
+        continue;
+      }
       if (!options.overwrite) {
         if (options.yes || !isInteractive()) {
           logger.warn(`Skipped ${path} (modified locally; pass --overwrite to replace)`);

@@ -3,8 +3,7 @@ import { join } from "node:path";
 import { schemeVariants, type SchemeVariant } from "@/registry/tokens/colors";
 import type { MotionScheme } from "@/registry/tokens/motion";
 import { patchConfig, readJsonc } from "./jsonc";
-import { checkedPath } from "./safety";
-import { validateRegistries, type Registries } from "./sources";
+import { checkedPath, namespacePattern } from "./safety";
 import { CliError } from "./logger";
 
 export const CONFIG_FILE = "expressive.json";
@@ -21,6 +20,19 @@ export function assertSchemeEngine(scheme: MotionScheme, engine: MotionEngine) {
 }
 export type ShapeScale = "expressive" | "soft" | "sharp";
 export type Target = "components" | "lib" | "tokens" | "styles";
+
+export type Registries = Record<string, string | { url: string; headers?: Record<string, string> }>;
+
+export function validateRegistries(registries: Registries) {
+  if (!registries || typeof registries !== "object" || Array.isArray(registries)) throw new CliError("Invalid registries.");
+  for (const [name, entry] of Object.entries(registries)) {
+    const { url, headers = {} } = typeof entry === "string" ? { url: entry } : entry ?? {};
+    if (!namespacePattern.test(name) || !url || typeof url !== "string" || !headers || typeof headers !== "object"
+      || Array.isArray(headers) || Object.values(headers).some((value) => typeof value !== "string")) {
+      throw new CliError("Invalid registry configuration.");
+    }
+  }
+}
 
 export interface Config {
   $schema?: string;

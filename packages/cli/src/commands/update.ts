@@ -9,7 +9,7 @@ import { CliError, logger } from "../utils/logger";
 import { result } from "../utils/output";
 import { detectPackageManager } from "../utils/project";
 import { isInteractive, select } from "../utils/prompt";
-import { fetchIndex, resolveTree } from "../utils/registry";
+import { itemMetadata, resolveTree } from "../utils/registry";
 import { checkedPath } from "../utils/safety";
 import { qualify } from "../utils/sources";
 import { inspectItem } from "../utils/write";
@@ -43,11 +43,11 @@ export async function update(names: string[], options: UpdateOptions) {
   const config = readConfig(cwd);
   const registry = options.registry ?? config.registry;
   const lock = readLock(cwd, config);
-  const requested = names.length ? names.map((name) => qualify(registry, name)) : [...lock.keys()];
+  const requested = names.length ? names.map((name) => qualify(registry, name, cwd)) : [...lock.keys()];
   if (!requested.length) throw new CliError("No tracked items. Run update <items...> --adopt to track existing copies.");
   const items = await resolveTree(registry, requested, cwd);
   const records = prepareItems(cwd, config, registry, items, lock);
-  const index = await fetchIndex(registry, cwd).catch(() => []);
+  const index = await itemMetadata(registry, cwd, items.map((item) => item.name));
   const files = [];
   const writes = new Map<string, string>();
   const conflicts: string[] = [];
@@ -59,6 +59,12 @@ export async function update(names: string[], options: UpdateOptions) {
       record.direct = true;
     }
     record.internal ||= Boolean(index.find((entry) => entry.name === item.name)?.internal);
+    const destinations = new Set(inspected.files.map((file) => portable(file.path)));
+    for (const { destination } of record.files) {
+      if (destinations.has(destination)) continue;
+      logger.warn(destination + " is no longer in the registry. Review it manually.");
+      files.push({ item: item.name, path: destination, action: "obsolete" });
+    }
     for (const [j, { path, content, local }] of inspected.files.entries()) {
       const base = record.files.find((file) => file.destination === portable(path))?.base;
       const change = reconcile(base, local, content, options.adopt);

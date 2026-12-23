@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { prepareItems, readLock, saveLock } from "../utils/lock";
 import { result } from "../utils/output";
+import { itemParts, namespacePattern } from "../utils/safety";
 import { qualify } from "../utils/sources";
 import { isInteractive } from "../utils/prompt";
 import { groupItems } from "../utils/catalog";
@@ -8,7 +9,7 @@ import { readConfig } from "../utils/config";
 import { installDependencies, missingDependencies } from "../utils/install";
 import { CliError, logger } from "../utils/logger";
 import { detectPackageManager } from "../utils/project";
-import { fetchIndex, resolveTree } from "../utils/registry";
+import { itemMetadata, resolveTree } from "../utils/registry";
 import { inspectItem, type WriteOptions, writeItem } from "../utils/write";
 
 export interface AddOptions extends WriteOptions {
@@ -24,14 +25,12 @@ export async function add(names: string[], options: AddOptions) {
   const config = readConfig(options.cwd);
   const registry = options.registry ?? config.registry;
   if (!names.length && !options.all && !options.group) throw new CliError("Specify an item, --group or --all.");
-  // Older private registries may serve individual items without an index.
-  const index = await fetchIndex(registry, options.cwd).catch((error) => {
-    if (options.all || options.group) throw error;
-    return [];
-  });
-  const requested = new Set(names.map((name) => qualify(registry, name)));
+  const requested = new Set(names.map((name) => qualify(registry, name, options.cwd)));
+  const index = await itemMetadata(registry, options.cwd, [...requested], Boolean(options.all || options.group));
   if (options.all || options.group) {
-    const selected = options.group ? groupItems(index, options.group) : index.filter((entry) => !entry.internal);
+    const scope = namespacePattern.test(registry) ? registry : "";
+    const primary = index.filter((entry) => itemParts(entry.name).namespace === scope);
+    const selected = options.group ? groupItems(primary, options.group) : primary.filter((entry) => !entry.internal);
     for (const entry of selected) requested.add(entry.name);
   }
   const items = await resolveTree(registry, [...requested], options.cwd, index);
@@ -72,6 +71,10 @@ export async function add(names: string[], options: AddOptions) {
     record.direct ||= requested.has(item.name);
     record.internal ||= Boolean(index.find((entry) => entry.name === item.name)?.internal);
     const change = await writeItem(options.cwd, item, config, options, record);
+    const previous = lock.get(item.name);
+    if (change.skipped.length && previous) {
+      record.dependencies = [...new Set([...previous.dependencies, ...record.dependencies])];
+    }
     written.push(...change.written);
     skipped.push(...change.skipped);
     if (record.files.length) lock.set(item.name, record);

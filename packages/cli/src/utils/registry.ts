@@ -63,7 +63,21 @@ async function load<T>(registry: string, file: string, cwd: string, namespace = 
       const response = await fetch(path, { headers, redirect: "manual", signal: AbortSignal.timeout(15_000) });
       if (response.status === 404) throw new NotFound(`Not found in registry (404): ${file}`);
       if (!response.ok) throw new CliError(`Registry request failed (${response.status}): ${file}`);
-      return parse(await response.text());
+      if (!response.body) throw new CliError("Empty registry response.");
+      const reader = response.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > 16 * 1024 * 1024) {
+          await reader.cancel();
+          throw new CliError("Registry response exceeds 16 MiB.");
+        }
+        chunks.push(value);
+      }
+      return parse(Buffer.concat(chunks).toString("utf8"));
     });
   } catch (error) {
     if (error instanceof CliError) throw error;
@@ -79,16 +93,46 @@ async function load<T>(registry: string, file: string, cwd: string, namespace = 
   }
 }
 
+function checkMetadata(item: RegistryItem | RegistryIndexEntry) {
+  if (item.description !== undefined && typeof item.description !== "string") throw new CliError("Invalid registry description.");
+  if (item.type !== undefined && !["lib", "token", "component", "block", "style"].includes(item.type)) {
+    throw new CliError("Invalid registry item type.");
+  }
+  if (/[\x00-\x08\x0b-\x1f\x7f-\x9f]/.test(item.description ?? "")) throw new CliError("Invalid registry description.");
+}
+
 export async function fetchIndex(registry: string, cwd: string) {
   const index = await load<RegistryIndexEntry[]>(registry, "index.json", cwd);
   if (!Array.isArray(index)) throw new CliError("Invalid registry index.json. Expected an array.");
   for (const entry of index) {
     if (itemParts(entry?.name).namespace) throw new CliError("Invalid registry index name.");
-    if (entry.files !== undefined) checkFiles(entry, true);
-    if (entry.group !== undefined && typeof entry.group !== "string") throw new CliError("Invalid registry group.");
+    checkMetadata(entry);
+    entry.files ??= [];
+    entry.description ??= "";
+    checkFiles(entry, true);
+    checkDependencies({ dependencies: entry.dependencies ?? [], registryDependencies: entry.registryDependencies ?? [] });
+    if (entry.status !== undefined && !["new", "deprecated", "preview"].includes(entry.status)) {
+      throw new CliError("Invalid registry status.");
+    }
+    if (entry.group !== undefined && (typeof entry.group !== "string" || /[\x00-\x1f\x7f-\x9f]/.test(entry.group))) throw new CliError("Invalid registry group.");
     if (namespacePattern.test(registry)) entry.name = registry + "/" + entry.name;
   }
   return index;
+}
+
+/** Optional for older item-only registries. Fetch only the catalogs involved in this install. */
+export async function itemMetadata(registry: string, cwd: string, names: string[], required = false) {
+  const scopes = new Set(names.map((name) => itemParts(name).namespace || registry));
+  if (required) scopes.add(registry);
+  const catalogs = await Promise.all([...scopes].map(async (scope) => {
+    try {
+      return await fetchIndex(scope, cwd);
+    } catch (error) {
+      if (scope === registry && required) throw error;
+      return [];
+    }
+  }));
+  return catalogs.flat();
 }
 
 function distance(a: string, b: string) {
@@ -104,14 +148,15 @@ function distance(a: string, b: string) {
 }
 
 export async function fetchItem(registry: string, name: string, cwd: string, index?: RegistryIndexEntry[]) {
-  const { namespace, slug } = itemParts(qualify(registry, name));
+  const { namespace, slug } = itemParts(qualify(registry, name, cwd));
   try {
     const item = await load<RegistryItem>(registry, slug + ".json", cwd, namespace);
     if (item?.name !== slug) throw new CliError("Invalid registry item " + name + ".");
+    checkMetadata(item);
     checkFiles(item);
     checkDependencies(item);
     item.name = namespace ? namespace + "/" + slug : slug;
-    item.registryDependencies = item.registryDependencies.map((dep) => qualify(namespace || registry, dep));
+    item.registryDependencies = item.registryDependencies.map((dep) => qualify(registry, dep, cwd, namespace));
     return item;
   } catch (error) {
     if (!(error instanceof NotFound)) throw error;
@@ -132,11 +177,12 @@ export async function fetchItem(registry: string, name: string, cwd: string, ind
 
 /** Fetch concurrently, then walk in declaration order so network timing cannot change the write order. */
 export async function resolveTree(registry: string, names: string[], cwd: string, index?: RegistryIndexEntry[]) {
-  names = names.map((name) => qualify(registry, name));
+  names = names.map((name) => qualify(registry, name, cwd));
   const items = new Map<string, RegistryItem>();
   const seen = new Set<string>();
   async function collect(name: string): Promise<void> {
     if (seen.has(name)) return;
+    if (seen.size >= 2000) throw new CliError("Too many registry dependencies.");
     seen.add(name);
     const item = await fetchItem(registry, name, cwd, index);
     items.set(name, item);

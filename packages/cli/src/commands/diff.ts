@@ -21,7 +21,9 @@ export async function diff(name: string | undefined, options: DiffOptions) {
   const index = name ? [] : await fetchIndex(registry, cwd);
   const names = name ? [name] : index.filter((entry) => hasLocalFiles(cwd, config, entry)).map((entry) => entry.name);
   const lock = readLock(cwd, config);
-  if (!name) for (const key of lock.keys()) if (!names.includes(key)) names.push(key);
+  if (!name && !options.registry) {
+    for (const key of lock.keys()) if (!names.includes(key)) names.push(key);
+  }
   const changes = [];
   const items = await Promise.all(names.map((key) => fetchItem(registry, key, cwd, name ? undefined : index)));
   let changed = 0;

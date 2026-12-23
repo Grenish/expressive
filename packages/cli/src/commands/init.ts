@@ -120,7 +120,7 @@ export async function init(options: InitOptions) {
             ],
           },
         ],
-        { onCancel: () => process.exit(1) },
+        { onCancel() { throw new CliError("Cancelled."); } },
       );
 
   const seed = (options.seed ?? answers.seed ?? DEFAULT_SEED).replace(/^#?/, "#");
@@ -152,7 +152,6 @@ export async function init(options: InitOptions) {
       : {},
   };
   validateTheme(config.theme, config.motion);
-
 
   const foundation = ["utils", "motion", "tokens", "styles"];
   if (motion !== "css") foundation.push(`motion-adapter-${motion}`);

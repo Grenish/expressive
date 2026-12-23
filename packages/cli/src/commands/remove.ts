@@ -32,9 +32,9 @@ function importers(cwd: string, config: Config, removed: Set<string>, lock: Lock
       if (entry.isDirectory() && !ignored.has(entry.name)) scan(file);
       if (!entry.isFile() || !/\.(?:[cm]?[jt]sx?|css|mdx|astro|vue|svelte)$/.test(file) || paths.has(pathKey(cwd, file))) continue;
       const source = readFileSync(file, "utf8");
-      const imports = /(?:\bfrom|\bimport|\brequire|@import)\s*(?:\(\s*)?["'` ]([^"'`\s]+)["'`]/g;
+      const imports = /(?:\bfrom|\bimport|\brequire|@import)\s*(?:\(\s*)?["'`]([^"'`\s]+)["'`]/g;
       for (const match of source.matchAll(imports)) {
-        const spec = match[1]!.split(/[?#]/)[0]!;
+        const spec = match[1]!.replace(/([?#]).*$/, "");
         const candidates = [resolve(dirname(file), spec)];
         for (const [target, alias] of Object.entries(config.aliases)) {
           const prefix = alias.replace(/\/$/, "") + "/";
@@ -70,7 +70,7 @@ function unusedHelpers(lock: Lock, removed: Set<string>) {
 export async function remove(names: string[], { cwd, dryRun = false, prune }: { cwd: string; dryRun?: boolean; prune?: boolean }) {
   const config = readConfig(cwd);
   const lock = readLock(cwd, config);
-  const removed = new Set(names.map((name) => qualify(config.registry, name)));
+  const removed = new Set(names.map((name) => qualify(config.registry, name, cwd)));
   for (const name of removed) {
     if (!lock.has(name)) throw new CliError(name + " is not tracked. Use update <items...> --adopt first.");
   }

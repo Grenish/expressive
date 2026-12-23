@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 import { result } from "../utils/output";
 import { remove } from "./remove";
+import { skills } from "./skills";
 import { update } from "./update";
 
 export function registerCommands(program: Command) {
@@ -22,7 +23,7 @@ export function registerCommands(program: Command) {
   project(program.command("skills"))
     .description("install or update the Expressive skill for project agents")
     .option("--overwrite", "replace locally edited skill files")
-    .action(async (options) => result(await (await import("./skills")).skills(options)));
+    .action(async (options) => result(await skills(options)));
   project(program.command("registry").command("build [manifest]"))
     .description("compile a registry.json manifest and src/ into registry JSON")
     .option("-o, --output <path>", "output directory", "public/r")

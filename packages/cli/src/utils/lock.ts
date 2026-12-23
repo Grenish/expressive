@@ -1,7 +1,6 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { randomUUID } from "node:crypto";
 import type { Config, Target } from "./config";
 import { CliError } from "./logger";
 import type { RegistryItem } from "./registry";
@@ -53,13 +52,14 @@ export function readLock(cwd: string, config: Config): Lock {
     const seen = new Set<string>();
     for (const item of data.items as LockedItem[]) {
       itemParts(item.name);
-      if (lock.has(item.name) || !Array.isArray(item.dependencies)) throw new Error();
+      if (lock.has(item.name) || !Array.isArray(item.dependencies) || typeof item.direct !== "boolean"
+        || typeof item.internal !== "boolean" || !/^[0-9a-f]{64}$/.test(item.sourceHash)) throw new Error();
       item.dependencies.forEach(itemParts);
       checkFiles(item, true);
       for (const file of item.files) {
         const path = targetPath(config, file.target, file.path);
         const key = pathKey(cwd, path);
-        if (portable(path) !== file.destination || hash(file.base) !== file.hash || seen.has(key)) throw new Error();
+        if (key === pathKey(cwd, config.css) || portable(path) !== file.destination || hash(file.base) !== file.hash || seen.has(key)) throw new Error();
         seen.add(key);
       }
       lock.set(item.name, item);

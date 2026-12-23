@@ -10,7 +10,7 @@ export function itemParts(name: string) {
     throw new CliError("Invalid registry item name.");
   }
   const [namespace, slug] = name.includes("/") ? name.split("/") : ["", name];
-  if (slug === "index" || (namespace && !namespacePattern.test(namespace)) || !safeSegment(slug!)) {
+  if (slug!.toLowerCase() === "index" || (namespace && !namespacePattern.test(namespace)) || !safeSegment(slug!)) {
     throw new CliError("Invalid registry item name.");
   }
   return { namespace: namespace!, slug: slug! };
@@ -42,8 +42,8 @@ export function checkFiles(item: { files: { path: string; target: string; conten
   for (const file of item.files) {
     checkPath(file?.path);
     if (!["components", "lib", "styles", "tokens"].includes(file.target)
-      || !/\.(?:[cm]?[jt]sx?|css)$/.test(file.path)
-      || (!index && typeof file.content !== "string")) throw new CliError("Unsafe registry path or content.");
+      || (file.target === "styles" ? !file.path.endsWith(".css") : !/\.(?:[cm]?[jt]sx?|css)$/.test(file.path))
+      || (!index && (typeof file.content !== "string" || file.content.includes("\0")))) throw new CliError("Unsafe registry path or content.");
   }
 }
 
