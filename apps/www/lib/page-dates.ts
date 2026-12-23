@@ -103,6 +103,7 @@ export const pageDates: Partial<Record<string, string>> = {
   "/docs/components/alert": "2026-12-14",
   "/docs/components/alert-dialog": "2026-10-20",
   "/docs/components/badge": "2026-12-10",
+  "/docs/components/gauge": "2026-12-23",
   "/docs/components/loading": "2026-12-14",
   "/docs/components/progress": "2026-12-14",
   "/docs/components/skeleton": "2026-12-08",

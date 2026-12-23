@@ -475,6 +475,36 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
         </div>
       );
     }
+    case "gauge": {
+      const at = (deg: number, r: number) => {
+        const a = (deg * Math.PI) / 180;
+        return `${(210 + r * Math.sin(a)).toFixed(1)} ${(210 - r * Math.cos(a)).toFixed(1)}`;
+      };
+      const needle = 48;
+      const line = (stroke: string, width: number, d: string) => <path d={d} stroke={stroke} strokeWidth={width} fill="none" strokeLinecap="round" />;
+      // Tick marks on one side of the needle, leaving it some room.
+      const ticks = (passed: boolean) =>
+        Array.from({ length: 41 }, (_, i) => ({ deg: -135 + i * 6.75, major: i % 4 === 0 }))
+          .filter(({ deg }) => (passed ? deg < needle - 7 : deg > needle + 7))
+          .map(({ deg, major }) => `M ${at(deg, 152)} L ${at(deg, major ? 132 : 143)}`)
+          .join(" ");
+      return (
+        <div style={{ display: "flex", position: "relative", width: 420, height: 372 }}>
+          <svg width={420} height={420} viewBox="0 0 420 420" style={{ position: "absolute", left: 0, top: 0 }}>
+            {line(c.secondaryContainer, 26, `M ${at(needle + 12, 182)} A 182 182 0 0 1 ${at(135, 182)}`)}
+            {line(c.primary, 26, `M ${at(-135, 182)} A 182 182 0 0 1 ${at(needle - 12, 182)}`)}
+            {line(c.outlineVariant, 5, ticks(false))}
+            {line(c.primary, 5, ticks(true))}
+            {line(c.primary, 11, `M ${at(needle, 116)} L ${at(needle, 204)}`)}
+          </svg>
+          <Shape name="cookie-12" size={206} color={c.primaryContainer} x={107} y={107} rotate={needle} />
+          <div style={col({ position: "absolute", left: 107, top: 107, width: 206, height: 206, alignItems: "center", justifyContent: "center", color: c.onPrimaryContainer })}>
+            <span style={display(74)}>68</span>
+            <span style={body(26)}>km/h</span>
+          </div>
+        </div>
+      );
+    }
     case "snackbar":
       return (
         <div style={col({ gap: 22, width: 480 })}>

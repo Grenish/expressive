@@ -25,6 +25,7 @@ export const titles: Record<string, string> = {
   "navigation-rail": "Navigation rail",
   "top-app-bar": "Top app bar",
   progress: "Progress",
+  gauge: "Gauge",
   snackbar: "Snackbar",
   tooltip: "Tooltip",
   shape: "Shape",
@@ -110,7 +111,7 @@ export const titles: Record<string, string> = {
  * New, Updated and Fixed tags cover the latest changelog release only.
  * Replace all three lists with each release.
  */
-export const newComponents = new Set(["combobox", "image-generation", "morphing"]);
+export const newComponents = new Set(["combobox", "gauge", "image-generation", "morphing"]);
 export const updatedComponents = new Set(["generative-diff", "select"]);
 const fixedComponents = new Set(["avatar"]);
 
@@ -147,6 +148,6 @@ export const groups: Array<{ title: string; items: string[] }> = [
   { title: "Selection & input", items: ["calendar", "checkbox", "combobox", "date-picker", "menu", "radio-group", "select", "slider", "switch", "text-field"] },
   { title: "Navigation", items: ["breadcrumb", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "tabs", "toolbar", "top-app-bar"] },
   { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "morphing", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "table"] },
-  { title: "Communication", items: ["alert", "alert-dialog", "badge", "loading", "progress", "skeleton", "snackbar", "toast", "tooltip"] },
+  { title: "Communication", items: ["alert", "alert-dialog", "badge", "gauge", "loading", "progress", "skeleton", "snackbar", "toast", "tooltip"] },
   { title: "AI", items: ["agent-swarm", "ai-memory", "artifact", "chain-of-thought", "checkpoint", "context-meter", "conversation", "conversation-branch", "generative-diff", "image-generation", "inline-assistant", "live-transcript", "message", "model-arena", "model-selector", "plan", "prompt-input", "reasoning", "sources", "tool-call", "voice-input", "voice-orb"] },
 ];

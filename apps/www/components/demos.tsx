@@ -18,6 +18,7 @@ import {
   CardTitle,
 } from "@/registry/components/card";
 import { Shape } from "@/registry/components/shape";
+import { GaugeDemo } from "@/components/demos-gauge";
 import { MorphingDemo } from "@/components/demos-morphing";
 import {
   Dialog,
@@ -441,6 +442,7 @@ export const demos = {
   "navigation-rail": NavigationRailDemo,
   "top-app-bar": TopAppBarDemo,
   progress: ProgressDemo,
+  gauge: GaugeDemo,
   snackbar: SnackbarDemo,
   tooltip: TooltipDemo,
   shape: ShapeDemo,

@@ -371,6 +371,27 @@
       ]
     },
     {
+      "name": "gauge",
+      "type": "registry:ui",
+      "description": "A dial for one reading on a known scale, with a springy needle, tick marks, colored zones and full or half sweeps.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/gauge.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/gauge.tsx"
+        }
+      ]
+    },
+    {
       "name": "tooltip",
       "type": "registry:ui",
       "description": "Plain and rich tooltips.",

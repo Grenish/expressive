@@ -41,13 +41,14 @@ export const changelog: ChangelogRelease[] = [
     id: "combobox-morphing-and-ascii-shaders",
     date: "2026-12-23",
     displayDate: "December 23, 2026",
-    title: "Combobox, AI image generation & a new diff",
+    title: "Combobox, Gauge, AI image generation & a new diff",
     tag: "Latest",
     shape: "puffy",
     summary:
-      "Search a long list as you type, follow an AI image from noise to finished, or review a model’s edits one change at a time. Unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox and rounder Select menus in [issue #24](https://github.com/Grenish/expressive/issues/24).",
+      "Search a long list as you type, follow an AI image from noise to finished, or review a model’s edits one change at a time. Put a live reading on a springy dial. Unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox and rounder Select menus in [issue #24](https://github.com/Grenish/expressive/issues/24).",
     highlights: [
       { label: "Combobox", href: "/docs/components/combobox" },
+      { label: "Gauge", href: "/docs/components/gauge" },
       { label: "Image generation", href: "/docs/components/image-generation" },
       { label: "Generative diff", href: "/docs/components/generative-diff" },
       { label: "Morphing", href: "/docs/components/morphing" },
@@ -61,6 +62,13 @@ export const changelog: ChangelogRelease[] = [
         title: "Combobox",
         description:
           "Type to narrow a long list, then pick with the arrow keys and Enter. [Combobox](/docs/components/combobox) supports groups, icons and loading messages. Set `multiple` to collect choices as removable chips, or `filter={null}` to let your server do the searching.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Gauge",
+        description:
+          "Show speed, charge, temperature, load or any other reading on a dial. The needle in [Gauge](/docs/components/gauge) keeps its speed between updates, so live values move in one sweep. Color parts of the scale with `zones`, set `sweep` for a half dial, and put any of the 35 [Material shapes](/docs/components/shape) behind the number.",
       },
       {
         kind: "added",
@@ -86,7 +94,7 @@ export const changelog: ChangelogRelease[] = [
       {
         kind: "added",
         category: "registry",
-        title: "76 components and 18 shaders",
+        title: "77 components and 18 shaders",
         description:
           "Run `npx @grenishrai/expressive add combobox` to install one with its dependencies. The new components are in the shadcn registry too. Shaders are still in preview and install with the Expressive CLI only. ASCII Hand uses a CC BY 4.0 model by DJMaesen, so [credit the author](/shaders/ascii-hand#docs) wherever you use it.",
       },

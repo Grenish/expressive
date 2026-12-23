@@ -477,6 +477,24 @@
     ]
   },
   {
+    "name": "gauge",
+    "type": "component",
+    "description": "A dial for one reading on a known scale, with a springy needle, tick marks, colored zones and full or half sweeps.",
+    "internal": false,
+    "registryDependencies": [
+      "shape",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "gauge.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "tooltip",
     "type": "component",
     "description": "Plain and rich tooltips.",

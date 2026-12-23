@@ -401,6 +401,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React linear and circular progress indicators",
     description: "Show measurable progress or an indeterminate wait with straight, wavy and circular Material 3 indicators. See the React props and motion options.",
   },
+  "gauge": {
+    title: "React gauge and speedometer component",
+    description: "Show speed, battery, temperature or load on a React dial with a springy needle, tick marks, colored zones, half or full sweeps and live updates.",
+  },
   "skeleton": {
     title: "React skeleton loaders and shimmer text",
     description: "Reserve space while content loads. Build React skeleton placeholders with a subtle shimmer and see how the animation respects reduced motion.",
@@ -614,6 +618,7 @@ const componentTaglines: Record<string, string> = {
   "navigation-bar": "Bottom navigation with a springy indicator and badges.",
   "navigation-rail": "Collapsed or expanded navigation for larger screens.",
   "top-app-bar": "Small, center-aligned, medium and large, tinting on scroll.",
+  gauge: "A springy needle for speed, charge, temperature, load or any reading on a scale.",
   progress: "Linear, wavy and circular; determinate or indeterminate.",
   snackbar: "One-at-a-time messages with an optional action.",
   tooltip: "Plain and rich tooltips with hover and keyboard triggers.",

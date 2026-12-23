@@ -564,6 +564,86 @@ import { NavigationBar, NavigationBarItem } from "@/components/expressive/naviga
       "Name it with `aria-label` or `aria-labelledby`.",
     ],
   },
+  gauge: {
+    overview:
+      "A gauge shows where one reading sits on a known scale: network speed, battery charge, temperature, engine speed, server load or a daily goal. The track parts around a bar-shaped needle, as on the M3 Expressive [slider](/docs/components/slider), and the needle turns the [Material shape](/docs/components/shape) behind the number. Material 3 has no gauge of its own, so this one is built from its parts.",
+    whenToUse:
+      "Use a gauge when people need to judge a value at a glance and the ends of the scale mean something. For a task that will finish, use [Progress](/docs/components/progress). For change over time or several series, use a [Chart](/docs/components/chart). To let people set the value, use a [Slider](/docs/components/slider).",
+    usage: `import { Gauge } from "@/components/expressive/gauge";
+
+<Gauge label="Storage" value={72} unit="%" />
+
+// Any range, including one that starts below zero
+<Gauge label="Outside" value={18} min={-20} max={40} divisions={6} unit="°C" />
+
+// A half dial, in another size, color and shape
+<Gauge label="Steps today" value={7482} max={10000} sweep={180} size="lg" color="tertiary" shape="flower" />`,
+    guides: [
+      {
+        title: "Color parts of the scale",
+        intro: [
+          "Pass `zones` in ascending order to mark a redline, a low battery or a comfortable range. Each one starts at `from` and runs to the next. Its tick marks take the zone's color, and the needle, arc and shape follow when the value enters it.",
+          "Give each zone a `label`. It appears under the gauge's label and is read out with the value, so the meaning never rests on color alone.",
+        ],
+        code: `const zones = [
+  { from: 0, color: "error", label: "Plug in soon" },
+  { from: 20, color: "primary", label: "Good to go" },
+] as const;
+
+<Gauge label="Phone" value={battery} unit="%" sweep={180} zones={zones} />`,
+      },
+      {
+        title: "Follow a live value",
+        intro: [
+          "Set `value` as often as readings arrive. The needle keeps its speed from one to the next, so ten updates a second still look like one sweep.",
+          "Set `active` while the reading isn't final, such as during a measurement or while a battery charges. A wave runs along the arc, then settles when you turn it off.",
+        ],
+        code: `"use client";
+
+import { useEffect, useState } from "react";
+import { Gauge } from "@/components/expressive/gauge";
+
+export function ServerLoad() {
+  const [load, setLoad] = useState(0);
+  const [live, setLive] = useState(false);
+
+  useEffect(() => {
+    const events = new EventSource("/api/load");
+    events.onopen = () => setLive(true);
+    events.onmessage = (event) => setLoad(Number(event.data));
+    events.onerror = () => setLive(false);
+    return () => events.close();
+  }, []);
+
+  return <Gauge label="CPU" value={load} unit="%" active={live} zones={[{ from: 80, color: "error", label: "High" }]} />;
+}`,
+      },
+    ],
+    props: {
+      Gauge: [
+        { name: "value", type: "number", description: "The reading. Past `min` or `max`, the needle stops at the end of the scale and the number still shows the real value." },
+        { name: "min / max", type: "number", default: "0 / 100", description: "The ends of the scale." },
+        { name: "label", type: "ReactNode", description: "What is measured. It is also the accessible name; without it, pass `aria-label`." },
+        { name: "unit", type: "string", description: 'Shown under the number and read out after it, such as "Mbps" or "°C".' },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "160, 224 or 304px wide, with type to match. The dial shrinks in a narrower container but the type does not, so pick a smaller size there." },
+        { name: "color", type: '"primary" | "secondary" | "tertiary" | "error"', default: '"primary"', description: "Color of the needle, arc and shape outside any zone." },
+        { name: "zones", type: "{ from, color, label? }[]", description: "Parts of the scale with their own color, in ascending order." },
+        { name: "sweep", type: "number", default: "270", description: "Degrees the scale spans, from 90 to 300. Use 180 for a half dial." },
+        { name: "divisions / subdivisions", type: "number", default: "10 / 5", description: "Major steps on the scale, and minor steps inside each. Use fewer on a narrow sweep; `divisions={0}` hides the tick marks." },
+        { name: "shape", type: "MaterialShapeName", default: '"cookie-12"', description: "Any of the 35 [Material shapes](/docs/components/shape). Change it and the shape morphs. Round shapes leave the most space for the number." },
+        { name: "active", type: "boolean", default: "false", description: "The reading isn't final yet: run a wave along the arc." },
+        { name: "format", type: "Intl.NumberFormatOptions", default: "whole numbers", description: "How to write the number, for example with one decimal or in compact notation." },
+        { name: "locale", type: "Intl.LocalesArgument", default: "runtime locale", description: "Language for the number. Set it when you render on a server whose locale differs from the reader's." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Renders `role=\"meter\"` with the value, the ends of the scale and a spoken form such as “354 Mbps” or “12 %, Plug in soon”. Screen readers get the real value, never the numbers the needle passes on the way.",
+      "`active` sets `aria-busy`. Updates aren't announced as they happen; when a measurement ends, put the result in a `role=\"status\"` element if people are waiting for it.",
+      "With reduced motion, or `motion=\"none\"`, the needle and number jump to the value and the wave stays still.",
+    ],
+  },
   snackbar: {
     overview:
       "Snackbars confirm what just happened and can offer one action, like Undo. Only one shows at a time; a new one replaces the current one. Use a [toast](/docs/components/toast) when several messages need to stack, or an [alert](/docs/components/alert) when the message should stay beside the affected content.",

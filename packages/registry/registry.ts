@@ -260,6 +260,14 @@ export const manifest: ManifestItem[] = [
     registryDependencies: ["utils", "styles"],
   },
   {
+    name: "gauge",
+    type: "component",
+    description: "A dial for one reading on a known scale, with a springy needle, tick marks, colored zones and full or half sweeps.",
+    files: [{ path: "components/gauge.tsx", target: "components" }],
+    dependencies: [BASE_UI],
+    registryDependencies: ["shape", "motion", "utils", "styles"],
+  },
+  {
     name: "tooltip",
     type: "component",
     description: "Plain and rich tooltips.",

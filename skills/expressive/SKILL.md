@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 76 components (22 AI), 12 installable blocks, 18 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 77 components (22 AI), 12 installable blocks, 18 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -82,7 +82,7 @@ Complete screens built from Expressive components and tokens. Full props and cal
 | Three-step onboarding with role cards, searchable chips & accent preview | `onboarding` | `OnboardingBlock` |
 | Photo gallery with Memories carousel, bento grid, lightbox & EXIF editor | `photo-gallery` | `PhotoGalleryBlock` |
 
-## Component picker (76 components)
+## Component picker (77 components)
 
 Full APIs are split by category in `references/components/*.md` (indexed in `references/components.md`).
 
@@ -141,6 +141,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | Several notifications, titles, types, promise progress | `useToast()` | snackbar |
 | Short label on hover/focus | `Tooltip`; with title and actions, `RichTooltip` | the only place important info lives |
 | Known progress or an indeterminate wait | `LinearProgress` (incl. wavy), `CircularProgress` | |
+| One reading on a known scale: speed, charge, temperature, load, a goal | `Gauge` (`zones`, `sweep`, `active` for live values) | `CircularProgress` (that's for tasks that finish) |
 | Branded "loading" moment | `Loading` (shape-morph, circular, wavy, spinning shape, dots, pulse) | spinners from elsewhere |
 | Placeholder while content loads; "generating…" text | `Skeleton`; `ShimmerText` | spinners in place of layout |
 | Turn an SVG icon or Material shape into a word and back | `Morphing` | |
