@@ -24,12 +24,13 @@ export function source(registry: string, cwd: string, namespace = "") {
 }
 
 export function requestOptions(entry: ReturnType<typeof source>) {
-  const secrets = new Set<string>();
+  /** An environment variable is in the request, so it must only reach the configured server. */
+  let secret = false;
   function expand(template: string) {
     return template.replace(/\$\{([A-Za-z_]\w*)\}/g, (_, key: string) => {
       const value = process.env[key];
       if (!value) throw new CliError("Missing registry environment variable " + key + ".");
-      secrets.add(value);
+      secret = true;
       return value;
     });
   }
@@ -37,12 +38,7 @@ export function requestOptions(entry: ReturnType<typeof source>) {
   const headers: Record<string, string> = Object.create(null);
   for (const [key, template] of Object.entries(entry.headers)) {
     if (/^(host|connection|content-length|transfer-encoding)$/i.test(key)) throw new CliError("Invalid registry header.");
-    const value = expand(template);
-    headers[key] = value;
-    if (value && (value.length > 4 || /auth|token|secret|key|cookie/i.test(key))) {
-      secrets.add(value);
-      if (/^Bearer /i.test(value)) secrets.add(value.slice(7));
-    }
+    headers[key] = expand(template);
   }
   if (/^https?:\/\//i.test(url)) {
     let parsed;
@@ -56,15 +52,5 @@ export function requestOptions(entry: ReturnType<typeof source>) {
   } else if (Object.keys(headers).length || /^[a-z]+:\/\//i.test(url)) {
     throw new CliError("Registry headers require an HTTP(S) URL.");
   }
-  function parse(text: string) {
-    const data = JSON.parse(text);
-    // Reject reflected credentials even when the registry escaped them in JSON.
-    if (!secrets.size) return data;
-    const encoded = JSON.stringify(data);
-    for (const secret of secrets) {
-      if (encoded.includes(JSON.stringify(secret).slice(1, -1))) throw new CliError("Registry returned a configured credential.");
-    }
-    return data;
-  }
-  return { url, headers, parse };
+  return { url, headers, private: secret || Object.keys(headers).length > 0 };
 }

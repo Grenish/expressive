@@ -1,7 +1,6 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
 import { createTwoFilesPatch } from "diff";
 import { merge } from "node-diff3";
+import { hasLocalFiles } from "../utils/catalog";
 import { readConfig } from "../utils/config";
 import { installDependencies, missingDependencies } from "../utils/install";
 import { lockedFile, portable, prepareItems, readLock, recordFile, saveLock } from "../utils/lock";
@@ -9,10 +8,10 @@ import { CliError, logger } from "../utils/logger";
 import { result } from "../utils/output";
 import { detectPackageManager } from "../utils/project";
 import { isInteractive, select } from "../utils/prompt";
-import { itemMetadata, resolveTree } from "../utils/registry";
+import { fetchIndex, itemMetadata, resolveTree } from "../utils/registry";
 import { checkedPath } from "../utils/safety";
 import { qualify } from "../utils/sources";
-import { inspectItem } from "../utils/write";
+import { inspectItem, writeText } from "../utils/write";
 
 interface UpdateOptions {
   cwd: string;
@@ -44,9 +43,14 @@ export async function update(names: string[], options: UpdateOptions) {
   const registry = options.registry ?? config.registry;
   const lock = readLock(cwd, config);
   const requested = names.length ? names.map((name) => qualify(registry, name, cwd)) : [...lock.keys()];
-  if (!requested.length) throw new CliError("No tracked items. Run update <items...> --adopt to track existing copies.");
+  if (!names.length && options.adopt) {
+    for (const entry of await fetchIndex(registry, cwd)) {
+      if (hasLocalFiles(cwd, config, entry) && !lock.has(entry.name)) requested.push(entry.name);
+    }
+  }
+  if (!requested.length) throw new CliError("No tracked items. Run update --adopt to track the components you already have.");
   const items = await resolveTree(registry, requested, cwd);
-  const records = prepareItems(cwd, config, registry, items, lock);
+  const records = prepareItems(cwd, config, items, lock);
   const index = await itemMetadata(registry, cwd, items.map((item) => item.name));
   const files = [];
   const writes = new Map<string, string>();
@@ -97,9 +101,7 @@ export async function update(names: string[], options: UpdateOptions) {
   }
   if (!dryRun) {
     for (const [path, content] of writes) {
-      const file = checkedPath(cwd, path);
-      mkdirSync(dirname(file), { recursive: true });
-      writeFileSync(file, content);
+      writeText(checkedPath(cwd, path), content);
     }
     saveLock(cwd, lock);
     if (options.install !== false) await installDependencies(cwd, detectPackageManager(cwd), dependencies);

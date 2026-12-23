@@ -1,7 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -272,7 +272,7 @@ it("adopts old copies and refuses to delete imports, shared dependencies or unow
 it("preserves JSONC and bridges shared roles once, including after theme changes", () => {
   const { cwd, ok, run, read } = project();
   writeFileSync(join(cwd, "components.json"), '{\r\n\t// existing registry\r\n\t"registries": { "@old": "keep" },\r\n}\r\n');
-  expect(run("init", "-y").stderr).toContain("--shadcn");
+  expect(run("init", "--shadcn", "mix").stderr).toContain("must be register or bridge");
   ok("init", "--shadcn", "register");
   const registered = read("components.json");
   expect(registered).toContain("\t// existing registry\r\n");
@@ -292,6 +292,13 @@ it("preserves JSONC and bridges shared roles once, including after theme changes
   expect(read("expressive.json")).toContain("// keep");
   expect(read("index.css").match(/--primary: var\(--ex-color-primary\)/g)).toHaveLength(1);
   expect(read("index.css")).toContain("--foreground: var(--ex-color-on-background)");
+
+  // Without a choice, both libraries share one palette.
+  const plain = project();
+  writeFileSync(join(plain.cwd, "components.json"), "{}");
+  plain.init();
+  expect(plain.read("index.css")).toContain("--primary: var(--ex-color-primary)");
+  expect(plain.read("components.json")).toBe("{}");
 }, 20_000);
 
 it("updates detected project skills and protects local changes", () => {
@@ -358,7 +365,7 @@ it("keeps unused helpers by default and prunes them on request", () => {
   expect(existsSync(helper)).toBe(false);
 }, 15_000);
 
-it("rejects symlinked destinations and package-manager arguments before writing", () => {
+it("rejects package-manager arguments, and follows the project's own symlinks", () => {
   const { cwd, init, run, read } = project();
   init();
   const config = JSON.parse(read("expressive.json"));
@@ -372,9 +379,74 @@ it("rejects symlinked destinations and package-manager arguments before writing"
   expect(run("add", "@team/button").stderr).toContain("Invalid registry dependencies");
   item.dependencies = [];
   writeFileSync(join(cwd, "team/button.json"), JSON.stringify(item));
-  symlinkSync(root, join(cwd, "src/components"));
-  expect(run("add", "@team/button", "--overwrite").stderr).toContain("symlink");
-  expect(existsSync(join(root, "expressive/button.tsx"))).toBe(false);
-  symlinkSync(root, join(cwd, ".agents"));
-  expect(run("skills", "--overwrite").status).toBe(1);
+  mkdirSync(join(cwd, "shared"));
+  symlinkSync(join(cwd, "shared"), join(cwd, "src/components"));
+  expect(run("add", "@team/button", "--no-install").status).toBe(0);
+  expect(existsSync(join(cwd, "shared/expressive/button.tsx"))).toBe(true);
+  // How `npx skills` links agents to one copy.
+  mkdirSync(join(cwd, ".agents/skills/expressive"), { recursive: true });
+  mkdirSync(join(cwd, ".claude/skills"), { recursive: true });
+  symlinkSync(join(cwd, ".agents/skills/expressive"), join(cwd, ".claude/skills/expressive"));
+  expect(run("skills").status).toBe(0);
+  expect(read(".claude/skills/expressive/SKILL.md")).toBe(read(".agents/skills/expressive/SKILL.md"));
+  expect(run("skills").status).toBe(0);
 });
+
+it("keeps tracking after folders, aliases, line endings or the registry change", () => {
+  const { cwd, ok, run, init, read } = project();
+  init();
+  ok("add", "button", "--no-install");
+  const write = (file: string, text: string) => writeFileSync(join(cwd, file), text);
+
+  // Everything the CLI reads can be moved by editing expressive.json.
+  mkdirSync(join(cwd, "src/ui"));
+  renameSync(join(cwd, "src/components/expressive"), join(cwd, "src/ui/m3"));
+  write("expressive.json", read("expressive.json").replace("src/components/expressive", "src/ui/m3").replace("@/components/expressive", "@/ui/m3"));
+  ok("update", "--no-install");
+  expect(read("src/ui/m3/button.tsx")).toContain("@/ui/m3/ripple");
+  expect(ok("diff", "--exit-code").stdout).toContain("0 modified");
+
+  // Git on Windows.
+  const button = "src/ui/m3/button.tsx";
+  write(button, read(button).replaceAll("\n", "\r\n"));
+  expect(ok("diff", "--exit-code").stdout).toContain("0 modified");
+
+  const moved = join(cwd, "moved");
+  cpSync(registry, moved, { recursive: true, filter: (path) => !path.includes("shadcn") });
+  const item = JSON.parse(readFileSync(join(moved, "button.json"), "utf8"));
+  item.files[0].content += "// upstream\n";
+  write("moved/button.json", JSON.stringify(item));
+  ok("update", "button", "-r", moved, "--no-install");
+  expect(read(button)).toMatch(/\r\n\/\/ upstream\r\n$/);
+  expect(read(button).replaceAll("\r\n", "")).not.toContain("\n");
+
+  write(".expressive-lock.json", "{");
+  expect(run("add", "chip", "--no-install").stderr).toContain("update --adopt");
+}, 30_000);
+
+it("adopts a whole project, and drops settings a new init doesn't have", () => {
+  const { cwd, ok, run, init, read } = project();
+  init();
+  ok("add", "button", "chip", "--no-install");
+  rmSync(join(cwd, ".expressive-lock.json"));
+  writeFileSync(join(cwd, "src/components/expressive/chip.tsx"), "// mine");
+  expect(run("update").stderr).toContain("update --adopt");
+  ok("update", "--adopt", "--no-install");
+  expect(read("src/components/expressive/chip.tsx")).toBe("// mine");
+  const lock = JSON.parse(read(".expressive-lock.json"));
+  expect(lock.items.map((item: { name: string }) => item.name)).toEqual(expect.arrayContaining(["button", "chip", "styles", "motion"]));
+
+  writeFileSync(join(cwd, "tsconfig.json"), "{}");
+  const config = JSON.parse(read("expressive.json"));
+  writeFileSync(join(cwd, "expressive.json"), JSON.stringify({ ...config, registries: { "@acme": "./acme" } }));
+  init();
+  expect(JSON.parse(read("expressive.json"))).toMatchObject({ aliases: {}, registries: { "@acme": "./acme" } });
+  expect(JSON.parse(read("expressive.json")).aliases).toEqual({});
+}, 30_000);
+
+it("says what went wrong", () => {
+  const { cwd, run } = project();
+  expect(run("registry", "build", "nope.json").stderr).toContain("nope.json");
+  writeFileSync(join(cwd, "registry.json"), JSON.stringify({ items: [{ name: "x", type: "component", description: "", files: [], registryDependencies: ["y"] }] }));
+  expect(run("registry", "build").stderr).toContain('unknown registry dependency "y"');
+}, 15_000);

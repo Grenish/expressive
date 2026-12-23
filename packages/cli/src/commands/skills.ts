@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { hash } from "../utils/lock";
@@ -9,7 +9,7 @@ import { skillFiles } from "../utils/skill";
 
 export function agentDirs(cwd: string) {
   return [".claude", ".cursor", ".agents", ".codex"].filter((dir) =>
-    lstatSync(join(cwd, dir), { throwIfNoEntry: false })?.isDirectory());
+    statSync(join(cwd, dir), { throwIfNoEntry: false })?.isDirectory());
 }
 
 export async function skills({ cwd, overwrite, yes }: { cwd: string; overwrite?: boolean; yes?: boolean }) {

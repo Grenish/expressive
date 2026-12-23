@@ -8,7 +8,7 @@ import { registerInfo } from "./commands/info";
 import { registerInit } from "./commands/init";
 import { registerList } from "./commands/list";
 import { registerTheme } from "./commands/theme";
-import { CliError, logger } from "./utils/logger";
+import { logger } from "./utils/logger";
 
 const program = new Command()
   .name("expressive")
@@ -29,8 +29,7 @@ registerInfo(program);
 registerDiff(program);
 
 program.parseAsync().catch((error: unknown) => {
-  const message = error instanceof CliError || error instanceof CommanderError ? error.message
-    : error instanceof SyntaxError ? "Invalid JSON." : "Command failed. Check your files and package manager.";
+  const message = error instanceof Error ? error.message : String(error);
   if (jsonMode()) {
     if (error instanceof CommanderError && error.exitCode === 0) return result({ version: pkg.version });
     result({ error: message });

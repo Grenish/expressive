@@ -55,7 +55,7 @@ it("distinguishes timeouts, network errors, HTTP failures and missing items", as
   }
 });
 
-it("isolates private headers across namespace boundaries and refuses redirects and reflected secrets", async () => {
+it("keeps private headers and redirects inside their own registry", async () => {
   const cwd = mkdtempSync(join(tmpdir(), "expressive-registry-"));
   const secret = "private-token-value";
   const received: string[] = [];
@@ -77,7 +77,6 @@ it("isolates private headers across namespace boundaries and refuses redirects a
     const url = await listen((req, res) => {
       if (req.headers.authorization !== "Bearer " + secret) return res.writeHead(401).end();
       if (req.url === "/redirect.json") return res.writeHead(302, { location: other + "/external.json" }).end();
-      if (req.url === "/echo.json") return res.end(JSON.stringify({ ...item("echo"), description: secret }));
       if (req.url === "/internal.json") return res.end(JSON.stringify(item("internal")));
       res.end(JSON.stringify(item("card", ["internal", "@other/external"])));
     });
@@ -93,9 +92,17 @@ it("isolates private headers across namespace boundaries and refuses redirects a
     vi.stubEnv("EXPRESSIVE_TEST_KEY", secret);
     const items = await resolveTree(registry, ["@team/card"], cwd);
     expect(items.map((item) => item.name)).toEqual(["@team/internal", "@other/external", "@team/card"]);
-    await expect(fetchItem(registry, "@team/redirect", cwd)).rejects.toThrow(/302/);
-    await expect(fetchItem(registry, "@team/echo", cwd)).rejects.toThrow("Registry returned a configured credential.");
+    await expect(fetchItem(registry, "@team/redirect", cwd)).rejects.toThrow("redirects (302)");
     expect(received).toEqual(["none"]);
+
+    // Without credentials there is nothing to leak, and a public registry has to be able to move.
+    const old = await listen((req, res) => { res.writeHead(308, { location: other + req.url }).end(); });
+    expect((await fetchItem(old, "external", cwd)).name).toBe("external");
+    // A short value in the address isn't a credential the registry must not repeat.
+    config.registries["@team"].url = `${url.replace("127.0.0.1", "${EXPRESSIVE_TEST_HOST}")}`;
+    writeFileSync(join(cwd, "expressive.json"), JSON.stringify(config));
+    vi.stubEnv("EXPRESSIVE_TEST_HOST", "127.0.0.1");
+    expect((await fetchItem(registry, "@team/internal", cwd)).name).toBe("@team/internal");
     expect(JSON.stringify(items)).not.toContain(secret);
   } finally {
     for (const server of servers) server.close();

@@ -29,7 +29,7 @@ export default function Cli() {
       <PropsTable
         rows={[
           { name: "-y, --yes", type: "flag", description: "Skip prompts and use defaults for anything not passed." },
-          { name: "--shadcn", type: "register | bridge", description: "Register only the shadcn namespace or install alongside shadcn and share colors." },
+          { name: "--shadcn", type: "register | bridge", description: "In a project with `components.json`: only register the namespace, or install alongside shadcn and share colors. `--yes` uses `bridge`." },
           { name: "--skills", type: "flag", description: "Install the project skill. Use `--no-skills` to skip the question." },
           { name: "--seed <hex>", type: "string", default: "#6750A4", description: "Seed color." },
           { name: "--variant <scheme>", type: "string", default: "expressive", description: "`expressive`, `tonal-spot`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow` or `fruit-salad`." },
@@ -109,8 +109,8 @@ export default function Cli() {
       <H2>update and remove</H2>
       <P>
         Commit <C>.expressive-lock.json</C> with your copies. It includes hashes and registry source with your
-        imports applied. Keep private source and the lock together. For older installs, check <C>diff button</C> and
-        run <C>update button --adopt</C> to keep your copy and start tracking against today&apos;s version.
+        imports applied. Keep private source and the lock together. For a project from before the
+        lock, run <C>update --adopt</C> to keep your copies and start tracking them against today&apos;s version.
       </P>
       <PackageCommand args={["update --dry-run", "update button", "remove button --dry-run"]} />
       <P>
@@ -136,8 +136,8 @@ export default function Cli() {
 
       <H2>Private registries</H2>
       <P>
-        Add this map to <C>expressive.json</C>. Use environment variables for credentials. Use the final HTTPS URL,
-        since the CLI refuses redirects. Review third-party code and packages before installing.
+        Add this map to <C>expressive.json</C>. Use environment variables for credentials. Use the final HTTPS URL:
+        the CLI doesn&apos;t follow redirects with credentials. Review third-party code and packages before installing.
       </P>
       <Code lang="json" code={`{
   "registries": {

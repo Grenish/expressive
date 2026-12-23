@@ -54,7 +54,7 @@ export async function mcp(options: CatalogOptions) {
   }, ({ names }) => response(async () => {
     const { registry, config } = catalog(options);
     const items = await resolveTree(registry, names, cwd);
-    if (config) prepareItems(cwd, config, registry, items, readLock(cwd, config));
+    if (config) prepareItems(cwd, config, items, readLock(cwd, config));
     return {
       items: items.map((item) => ({
         name: item.name, registryDependencies: item.registryDependencies,

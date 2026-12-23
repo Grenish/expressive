@@ -118,5 +118,5 @@ export function readConfig(cwd: string): Config {
 }
 
 export function writeConfig(cwd: string, config: Config) {
-  patchConfig(checkedPath(cwd, CONFIG_FILE), config);
+  patchConfig(checkedPath(cwd, CONFIG_FILE), config, true);
 }

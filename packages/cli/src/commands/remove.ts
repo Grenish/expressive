@@ -7,6 +7,7 @@ import { result } from "../utils/output";
 import { confirm, isInteractive } from "../utils/prompt";
 import { checkedPath } from "../utils/safety";
 import { qualify } from "../utils/sources";
+import { readText } from "../utils/write";
 
 const ignored = new Set([".git", ".next", "node_modules", "dist", "build", ".turbo", ".output", "coverage", "vendor"]);
 
@@ -72,7 +73,7 @@ export async function remove(names: string[], { cwd, dryRun = false, prune }: { 
   const lock = readLock(cwd, config);
   const removed = new Set(names.map((name) => qualify(config.registry, name, cwd)));
   for (const name of removed) {
-    if (!lock.has(name)) throw new CliError(name + " is not tracked. Use update <items...> --adopt first.");
+    if (!lock.has(name)) throw new CliError(name + " is not tracked. Run update " + name + " --adopt first.");
   }
   const helpers = unusedHelpers(lock, removed);
   if (helpers.length) {
@@ -89,7 +90,7 @@ export async function remove(names: string[], { cwd, dryRun = false, prune }: { 
     for (const { destination, hash: base } of lock.get(name)!.files) {
       const file = checkedPath(cwd, destination);
       if (!existsSync(file)) continue;
-      if (hash(readFileSync(file, "utf8")) !== base) {
+      if (hash(readText(file)) !== base) {
         modified.push(destination);
         logger.warn(destination + " has local edits.");
         if (!dryRun && (!isInteractive() || !await confirm({ message: "Delete modified " + destination + "?" }))) {

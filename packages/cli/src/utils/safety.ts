@@ -1,5 +1,5 @@
-import { lstatSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { statSync } from "node:fs";
+import { resolve } from "node:path";
 import { CliError } from "./logger";
 import type { RegistryItem } from "./registry";
 
@@ -24,16 +24,10 @@ export function checkPath(path: string) {
   if (typeof path !== "string" || !path.split("/").every(safeSegment)) throw new CliError("Unsafe registry path.");
 }
 
-// Check existing parents too. A symlink inside a configured directory could redirect a read or write.
+/** A path in the project that's free or holds a file. Symlinks are the project's own choice, so they're followed. */
 export function checkedPath(cwd: string, path: string) {
   const file = resolve(cwd, path);
-  const root = resolve(cwd);
-  for (let dir = file; dir !== root && dir !== dirname(dir); dir = dirname(dir)) {
-    const stat = lstatSync(dir, { throwIfNoEntry: false });
-    if (stat && (stat.isSymbolicLink() || (dir === file && (!stat.isFile() || stat.nlink > 1)))) {
-      throw new CliError("Unsafe file or symlink: " + path);
-    }
-  }
+  if (statSync(file, { throwIfNoEntry: false })?.isDirectory()) throw new CliError(path + " is a directory.");
   return file;
 }
 

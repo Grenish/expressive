@@ -16,6 +16,18 @@ export interface WriteOptions {
   keep?: boolean;
 }
 
+/** Git on Windows checks files out with CRLF, which isn't a local edit. */
+export function readText(file: string) {
+  return readFileSync(file, "utf8").replaceAll("\r\n", "\n");
+}
+
+/** Write a file, keeping the line endings it has. */
+export function writeText(file: string, content: string) {
+  const crlf = existsSync(file) && readFileSync(file, "utf8").includes("\r\n");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, crlf ? content.replaceAll("\n", "\r\n") : content);
+}
+
 export function renderItem(item: RegistryItem, config: Config) {
   return item.files.map((file) => {
     const path = targetPath(config, file.target, file.path);
@@ -28,7 +40,7 @@ export function renderItem(item: RegistryItem, config: Config) {
 export function inspectItem(cwd: string, item: RegistryItem, config: Config) {
   const files = renderItem(item, config).map(({ path, content }) => {
     const absolute = checkedPath(cwd, path);
-    const local = existsSync(absolute) ? readFileSync(absolute, "utf8") : undefined;
+    const local = existsSync(absolute) ? readText(absolute) : undefined;
     return { path, content, local };
   });
   const installed = files.some((file) => file.local !== undefined);
@@ -44,7 +56,7 @@ export async function writeItem(cwd: string, item: RegistryItem, config: Config,
     const file = lockedFile(item.files[i]!, path, content);
     const absolute = checkedPath(cwd, path);
     if (existsSync(absolute)) {
-      const current = readFileSync(absolute, "utf8");
+      const current = readText(absolute);
       if (current === content) {
         recordFile(tracked, file);
         continue;
@@ -69,8 +81,7 @@ export async function writeItem(cwd: string, item: RegistryItem, config: Config,
         }
       }
     }
-    mkdirSync(dirname(absolute), { recursive: true });
-    writeFileSync(absolute, content);
+    writeText(absolute, content);
     recordFile(tracked, file);
     written.push(path);
   }

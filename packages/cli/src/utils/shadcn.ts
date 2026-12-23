@@ -11,7 +11,11 @@ export async function shadcnMode(cwd: string, mode?: string, yes?: boolean) {
     if (mode) throw new CliError("Missing components.json.");
     return;
   }
-  if (!mode && !yes && isInteractive()) {
+  if (!mode && (yes || !isInteractive())) {
+    // Without the bridge, the two libraries would each color half of the shared utilities.
+    logger.step("Found components.json: sharing the Expressive palette with shadcn");
+    mode = "bridge";
+  } else if (!mode) {
     mode = await select({
       message: "Found components.json. How should Expressive work with shadcn?",
       options: [
@@ -21,7 +25,7 @@ export async function shadcnMode(cwd: string, mode?: string, yes?: boolean) {
     });
   }
   if (mode === "bridge") return mode;
-  if (mode !== "register") throw new CliError("Found components.json. Pass --shadcn register or --shadcn bridge.");
+  if (mode !== "register") throw new CliError("--shadcn must be register or bridge.");
   const { registries } = readJsonc(readFileSync(file, "utf8"));
   const url = DEFAULT_REGISTRY + "/shadcn/{name}.json";
   if (registries !== undefined && (!registries || typeof registries !== "object" || Array.isArray(registries)

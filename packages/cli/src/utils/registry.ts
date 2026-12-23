@@ -54,13 +54,17 @@ async function inTurn<T>(task: () => Promise<T>): Promise<T> {
 }
 
 async function load<T>(registry: string, file: string, cwd: string, namespace = ""): Promise<T> {
-  const { url, headers, parse } = requestOptions(source(registry, cwd, namespace));
+  const { url, headers, private: isPrivate } = requestOptions(source(registry, cwd, namespace));
   const remote = /^https?:\/\//i.test(url);
   try {
-    if (!remote) return parse(readFileSync(checkedPath(resolve(cwd, url), file), "utf8"));
+    if (!remote) return JSON.parse(readFileSync(checkedPath(resolve(cwd, url), file), "utf8"));
     return await inTurn(async () => {
       const path = url.includes("{name}") ? url.replace("{name}", file.slice(0, -5)) : url.replace(/\/$/, "") + "/" + file;
-      const response = await fetch(path, { headers, redirect: "manual", signal: AbortSignal.timeout(15_000) });
+      // A public registry can move. A private one can't send its credentials somewhere else.
+      const response = await fetch(path, { headers, redirect: isPrivate ? "manual" : "follow", signal: AbortSignal.timeout(15_000) });
+      if (response.status >= 300 && response.status < 400) {
+        throw new CliError(`The registry redirects (${response.status}), which isn't followed with credentials. Configure its final URL.`);
+      }
       if (response.status === 404) throw new NotFound(`Not found in registry (404): ${file}`);
       if (!response.ok) throw new CliError(`Registry request failed (${response.status}): ${file}`);
       if (!response.body) throw new CliError("Empty registry response.");
@@ -77,7 +81,7 @@ async function load<T>(registry: string, file: string, cwd: string, namespace = 
         }
         chunks.push(value);
       }
-      return parse(Buffer.concat(chunks).toString("utf8"));
+      return JSON.parse(Buffer.concat(chunks).toString("utf8"));
     });
   } catch (error) {
     if (error instanceof CliError) throw error;

@@ -73,11 +73,13 @@ npx @grenishrai/expressive diff --stat --exit-code
 
 ### Updating owned code
 
-Commit `.expressive-lock.json`. It records each item's namespace, registry fingerprint, dependencies,
-destination paths, SHA-256 hashes and the last registry source after rewriting imports. Private source
-is included. Keep the lock as private as your project. For an older project, review `diff button`, then
-run `update button --adopt --no-install` to use today's registry as the base and keep the existing copy.
-Repeat for the items you own. Matching files are also tracked on the next `add`.
+Commit `.expressive-lock.json`. For each item it holds the registry source your copy is based on, with your
+imports applied, so `update` can tell your edits from upstream changes. That includes source from private
+registries: keep the lock as private as your project. The lock follows `dirs` and `aliases` in `expressive.json`,
+so you can still move folders.
+
+For a project from before the lock, run `update --adopt --no-install`. It tracks everything you have, uses today's
+registry as the base and keeps your copies. Name items to adopt only those.
 
 Run `update --dry-run` to preview all tracked items or `update button` for one dependency tree. Clean
 changes apply directly. Independent edits merge automatically. For overlapping edits, choose a copy
@@ -106,8 +108,9 @@ Add a `registries` map to `expressive.json`. Use environment references for cred
 
 Run `add @acme/billing-card button` or `list -r @acme`. Plain names use `registry`. Inside an item,
 plain dependencies stay in its registry. Use a qualified dependency to cross registries.
-`@expressive` defaults to the public catalog. Redirects are refused. Use the final URL and HTTPS for
-private registries. Review source and packages before trusting a registry.
+`@expressive` defaults to the public catalog. With headers or environment
+variables, redirects aren't followed, so credentials only reach the server you configured: use its final HTTPS
+URL. Review source and packages before trusting a registry.
 
 To publish a registry, put this in `registry.json` next to `src/components/billing-card.tsx`:
 
@@ -137,7 +140,8 @@ Use `skills --overwrite` only after reviewing local edits. For global installs u
 
 When `components.json` exists, choose `init --shadcn register` to configure only the shadcn
 namespace or `init --shadcn bridge` to install Expressive and share primary, secondary, background
-and foreground colors in light and dark modes. Pass the choice explicitly in CI.
+and foreground colors in light and dark modes. `--yes`, CI and piped runs use
+`bridge` unless you choose.
 
 ### JSON output
 

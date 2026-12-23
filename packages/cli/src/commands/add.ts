@@ -35,7 +35,7 @@ export async function add(names: string[], options: AddOptions) {
   }
   const items = await resolveTree(registry, [...requested], options.cwd, index);
   const lock = readLock(options.cwd, config);
-  const records = prepareItems(options.cwd, config, registry, items, lock);
+  const records = prepareItems(options.cwd, config, items, lock);
   const dependencies = items.flatMap((item) => item.dependencies);
   const files = items.flatMap((item) => inspectItem(options.cwd, item, config).files);
   const created = files.filter((file) => file.local === undefined);

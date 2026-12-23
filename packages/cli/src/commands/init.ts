@@ -135,7 +135,7 @@ export async function init(options: InitOptions) {
   const config: Config = {
     $schema: "https://expressive.grenishrai.pro/schema.json",
     registry: options.registry ?? DEFAULT_REGISTRY,
-    ...(mode === "bridge" && { shadcn: true }),
+    shadcn: mode === "bridge" || undefined,
     framework: project.framework,
     rsc: project.rsc,
     css,
@@ -157,7 +157,7 @@ export async function init(options: InitOptions) {
   if (motion !== "css") foundation.push(`motion-adapter-${motion}`);
   const items = await resolveTree(config.registry, foundation, cwd);
   const lock = readLock(cwd, config);
-  const records = prepareItems(cwd, config, config.registry, items, lock);
+  const records = prepareItems(cwd, config, items, lock);
   writeConfig(cwd, config);
   logger.success(`Wrote ${CONFIG_FILE}`);
   for (const [i, item] of items.entries()) {
