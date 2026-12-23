@@ -16,6 +16,7 @@ import { ShaderPoster } from "@/components/landing/shader-poster";
 import { ShapeBoard } from "@/components/landing/shape-board";
 import { canvas, frame } from "@/components/landing/tokens";
 import { PackageCommand } from "@/components/package-command";
+import { SnowCaps } from "@/components/season/snow-caps";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SiteFooter } from "@/components/site-footer";
 import { Logo, SiteHeader } from "@/components/site-header";
@@ -58,6 +59,7 @@ function Hero() {
         id="hero-title"
         className="mt-10 font-display text-[17.15vw] leading-[0.95] font-extrabold tracking-[-.009em] sm:mt-5 sm:text-[min(11.65vw,10.75rem)]"
       >
+        <SnowCaps />
         Expressive
       </h1>
       <p className="mt-5 max-w-[33rem] text-lg leading-snug tracking-[-.015em] text-balance opacity-75 sm:text-xl lg:text-[1.375rem]">
@@ -198,7 +200,7 @@ function Questions() {
       </div>
       <Accordion variant="divided">
         {FAQ.map(({ q, a }, i) => (
-          <AccordionItem key={q} className="border-on-surface/10 first:border-t">
+          <AccordionItem key={q} className={`border-on-surface/10 first:border-t season-chip-${i % 4}`}>
             <AccordionTrigger
               data-md-question=""
               className={`min-h-20 rounded-xl px-2 [&>span:last-child]:size-10 [&>span:last-child]:text-[#172023] ${questionColors[i % questionColors.length]}`}

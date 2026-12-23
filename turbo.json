@@ -18,6 +18,11 @@
         "public/llms-full.txt"
       ]
     },
+    "@expressive/www#build": {
+      "dependsOn": ["^build"],
+      "env": ["SITE_SEASON"],
+      "cache": false
+    },
     "dev": {
       "cache": false,
       "persistent": true

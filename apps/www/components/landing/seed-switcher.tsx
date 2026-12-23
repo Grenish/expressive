@@ -1,14 +1,16 @@
 "use client";
 
 import { SITE_SEED } from "@/lib/brand";
-import { usePlayground } from "@/lib/playground";
+import { usePlayground, useSeason } from "@/lib/playground";
+import { SEASON } from "@/lib/season";
 import { Icon } from "@/components/icons";
 import { Shape } from "@/registry/components/shape";
 
-const seeds = [SITE_SEED, "#0B57D0", "#8447DF", "#D53378", "#DD4629", "#F3A316", "#409A3E"];
+const seeds = ["#0B57D0", "#8447DF", "#D53378", "#DD4629", "#F3A316", "#409A3E"];
 
 export function SeedSwitcher() {
   const { state, update } = usePlayground();
+  const season = useSeason();
   return (
     <div className="flex flex-col items-center justify-between gap-5 rounded-[2rem] bg-primary-container/50 p-5 sm:p-7 dark:bg-primary-container/25">
       <div className="flex w-full items-center justify-between gap-3">
@@ -28,7 +30,7 @@ export function SeedSwitcher() {
         </div>
       </div>
       <div role="group" aria-label="Seed color" className="flex w-full max-w-[23rem] items-center justify-between gap-1">
-        {seeds.map((color) => (
+        {[season.active ? SEASON.seed : SITE_SEED, ...seeds].map((color) => (
           <button
             key={color}
             type="button"

@@ -1,0 +1,252 @@
+/*
+ * The Christmas look (see lib/season.ts). Everything here needs data-season on
+ * <html>, or is only rendered during the season. It's unlayered, so it wins
+ * over the Tailwind utilities it restyles.
+ */
+
+/* Canvas: frosted instead of white, so the snow shows, with pine lettering. */
+[data-season="christmas"] {
+  --season-canvas: var(--ex-color-surface-container-low);
+  &.dark {
+    --season-canvas: var(--ex-color-surface);
+  }
+  & body:has(.site-canvas) {
+    background-color: var(--season-canvas);
+  }
+  & .site-canvas {
+    /* Lets the snow sit above the canvas and below everything on it. */
+    isolation: isolate;
+    background-color: var(--season-canvas);
+  }
+  & .site-canvas > header {
+    background-color: color-mix(in oklab, var(--season-canvas) 90%, transparent);
+  }
+  /* The frosted canvas is darker than white: keep quiet text and code as readable as before. */
+  & .site-canvas .text-current\/65 {
+    color: color-mix(in oklab, currentcolor 80%, transparent);
+  }
+  &:not(.dark) .site-canvas figure.code-block {
+    background-color: color-mix(in oklab, var(--ex-color-surface-container-lowest) 65%, transparent);
+  }
+}
+
+/* Only with the holiday color: a color the visitor picked tints the lettering itself. */
+[data-season-color] .site-canvas {
+  --landing-ink: #093e32;
+}
+.dark[data-season-color] .site-canvas {
+  --landing-ink: #bceedb;
+}
+
+/* Landing: the AI panel in cranberry, and frosted FAQ chips. */
+[data-season="christmas"] {
+  & section[aria-labelledby="ai-title"] {
+    --panel: #ffe3ec;
+    --panel-ink: #45142a;
+    background-color: var(--panel);
+    color: var(--panel-ink);
+  }
+  &.dark section[aria-labelledby="ai-title"] {
+    --panel: #42172b;
+    --panel-ink: #ffecf2;
+  }
+  & section[aria-labelledby="ai-title"] h2 ~ a {
+    background-color: var(--panel-ink);
+    color: var(--panel);
+  }
+  & section[aria-labelledby="faq-title"] [data-md-question] > span:last-child {
+    background-color: var(--chip);
+  }
+  & section[aria-labelledby="faq-title"] {
+    --chip: #ffe3ec;
+  }
+}
+[data-season="christmas"] section[aria-labelledby="faq-title"] {
+  & .season-chip-1 { --chip: #d1f3e4; }
+  & .season-chip-2 { --chip: #d9eeff; }
+  & .season-chip-3 { --chip: #eee6ff; }
+}
+
+/* Snow on the wordmark. Its shapes only fit these exact outlines (see snow-caps.tsx). */
+[data-season="christmas"] #hero-title {
+  white-space: nowrap;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 96;
+}
+.season-caps {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+.season-caps svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 4.8em;
+  max-width: none;
+  height: 1em;
+  overflow: visible;
+  fill: #fff;
+}
+/* Each cap falls and piles up from where it meets the letter. */
+.season-caps g {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.season-caps svg {
+  pointer-events: none;
+}
+.season-caps .season-caps-edge {
+  fill: #b9d5d7;
+  stroke: #b9d5d7;
+  stroke-width: 9;
+  transform: translateY(5px);
+}
+.dark .season-caps svg {
+  fill: #f4fffb;
+}
+.dark .season-caps .season-caps-edge {
+  fill: #6f9f96;
+  stroke: none;
+  transform: translateY(9px);
+}
+
+/*
+ * Ornaments. Each strand is as wide as its upper sculpture, so 1cqw is 1% of
+ * that. --hook and --hook-y are where a string meets a sculpture, as a share
+ * of its (square) image.
+ */
+.season-ornaments {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  margin: auto;
+  max-width: 92rem;
+  pointer-events: none;
+  user-select: none;
+}
+.season-strand {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  container-type: inline-size;
+  transform-origin: var(--hook) 0;
+}
+.season-strand-left {
+  --hook: 48%;
+  --hook-y: 5cqw;
+  --drop: 10%;
+  --lower-size: 100cqw;
+  --lower-hook: 0.26;
+  --lower-hook-y: 0.09;
+  left: 4%;
+  width: 16%;
+}
+.season-strand-right {
+  --hook: 39%;
+  --hook-y: 6cqw;
+  --drop: 8%;
+  --lower-size: 77cqw;
+  --lower-hook: 0.39;
+  --lower-hook-y: 0.07;
+  right: 5%;
+  width: 15%;
+}
+.season-string {
+  --lower-top: calc(97% - var(--lower-size));
+  position: absolute;
+  top: 0;
+  left: var(--hook);
+  width: 1px;
+  height: calc(var(--lower-top) + var(--lower-size) * var(--lower-hook-y));
+  background-color: rgb(120 149 138 / 0.75);
+}
+.dark .season-string {
+  background-color: rgb(170 204 192 / 0.55);
+}
+.season-upper {
+  position: absolute;
+  top: var(--drop);
+  left: 0;
+  width: 100cqw;
+  height: auto;
+}
+.season-lower {
+  position: absolute;
+  top: calc(97% - var(--lower-size));
+  left: calc(var(--hook) - var(--lower-size) * var(--lower-hook));
+  width: var(--lower-size);
+  transform-origin: calc(var(--lower-hook) * 100%) calc(var(--lower-hook-y) * 100%);
+}
+.season-upper,
+.season-lower,
+.season-resting {
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  /* Quick taps are pokes, not a zoom. */
+  touch-action: manipulation;
+}
+.season-wink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.season-ring {
+  position: absolute;
+  width: 7px;
+  height: 6px;
+  margin: -4px 0 0 -3px;
+  border-radius: 2px;
+  background-color: #a9b8b3;
+}
+.season-ring-upper {
+  top: calc(var(--drop) + var(--hook-y));
+  left: var(--hook);
+}
+.season-ring-lower {
+  top: calc(var(--lower-hook-y) * 100%);
+  left: calc(var(--lower-hook) * 100%);
+}
+.season-resting {
+  display: none;
+  position: absolute;
+  height: auto;
+}
+
+@media (max-width: 56rem) {
+  .season-strand-left { --drop: 13%; --lower-size: 78cqw; left: 2%; }
+  .season-strand-right { --drop: 12%; right: 2%; }
+}
+@media (width < 40rem) {
+  .season-strand-left { --drop: 6%; left: 1%; width: min(24%, 6.5rem); }
+  .season-strand-right { --drop: 5%; right: 1%; width: min(22%, 6rem); }
+  .season-string { height: calc(var(--drop) + var(--hook-y)); }
+  .season-lower { display: none; }
+  .season-resting { display: block; }
+  .season-resting-spring { left: 12%; bottom: 3%; width: 5.75rem; }
+  .season-resting-heart { right: 13%; bottom: 5%; width: 4.25rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-season-motion] {
+    & .season-strand { animation: season-sway 6.8s ease-in-out -2s infinite alternate; }
+    & .season-strand-right { animation-duration: 7.6s; animation-delay: -5s; }
+    & .season-lower { animation: season-sway 5.2s ease-in-out -1s infinite alternate; }
+  }
+}
+@keyframes season-sway {
+  from { transform: rotate(-0.8deg); }
+  to { transform: rotate(0.8deg); }
+}
+
+.season-sprig {
+  fill: var(--ex-color-primary);
+}
+.season-sprig circle {
+  fill: #a52451;
+}
+.dark .season-sprig circle {
+  fill: #ff7d9c;
+}
