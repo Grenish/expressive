@@ -656,7 +656,10 @@ export function AnalyticsDashboardBlock({
                   aria-hidden="true"
                   className={cn("grid transition-[grid-template-columns] spring-spatial-default", railExpanded ? "grid-cols-[1fr]" : "grid-cols-[0fr]")}
                 >
-                  <span className="overflow-hidden ps-3 text-title-medium whitespace-nowrap">New report</span>
+                  {/* The padding is inside the clip, so a collapsed label takes no width and the FAB stays square. */}
+                  <span className="overflow-hidden text-title-medium whitespace-nowrap">
+                    <span className="ps-3">New report</span>
+                  </span>
                 </span>
               </Fab>
             </>

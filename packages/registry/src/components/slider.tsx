@@ -164,8 +164,18 @@ export function Slider({
     );
   }
 
-  /** Is a point (px from the start) under a handle or its gap? Before measuring, nothing is. */
-  const covered = (point: number) => length > 0 && fractions.some((f) => Math.abs(px(f) - point) < AROUND + 2);
+  /**
+   * Is the dot at fraction `f` under a handle or its gap? The end dots are inset
+   * from the track's ends, so a handle can also go past one: at 100% the dot
+   * would otherwise come out on the other side, on top of the active track.
+   */
+  const covered = (f: number, point: number) =>
+    fractions.some((handle) => {
+      if (handle === f) return true;
+      if (length === 0) return false; // Not measured yet.
+      const ahead = point - px(handle);
+      return Math.abs(ahead) < AROUND + 2 || (f >= 1 && ahead < 0) || (f <= 0 && ahead > 0);
+    });
   /** Is a point on the active track? */
   const onActive = (f: number) => {
     if (range) return f > Math.min(...fractions) && f < Math.max(...fractions);
@@ -179,18 +189,18 @@ export function Slider({
 
   // Stop dots: every step when `stops` is on, else just the far end(s) of the inactive track.
   const endInset = Math.min(metrics.track / 2, 12);
-  const dots: { key: string; position: string; point: number; active: boolean }[] = [];
+  const dots: { key: string; f: number; position: string; point: number; active: boolean }[] = [];
   const dotAt = (f: number) => (f <= 0 ? `${endInset}px` : f >= 1 ? `calc(100% - ${endInset}px)` : at(f));
   const pointAt = (f: number) => (f <= 0 ? endInset : f >= 1 ? length - endInset : px(f));
   const count = Math.round(span / step);
   if (stops && step > 0 && count <= 100) {
     for (let i = 0; i <= count; i++) {
       const f = i / count;
-      dots.push({ key: `stop-${i}`, position: dotAt(f), point: pointAt(f), active: onActive(f) });
+      dots.push({ key: `stop-${i}`, f, position: dotAt(f), point: pointAt(f), active: onActive(f) });
     }
   } else {
     const ends = range || variant === "centered" ? [0, 1] : [1];
-    for (const f of ends) dots.push({ key: `end-${f}`, position: dotAt(f), point: pointAt(f), active: false });
+    for (const f of ends) dots.push({ key: `end-${f}`, f, position: dotAt(f), point: pointAt(f), active: false });
   }
 
   // Inset icon: inside the active track when it fits, else just past the handle on the inactive track.
@@ -258,7 +268,7 @@ export function Slider({
                 vertical ? "left-1/2 -translate-x-1/2 translate-y-1/2" : "top-1/2 -translate-y-1/2 ltr:-translate-x-1/2 rtl:translate-x-1/2",
                 dot.active ? "bg-on-primary" : "bg-on-secondary-container",
                 "group-data-disabled:bg-on-surface/38",
-                covered(dot.point) && "opacity-0",
+                covered(dot.f, dot.point) && "opacity-0",
               )}
               style={{ [startProp]: dot.position }}
             />
