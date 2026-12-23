@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://expressive.grenishrai.pro/schema.json",
+  "title": "Expressive project configuration",
+  "type": "object",
+  "required": ["registry", "framework", "rsc", "css", "motion", "theme", "dirs", "aliases"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "registry": { "type": "string", "description": "Registry URL or local directory." },
+    "framework": { "type": "string" },
+    "rsc": { "type": "boolean" },
+    "css": { "type": "string" },
+    "motion": { "enum": ["css", "motion", "gsap"] },
+    "theme": {
+      "type": "object",
+      "required": ["seed", "variant", "contrast", "font", "shape"],
+      "properties": {
+        "seed": { "type": "string", "pattern": "^#?[0-9a-fA-F]{6}$" },
+        "variant": { "enum": ["tonal-spot", "expressive", "vibrant", "neutral", "monochrome", "fidelity", "content", "rainbow", "fruit-salad"] },
+        "contrast": { "type": "number", "minimum": -1, "maximum": 1 },
+        "font": {
+          "type": "object",
+          "required": ["brand", "plain"],
+          "properties": {
+            "brand": { "type": "string" },
+            "plain": { "type": "string" }
+          }
+        },
+        "shape": { "enum": ["expressive", "soft", "sharp"] },
+        "motionScheme": { "enum": ["expressive", "standard", "fluid"], "default": "expressive" }
+      }
+    },
+    "dirs": {
+      "type": "object",
+      "required": ["components", "lib", "tokens", "styles"],
+      "properties": {
+        "components": { "type": "string" },
+        "lib": { "type": "string" },
+        "tokens": { "type": "string" },
+        "styles": { "type": "string" }
+      }
+    },
+    "aliases": {
+      "type": "object",
+      "properties": {
+        "components": { "type": "string" },
+        "lib": { "type": "string" },
+        "tokens": { "type": "string" }
+      }
+    }
+  },
+  "not": {
+    "properties": {
+      "motion": { "const": "css" },
+      "theme": { "type": "object", "required": ["motionScheme"], "properties": { "motionScheme": { "const": "fluid" } } }
+    }
+  }
+}

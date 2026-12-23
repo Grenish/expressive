@@ -41,8 +41,13 @@ export function writeThemeToCss(cwd: string, config: Config) {
   let stylesImport = relative(dirname(file), join(cwd, config.dirs.styles, "expressive.css")).split("\\").join("/");
   if (!stylesImport.startsWith(".")) stylesImport = `./${stylesImport}`;
   const importLine = `@import "${stylesImport}";`;
-  if (!css.includes(importLine)) {
-    css = css.replace(/(@import\s+["']tailwindcss["'][^;]*;)/, `$1\n${importLine}`);
+  // Ignore commented-out imports and preserve suffixes like source(...) and layer(...).
+  const imports = [...css.matchAll(/\/\*[\s\S]*?\*\/|@import\s+["']([^"']+)["'][^;{}]*;/g)];
+  if (!imports.some((match) => match[1] === stylesImport)) {
+    const tailwind = imports.find((match) => match[1] === "tailwindcss");
+    const charset = css.match(/^\uFEFF?@charset\s+"[^"]+";/i);
+    const offset = tailwind ? tailwind.index! + tailwind[0].length : charset?.[0].length ?? 0;
+    css = css.slice(0, offset) + (offset ? "\n" : "") + importLine + (offset ? "" : "\n") + css.slice(offset);
   }
 
   const block = `${START}\n${buildThemeCss(config.theme)}\n${END}`;

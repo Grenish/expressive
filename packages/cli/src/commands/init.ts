@@ -9,10 +9,10 @@ import {
   CONFIG_FILE,
   type Config,
   DEFAULT_REGISTRY,
-  MOTION_SCHEMES,
+  HEX,
   type MotionEngine,
   type ShapeScale,
-  assertSchemeEngine,
+  validateTheme,
   writeConfig,
 } from "../utils/config";
 import { installDependencies } from "../utils/install";
@@ -35,10 +35,6 @@ export interface InitOptions {
   scheme?: MotionScheme;
   shape?: ShapeScale;
 }
-
-const HEX = /^#?[0-9a-f]{6}$/i;
-const ENGINES: MotionEngine[] = ["css", "motion", "gsap"];
-const SHAPES: ShapeScale[] = ["expressive", "soft", "sharp"];
 
 export async function init(options: InitOptions) {
   const { cwd } = options;
@@ -114,16 +110,10 @@ export async function init(options: InitOptions) {
       );
 
   const seed = (options.seed ?? answers.seed ?? DEFAULT_SEED).replace(/^#?/, "#");
-  if (!HEX.test(seed)) throw new CliError(`Invalid seed color: ${seed}`);
   const scheme: MotionScheme = options.scheme ?? answers.scheme ?? "expressive";
-  if (!MOTION_SCHEMES.includes(scheme)) throw new CliError(`Unknown motion scheme "${scheme}". Use one of: ${MOTION_SCHEMES.join(", ")}`);
   const motion: MotionEngine = options.motion ?? answers.motion ?? (scheme === "fluid" ? "motion" : "css");
-  if (!ENGINES.includes(motion)) throw new CliError(`Unknown motion engine "${motion}". Use one of: ${ENGINES.join(", ")}`);
-  assertSchemeEngine(scheme, motion);
   const shape: ShapeScale = options.shape ?? answers.shape ?? "expressive";
-  if (!SHAPES.includes(shape)) throw new CliError(`Unknown corner scale "${shape}". Use one of: ${SHAPES.join(", ")}`);
   const variant: SchemeVariant = options.variant ?? answers.variant ?? "expressive";
-  if (!(variant in schemeVariants)) throw new CliError(`Unknown scheme "${variant}".`);
   const font: string = options.font ?? answers.font ?? "Roboto Flex";
 
   const base = project.alias?.dir ?? project.defaultDir;
@@ -146,6 +136,7 @@ export async function init(options: InitOptions) {
       ? { components: `${prefix}components/expressive`, lib: `${prefix}lib/expressive`, tokens: `${prefix}lib/expressive/tokens` }
       : {},
   };
+  validateTheme(config.theme, config.motion);
   writeConfig(cwd, config);
   logger.success(`Wrote ${CONFIG_FILE}`);
 
