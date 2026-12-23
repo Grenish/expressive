@@ -27,7 +27,19 @@
           }
         },
         "shape": { "enum": ["expressive", "soft", "sharp"] },
-        "motionScheme": { "enum": ["expressive", "standard", "fluid"], "default": "expressive" }
+        "motionScheme": { "enum": ["expressive", "standard", "fluid"], "default": "expressive" },
+        "fluid": {
+          "type": "object",
+          "description": "Overrides for the fluid motion scheme. Settings left out keep their default.",
+          "additionalProperties": false,
+          "properties": {
+            "viscosity": { "type": "number", "minimum": 0, "maximum": 1, "description": "Stretch per unit of speed along the direction of travel." },
+            "maxStretch": { "type": "number", "minimum": 0, "maximum": 1, "description": "Longest stretch: 0.3 is 30% longer." },
+            "squash": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "How far a press squashes an element." },
+            "wobble": { "type": "number", "minimum": 0.05, "maximum": 1, "description": "Damping of the wobble that follows. Lower wobbles longer." }
+          }
+        },
+        "darkSelector": { "type": "string", "minLength": 1, "default": ".dark", "description": "Selector that turns the dark theme on." }
       }
     },
     "dirs": {

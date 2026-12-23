@@ -1,7 +1,9 @@
 import { Command } from "commander";
 import pkg from "../package.json" with { type: "json" };
 import { registerAdd } from "./commands/add";
+import { registerAudit } from "./commands/audit";
 import { registerDiff } from "./commands/diff";
+import { registerDoctor } from "./commands/doctor";
 import { registerInfo } from "./commands/info";
 import { registerInit } from "./commands/init";
 import { registerList } from "./commands/list";
@@ -19,6 +21,8 @@ registerTheme(program);
 registerList(program);
 registerInfo(program);
 registerDiff(program);
+registerDoctor(program);
+registerAudit(program);
 
 program.parseAsync().catch((error: unknown) => {
   if (error instanceof CliError) logger.error(error.message);
