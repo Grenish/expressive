@@ -2,13 +2,13 @@
 // Keep dates in source because deployment checkouts have shallow Git history.
 export const pageDates: Partial<Record<string, string>> = {
   "/": "2026-12-14",
-  "/blocks": "2026-12-20",
+  "/blocks": "2026-12-23",
   "/blocks/sign-in": "2026-12-13",
   "/blocks/sign-up": "2026-12-13",
   "/blocks/ai-chatbox": "2026-12-13",
   "/blocks/ai-copilot": "2026-12-13",
   "/blocks/voice-assistant": "2026-12-13",
-  "/blocks/analytics-dashboard": "2026-12-13",
+  "/blocks/analytics-dashboard": "2026-12-23",
   "/blocks/music-player": "2026-12-20",
   "/blocks/settings": "2026-12-20",
   "/blocks/file-manager": "2026-12-13",

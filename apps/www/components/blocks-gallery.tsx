@@ -30,7 +30,7 @@ import { usePlayground } from "@/lib/playground";
 import { titles } from "@/lib/site";
 
 /** Blocks changed in the latest changelog release. Replace the list with each release. */
-const blockStatuses: Partial<Record<BlockSlug, "fixed" | "updated">> = {};
+const blockStatuses: Partial<Record<BlockSlug, "fixed" | "updated">> = { "analytics-dashboard": "fixed" };
 
 function BlockStatus({ slug, size }: { slug: BlockSlug; size?: "sm" | "md" }) {
   const status = blockStatuses[slug];
