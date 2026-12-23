@@ -8,7 +8,7 @@ the utilities. Change the theme and everything follows; no component code change
 
 | Situation | Do this |
 | --- | --- |
-| Fixed brand, chosen once (Expressive CLI) | `init`, then `npx @grenishrai/expressive theme --seed … --variant … --font …`. Static CSS, zero runtime cost. **Default choice.** |
+| Fixed brand, chosen once (Expressive CLI) | `init`, then `npx @grenishrai/expressive theme --seed … --variant … --font …` (or `--preset`, `--from-image logo.svg`, `--from "<theme link>"`). Static CSS, zero runtime cost. **Default choice.** |
 | Fine control beyond the CLI's options (override one role, change corner values, tune state layers) | `createTheme()` + `themeToCss()` in a build step, or overrides below the theme markers in the global CSS. |
 | Theme only known at runtime (user-picked color, per-tenant brand, or custom seed in a shadcn CLI app) | Add `theme-provider` (`@expressive/theme-provider`), then `<ThemeProvider theme={createTheme(...)}>`. |
 
@@ -30,7 +30,8 @@ const css = themeToCss(theme); // ":root { --ex-… } .dark { --ex-… }"
 
 Starts from the defaults and deep-merges what you pass. `colors` takes a seed with options (`seed`, `variant`,
 `contrast`, `overrides`) or a complete scheme you generated yourself. `themeToCss(theme, { darkSelector })` changes
-the dark selector from `.dark`.
+the dark selector from `.dark`; so do `<ThemeProvider darkSelector="…">` at runtime and `theme --dark-selector` in the CLI,
+which also points Tailwind's `dark:` variant at it.
 
 Override a single role without changing the seed:
 

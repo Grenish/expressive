@@ -1,7 +1,8 @@
 # Troubleshooting
 
 Symptoms, causes and fixes. When something looks wrong, check the theme wiring first: most "unstyled" problems are a
-missing import or an override.
+missing import or an override. In Expressive CLI projects, `npx @grenishrai/expressive doctor` checks all of it, and
+`doctor --fix` repairs most of it.
 
 ## Setup & CLI
 
@@ -32,7 +33,7 @@ missing import or an override.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Manual CSS edits disappear | They were inside the `expressive:theme` markers | Move overrides below `/* expressive:theme:end */` |
-| Dark mode doesn't switch | `.dark` isn't on an ancestor | Put `.dark` on `<html>` (`next-themes`: `attribute="class"`) |
+| Dark mode doesn't switch | `.dark` isn't on an ancestor | Put `.dark` on `<html>` (`next-themes`: `attribute="class"`), or run `theme --dark-selector '[data-theme="dark"]'` to match the app's own selector |
 | Flash of light theme on load | `.dark` added after hydration | Set the class before paint (`next-themes` with `suppressHydrationWarning`, or an inline script in `<head>`) |
 | Brand color looks different from the seed | The `expressive` variant reinterprets hues | Use `--variant fidelity` or `content` to stay close to the seed |
 | Text contrast too low in custom UI | Container color without its `on-` pair, or a palette color | Use the matching `on-*` role; never mix roles across pairs |

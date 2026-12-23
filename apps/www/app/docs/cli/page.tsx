@@ -6,6 +6,17 @@ import { C, DocsPage, H2, List, P, PropsTable } from "@/components/docs/prose";
 
 export const metadata: Metadata = pageMetadata("/docs/cli");
 
+const starts = [
+  { name: "--from <link>", type: "url", description: "Start from a theme link. Get one with Customize → Copy CLI command on this site." },
+  { name: "--preset <name>", type: "string", description: "Start from `material`, `ocean`, `forest`, `lagoon`, `orchid` or `graphite`." },
+  { name: "--from-image <path>", type: "path", description: "Take the seed color from a PNG, JPEG or SVG, such as your logo." },
+];
+
+const special = [
+  { name: "--fluid <overrides>", type: "string", description: "Tune fluid motion, like `wobble=0.2,squash=0.1`. Settings: `viscosity`, `maxStretch`, `squash` and `wobble`. `default` resets them." },
+  { name: "--dark-selector <selector>", type: "string", default: ".dark", description: "What turns the dark theme on, like `[data-theme=\"dark\"]`." },
+];
+
 const common = [
   { name: "-c, --cwd <path>", type: "path", default: "current dir", description: "Project directory." },
   { name: "-r, --registry <url|path>", type: "url | path", default: "from expressive.json", description: "Registry to read components from." },
@@ -17,14 +28,17 @@ export default function Cli() {
       href="/docs/cli"
       eyebrow="Getting started"
       title="CLI"
-      lead="The expressive CLI sets up your project, copies components in, regenerates your theme, and shows how your copies differ from the originals."
+      lead="The expressive CLI sets up your project, copies components in, regenerates your theme, and checks that everything is wired up."
     >
       <P>
         Run it through your package manager: every example below has a tab for npm, pnpm, Yarn and Bun. If you install it
         globally (<C>npm i -g @grenishrai/expressive</C>), the command is simply <C>expressive</C>.
       </P>
       <H2>init</H2>
-      <P>Sets up config, tokens, the motion layer, the stylesheet and your theme. Run it once.</P>
+      <P>
+        Sets up config, tokens, the motion layer, the stylesheet and your theme. Run it once. It asks for what you don&apos;t
+        pass, then shows your main colors in light and dark and checks that text on them is readable.
+      </P>
       <PackageCommand args={["init", `init --yes --seed "#0B57D0" --motion motion`]} />
       <PropsTable
         rows={[
@@ -35,6 +49,9 @@ export default function Cli() {
           { name: "--scheme <scheme>", type: "expressive | standard | fluid", default: "expressive", description: "Default motion scheme. `fluid` needs the Motion or GSAP engine." },
           { name: "--motion <engine>", type: "css | motion | gsap", default: "css (motion for fluid)", description: "Motion engine." },
           { name: "--shape <scale>", type: "expressive | soft | sharp", default: "expressive", description: "Corner scale." },
+          { name: "--contrast <level>", type: "number", default: "0", description: "From -1 (lower) through 0 (standard) to 1 (high contrast)." },
+          ...starts,
+          ...special,
           { name: "--css <file>", type: "path", default: "detected", description: "Global CSS file that imports Tailwind." },
           { name: "--no-install", type: "flag", description: "Don't install npm packages." },
           ...common,
@@ -43,7 +60,11 @@ export default function Cli() {
 
       <H2>add</H2>
       <P>Copies components, and anything they depend on, into your project.</P>
-      <PackageCommand args="add button text-field navigation-bar" />
+      <PackageCommand args={["add button text-field navigation-bar", "add"]} />
+      <P>
+        Without names, <C>add</C> opens a list of everything in the registry. Type to search it, press space to select, and
+        enter to continue. Components you already have are marked.
+      </P>
       <P>
         If a file already exists and you&apos;ve changed it, <C>add</C> asks before replacing it. With <C>--yes</C> it skips those
         files and tells you which ones; with <C>--overwrite</C> it replaces them.
@@ -63,9 +84,10 @@ export default function Cli() {
       <H2>theme</H2>
       <P>
         Regenerates the theme variables in your global CSS (between the <C>expressive:theme</C> markers) and saves the new settings
-        to <C>expressive.json</C>.
+        to <C>expressive.json</C>. Without flags, it goes through your current settings one by one and shows the result before
+        writing it.
       </P>
-      <PackageCommand args={[`theme --seed "#B3261E" --variant vibrant`, "theme --contrast 0.5", "theme --scheme fluid --motion motion"]} />
+      <PackageCommand args={["theme", `theme --seed "#B3261E" --variant vibrant`, "theme --from-image public/logo.svg", "theme --scheme fluid --motion motion"]} />
       <PropsTable
         rows={[
           { name: "--seed <hex>", type: "string", description: "New seed color." },
@@ -77,8 +99,30 @@ export default function Cli() {
           { name: "--shape <scale>", type: "string", description: "New corner scale." },
           { name: "--scheme <scheme>", type: "expressive | standard | fluid", description: "New default motion scheme." },
           { name: "--motion <engine>", type: "css | motion | gsap", description: "Switch engine: installs its adapter and repoints `tokens/motion.ts`." },
+          ...starts,
+          ...special,
+          { name: "-y, --yes", type: "flag", description: "Skip the questions and regenerate the theme from `expressive.json`." },
           { name: "--no-install", type: "flag", description: "Skip installing adapter packages." },
           ...common,
+        ]}
+      />
+      <P>
+        You can combine a starting point with other flags, which win: <C>theme --preset ocean --font Geist</C>. Settings you
+        don&apos;t mention stay as they are.
+      </P>
+
+      <H2>theme export</H2>
+      <P>
+        Prints your theme for other tools: W3C design tokens (the default), JSON or CSS. The design tokens cover color, type,
+        corners, spacing, elevation, durations, easings and springs.
+      </P>
+      <PackageCommand args={["theme export --out tokens.json", "theme export --mode light --out tokens/light.json", "theme export --format css"]} />
+      <PropsTable
+        rows={[
+          { name: "--format <format>", type: "dtcg | json | css", default: "dtcg", description: "`dtcg` is the W3C Design Tokens format." },
+          { name: "--mode <mode>", type: "light | dark", description: "Export one mode with `dtcg`. Figma imports a file per mode: export both and import them into one collection." },
+          { name: "-o, --out <file>", type: "path", description: "Write to a file instead of the terminal." },
+          common[0]!,
         ]}
       />
 
@@ -92,7 +136,7 @@ export default function Cli() {
       <H2>search and info</H2>
       <P>
         Search names, groups and descriptions. Inspect an item for its files, dependencies, local status and import example.
-        You can browse before running <C>init</C>. Every command accepts <C>--registry</C> and <C>--cwd</C>.
+        You can browse before running <C>init</C>. Commands that read the registry accept <C>--registry</C>, and every command accepts <C>--cwd</C>.
         Relative registry paths start in the project directory.
       </P>
       <PackageCommand args={["search dialog", "info button"]} />
@@ -103,6 +147,46 @@ export default function Cli() {
         <C>--exit-code</C> to exit with code 1 when files differ.
       </P>
       <PackageCommand args={["diff button", "diff --stat --exit-code"]} />
+
+      <H2>doctor</H2>
+      <P>
+        Checks the setup when something looks unstyled or won&apos;t build: React and Tailwind versions, whether{" "}
+        <C>expressive.css</C> comes after Tailwind, the generated theme, import aliases, the motion engine and missing npm
+        packages. <C>--fix</C> repairs what it safely can and leaves the rest to you.
+      </P>
+      <PackageCommand args={["doctor", "doctor --fix"]} />
+
+      <H2>audit</H2>
+      <P>
+        Looks through your own code for styling that goes around the theme, and suggests the token to use. It skips
+        Expressive&apos;s files.
+      </P>
+      <PackageCommand args={["audit", "audit src/app src/components/header.tsx"]} />
+      <List>
+        <li>
+          <C>palette-color</C>: Tailwind palette colors, such as <C>bg-blue-500</C> or <C>text-white</C>.
+        </li>
+        <li>
+          <C>raw-color</C>: hex, rgb and other color values in classes, styles and CSS.
+        </li>
+        <li>
+          <C>raw-shape</C>: corners that aren&apos;t on the theme&apos;s scale, such as <C>rounded-lg</C>.
+        </li>
+        <li>
+          <C>raw-motion</C>: fixed timing, such as <C>duration-200</C> or <C>ease-out</C>.
+        </li>
+        <li>
+          <C>color-pair</C>: text on the wrong container, such as <C>bg-primary text-on-secondary</C>.
+        </li>
+        <li>
+          <C>fluid-engine</C>: fluid motion in a project that runs on the CSS engine.
+        </li>
+      </List>
+      <P>
+        To keep a value on purpose, put <C>expressive-audit-ignore</C> in a comment on that line or the line above it. In a file
+        full of artwork or brand colors, <C>expressive-audit-ignore-file</C> skips the whole file. Both <C>doctor</C> and{" "}
+        <C>audit</C> exit with code 1 when they find problems, so you can run them in CI.
+      </P>
 
       <H2>expressive.json</H2>
       <P>
@@ -142,6 +226,9 @@ export default function Cli() {
       <List>
         <li>
           <C>rsc</C>: keep <C>&quot;use client&quot;</C> directives. On for the Next.js App Router, off elsewhere.
+        </li>
+        <li>
+          <C>theme.fluid</C> and <C>theme.darkSelector</C>: optional. Same as the <C>--fluid</C> and <C>--dark-selector</C> flags.
         </li>
         <li>
           <C>aliases</C>: import prefixes from your <C>tsconfig.json</C> paths. Leave it empty to get relative imports.

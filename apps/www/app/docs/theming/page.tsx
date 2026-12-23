@@ -44,6 +44,18 @@ export default function Theming() {
       <P>
         Everything between the markers is replaced when you run <C>expressive theme</C>. Put your own overrides below the end marker.
       </P>
+      <P>
+        To pick a theme by eye, open <strong>Customize</strong> at the top of this site, then choose <strong>Copy CLI command</strong>.
+        It sets up a project with exactly that theme. The CLI can also start from a preset or from your logo:
+      </P>
+      <PackageCommand args={["theme --preset ocean", "theme --from-image public/logo.svg"]} />
+
+      <H2>Dark mode</H2>
+      <P>
+        The dark theme applies inside anything with the <C>.dark</C> class, usually <C>&lt;html&gt;</C>. If your app marks dark
+        mode another way, tell the CLI, and Tailwind&apos;s <C>dark:</C> variant follows too:
+      </P>
+      <PackageCommand args={`theme --dark-selector '[data-theme="dark"]'`} />
 
       <H2>createTheme</H2>
       <P>
@@ -91,6 +103,10 @@ export function BrandedApp({ children }: { children: React.ReactNode }) {
   return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
 }`}
       />
+      <P>
+        If dark mode isn&apos;t the <C>.dark</C> class in your app, pass the same selector here:{" "}
+        <C>{`<ThemeProvider darkSelector='[data-theme="dark"]'>`}</C>.
+      </P>
       <Callout>
         This site works exactly like that: the Customize button feeds a seed color into <C>createTheme</C> and{" "}
         <C>ThemeProvider</C>.

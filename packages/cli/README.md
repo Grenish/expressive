@@ -7,6 +7,7 @@ shadcn/ui, the CLI copies the source into your codebase, so you own every line a
 
 ## Requirements
 
+- Node.js 20.12 or newer
 - React 19 and TypeScript
 - Tailwind CSS v4 (a CSS file containing `@import "tailwindcss"`)
 - Next.js, Vite, React Router / Remix, TanStack Start or Astro (React islands)
@@ -24,7 +25,8 @@ npx @grenishrai/expressive add button dialog switch
 - copies the design tokens and helpers into `lib/expressive/`;
 - adds `expressive.css` next to your global CSS and imports it after Tailwind;
 - generates your theme (light and dark) as CSS variables from the seed color;
-- installs the npm packages those files use.
+- installs the npm packages those files use;
+- shows the theme's main colors in light and dark, and checks their text contrast against WCAG AA.
 
 Then use the components:
 
@@ -41,17 +43,32 @@ export default function Page() {
 | Command | What it does |
 | --- | --- |
 | `init` | Set up config, tokens, the motion layer, the stylesheet and your theme. |
-| `add [items...]` | Show a plan and copy items and dependencies. Use `--group ai`, `--group shaders`, `--group blocks` or `--all` for every public item. |
-| `theme` | Set `--seed`, `--variant`, `--contrast` (−1 to 1), `--font`, `--shape`, `--scheme` or `--motion`. Override either font with `--brand-font` or `--plain-font`. |
+| `add [items...]` | Show a plan and copy items and dependencies. Without items, pick them from a searchable list. Use `--group ai`, `--group shaders`, `--group blocks` or `--all` for every public item. |
+| `theme` | Change the theme step by step, or set `--seed`, `--variant`, `--contrast` (−1 to 1), `--font`, `--shape`, `--scheme` or `--motion`. Override either font with `--brand-font` or `--plain-font`. |
+| `theme export` | Print the theme as W3C design tokens, JSON or CSS (`--format dtcg`, `json` or `css`). Write it to a file with `--out`. For Figma, export one file per mode with `--mode light` and `--mode dark`. |
 | `list` | Browse groups and status badges. Filter by `--group`, `--type` (component, block, shader or lib), `--installed` or `--modified`. |
 | `search <query>` | Search names, descriptions and groups. |
 | `info <item>` | Show files, dependencies, install status and an import example. |
 | `diff [item]` | Compare one item or all installed items, including shared helpers. Use `--stat` for line counts and `--exit-code` to exit 1 on differences. |
+| `doctor` | Check versions, CSS imports, the theme, import aliases, the motion engine and npm packages. `--fix` repairs what it safely can. |
+| `audit [paths...]` | Find styling that goes around the theme: raw colors, corners and durations, and text colors on the wrong container. |
 
 Use `add --dry-run` to see files and packages without writing or installing anything. For changed files,
 `add` asks before replacing them, `--yes` keeps them and `--overwrite` replaces them. Run `diff` first to see what
 you would lose.
-Every command accepts `--registry <url|path>` and `--cwd <path>`. Relative registry paths start in the project directory.
+Commands that read the registry accept `--registry <url|path>`, and every command accepts `--cwd <path>`. Relative registry paths start in the project directory.
+
+`init` and `theme` also take a starting point. Flags next to it win:
+
+- `--preset <name>`: `material`, `ocean`, `forest`, `lagoon`, `orchid` or `graphite`.
+- `--from "<link>"`: a theme link. Choose a theme with **Customize** on the docs site, then **Copy CLI command**.
+- `--from-image <path>`: take the seed color from a logo or picture (PNG, JPEG or SVG).
+
+Two more settings are for special cases: `--dark-selector '[data-theme="dark"]'` when your app doesn't use a `.dark`
+class, and `--fluid "wobble=0.2,squash=0.1"` to tune the fluid scheme (`--fluid default` resets it).
+
+`doctor` and `audit` exit with code 1 when they find problems, so they work in CI. To keep a raw value on purpose, put
+`expressive-audit-ignore` in a comment on that line or the line above, or `expressive-audit-ignore-file` anywhere in the file.
 
 Run any command with `--help` for its options. Install globally (`npm i -g @grenishrai/expressive`) to use the
 shorter `expressive` command.
@@ -59,11 +76,15 @@ shorter `expressive` command.
 ```bash
 npx @grenishrai/expressive init --yes --seed "#0B57D0" --scheme fluid --motion motion
 npx @grenishrai/expressive theme --seed "#B3261E" --variant vibrant
+npx @grenishrai/expressive theme --from-image public/logo.svg
+npx @grenishrai/expressive theme export --mode light --out tokens/light.json
 npx @grenishrai/expressive list --type shader
 npx @grenishrai/expressive search dialog
 npx @grenishrai/expressive info button
 npx @grenishrai/expressive add --group ai --dry-run
 npx @grenishrai/expressive diff --stat --exit-code
+npx @grenishrai/expressive doctor --fix
+npx @grenishrai/expressive audit src
 ```
 
 ## What you get

@@ -45,7 +45,7 @@ export const pageDates: Partial<Record<string, string>> = {
   "/docs/installation/astro": "2026-12-13",
   "/docs/installation/manual": "2026-12-13",
   "/docs/cli": "2026-12-23",
-  "/docs/theming": "2026-10-18",
+  "/docs/theming": "2026-12-23",
   "/docs/agent-skills": "2026-12-15",
   "/docs/changelog": "2026-12-23",
   "/docs/color": "2026-12-15",
