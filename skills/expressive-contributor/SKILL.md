@@ -62,7 +62,8 @@ A new component touches about ten files. Missing one usually still type-checks, 
 5. **Register it on the docs site:**
    - `apps/www/lib/site.ts`: a title in `titles`, the slug in one of `groups` (`Actions`, `Selection & input`,
      `Navigation`, `Containment`, `Communication`, `AI`), and add the slug to `newComponents` (or `updatedComponents`
-     for major refreshes; `deprecatedComponents` for deprecated aliases).
+     for major refreshes; `deprecatedComponents` for deprecated aliases). New, Updated and Fixed tags cover the latest
+     changelog release only, so clear the older ones when you add a release.
    - `apps/www/lib/component-docs.ts`: `overview`, `usage`, `props` (tables per part), `accessibility`, optional
      `notes` and `guides` (long how-tos with code, rendered after Usage).
    - A demo function (in `apps/www/components/demos*.tsx`) and its entry in the `demos` map in `demos.tsx`. **The

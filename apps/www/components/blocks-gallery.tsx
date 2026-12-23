@@ -29,13 +29,8 @@ import { SITE_URL } from "@/lib/links";
 import { usePlayground } from "@/lib/playground";
 import { titles } from "@/lib/site";
 
-/** Blocks patched in the December 20 release. */
-const blockStatuses: Partial<Record<BlockSlug, "fixed" | "updated">> = {
-  "music-player": "updated",
-  onboarding: "fixed",
-  "photo-gallery": "updated",
-  settings: "fixed",
-};
+/** Blocks changed in the latest changelog release. Replace the list with each release. */
+const blockStatuses: Partial<Record<BlockSlug, "fixed" | "updated">> = {};
 
 function BlockStatus({ slug, size }: { slug: BlockSlug; size?: "sm" | "md" }) {
   const status = blockStatuses[slug];

@@ -106,10 +106,13 @@ export const titles: Record<string, string> = {
   chromatic: "Chromatic",
 };
 
-/**
- * Components marked "New" in the sidebar. Clear it a release or two after they ship.
+/*
+ * New, Updated and Fixed tags cover the latest changelog release only.
+ * Replace all three lists with each release.
  */
-export const newComponents = new Set(["combobox", "file-tree", "image-generation", "morphing"]);
+export const newComponents = new Set(["combobox", "image-generation", "morphing"]);
+export const updatedComponents = new Set(["select"]);
+const fixedComponents = new Set(["avatar"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
@@ -125,48 +128,6 @@ export const deprecatedComponents: Record<string, string> = {
  * not from the shadcn registry yet, and their API may still change.
  */
 export const previewComponents = new Set(components.filter((item) => item.cliOnly).map((item) => item.name));
-
-/** Recent improvements, including motion updates beyond the original report. */
-export const updatedComponents = new Set([
-  "accordion",
-  "alert",
-  "artifact",
-  "calendar",
-  "chain-of-thought",
-  "chart",
-  "checkbox",
-  "code-block",
-  "collapsible",
-  "conversation",
-  "date-picker",
-  "fab-menu",
-  "loading",
-  "menu",
-  "message",
-  "model-selector",
-  "navigation-bar",
-  "navigation-drawer",
-  "navigation-rail",
-  "plan",
-  "popover",
-  "preview-card",
-  "progress",
-  "prompt-input",
-  "reasoning",
-  "select",
-  "sidebar",
-  "snackbar",
-  "sources",
-  "table",
-  "tabs",
-  "toast",
-  "tool-call",
-  "tooltip",
-  "voice-orb",
-]);
-
-/** Components directly reported in issue #22. */
-const fixedComponents = new Set(["select", "text-field"]);
 
 export type DocStatus = "new" | "updated" | "fixed" | "preview" | "deprecated";
 
