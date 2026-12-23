@@ -13,7 +13,9 @@ import { Playground } from "@/lib/playground";
 import { PAGES, SITE } from "@/lib/seo";
 import { generateScheme } from "@/registry/tokens/colors";
 import { SITE_SEED } from "@/lib/brand";
+import { SEASON, seasonAtBuild } from "@/lib/season";
 import "./globals.css";
+import "@/components/season/christmas.css";
 
 // Optical sizing only: nothing sets Roboto Flex's width, and the extra axis doubles the download.
 const robotoFlex = Roboto_Flex({
@@ -47,7 +49,8 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
 };
 
-const scheme = generateScheme({ seed: SITE_SEED });
+const season = seasonAtBuild();
+const scheme = generateScheme(season.active ? { seed: SEASON.seed, variant: SEASON.variant } : { seed: SITE_SEED });
 
 export const viewport: Viewport = {
   themeColor: [
@@ -64,10 +67,12 @@ export default function RootLayout({
   const fontVars = [robotoFlex, geist, inter, manrope, mono, bricolage]
     .map((font) => font.variable)
     .join(" ");
+  // Playground keeps these in step once it has read the visitor's choices.
+  const seasonAttributes = season.active ? { "data-season": SEASON.name, "data-season-color": "", "data-season-motion": "" } : {};
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={fontVars} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" {...seasonAttributes} className={fontVars} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
-        <Playground>
+        <Playground season={season}>
           {children}
         </Playground>
         <Analytics />

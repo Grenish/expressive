@@ -3,6 +3,7 @@
 import { schemeVariants, type SchemeVariant } from "@/registry/tokens/colors";
 import type { MotionScheme } from "@/registry/tokens/motion";
 import { Switch } from "@/registry/components/switch";
+import { SEASON } from "@/lib/season";
 import { engines, fonts, usePlayground } from "@/lib/playground";
 
 const swatches = [
@@ -20,10 +21,16 @@ const select =
   "focus-ring h-10 rounded-shape-small border border-outline-variant bg-surface-container-low px-3 text-body-medium text-on-surface";
 
 export function ThemeControls() {
-  const { state, update } = usePlayground();
+  const { state, update, season } = usePlayground();
 
   return (
     <div className="flex flex-col gap-5">
+      {season.available && (
+        <label className="flex items-center justify-between gap-4 text-body-large text-on-surface">
+          Christmas theme
+          <Switch icons checked={season.active} onCheckedChange={season.setActive} />
+        </label>
+      )}
       <div className={field}>
         <span id="seed-label">Seed color</span>
         <div
@@ -31,7 +38,7 @@ export function ThemeControls() {
           role="group"
           aria-labelledby="seed-label"
         >
-          {swatches.map((color) => (
+          {(season.active ? [SEASON.seed, ...swatches] : swatches).map((color) => (
             <button
               key={color}
               type="button"

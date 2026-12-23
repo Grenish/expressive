@@ -4,6 +4,7 @@ import * as React from "react";
 import type { SchemeVariant } from "@/registry/tokens/colors";
 import { createTheme } from "@/registry/tokens/theme";
 import { PREVIOUS_SITE_SEED, SITE_SEED } from "@/lib/brand";
+import { SEASON, seasonOver } from "@/lib/season";
 import type { MotionScheme } from "@/registry/tokens/motion";
 import { ThemeProvider } from "@/registry/lib/theme-provider";
 import { SnackbarProvider } from "@/registry/components/snackbar";
@@ -42,12 +43,33 @@ const initial: PlaygroundState = {
 };
 
 const STORAGE_KEY = "expressive-playground";
+const SEASON_KEY = `expressive-season-${SEASON.name}`;
 
 const PlaygroundContext = React.createContext<{
   state: PlaygroundState;
   update: (patch: Partial<PlaygroundState>) => void;
   theme: ReturnType<typeof createTheme>;
+  season: SeasonState;
 } | null>(null);
+
+/** What this visitor changed during the season, kept apart from their saved theme. */
+interface SeasonChoices {
+  off?: boolean;
+  noSnow?: boolean;
+  seed?: boolean;
+  variant?: boolean;
+}
+
+export interface SeasonState {
+  /** The season is running, whether or not this visitor turned it off. */
+  available: boolean;
+  /** The holiday look is showing. */
+  active: boolean;
+  setActive: (active: boolean) => void;
+  /** Whether the visitor wants moving decorations: the snow and the swaying ornaments. */
+  snow: boolean;
+  setSnow: (snow: boolean) => void;
+}
 
 export function usePlayground() {
   const context = React.useContext(PlaygroundContext);
@@ -55,8 +77,59 @@ export function usePlayground() {
   return context;
 }
 
-export function Playground({ children }: { children: React.ReactNode }) {
-  const [state, setState] = React.useState(initial);
+export function useSeason() {
+  return usePlayground().season;
+}
+
+export function Playground({ children, season }: { children: React.ReactNode; season: { active: boolean; forced: boolean } }) {
+  const [saved, setState] = React.useState(initial);
+  const [available, setAvailable] = React.useState(season.active);
+  const [choices, setChoices] = React.useState<SeasonChoices>({});
+  const seasonActive = available && !choices.off;
+  // Everyone starts the season in the holiday colors, including returning visitors with a saved theme. Only a color
+  // or scheme picked during the season replaces them. `saved` stays as it was, so it's all back when the season ends.
+  const state = React.useMemo<PlaygroundState>(
+    () =>
+      seasonActive
+        ? {
+            ...saved,
+            seed: choices.seed ? saved.seed : SEASON.seed,
+            // The holiday scheme only suits the holiday color.
+            variant: choices.variant || choices.seed ? saved.variant : SEASON.variant,
+          }
+        : saved,
+    [saved, seasonActive, choices.seed, choices.variant],
+  );
+
+  const choose = React.useCallback((patch: SeasonChoices) => {
+    setChoices((current) => {
+      const next = { ...current, ...patch };
+      try {
+        localStorage.setItem(SEASON_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  React.useEffect(() => {
+    // A page built during the season can outlive it.
+    if (!season.forced && seasonOver()) setAvailable(false);
+    try {
+      const stored = localStorage.getItem(SEASON_KEY);
+      if (stored) setChoices(JSON.parse(stored));
+    } catch {}
+  }, [season.forced]);
+
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.toggleAttribute("data-season-color", seasonActive && !choices.seed);
+    root.toggleAttribute("data-season-motion", seasonActive && !choices.noSnow);
+    if (seasonActive) root.dataset.season = SEASON.name;
+    else delete root.dataset.season;
+  }, [seasonActive, choices.seed, choices.noSnow]);
+
+  const setSeasonActive = React.useCallback((active: boolean) => choose({ off: !active }), [choose]);
+  const setSnow = React.useCallback((snow: boolean) => choose({ noSnow: !snow }), [choose]);
 
   React.useEffect(() => {
     try {
@@ -73,21 +146,32 @@ export function Playground({ children }: { children: React.ReactNode }) {
   }, []);
 
   React.useEffect(() => {
-    document.documentElement.classList.toggle("dark", state.dark);
+    document.documentElement.classList.toggle("dark", saved.dark);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     } catch {}
-  }, [state]);
+  }, [saved]);
 
   const update = React.useCallback(
-    (patch: Partial<PlaygroundState>) =>
+    (requested: Partial<PlaygroundState>) => {
+      const patch = { ...requested };
+      if (seasonActive) {
+        if (patch.seed?.toUpperCase() === SEASON.seed) {
+          // Back to the holiday color. It's never saved: a color picked this season gives way to the site's default.
+          if (choices.seed) patch.seed = SITE_SEED;
+          else delete patch.seed;
+          choose({ seed: false });
+        } else if (patch.seed) choose({ seed: true });
+        if (patch.variant) choose({ variant: true });
+      }
       setState((s) => {
         const next = { ...s, ...patch };
         // Fluid needs per-frame velocity: move off the CSS engine when it's chosen.
         if (next.motion === "fluid" && next.engine === "css") next.engine = "motion";
         return next;
-      }),
-    [],
+      });
+    },
+    [seasonActive, choices.seed, choose],
   );
 
   const theme = React.useMemo(() => {
@@ -99,8 +183,13 @@ export function Playground({ children }: { children: React.ReactNode }) {
     });
   }, [state.seed, state.variant, state.font, state.motion]);
 
+  const seasonState = React.useMemo(
+    () => ({ available, active: seasonActive, setActive: setSeasonActive, snow: !choices.noSnow, setSnow }),
+    [available, seasonActive, setSeasonActive, choices.noSnow, setSnow],
+  );
+
   return (
-    <PlaygroundContext value={{ state, update, theme }}>
+    <PlaygroundContext value={{ state, update, theme, season: seasonState }}>
       <MotionAdapterContext value={engines[state.engine]}>
         <ThemeProvider theme={theme}>
           <TooltipProvider>

@@ -1,0 +1,32 @@
+# Rebuilds the website when the holiday season in apps/www/lib/season.ts starts
+# and ends. Pages are prerendered, so the dates only take effect on a new build.
+#
+# Needs the repository secret VERCEL_DEPLOY_HOOK: a deploy hook URL for `main`,
+# from the Vercel project's Settings > Git > Deploy Hooks.
+name: Season
+
+on:
+  schedule:
+    # Just after SEASON.start and SEASON.end, in UTC. Later runs cover a skipped or delayed one.
+    - cron: "7,37 0 24 12 *"
+    - cron: "7,37 0 1 1 *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    name: Rebuild the website
+    if: github.repository == 'Grenish/expressive'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::The VERCEL_DEPLOY_HOOK secret is not set, so the site was not rebuilt."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --request POST "$HOOK" > /dev/null

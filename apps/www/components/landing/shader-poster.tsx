@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
 import { MeshGradient } from "@/registry/components/shaders/mesh-gradient";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
+import { useSeason } from "@/lib/playground";
 import type { ShaderSlug } from "@/components/shader-lab";
 
 const AsciiPeaks = dynamic(() => import("@/registry/components/shaders/ascii-peaks").then((m) => m.AsciiPeaks));
@@ -41,9 +42,12 @@ function Lettering() {
   );
 }
 
+const mesh = { background: "#4017a2", colors: ["#ff6233", "#cf136e", "#5521ed", "#1c30cb", "#fb3887"] };
+const christmasMesh = { background: "#073c34", colors: ["#b33b60", "#00664e", "#852442", "#154f62", "#248971"] };
+
 const stage = "grid size-full place-items-center";
 
-function PosterArt({ effect, playing }: { effect: FeaturedShader; playing: boolean }) {
+function PosterArt({ effect, playing, palette }: { effect: FeaturedShader; playing: boolean; palette: typeof mesh }) {
   switch (effect) {
     case "echo":
       return (
@@ -69,7 +73,7 @@ function PosterArt({ effect, playing }: { effect: FeaturedShader; playing: boole
     case "mesh-gradient":
       return (
         <MeshGradient
-          background="#4017a2" colors={["#ff6233", "#cf136e", "#5521ed", "#1c30cb", "#fb3887"]}
+          {...palette}
           grain={0.24} interactive={playing} playing={playing} className={stage}
         >
           <Lettering />
@@ -82,11 +86,12 @@ export function ShaderPoster() {
   const [effect, setEffect] = useState<FeaturedShader>("mesh-gradient");
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
+  const palette = useSeason().active ? christmasMesh : mesh;
   const PlaybackIcon = paused ? PlayIcon : PauseIcon;
 
   return (
-    <div className="@container relative isolate h-[clamp(25rem,48vw,34rem)] overflow-hidden rounded-[2rem] bg-[#4017a2] text-white sm:rounded-[2.5rem]">
-      <PosterArt effect={effect} playing={!paused && !reducedMotion} />
+    <div className="@container relative isolate h-[clamp(25rem,48vw,34rem)] overflow-hidden rounded-[2rem] text-white sm:rounded-[2.5rem]" style={{ backgroundColor: palette.background }}>
+      <PosterArt palette={palette} effect={effect} playing={!paused && !reducedMotion} />
       <div data-md-skip="" className="absolute inset-x-4 top-4 flex items-center justify-between sm:inset-x-7 sm:top-7">
         <Link href={`/shaders/${effect}`} className="focus-ring group flex h-11 items-center gap-2 rounded-full bg-black/60 px-4 text-sm font-medium hover:bg-black/75">
           {effects[effect]}
