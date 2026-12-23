@@ -2399,30 +2399,117 @@ export function Review({ jobs, retry, cancel }: {
     accessibility: ["Each agent is a button with a visible status. The completion count is announced as jobs finish."],
   },
   "generative-diff": {
-    overview: "Supply the edits as separate original and proposed strings. Keep the review decisions in your application and use the accepted replacements when composing the final document. Use empty strings for insertion or deletion.",
+    overview: "Pass the text before and after, and the component finds the changes for you. Code gets line numbers, marks inside changed lines and folds for the parts that stay the same. Prose shows removed and added words in the running text. People step through the changes, or accept or reject all that are left. onChange returns the text with the accepted changes in it, so there is nothing to merge yourself.",
     usage: `"use client";
 
 import * as React from "react";
-import { GenerativeDiff, type DiffDecision } from "@/components/expressive/generative-diff";
+import { GenerativeDiff } from "@/components/expressive/generative-diff";
 
-export function Review() {
-  const [decisions, set] = React.useState<Record<string, DiffDecision>>({});
-  return <GenerativeDiff
-    edits={[{ id: "title", before: "A walk", after: "The coast at dawn" }]}
-    decisions={decisions}
-    onDecision={(id, choice) => set(prev => ({ ...prev, [id]: choice }))}
-  />;
+export function ReviewRewrite({ draft, rewrite, onSave }: { draft: string; rewrite: string; onSave: (text: string) => void }) {
+  return (
+    <GenerativeDiff
+      name="Intro"
+      before={draft}
+      after={rewrite}
+      onChange={(text, { pending }) => {
+        if (pending === 0) onSave(text);
+      }}
+    />
+  );
 }`,
     props: {
       GenerativeDiff: [
-        { name: "edits", type: "readonly SuggestedEdit[]", description: "Each change has id, before, after and an optional label." },
-        { name: "decisions", type: "Partial<Record<string, DiffDecision>>", description: "Map edit IDs to pending, accepted or rejected. Missing entries are pending." },
-        { name: "onDecision", type: "(id, decision) => void", description: "Undo requests a return to pending." },
-        { name: "format", type: "\"prose\" | \"code\"", default: "\"prose\"", description: "Switch to monospaced code." },
+        { name: "before", type: "string", description: "The text as it is now. Keep it the same until the review is over, because changing it starts a new review." },
+        { name: "after", type: "string", description: "The text the model proposes." },
+        { name: "format", type: `"prose" | "code"`, default: `"prose"`, description: "prose compares words and shows them in the running text. code compares lines and shows line numbers." },
+        { name: "name", type: "string", default: `"Suggested changes"`, description: "What is being edited, such as a file name. It is also the accessible name." },
+        { name: "onChange", type: "(text: string, review: DiffReview) => void", description: "Called after each decision with the text so far, the decisions and how many are pending. Pending changes are not in the text." },
+        { name: "streaming", type: "boolean", default: "false", description: "Set while after is still being written. Text the model hasn't reached stays as it is, and the buttons wait." },
+        { name: "decisions", type: "Record<string, DiffDecision>", description: "accepted or rejected by change ID, if you keep the decisions yourself. A missing ID is pending." },
+        { name: "context", type: "number", default: "2", description: "Unchanged lines to show around each change in code. Longer runs fold away." },
+        { name: "highlight", type: "(code: string) => DiffToken[][]", description: "Syntax colors for code. Return the tokens of each line, and keep the function stable between renders." },
         className,
       ],
+      applyDecisions: [
+        { name: "before, after", type: "string", description: "The same two texts as in the review." },
+        { name: "decisions", type: "Record<string, DiffDecision>", description: "The decisions to apply. Changes without one are left out." },
+        { name: "format", type: `"prose" | "code"`, default: `"prose"`, description: "Must match the review, because the change IDs depend on it." },
+      ],
     },
-    accessibility: ["Original and proposed lines have text labels for assistive technology. Each decision can be undone."],
+    guides: [
+      {
+        title: "Review an edit while it is written",
+        intro: [
+          "Ask the model for the whole new text, pass what you have so far as after and set streaming. The changes appear as they are written, and the review starts when the stream ends.",
+          "Some models answer with pieces to find and replace instead. Apply them to a copy of the text and pass that copy as after.",
+        ],
+        code: `const [proposal, setProposal] = React.useState("");
+const [writing, setWriting] = React.useState(false);
+
+async function edit(instruction: string) {
+  setProposal("");
+  setWriting(true);
+  try {
+    const response = await fetch("/api/edit", {
+      method: "POST",
+      body: JSON.stringify({ file, instruction }),
+    });
+    if (!response.ok || !response.body) throw new Error("The edit failed.");
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      setProposal((text) => text + value);
+    }
+  } finally {
+    setWriting(false);
+  }
+}
+
+<GenerativeDiff
+  format="code"
+  name="route-card.tsx"
+  before={file}
+  after={proposal}
+  streaming={writing}
+/>`,
+        tips: ["If the stream stops early, don't show the review: everything the model didn't write would look removed."],
+      },
+      {
+        title: "Add syntax colors",
+        intro: ["The component has no highlighter of its own. Return tokens from the one you use, such as Shiki. Create it once, outside the component, so the function stays the same."],
+        code: `import type { CSSProperties } from "react";
+import { createHighlighter } from "shiki";
+import type { DiffToken } from "@/components/expressive/generative-diff";
+
+const shiki = await createHighlighter({
+  langs: ["tsx"],
+  themes: ["github-light", "github-dark"],
+});
+
+export const highlight = (code: string): DiffToken[][] =>
+  shiki
+    .codeToTokens(code, {
+      lang: "tsx",
+      themes: { light: "github-light", dark: "github-dark" },
+      defaultColor: false,
+    })
+    .tokens.map((line) =>
+      line.map(({ content, htmlStyle }) => ({
+        content,
+        style: htmlStyle as CSSProperties,
+        className: "text-(--shiki-light) dark:text-(--shiki-dark)",
+      })),
+    );`,
+        tips: ["Added text is green and removed text uses the theme's error color. Set --diff-add and --diff-remove on the component to change them."],
+      },
+    ],
+    accessibility: [
+      "A polite status reads the current change, for example: Change 2 of 4: replace “is quite” with “gets”.",
+      "Every action is a button. After a decision, the next open change becomes the current one and focus stays on the same button.",
+      "Additions and removals differ by a sign or a strikethrough as well as color, and are labeled for screen readers. The labels are left out when someone copies the text.",
+      "Wide code scrolls on its own and can be scrolled with the keyboard.",
+    ],
   },
   "conversation-branch": {
     overview: "Give the tree a root message and a stable ID for each reply. Select a message to change the active path. Add a child to that message in your app when a user forks.",
@@ -2474,42 +2561,155 @@ export function History() {
     accessibility: ["The current step and the selected preview are distinct. Buttons allow keyboard navigation through the timeline."],
   },
   "image-generation": {
-    overview: "Pass your image API's state straight through. While the image generates, update progress (0 to 1). Until a partial image arrives, the frame shows a living grid of dots: they swirl into place, ride a rolling swell and bulge under a drifting lens, which follows the pointer when you hover the frame. If your provider streams partial images, set previewSrc: it becomes a mosaic of rounded tiles that multiply and merge into focus as progress grows. Set status to done with src to play the reveal. An image that is already done when it mounts appears without the reveal. The preview simulates a generation with a photo.",
+    overview: "Image models report their work in different ways, so status is the only state you must pass. Set progress when your model counts steps, or leave it out and the frame shows the elapsed time. Set previewSrc each time a partial image arrives: it fades in under the noise, and the noise thins as more arrive. Set status to done with src to clear to the finished image. An image that is already done when it mounts appears at once. The preview simulates three kinds of API with a photo.",
     usage: `"use client";
 
-import * as React from "react";
-import { ImageGeneration } from "@/components/expressive/image-generation";
+import { ImageGeneration, type ImageGenerationStatus } from "@/components/expressive/image-generation";
 
-export function GeneratedImage({ job }: { job: { status: "generating" | "done"; progress: number; partial?: string; url?: string } }) {
+interface Job {
+  status: ImageGenerationStatus;
+  partial?: string;
+  url?: string;
+  error?: string;
+}
+
+export function GeneratedImage({ job, prompt, onRun, onStop }: { job: Job; prompt: string; onRun: () => void; onStop: () => void }) {
   return (
     <ImageGeneration
-      aspectRatio="4:5"
+      aspectRatio="2:3"
       status={job.status}
-      progress={job.progress}
       previewSrc={job.partial}
       src={job.url}
-      alt="A lighthouse at dusk"
+      alt={prompt}
+      error={job.error}
+      onCancel={onStop}
+      onRetry={onRun}
+      downloadName="image.jpg"
     />
   );
 }`,
     props: {
       ImageGeneration: [
-        { name: "status", type: `"queued" | "generating" | "done" | "error"`, description: "Where the generation is." },
-        { name: "progress", type: "number", description: "0 to 1 while generating. Sparse or uneven updates are fine: the frame glides between them." },
-        { name: "previewSrc", type: "string", description: "A streamed partial image. It resolves from tiles as progress grows." },
-        { name: "src", type: "string", description: "The final image, revealed when status becomes done." },
-        { name: "alt", type: "string", description: "Alternative text for the final image." },
-        { name: "aspectRatio", type: "`${number}:${number}`", default: `"1:1"`, description: "Frame shape, width to height." },
+        { name: "status", type: `"queued" | "generating" | "done" | "error" | "canceled"`, description: "Where the generation is. Going back to queued or generating starts a new run." },
+        { name: "progress", type: "number", description: "0 to 1, such as steps done out of all steps. Leave it out when the API reports no progress, and the frame shows the elapsed time." },
+        { name: "previewSrc", type: "string", description: "The newest partial image. The one before it stays up until this one has loaded." },
+        { name: "src", type: "string", description: "The finished image, shown when status is done." },
+        { name: "alt", type: "string", description: "Alternative text for the finished image." },
+        { name: "aspectRatio", type: "`${number}:${number}`", default: `"1:1"`, description: "Frame shape, width to height. Match the size you ask the model for, so nothing is cropped or moves." },
+        { name: "label", type: "string", description: `Replaces "Queued" and "Generating" in the status, for example "2nd in line".` },
         { name: "error", type: "string", description: "Message shown when status is error." },
-        { name: "seed", type: "number", description: "Varies the latent pattern, e.g. the generation seed." },
-        { name: "motion", type: `MotionScheme | "none"`, description: "none, like reduced motion, keeps the latent field still and skips the reveal." },
+        { name: "onCancel", type: "() => void", description: "Adds a cancel button while queued or generating. Stop the request here and set status to canceled." },
+        { name: "onRetry", type: "() => void", description: "Adds Try again after an error or a cancel, and a regenerate button to the finished image." },
+        { name: "downloadName", type: "string", description: "Adds a download button that saves the finished image under this file name. If the image's host blocks the download, it opens in a new tab." },
+        { name: "actions", type: "ReactNode", description: "More buttons for the finished image, before the built-in ones." },
+        { name: "motion", type: `MotionScheme | "none"`, description: "Spring character of the buttons. none, like reduced motion, keeps the noise still and swaps images without a fade." },
         className,
       ],
     },
+    guides: [
+      {
+        title: "Stream partial images from OpenAI",
+        intro: [
+          "OpenAI's Image API can send up to three partial images before the finished one. It may send fewer than you ask for, and it never sends a percentage, so leave progress out.",
+          "Call the API from a route on your server, where the key stays private, and pass each image on as one line of JSON.",
+        ],
+        code: `// app/api/image/route.ts
+import OpenAI from "openai";
+
+const openai = new OpenAI();
+
+export async function POST(request: Request) {
+  const { prompt } = await request.json();
+  const events = await openai.images.generate({
+    model: "gpt-image-2.5-sunburst",
+    prompt,
+    size: "1024x1536",
+    output_format: "jpeg",
+    stream: true,
+    partial_images: 3,
+  }, { signal: request.signal });
+
+  const lines = new ReadableStream<string>({
+    async start(controller) {
+      const send = (line: object) => controller.enqueue(JSON.stringify(line) + "\\n");
+      try {
+        for await (const event of events) {
+          const url = \`data:image/jpeg;base64,\${event.b64_json}\`;
+          if (event.type === "image_generation.partial_image") send({ status: "generating", partial: url });
+          if (event.type === "image_generation.completed") send({ status: "done", url });
+        }
+      } catch {
+        if (request.signal.aborted) return;
+        send({ status: "error", error: "The image couldn't be generated." });
+      }
+      controller.close();
+    },
+  });
+  return new Response(lines.pipeThrough(new TextEncoderStream()));
+}`,
+        tips: [
+          "Check who is asking and limit how often they can, because every request costs money.",
+          "Each partial image adds to the cost of the request, so ask for fewer if you don't need three.",
+        ],
+      },
+      {
+        title: "Read the stream in React",
+        intro: ["Each line replaces the job, and the job goes straight into the component from the usage example. Aborting the request also stops it on the server."],
+        code: `const [job, setJob] = React.useState<Job>();
+const request = React.useRef<AbortController>(null);
+
+async function run() {
+  request.current?.abort();
+  const { signal } = (request.current = new AbortController());
+  setJob({ status: "generating" });
+  try {
+    const response = await fetch("/api/image", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+      signal,
+    });
+    if (!response.ok || !response.body) throw new Error();
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let text = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const lines = (text + value).split("\\n");
+      text = lines.pop() ?? "";
+      for (const line of lines) setJob(JSON.parse(line));
+    }
+  } catch {
+    if (!signal.aborted) setJob({ status: "error" });
+  }
+}
+
+function stop() {
+  request.current?.abort();
+  setJob((now) => ({ ...now, status: "canceled" }));
+}`,
+      },
+      {
+        title: "Show steps from your own model",
+        intro: [
+          "Diffusion models work in a fixed number of steps. If you host one with Diffusers, callback_on_step_end runs after each step, so your server can save the step number and, now and then, a small preview decoded from the latents.",
+          "Pass the steps as progress. The noise clears at the same pace, and small previews look right because they sit under it.",
+        ],
+        code: `<ImageGeneration
+  status={job.status}
+  label={job.position ? \`Number \${job.position} in line\` : undefined}
+  progress={job.step / job.steps}
+  previewSrc={job.preview}
+  src={job.url}
+  alt={job.prompt}
+/>`,
+      },
+    ],
     accessibility: [
-      "The frame is aria-busy while queued or generating, and a polite status announces each change (queued, generating, ready, failed), not every progress tick.",
-      "The final image uses alt. The latent field, mosaic and glow are hidden from assistive technology.",
-      "With reduced motion, the latent field stays still and the image appears without the reveal.",
+      "The frame is aria-busy while queued or generating. A polite status announces each change (queued, generating, ready, canceled, failed), not every step or second.",
+      "The finished image uses alt. Partial images and the noise are hidden from assistive technology.",
+      "Buttons on the finished image appear on hover and on keyboard focus, and always show on devices without hover, such as phones.",
+      "When a pressed button goes away, such as Cancel, focus moves to the button that takes its place.",
+      "With reduced motion, the noise stays still and images change without a fade.",
     ],
   },
   "model-arena": {

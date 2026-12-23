@@ -99,8 +99,8 @@ For the **12 installable multi-component screens**, see [`references/blocks.md`]
 - [Context meter](components/ai.md#context-meter) (`context-meter`) — Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit.
 - [Conversation](components/ai.md#conversation) (`conversation`) — Chat log that sticks to the bottom while replies stream, with a scroll-to-latest button, empty state and starters.
 - [Conversation branch](components/ai.md#conversation-branch) (`conversation-branch`) — Explore alternate replies in a conversation tree and fork a new path from any message.
-- [Generative diff](components/ai.md#generative-diff) (`generative-diff`) — Review suggested changes to prose or code with per-edit accept, reject and undo actions.
-- [Image generation](components/ai.md#image-generation) (`image-generation`) — Show an image developing like a diffusion model: latent color, a tile mosaic that resolves into focus, then a radial reveal.
+- [Generative diff](components/ai.md#generative-diff) (`generative-diff`) — Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.
+- [Image generation](components/ai.md#image-generation) (`image-generation`) — An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.
 - [Inline assistant](components/ai.md#inline-assistant) (`inline-assistant`) — Edit a draft, request a change to a selection, review the replacement in context and undo it.
 - [Live transcript](components/ai.md#live-transcript) (`live-transcript`) — Follow a conversation with timed word highlights, speaker labels and a waveform you can scrub.
 - [Message](components/ai.md#message) (`message`) — Chat messages: user bubbles, flat assistant prose for your markdown, a streaming caret, avatars and actions.

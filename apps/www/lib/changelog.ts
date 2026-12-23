@@ -41,14 +41,15 @@ export const changelog: ChangelogRelease[] = [
     id: "combobox-morphing-and-ascii-shaders",
     date: "2026-12-23",
     displayDate: "December 23, 2026",
-    title: "Combobox, image generation & ASCII shaders",
+    title: "Combobox, AI image generation & a new diff",
     tag: "Latest",
     shape: "puffy",
     summary:
-      "Search a long list as you type, show an AI image as it develops, unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox and rounder Select menus in [issue #24](https://github.com/Grenish/expressive/issues/24).",
+      "Search a long list as you type, follow an AI image from noise to finished, or review a model’s edits one change at a time. Unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox and rounder Select menus in [issue #24](https://github.com/Grenish/expressive/issues/24).",
     highlights: [
       { label: "Combobox", href: "/docs/components/combobox" },
       { label: "Image generation", href: "/docs/components/image-generation" },
+      { label: "Generative diff", href: "/docs/components/generative-diff" },
       { label: "Morphing", href: "/docs/components/morphing" },
       { label: "ASCII Brain", href: "/shaders/ascii-brain" },
       { label: "ASCII Hand", href: "/shaders/ascii-hand" },
@@ -66,7 +67,7 @@ export const changelog: ChangelogRelease[] = [
         category: "components",
         title: "Image generation",
         description:
-          "Pass your image API’s status and progress to [Image generation](/docs/components/image-generation). A moving grid of dots fills the frame while people wait, partial images sharpen from tiles, and the finished picture spreads out from the center.",
+          "Follow an AI image from noise to finished. [Image generation](/docs/components/image-generation) shows partial images as they stream in, step progress or the elapsed time, and buttons to cancel, try again and download.",
       },
       {
         kind: "added",
@@ -88,6 +89,20 @@ export const changelog: ChangelogRelease[] = [
         title: "76 components and 18 shaders",
         description:
           "Run `npx @grenishrai/expressive add combobox` to install one with its dependencies. The new components are in the shadcn registry too. Shaders are still in preview and install with the Expressive CLI only. ASCII Hand uses a CC BY 4.0 model by DJMaesen, so [credit the author](/shaders/ascii-hand#docs) wherever you use it.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Generative diff finds the changes for you",
+        description:
+          "Pass the text `before` and `after`, and [Generative diff](/docs/components/generative-diff) shows what changed. Code gets line numbers, marks on the changed words and folds for the rest. Prose shows edits in the running text. Accept or reject one change at a time or all at once, and `onChange` returns the merged text. Set `streaming` to show an edit while the model writes it.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Updating Generative diff",
+        description:
+          "The props are new, so change your code when you update. `before` and `after` replace `edits`, and `onChange` replaces `onDecision`. A change without a decision is now left out of `decisions` instead of marked `pending`. The component also installs the `diff` package.",
       },
       {
         kind: "improved",

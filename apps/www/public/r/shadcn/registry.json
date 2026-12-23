@@ -1120,10 +1120,13 @@
     {
       "name": "generative-diff",
       "type": "registry:ui",
-      "description": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
-      "dependencies": [],
+      "description": "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
+      "dependencies": [
+        "diff@^9.0.0"
+      ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/loading.json",
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
@@ -1193,10 +1196,11 @@
     {
       "name": "image-generation",
       "type": "registry:ui",
-      "description": "Show an image developing like a diffusion model: latent color, a tile mosaic that resolves into focus, then a radial reveal.",
+      "description": "An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.",
       "dependencies": [],
       "registryDependencies": [
-        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/progress.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"

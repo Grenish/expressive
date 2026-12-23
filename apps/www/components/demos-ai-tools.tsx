@@ -14,14 +14,14 @@ import { ChainOfThought, type ChainOfThoughtStep, type ChainOfThoughtVariant } f
 import { VoiceOrb, useVoiceSession } from "@/registry/components/voice-orb";
 import { AgentSwarm, type SwarmAgent } from "@/registry/components/agent-swarm";
 import { ContextMeter, contextBudget } from "@/registry/components/context-meter";
-import { GenerativeDiff, type DiffDecision } from "@/registry/components/generative-diff";
+import { GenerativeDiff, type DiffToken } from "@/registry/components/generative-diff";
 import { Checkpoint } from "@/registry/components/checkpoint";
 import { ConversationBranch, type BranchMessage } from "@/registry/components/conversation-branch";
 import { ModelArena } from "@/registry/components/model-arena";
 import { InlineAssistant } from "@/registry/components/inline-assistant";
 import { AiMemory, type MemoryEntry } from "@/registry/components/ai-memory";
 import { LiveTranscript } from "@/registry/components/live-transcript";
-import { ImageGeneration } from "@/registry/components/image-generation";
+import { ImageGeneration, type ImageGenerationStatus } from "@/registry/components/image-generation";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 
 function Studio({ children }: { children: React.ReactNode }) {
@@ -335,24 +335,96 @@ function SwarmDemo() {
   );
 }
 
+const routeFile = `import { stops } from "@/data/stops";
+
+const WALKING_PACE = 80;
+
+export interface Route {
+  name: string;
+  stops: string[];
+  length: number;
+}
+
+function minutes(length: number) {
+  return Math.round(length / WALKING_PACE);
+}
+
+export function getRoute(id: string) {
+  const route = stops[id];
+  return { ...route, duration: minutes(route.length) };
+}
+
+export function RouteCard({ route }: { route: Route }) {
+  return (
+    <article>
+      <img src={\`/maps/\${route.name}.png\`} />
+      <h2>{route.name}</h2>
+      <p>{route.length} m</p>
+    </article>
+  );
+}
+`;
+
 const revisions = {
-  prose: [
-    { id: "title", label: "Title", before: "A walk by the sea", after: "From ferry bell to lighthouse" },
-    { id: "body", label: "Opening", before: "You can start here at the pier.", after: "Start at Old North Pier as the ferry pulls away." },
-  ],
-  code: [
-    { id: "units", label: "Distance", before: "const route = 4200;", after: "const distanceKm = 4.2;" },
-    { id: "access", label: "Map label", before: "<img src={map} />", after: '<img src={map} alt="Coastal route from Old North Pier" />' },
-  ],
+  prose: {
+    name: "Harbor walk intro",
+    before: "The harbor walk is a very nice walk that you can do in around two hours. You can start here at the pier, and there is a cafe next to it.\n\nFollow the painted blue line along the water. It is quite windy in winter, so bring a jacket. The walk ends at the lighthouse, which is open on weekends.",
+    after: "The harbor walk takes about two hours. Start at Old North Pier, and there is a cafe next to it.\n\nFollow the painted blue line along the water. It gets windy in winter, so bring a jacket. The walk ends at the lighthouse, which is open on weekends from 10 to 4.",
+  },
+  code: {
+    name: "route-card.tsx",
+    before: routeFile,
+    after: routeFile
+      .replace("const WALKING_PACE = 80;", "/** Meters per minute, with time to look around. */\nconst WALKING_PACE = 65;")
+      .replace("  const route = stops[id];\n", "  const route = stops[id];\n  if (!route) return null;\n")
+      .replace(".png`} />", ".png`} alt={`Map of ${route.name}`} />")
+      .replace("{route.length} m<", "{(route.length / 1000).toFixed(1)} km<"),
+  },
 };
 
+/** Load Shiki only when code is on screen, and color it the way the docs do. */
+function useHighlight(active: boolean) {
+  const [highlight, setHighlight] = React.useState<(code: string) => DiffToken[][]>();
+  React.useEffect(() => {
+    if (!active) return;
+    let wanted = true;
+    void Promise.all([
+      import("shiki/core"), import("shiki/engine/javascript"), import("shiki/langs/tsx.mjs"),
+      import("shiki/themes/github-light.mjs"), import("shiki/themes/github-dark.mjs"),
+    ]).then(async ([{ createHighlighterCore }, { createJavaScriptRegexEngine }, tsx, light, dark]) => {
+      const shiki = await createHighlighterCore({ langs: [tsx.default], themes: [light.default, dark.default], engine: createJavaScriptRegexEngine() });
+      if (!wanted) return;
+      setHighlight(() => (code: string) => shiki
+        .codeToTokens(code, { lang: "tsx", themes: { light: "github-light", dark: "github-dark" }, defaultColor: false })
+        .tokens.map((line) => line.map(({ content, htmlStyle }) => ({
+          content, style: htmlStyle as React.CSSProperties, className: "text-(--shiki-light) dark:text-(--shiki-dark)",
+        }))));
+    });
+    return () => { wanted = false; };
+  }, [active]);
+  return highlight;
+}
+
 function DiffDemo() {
-  const [format, set] = React.useState<"prose" | "code">("prose");
-  const [decisions, decide] = React.useState<Record<string, DiffDecision>>({});
+  const [format, setFormat] = React.useState<"prose" | "code">("code");
+  const { name, before, after } = revisions[format];
+  const [written, setWritten] = React.useState(Infinity);
+  const streaming = written < after.length;
+  const highlight = useHighlight(format === "code");
+
+  React.useEffect(() => {
+    if (!streaming) return;
+    const timer = window.setInterval(() => setWritten((now) => now + 9), 50);
+    return () => window.clearInterval(timer);
+  }, [streaming]);
+
   return (
     <Studio>
-      <Options values={["prose", "code"] as const} value={format} change={set} />
-      <GenerativeDiff edits={revisions[format]} decisions={decisions} format={format} onDecision={(id, choice) => decide({ ...decisions, [id]: choice })} />
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Options values={["code", "prose"] as const} value={format} change={(next) => { setFormat(next); setWritten(Infinity); }} />
+        <Button size="xs" variant="text" disabled={streaming} onClick={() => setWritten(0)}>{streaming ? "Writing…" : "Replay the edit"}</Button>
+      </div>
+      <GenerativeDiff format={format} name={name} before={before} after={after.slice(0, written)} streaming={streaming} highlight={highlight} />
     </Studio>
   );
 }
@@ -543,32 +615,77 @@ function TranscriptDemo() {
   );
 }
 
-const generationPhoto = (width: number) => `https://images.unsplash.com/photo-1697438858951-b57b577db305?auto=format&fit=crop&w=${width}&q=80`;
+/** One photo at any size and sharpness, standing in for what a model would send. */
+const generationPhoto = (width: number, blur = 0) =>
+  `https://images.unsplash.com/photo-1697438858951-b57b577db305?auto=format&fit=crop&w=${width}&h=${width * 1.25}&q=80${blur ? `&blur=${blur}` : ""}`;
+
+const STEPS = 28;
+/** What different APIs report while they work, in milliseconds from the start. */
+const generationApis: Record<"steps" | "partials" | "final", { label: string; note: string; length: number; previews: Array<[at: number, width: number, blur: number]> }> = {
+  steps: {
+    label: "Steps",
+    note: "Open diffusion models can report every step, with a small preview now and then.",
+    length: 7500,
+    previews: [[1100, 128, 220], [2200, 128, 130], [3300, 160, 75], [4400, 240, 40], [5500, 320, 18], [6600, 480, 0]],
+  },
+  partials: {
+    label: "Partial images",
+    note: "OpenAI streams up to three partial images and no percentage, so the frame shows the time.",
+    length: 8000,
+    previews: [[2200, 240, 110], [4300, 320, 45], [6300, 480, 14]],
+  },
+  final: { label: "Final image only", note: "Many APIs send nothing until the image is ready.", length: 5500, previews: [] },
+};
 
 function ImageGenerationDemo() {
-  const [progress, setProgress] = React.useState<number | null>(null);
-  const [played, setPlayed] = React.useState(false);
-  const playing = progress !== null;
+  const [api, setApi] = React.useState<keyof typeof generationApis>("steps");
+  const [status, setStatus] = React.useState<ImageGenerationStatus>("done");
+  const [time, setTime] = React.useState(0);
+  const { length, note, previews } = generationApis[api];
+  const generating = status === "generating";
+
   React.useEffect(() => {
-    if (progress === null) return;
-    if (progress >= 1) { setProgress(null); return; }
-    const timer = window.setTimeout(() => setProgress((p) => Math.min(1, (p ?? 0) + 0.009)), 70);
-    return () => window.clearTimeout(timer);
-  }, [progress]);
+    if (!generating) return;
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      const now = performance.now() - start;
+      setTime(now);
+      if (now >= length) setStatus("done");
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [generating, length]);
+
+  const run = () => { setTime(0); setStatus("generating"); };
+  const latest = previews.filter(([at]) => time >= at).at(-1);
   return (
-    <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-5">
+    <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-5">
       <ImageGeneration
-        className="w-full"
+        className="max-w-xs"
         aspectRatio="4:5"
-        status={playing ? "generating" : "done"}
-        progress={progress ?? 1}
-        previewSrc={playing && progress > 0.2 ? generationPhoto(160) : undefined}
+        status={status}
+        progress={api === "steps" ? Math.floor((time / length) * STEPS) / STEPS : undefined}
+        previewSrc={latest && generationPhoto(latest[1], latest[2])}
         src={generationPhoto(800)}
         alt="Milky Way above a quiet rocky bay"
+        error="This prompt was blocked. Try describing the scene another way."
+        onCancel={() => setStatus("canceled")}
+        onRetry={run}
+        downloadName="rocky-bay.jpg"
       />
-      <Button size="sm" variant="tonal" disabled={playing} onClick={() => { setPlayed(true); setProgress(0); }}>
-        {playing ? "Generating…" : played ? "Replay" : "Play"}
-      </Button>
+      <div className="flex flex-col items-center gap-3">
+        <div role="group" aria-label="What the API reports" className="flex flex-wrap justify-center gap-1">
+          {(Object.keys(generationApis) as Array<keyof typeof generationApis>).map((key) => (
+            <Button key={key} size="xs" aria-pressed={api === key} variant={api === key ? "filled" : "tonal"} disabled={generating} onClick={() => setApi(key)}>
+              {generationApis[key].label}
+            </Button>
+          ))}
+        </div>
+        <p className="min-h-10 max-w-xs text-center text-body-small text-balance text-on-surface-variant">{note}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button size="sm" disabled={generating} onClick={run}>{generating ? "Generating…" : "Generate"}</Button>
+          <Button size="sm" variant="text" disabled={!generating} onClick={() => setStatus("error")}>Make it fail</Button>
+        </div>
+      </div>
     </div>
   );
 }

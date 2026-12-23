@@ -451,7 +451,7 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   },
   "generative-diff": {
     title: "React AI text diff with accept and reject",
-    description: "Review AI edits to prose or code in React. Show proposed changes inline and let people accept, reject or undo individual edits.",
+    description: "Review AI edits to code or prose in React. Pass the text before and after, let people accept or reject each change, and get the merged text back.",
   },
   "inline-assistant": {
     title: "React inline AI writing assistant",
@@ -467,7 +467,7 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   },
   "image-generation": {
     title: "React AI image generation component",
-    description: "Show an AI image developing from noise in React: latent color, a resolving tile mosaic and a radial reveal. Works with any image model API.",
+    description: "Show an AI image from noise to finished in React, with streamed partial images, step progress or elapsed time, cancel, retry and download.",
   },
   "model-arena": {
     title: "React AI model comparison view",
@@ -592,10 +592,10 @@ const componentTaglines: Record<string, string> = {
   "voice-orb": "An audio-reactive ribbon or fog orb with custom colors and five voice states.",
   "context-meter": "Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit.",
   "agent-swarm": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently.",
-  "generative-diff": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
+  "generative-diff": "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
   "conversation-branch": "Explore alternate replies in a conversation tree and fork a new path from any message.",
   "checkpoint": "Preview saved versions, compare an earlier draft with the current one and restore a checkpoint.",
-  "image-generation": "Show an image developing like a diffusion model: latent color, a tile mosaic that resolves into focus, then a radial reveal.",
+  "image-generation": "Show an AI image from noise to finished, with partial previews, progress or elapsed time, cancel, retry and download.",
   "model-arena": "Send a shared prompt, compare streaming responses side by side and choose a winner.",
   "inline-assistant": "Edit a draft, request a change to a selection, review the replacement in context and undo it.",
   "ai-memory": "Choose which preferences an assistant uses. Add, edit, temporarily exclude or forget individual memories.",

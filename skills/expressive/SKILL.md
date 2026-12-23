@@ -154,8 +154,8 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | Inspect context token budget and stored preferences | `ContextMeter`, `AiMemory` | |
 | Follow parallel agents or compare answers side by side | `AgentSwarm`, `ModelArena` | |
 | Fork a thread or restore a saved snapshot | `ConversationBranch`, `Checkpoint` | |
-| An AI image developing from noise to a reveal, from status and progress | `ImageGeneration` | an `<img>` with a spinner |
-| Request an inline rewrite or approve per-edit changes | `InlineAssistant`, `GenerativeDiff` | |
+| An AI image being generated: partial previews, progress or elapsed time, cancel, retry, download | `ImageGeneration` | an `<img>` with a spinner |
+| Request an inline rewrite, or review an AI edit from the text before and after | `InlineAssistant`, `GenerativeDiff` | a list of edit cards |
 | A reply's searches, tool results and sources (`compact`, `cards`, `focus`) | `ChainOfThought` | |
 | A model's "thinking" trace (`pill`, `ghost`, `card`, `peek`) | `Reasoning` | an accordion |
 | An agent's tool call, with approve / deny | `ToolCall` (+ `ToolCallApproval`) | a dialog per call |

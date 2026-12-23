@@ -1135,10 +1135,11 @@
   {
     "name": "generative-diff",
     "type": "component",
-    "description": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
+    "description": "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
     "internal": false,
     "registryDependencies": [
       "button",
+      "loading",
       "utils",
       "styles"
     ],
@@ -1204,10 +1205,11 @@
   {
     "name": "image-generation",
     "type": "component",
-    "description": "Show an image developing like a diffusion model: latent color, a tile mosaic that resolves into focus, then a radial reveal.",
+    "description": "An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.",
     "internal": false,
     "registryDependencies": [
-      "shape",
+      "button",
+      "progress",
       "motion",
       "utils",
       "styles"

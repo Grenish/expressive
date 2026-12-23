@@ -26,6 +26,7 @@ export interface ManifestItem {
 const BASE_UI = "@base-ui/react@^1.9.0";
 const CVA = "class-variance-authority@^0.7.1";
 const DAY_PICKER = "react-day-picker@^10.0.2";
+const DIFF = "diff@^9.0.0";
 
 export const manifest: ManifestItem[] = [
   {
@@ -554,9 +555,10 @@ export const manifest: ManifestItem[] = [
   {
     name: "generative-diff",
     type: "component",
-    description: "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
+    description: "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
     files: [{ path: "components/generative-diff.tsx", target: "components" }],
-    registryDependencies: ["button", "utils", "styles"],
+    dependencies: [DIFF],
+    registryDependencies: ["button", "loading", "utils", "styles"],
   },
   {
     name: "conversation-branch",
@@ -582,9 +584,9 @@ export const manifest: ManifestItem[] = [
   {
     name: "image-generation",
     type: "component",
-    description: "Show an image developing like a diffusion model: latent color, a tile mosaic that resolves into focus, then a radial reveal.",
+    description: "An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.",
     files: [{ path: "components/image-generation.tsx", target: "components" }],
-    registryDependencies: ["shape", "motion", "utils", "styles"],
+    registryDependencies: ["button", "progress", "motion", "utils", "styles"],
   },
   {
     name: "inline-assistant",

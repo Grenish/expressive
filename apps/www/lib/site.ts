@@ -111,7 +111,7 @@ export const titles: Record<string, string> = {
  * Replace all three lists with each release.
  */
 export const newComponents = new Set(["combobox", "image-generation", "morphing"]);
-export const updatedComponents = new Set(["select"]);
+export const updatedComponents = new Set(["generative-diff", "select"]);
 const fixedComponents = new Set(["avatar"]);
 
 /**
