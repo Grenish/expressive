@@ -20,11 +20,18 @@ interface Frame {
   x: number;
   y: number;
   weight: number;
+  /** Seconds since the last frame, whatever the speed. */
+  delta: number;
+  /** A pointer is over the scene right now. */
+  pointing: boolean;
 }
 
-/** Keep a fixed horizon and square pixels in portrait and landscape. Only the frame callback runs per tick. */
+/**
+ * Keep a fixed horizon and square pixels in portrait and landscape. Only the frame callback runs per tick.
+ * Return true from it to keep the frames coming while something is still settling.
+ */
 export function useScenery(
-  name: string, props: SceneryProps, draw: (frame: Frame) => void,
+  name: string, props: SceneryProps, draw: (frame: Frame) => boolean | void,
   fps: number | ((pixels: number) => number) = 30,
 ) {
   const { speed = 1, playing = true, motion, interactive, seed = 1, onPointerMove, onPointerDown, onPointerLeave, onPointerCancel, ...rest } = props;
@@ -33,7 +40,7 @@ export function useScenery(
   const size = useElementSize(ref);
   const width = size ? Math.max(1, Math.round((size.width / size.height) * 600)) : 1000;
   const frameRate = typeof fps === "number" ? fps : fps(size ? size.width * size.height * (window.devicePixelRatio || 1) ** 2 : 0);
-  const frame = React.useRef<Frame>({ time: 0, x: 0, y: 0, weight: 0 });
+  const frame = React.useRef<Frame>({ time: 0, x: 0, y: 0, weight: 0, delta: 0, pointing: false });
   const target = React.useRef<{ x: number; y: number } | null>(null);
   const release = React.useRef(0);
   const { wake, reducedMotion } = useShaderLoop(ref, (_, dt) => {
@@ -52,7 +59,9 @@ export function useScenery(
     }
     f.weight += ((point ? 1 : 0) - f.weight) * ease;
     if (f.weight < 0.001) f.weight = 0;
-    draw(f);
+    f.delta = dt;
+    f.pointing = Boolean(point);
+    if (draw(f)) return true;
     return point ? release.current > 0 || f.weight < 0.999 || Math.abs(f.x - point.x) + Math.abs(f.y - point.y) > 0.1 : f.weight > 0;
   }, { playing: playing && speed > 0, motion, fps: frameRate });
 

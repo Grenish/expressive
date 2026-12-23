@@ -8,6 +8,8 @@ import { GalleryFilter } from "@/components/gallery-filter";
 import { useRouter } from "next/navigation";
 import { Button } from "@/registry/components/button";
 import { ConnectedButton, ConnectedButtonGroup } from "@/registry/components/button-group";
+import { AsciiBrain, type AsciiBrainProps } from "@/registry/components/shaders/ascii-brain";
+import { AsciiHand, type AsciiHandProps } from "@/registry/components/shaders/ascii-hand";
 import { AsciiPeaks, type AsciiPeaksProps } from "@/registry/components/shaders/ascii-peaks";
 import { Echo, type EchoProps } from "@/registry/components/shaders/echo";
 import { NeonScript, type NeonScriptProps } from "@/registry/components/shaders/neon-script";
@@ -45,6 +47,8 @@ import { usePlayground } from "@/lib/playground";
  */
 
 export type ShaderSlug =
+  | "ascii-brain"
+  | "ascii-hand"
   | "ascii-peaks"
   | "echo"
   | "neon-script"
@@ -340,6 +344,21 @@ export function Hero() {
   );
 }
 
+/** Paper and ink. The fixed roles stay light in dark mode, so the shadows stay dark. */
+const brainPalettes: Record<string, Pick<AsciiBrainProps, "color" | "background" | "glow">> = {
+  blush: { color: "#3f0a1e", background: "#f6b3bd" },
+  theme: {},
+  newsprint: { color: "#17171a", background: "#f1f0ec" },
+  terminal: { color: "#8dffb8", background: "#06130d", glow: true },
+};
+
+const handPalettes: Record<string, Pick<AsciiHandProps, "color" | "background" | "body" | "glow">> = {
+  mint: { color: "#0b3b36", background: "#86cfc3", body: "#fbf8f6" },
+  theme: {},
+  plum: { color: "#2b1140", background: "#b79be8", body: "#fff7ec" },
+  terminal: brainPalettes.terminal!,
+};
+
 const lights = {
   polar: undefined,
   orchid: ["#ff62be", "#a580ff", "#51cbff"],
@@ -347,6 +366,50 @@ const lights = {
 } satisfies Record<string, [string, string, string] | undefined>;
 
 export const labs: Record<ShaderSlug, Lab> = {
+  "ascii-brain": {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "", palette: "blush", align: "center", rows: 72, zoom: 1, angle: 18, activity: 0.6, seed: 1 },
+    controls: [
+      { type: "text", key: "text", label: "Fill it with your words", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(brainPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "rows", label: "Character rows", min: 28, max: 110, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.5, max: 1.8, step: 0.05 },
+      { type: "range", key: "angle", label: "Start angle", min: -180, max: 180, step: 2 },
+      { type: "range", key: "activity", label: "Activity", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "seed", label: "Seed", min: 1, max: 99, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => (str(s.text).trim() ? undefined : "Add your own words in the controls"),
+    Stage: ({ settings: s, mode }) => (
+      <AsciiBrain {...sceneProps(s)} {...brainPalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
+        align={s.align as AsciiBrainProps["align"]} rows={mode === "tile" ? 44 : num(s.rows)} zoom={num(s.zoom)}
+        angle={num(s.angle)} activity={num(s.activity)} seed={num(s.seed)} />
+    ),
+  },
+  "ascii-hand": {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "", palette: "mint", align: "center", rows: 100, zoom: 1, angle: 56, rotate: 0, curl: 0.4, activity: 0.6, shadow: true },
+    controls: [
+      { type: "text", key: "text", label: "Fill it with your words", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(handPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "rotate", label: "Rotate", min: -180, max: 180, step: 2 },
+      { type: "range", key: "curl", label: "Curl", min: 0, max: 1, step: 0.02 },
+      { type: "range", key: "activity", label: "Finger movement", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "rows", label: "Character rows", min: 28, max: 110, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.5, max: 1.8, step: 0.05 },
+      { type: "range", key: "angle", label: "Start angle", min: -180, max: 180, step: 2 },
+      { type: "switch", key: "shadow", label: "Shadow" },
+      ...sceneControls,
+    ],
+    hint: (s) => (str(s.text).trim() ? undefined : "Add your own words in the controls"),
+    Stage: ({ settings: s, mode }) => (
+      <AsciiHand {...sceneProps(s)} {...handPalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
+        align={s.align as AsciiHandProps["align"]} rows={mode === "tile" ? 66 : num(s.rows)} zoom={num(s.zoom)}
+        angle={num(s.angle)} rotate={num(s.rotate)} curl={num(s.curl)} activity={num(s.activity)} shadow={Boolean(s.shadow)} />
+    ),
+  },
   "ascii-peaks": {
     landscape: true,
     defaults: { ...sceneDefaults, palette: "mono", rows: 108, horizon: 0.5, span: 1, seed: 1 },
@@ -648,7 +711,7 @@ export interface ShaderInfo {
 }
 
 const genre: Record<ShaderSlug, string> = {
-  "ascii-peaks": "Scenes", echo: "Backgrounds", "neon-script": "Type", silk: "Backgrounds",
+  "ascii-brain": "Scenes", "ascii-hand": "Scenes", "ascii-peaks": "Scenes", echo: "Backgrounds", "neon-script": "Type", silk: "Backgrounds",
   sunset: "Scenes", aurora: "Scenes", meadow: "Scenes", "mesh-gradient": "Backgrounds",
   "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
   grain: "Effects", liquid: "Type", goo: "Effects", halftone: "Effects", chromatic: "Type",
@@ -771,7 +834,7 @@ export function ShaderViewer({
 }) {
   const lab = labs[slug];
   const [settings, set, reset] = useSettings(lab);
-  const [panel, setPanel] = React.useState(!["ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const [panel, setPanel] = React.useState(!["ascii-brain", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
     // Keep the interactive foreground reachable on phones.

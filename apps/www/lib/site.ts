@@ -86,6 +86,8 @@ export const titles: Record<string, string> = {
   sources: "Sources",
   plan: "Plan",
   artifact: "Artifact",
+  "ascii-brain": "ASCII Brain",
+  "ascii-hand": "ASCII Hand",
   "ascii-peaks": "ASCII Peaks",
   echo: "Echo",
   "neon-script": "Neon script",

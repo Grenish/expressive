@@ -31,6 +31,18 @@ const landscapeProps: PropRow[] = [
   className,
 ];
 
+/** Props the ASCII figures share. */
+const figureProps = (figure: string, rows: string): PropRow[] => [
+  { name: "text", type: "string", description: `The words the ${figure} is made of, repeated to fill it. Defaults to a set of sample notes. Longer text repeats less.` },
+  { name: "color", type: "ShaderColor", default: '"on-primary-fixed"', description: "Ink: a theme color role or any CSS color." },
+  { name: "background", type: "ShaderColor", default: '"primary-fixed"', description: "Paper behind the ink: a theme color role or any CSS color." },
+  { name: "body", type: "ShaderColor", description: `Color of the ${figure} itself, under its words. Leave it out to let the paper show through.` },
+  { name: "glow", type: "boolean", default: "false", description: "Ink the lit side instead of the shadows. Use it with light ink on a dark background." },
+  { name: "rows", type: "number", default: rows, description: "Character rows from 28 to 110. Fewer rows make larger letters in short banners." },
+  { name: "zoom", type: "number", default: "1", description: `Size of the ${figure} from 0.5 to 1.8.` },
+  { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: `Move the ${figure} to one side to leave room for a headline.` },
+];
+
 const landscapeAccessibility = [
   "The SVG is decorative and hidden from assistive technology. Children remain accessible, so you can place a heading or link over the scene. Give text a solid backdrop for reliable contrast.",
   "Reduced motion or `motion=\"none\"` keeps the scenery still. For continuous motion, provide a pause control wired to `playing`.",
@@ -3402,6 +3414,51 @@ const toolStateMap: Record<string, ToolCallState> = {
       "Desktop panel renders as an `<aside>` landmark; when closed it sets `inert` and `aria-hidden` so Tab skips hidden controls.",
       "On phones (<768px) it becomes a modal BottomSheet with focus trapping, Escape dismissal and swipe-to-close.",
       "Copy announces confirmation politely via `aria-live=\"polite\"`; Preview and Code use accessible Base UI Tabs.",
+    ],
+  },
+  "ascii-brain": {
+    overview:
+      "ASCII Brain fills a slowly turning 3D brain with your text. The words stay on a fixed character grid while the light, the folds and passing ripples change how each letter is set. With `interactive`, the brain takes a moment to turn and look at the pointer, then goes back to its slow turn when the pointer leaves.",
+    usage: `import { AsciiBrain } from "@/components/expressive/shaders/ascii-brain";
+
+<AsciiBrain interactive align="right" text="Buy lemons. Call Noor. Finish the map." className="grid min-h-[70vh] items-center px-[6%]">
+  <h1 className="max-w-[9ch] text-display-large text-on-primary-fixed">Made of what you write</h1>
+</AsciiBrain>`,
+    props: {
+      AsciiBrain: [
+        ...figureProps("brain", "72"),
+        { name: "angle", type: "number", default: "18", description: "Where the turn starts, in degrees. 0 is a side view and 90 looks at the front. With `speed={0}` the brain rests here." },
+        { name: "activity", type: "number", default: "0.6", description: "Strength of the ripples that cross the folds, from 0 to 1." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "The text inside the brain is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-hand": {
+    overview:
+      "ASCII Hand floats a sculpted 3D hand over its own shadow and sets it in your text. It turns slowly while the fingers drift one after another. With `interactive`, the palm takes a moment to turn toward the pointer. Add `body` to give the hand its own color against the background. The hand is based on [giants' hand](https://sketchfab.com/3d-models/giants-hand-9c334165a98e423c952961821f9d3a82) by DJMaesen, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the author wherever you use this shader.",
+    usage: `import { AsciiHand } from "@/components/expressive/shaders/ascii-hand";
+
+<AsciiHand interactive align="right" color="#0b3b36" background="#86cfc3" body="#fff" className="grid min-h-[70vh] items-center px-[6%]">
+  <h1 className="max-w-[9ch] text-display-large text-[#0b3b36]">Made by hand</h1>
+</AsciiHand>`,
+    props: {
+      AsciiHand: [
+        ...figureProps("hand", "100"),
+        { name: "angle", type: "number", default: "56", description: "Where the turn starts, in degrees. 0 shows the palm and 180 the back. With `speed={0}` the hand rests here." },
+        { name: "rotate", type: "number", default: "0", description: "Rotate the hand clockwise, in degrees. 0 hangs down, 90 points the fingers left and 180 points them up. It keeps turning around its own axis." },
+        { name: "curl", type: "number", default: "0.4", description: "How far the fingers close, from 0 for an open hand to 1 for a loose fist." },
+        { name: "activity", type: "number", default: "0.6", description: "How much the fingers move on their own, from 0 to 1." },
+        { name: "shadow", type: "boolean", default: "true", description: "Show the shadow on the floor below." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The text inside the hand is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
     ],
   },
   "ascii-peaks": {

@@ -505,6 +505,14 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "Audio-reactive React voice orb",
     description: "Connect audio levels to a React voice assistant orb. Compare ribbon and fog effects and preview five voice states with Material 3 colors.",
   },
+  "ascii-brain": {
+    title: "ASCII brain animation in SVG for React",
+    description: "Turn any text into a rotating 3D brain in React. Change the words, colors and angle, then move the pointer to light the folds in pure SVG.",
+  },
+  "ascii-hand": {
+    title: "ASCII hand animation in SVG for React",
+    description: "Float a 3D hand made of your own text over a soft shadow in React. Curl the fingers, change the colors and turn it with the pointer in pure SVG.",
+  },
   "ascii-peaks": {
     title: "ASCII mountain landscape for React",
     description: "Render a mountain landscape from ASCII characters in React. Adjust pointer parallax and watch stars drift behind a striped arch in SVG.",
@@ -657,6 +665,8 @@ const componentTaglines: Record<string, string> = {
   sources: "Inline citation pills with hover previews and sources tray.",
   plan: "Multi-step agent progress with tertiary active states.",
   artifact: "Preview / Code side panel that becomes a sheet on phones.",
+  "ascii-brain": "A turning brain, written in your own words.",
+  "ascii-hand": "A floating hand with your words for skin.",
   "ascii-peaks": "Drift past mountains drawn in ASCII under an arch of light.",
   echo: "Grainy arches of light rise like heat waves.",
   "neon-script": "Your words in neon, stroke by stroke.",
