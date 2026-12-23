@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Config } from "../src/utils/config";
-import { detectProject } from "../src/utils/project";
+import { detectPackageManager, detectProject } from "../src/utils/project";
 import { resolveTree } from "../src/utils/registry";
 import { assertSchemeEngine } from "../src/utils/config";
 import { buildThemeCss, writeThemeToCss } from "../src/utils/theme";
@@ -215,6 +215,16 @@ describe("project discovery", () => {
     writeFileSync(join(root, "base.json"), '{"compilerOptions":{"paths":{"@/*":["./apps/web/*"]}}}');
     writeFileSync(join(cwd, "tsconfig.json"), '{"extends":"../../base.json"}');
     expect(detectProject(cwd)).toMatchObject({ packageManager: "npm", alias: { prefix: "@/", dir: "" } });
+  });
+
+  it("ignores a lockfile above the repository", () => {
+    const home = mkdtempSync(join(tmpdir(), "expressive-home-"));
+    const cwd = join(home, "app");
+    mkdirSync(join(cwd, ".git"), { recursive: true });
+    vi.stubEnv("npm_config_user_agent", "pnpm/11.0.0");
+    writeFileSync(join(home, "yarn.lock"), "");
+    expect(detectPackageManager(cwd)).toBe("pnpm");
+    vi.unstubAllEnvs();
   });
 });
 

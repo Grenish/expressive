@@ -33,15 +33,35 @@ export interface RegistryIndexEntry {
 
 class NotFound extends CliError {}
 
+/** Adding a whole group asks for a hundred files. All at once, some would use up their timeout waiting for a connection. */
+const MAX_REQUESTS = 8;
+let active = 0;
+const waiting: Array<() => void> = [];
+
+/** Runs `task` once fewer than MAX_REQUESTS others are running, so its timeout starts with its own request. */
+async function inTurn<T>(task: () => Promise<T>): Promise<T> {
+  if (active >= MAX_REQUESTS) await new Promise<void>((resolve) => waiting.push(resolve));
+  else active++;
+  try {
+    return await task();
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else active--;
+  }
+}
+
 async function load<T>(registry: string, file: string, cwd: string): Promise<T> {
   const remote = /^https?:\/\//.test(registry);
   const path = remote ? `${registry.replace(/\/$/, "")}/${file}` : resolve(cwd, registry, file);
   try {
     if (!remote) return JSON.parse(readFileSync(path, "utf8"));
-    const response = await fetch(path, { signal: AbortSignal.timeout(15_000) });
-    if (response.status === 404) throw new NotFound(`Not found in registry (404): ${path}`);
-    if (!response.ok) throw new CliError(`Registry request failed (${response.status}): ${path}`);
-    return await response.json() as T;
+    return await inTurn(async () => {
+      const response = await fetch(path, { signal: AbortSignal.timeout(15_000) });
+      if (response.status === 404) throw new NotFound(`Not found in registry (404): ${path}`);
+      if (!response.ok) throw new CliError(`Registry request failed (${response.status}): ${path}`);
+      return await response.json() as T;
+    });
   } catch (error) {
     if (error instanceof CliError) throw error;
     if (error instanceof SyntaxError) throw new CliError(`Invalid registry JSON at ${path}`);

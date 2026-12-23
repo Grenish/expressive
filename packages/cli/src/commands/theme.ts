@@ -13,8 +13,6 @@ import {
 } from "../utils/config";
 import { CliError, logger } from "../utils/logger";
 import { writeThemeToCss } from "../utils/theme";
-import { transform } from "../utils/transform";
-import { projectPath } from "../utils/write";
 import { add } from "./add";
 
 interface ThemeOptions {
@@ -32,21 +30,25 @@ interface ThemeOptions {
   install?: boolean;
 }
 
-/** Point tokens/motion.ts at another engine by rewriting only its adapter export. */
-function switchEngine(cwd: string, config: Config, engine: MotionEngine) {
-  const tokensDir = config.dirs.tokens;
-  const file = projectPath(cwd, join(tokensDir, "motion.ts"));
-  if (!existsSync(file)) throw new CliError(`${join(tokensDir, "motion.ts")} not found. Run \`npx @grenishrai/expressive init\` first.`);
+/** The adapter export in tokens/motion.ts, up to the engine's name. Formatters may have changed its quotes. */
+const ADAPTER_EXPORT = /^(export\s*\{\s*adapter\s*\}\s*from\s*["'][^"'\n]*adapters\/)(?:css|motion|gsap)(?=["'])/m;
+
+/**
+ * Point tokens/motion.ts at another engine by rewriting only its adapter export.
+ * Checks the file right away and returns the write, so a custom adapter stops the command before it changes anything.
+ */
+function prepareSwitch(cwd: string, config: Config, engine: MotionEngine) {
+  const path = join(config.dirs.tokens, "motion.ts");
+  const file = join(cwd, path);
+  if (!existsSync(file)) throw new CliError(`${path} not found. Run \`npx @grenishrai/expressive init\` first.`);
   const source = readFileSync(file, "utf8");
-  const path = join(tokensDir, "motion.ts");
-  const line = 'export { adapter } from "@/registry/lib/adapters/css";';
-  const previous = transform(line, path, config);
-  if (!source.split(/\r?\n/).includes(previous)) {
-    throw new CliError(path + " has a custom adapter export. Update it manually before switching engines.");
+  if (!ADAPTER_EXPORT.test(source)) {
+    throw new CliError(`${path} has a custom adapter export. Point it at the ${engine} adapter yourself, then set "motion": "${engine}" in expressive.json.`);
   }
-  const replacement = transform(line, path, { ...config, motion: engine });
-  writeFileSync(file, source.replace(/^export \{ adapter \} from "[^"]+";$/gm, (match) => match === previous ? replacement : match));
-  logger.success(`Switched ${join(tokensDir, "motion.ts")} to the ${engine} engine`);
+  return () => {
+    writeFileSync(file, source.replace(ADAPTER_EXPORT, `$1${engine}`));
+    logger.success(`Switched ${path} to the ${engine} engine`);
+  };
 }
 
 export async function theme(options: ThemeOptions) {
@@ -66,13 +68,13 @@ export async function theme(options: ThemeOptions) {
 
   const updated = { ...config, motion: engine, theme: next };
   if (engine !== config.motion) {
-    // Compare dependencies against the current engine until its export has been switched.
+    const switchEngine = prepareSwitch(options.cwd, config, engine);
     if (engine !== "css") {
       await add([`motion-adapter-${engine}`], {
-        cwd: options.cwd, yes: true, install: options.install, registry: options.registry,
+        cwd: options.cwd, yes: true, keep: true, install: options.install, registry: options.registry,
       });
     }
-    switchEngine(options.cwd, config, engine);
+    switchEngine();
   }
   writeThemeToCss(options.cwd, updated);
   writeConfig(options.cwd, updated);

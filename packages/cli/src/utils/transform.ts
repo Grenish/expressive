@@ -1,10 +1,14 @@
-import { CliError } from "./logger";
 import { dirname, join, relative, win32 } from "node:path";
 import type { Config, Target } from "./config";
+import { CliError } from "./logger";
 
 const ENGINES = { css: "css", motion: "motion", gsap: "gsap" } as const;
 
-/** Absolute-ish (project-relative) path a registry file is written to. */
+/**
+ * Project-relative path a registry file is written to. The registry's part can't
+ * leave the configured dir. The dir itself is the project's choice, and in a
+ * monorepo it often points at a shared package outside `cwd`.
+ */
 export function targetPath(config: Config, target: Target, path: string) {
   if (!["components", "lib", "tokens", "styles"].includes(target) || typeof path !== "string" ||
       !path || win32.isAbsolute(path) || path.split(/[\\/]/).includes("..")) {

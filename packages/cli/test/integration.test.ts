@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -60,7 +60,7 @@ it("discovers items before setup and compares the transformed files after add", 
   const plan = ok("add", "--all", "--dry-run");
   expect(plan.stdout).toContain("blocks/sign-in.tsx");
   expect(plan.stderr).toContain("icon-button is deprecated");
-  expect(plan.stderr).toContain("grain is in preview");
+  expect(plan.stderr).toMatch(/In preview.*: .*grain/);
   expect(readdirSync(cwd, { recursive: true })).toEqual(before);
   expect(ok("add", "--group", "actions", "-y", "--no-install").stdout).toContain("Plan");
   const path = "src/components/expressive/button.tsx";
@@ -104,9 +104,38 @@ it("validates theme changes before writing and preserves user edits across engin
   ok("theme", "--motion", "gsap", "--no-install", "--plain-font", "Lato", "--contrast", "-1");
   expect(read(motion)).toContain("// keep");
   expect(read("index.css")).toContain('--ex-font-plain: "Lato"');
+}, 20_000);
+
+it("switches engines in a reformatted file, and leaves a custom adapter and the project alone", () => {
+  const { cwd, ok, run, init, read } = project();
+  init();
+  const motion = "src/lib/expressive/tokens/motion.ts";
+  // What Prettier leaves behind with singleQuote and no semicolons.
+  writeFileSync(join(cwd, motion), read(motion).replace(/^(export \{ adapter \} from )"(.*)";$/m, "$1'$2'"));
+  const switched = ok("theme", "--motion", "gsap", "--no-install");
+  expect(switched.stderr).not.toContain("Skipped");
+  expect(read(motion)).toContain("export { adapter } from '@/lib/expressive/adapters/gsap'");
+  expect(JSON.parse(read("expressive.json")).motion).toBe("gsap");
+
   writeFileSync(join(cwd, motion), "export { adapter } from './custom';");
-  expect(run("theme", "--motion", "css").status).toBe(1);
+  const before = [read("expressive.json"), read("index.css"), readdirSync(cwd, { recursive: true })];
+  expect(run("theme", "--motion", "motion", "--no-install").stderr).toContain("custom adapter export");
   expect(read(motion)).toBe("export { adapter } from './custom';");
+  expect([read("expressive.json"), read("index.css"), readdirSync(cwd, { recursive: true })]).toEqual(before);
+}, 20_000);
+
+it("installs into a shared package outside the project", () => {
+  const { cwd, ok, init, read } = project();
+  init();
+  const config = JSON.parse(read("expressive.json"));
+  const shared = `../${basename(cwd)}-ui/src`;
+  config.dirs.components = shared;
+  config.aliases.components = "@acme/ui";
+  writeFileSync(join(cwd, "expressive.json"), JSON.stringify(config));
+  ok("add", "button", "-y", "--no-install");
+  expect(read(shared + "/button.tsx")).toContain('from "@acme/ui/ripple"');
+  expect(ok("list", "--installed").stdout).toContain("button");
+  expect(ok("diff", "--exit-code").stdout).toContain("0 modified");
 }, 20_000);
 
 it("rejects invalid configs, unknown names and unsafe registry destinations", () => {
@@ -114,7 +143,11 @@ it("rejects invalid configs, unknown names and unsafe registry destinations", ()
   expect(run("add", "button").stderr).toContain("init");
   init();
   expect(run("add", "buton", "--no-install").stderr).toContain('Did you mean "button"?');
-  expect(run("add", "--group", "missing", "--dry-run").status).toBe(1);
+  for (const command of [["add", "--dry-run"], ["list"]]) {
+    const result = run(...command, "--group", "missing");
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/Unknown group "missing"\. Use one of: .*Actions/);
+  }
   const local = join(cwd, "registry");
   mkdirSync(local);
   const item = JSON.parse(readFileSync(join(registry, "button.json"), "utf8"));
@@ -123,8 +156,6 @@ it("rejects invalid configs, unknown names and unsafe registry destinations", ()
   writeFileSync(join(local, "button.json"), JSON.stringify(item));
   expect(run("add", "button", "-r", local, "--no-install").stderr).toContain("Unsafe registry path");
   expect(existsSync(join(root, "escape.ts"))).toBe(false);
-  symlinkSync(root, join(cwd, "src/components"));
-  expect(run("add", "button", "--no-install").stderr).toContain("Unsafe symbolic link");
   const config = JSON.parse(read("expressive.json"));
   config.theme.font.brand = 4;
   writeFileSync(join(cwd, "expressive.json"), JSON.stringify(config));

@@ -37,7 +37,8 @@ export function detectPackageManager(cwd: string): PackageManager {
     if (existsSync(join(dir, "bun.lock")) || existsSync(join(dir, "bun.lockb"))) return "bun";
     if (existsSync(join(dir, "yarn.lock"))) return "yarn";
     if (existsSync(join(dir, "package-lock.json"))) return "npm";
-    if (dirname(dir) === dir) break;
+    // Past the repository, a lockfile belongs to something else, such as one left in the home directory.
+    if (dirname(dir) === dir || existsSync(join(dir, ".git"))) break;
   }
   if (agent.startsWith("pnpm")) return "pnpm";
   if (agent.startsWith("bun")) return "bun";

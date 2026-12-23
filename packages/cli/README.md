@@ -49,7 +49,8 @@ export default function Page() {
 | `diff [item]` | Compare one item or all installed items, including shared helpers. Use `--stat` for line counts and `--exit-code` to exit 1 on differences. |
 
 Use `add --dry-run` to see files and packages without writing or installing anything. For changed files,
-`add` asks before replacing them, `--yes` keeps them and `--overwrite` replaces them.
+`add` asks before replacing them, `--yes` keeps them and `--overwrite` replaces them. Run `diff` first to see what
+you would lose.
 Every command accepts `--registry <url|path>` and `--cwd <path>`. Relative registry paths start in the project directory.
 
 Run any command with `--help` for its options. Install globally (`npm i -g @grenishrai/expressive`) to use the

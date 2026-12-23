@@ -1,6 +1,6 @@
 import { type Command, Option } from "commander";
 import pc from "picocolors";
-import { catalog, type CatalogOptions, groupName, hasLocalFiles, itemType, matchesGroup } from "../utils/catalog";
+import { catalog, type CatalogOptions, groupItems, groupName, hasLocalFiles, itemType } from "../utils/catalog";
 import { logger } from "../utils/logger";
 import { fetchIndex, fetchItem } from "../utils/registry";
 import { inspectItem } from "../utils/write";
@@ -16,9 +16,8 @@ export async function list(options: ListOptions, query?: string) {
   const { cwd } = options;
   const { config, registry } = catalog(options);
   const index = await fetchIndex(registry, cwd);
-  const entries = index.filter((entry) => !entry.internal
+  const entries = (options.group ? groupItems(index, options.group) : index).filter((entry) => !entry.internal
     && (!options.type || itemType(entry) === options.type)
-    && (!options.group || matchesGroup(entry, options.group))
     && (!query || [entry.name, entry.description, groupName(entry)].some((text) => text.toLowerCase().includes(query.toLowerCase()))));
 
   const rows = await Promise.all(entries.map(async (entry) => {

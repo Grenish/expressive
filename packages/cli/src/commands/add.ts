@@ -1,5 +1,5 @@
 import type { Command } from "commander";
-import { matchesGroup } from "../utils/catalog";
+import { groupItems } from "../utils/catalog";
 import { readConfig } from "../utils/config";
 import { installDependencies, missingDependencies } from "../utils/install";
 import { CliError, logger } from "../utils/logger";
@@ -27,8 +27,7 @@ export async function add(names: string[], options: AddOptions) {
   });
   const requested = new Set(names);
   if (options.all || options.group) {
-    const selected = index.filter((entry) => !entry.internal && (!options.group || matchesGroup(entry, options.group)));
-    if (!selected.length) throw new CliError("No registry items matched " + (options.group ?? "--all"));
+    const selected = options.group ? groupItems(index, options.group) : index.filter((entry) => !entry.internal);
     for (const entry of selected) requested.add(entry.name);
   }
   const items = await resolveTree(registry, [...requested], options.cwd, index);
@@ -42,12 +41,12 @@ export async function add(names: string[], options: AddOptions) {
     const missing = missingDependencies(options.cwd, dependencies);
     if (missing.length) logger.info("npm: " + missing.join(", "));
   }
+  const statusOf = (name: string) => index.find((entry) => entry.name === name && !entry.internal)?.status;
   for (const item of items) {
-    const entry = index.find((entry) => entry.name === item.name);
-    if (entry?.internal) continue;
-    if (entry?.status === "deprecated") logger.warn(item.name + " is deprecated. " + item.description);
-    if (entry?.status === "preview") logger.warn(item.name + " is in preview. Its API may change.");
+    if (statusOf(item.name) === "deprecated") logger.warn(item.name + " is deprecated. " + item.description);
   }
+  const previews = items.map((item) => item.name).filter((name) => statusOf(name) === "preview");
+  if (previews.length) logger.warn("In preview, so the API may change: " + previews.join(", "));
   if (options.dryRun) {
     for (const file of created) logger.info("Create " + file.path);
     const action = options.overwrite ? "Replace" : options.yes ? "Skip" : "Confirm";

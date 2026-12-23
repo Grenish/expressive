@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { CONFIG_FILE, type Config, DEFAULT_REGISTRY, readConfig } from "./config";
+import { CliError } from "./logger";
 import type { RegistryIndexEntry } from "./registry";
 import { targetPath } from "./transform";
-import { projectPath } from "./write";
 
 export interface CatalogOptions {
   cwd: string;
@@ -30,11 +30,21 @@ export function groupName(entry: RegistryIndexEntry) {
   }
 }
 
-export function matchesGroup(entry: RegistryIndexEntry, group: string) {
+function matchesGroup(entry: RegistryIndexEntry, group: string) {
   const normalize = (value: string) => value.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "");
   return normalize(groupName(entry)) === normalize(group);
 }
 
+/** Public items in a group. A name that matches nothing lists the ones there are. */
+export function groupItems(index: RegistryIndexEntry[], group: string) {
+  const items = index.filter((entry) => !entry.internal);
+  const matches = items.filter((entry) => matchesGroup(entry, group));
+  if (!matches.length) {
+    throw new CliError(`Unknown group "${group}". Use one of: ${[...new Set(items.map(groupName))].join(", ")}`);
+  }
+  return matches;
+}
+
 export function hasLocalFiles(cwd: string, config: Config, entry: RegistryIndexEntry) {
-  return entry.files.some(({ target, path }) => existsSync(projectPath(cwd, targetPath(config, target, path))));
+  return entry.files.some(({ target, path }) => existsSync(join(cwd, targetPath(config, target, path))));
 }

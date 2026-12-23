@@ -20,6 +20,24 @@ it("fetches siblings in parallel once, including shared dependencies and cycles"
   expect(calls).toEqual(["a", "b", "shared"]);
 });
 
+it("fetches a large set a few at a time, and carries on after a failure", async () => {
+  let open = 0;
+  let most = 0;
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    most = Math.max(most, ++open);
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    open--;
+    const name = url.slice(registry.length + 1, -5);
+    if (name === "item-3") return new Response(null, { status: 503 });
+    return Response.json({ name, files: [], dependencies: [], registryDependencies: [] });
+  }));
+  const names = Array.from({ length: 60 }, (_, i) => `item-${i}`);
+  await expect(resolveTree(registry, names, ".")).rejects.toThrow(/503/);
+  const others = names.filter((name) => name !== "item-3");
+  expect((await resolveTree(registry, others, ".")).map((item) => item.name)).toEqual(others);
+  expect(most).toBe(8);
+});
+
 it("distinguishes timeouts, network errors, HTTP failures and missing items", async () => {
   vi.stubGlobal("fetch", vi.fn()
     .mockRejectedValueOnce(new DOMException("Timeout", "TimeoutError"))
