@@ -24,6 +24,7 @@ import { CodeBlock, CodeTabs } from "@/registry/components/code-block";
 import { PackageManagerLogo } from "@/components/command-tabs";
 import { MANAGERS, cliCommand } from "@/lib/package-managers";
 import { Combobox, type ComboboxItemData } from "@/registry/components/combobox";
+import { NumberField } from "@/registry/components/number-field";
 import { Select } from "@/registry/components/select";
 import { Pagination } from "@/registry/components/pagination";
 import { Shape } from "@/registry/components/shape";
@@ -495,6 +496,37 @@ export function ComboboxDemo() {
           if (reason === "input-change" || reason === "input-clear") setQuery(value);
         }}
         portalContainer={container}
+      />
+    </div>
+  );
+}
+
+export function NumberFieldDemo() {
+  const [guests, setGuests] = React.useState<number | null>(2);
+  const full = (guests ?? 0) >= 8;
+  return (
+    <div className="grid w-full max-w-xl gap-5 sm:grid-cols-2">
+      <NumberField label="Quantity" variant="outlined" min={0} max={99} />
+      <NumberField label="Budget" variant="soft" defaultValue={1250} min={0} step={50} format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }} />
+      <NumberField
+        label="Guests"
+        controls="split"
+        variant="pill"
+        value={guests}
+        onValueChange={setGuests}
+        min={1}
+        max={8}
+        supportingText={full ? "That’s the most this table seats" : "Up to 8 people"}
+      />
+      <NumberField
+        label="Oven"
+        controls="split"
+        defaultValue={180}
+        min={50}
+        max={250}
+        step={5}
+        format={{ style: "unit", unit: "celsius" }}
+        supportingText="Hold a button to keep going"
       />
     </div>
   );

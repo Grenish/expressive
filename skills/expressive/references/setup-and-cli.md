@@ -3,7 +3,7 @@
 Expressive distributes source code in two ways:
 
 1. **The Expressive CLI (`@grenishrai/expressive`)** — full setup (`init`, `add`, `theme`, `list`, `info`, `search`, `diff`), static seed
-   theme generation, all 76 components, all 12 blocks, and all 18 preview SVG shaders.
+   theme generation, all 78 components, all 12 blocks, and all 18 preview SVG shaders.
 2. **The shadcn CLI (`@expressive` registry)** — drop Expressive components and blocks directly into an existing
    shadcn/ui project without running `expressive init`.
 
@@ -86,7 +86,7 @@ npx @grenishrai/expressive add theme-provider motion-adapter-motion motion-adapt
 - Existing files with local changes: asks before replacing. `--yes` keeps them (and lists them); `--overwrite`
   replaces them. Other flags: `--no-install`, `-c/--cwd`, `-r/--registry`.
 - Item names are kebab-case. Don't memorize slugs:
-  - **76 components & 18 preview shaders:** see `references/components.md` (or run `npx @grenishrai/expressive list`).
+  - **78 components & 18 preview shaders:** see `references/components.md` (or run `npx @grenishrai/expressive list`).
   - **12 blocks:** see `references/blocks.md`.
   - **Extras:** `theme-provider`, `motion-adapter-motion`, `motion-adapter-gsap`.
 

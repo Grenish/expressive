@@ -242,7 +242,7 @@
   {
     "name": "button",
     "type": "component",
-    "description": "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons.",
+    "description": "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons, and `status` shows loading, success and error with a morphing shape.",
     "internal": false,
     "group": "Actions",
     "dependencies": [
@@ -408,6 +408,28 @@
     ]
   },
   {
+    "name": "number-field",
+    "type": "component",
+    "description": "A field for numbers with − and + buttons: units, currencies, limits, and keys that step it.",
+    "internal": false,
+    "group": "Selection & input",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "number-field.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "text-field",
     "type": "component",
     "description": "Modern Material 3 Expressive text fields in five variants (filled, outlined, soft, pill, underlined) with inside or outside labels, sizes, prefix/suffix, clearable action, password toggle, character counter, and growing multiline mode.",
@@ -567,6 +589,29 @@
     "files": [
       {
         "path": "progress.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "gauge",
+    "type": "component",
+    "description": "A dial for one reading on a known scale, with a springy needle, tick marks, colored zones and full or half sweeps.",
+    "internal": false,
+    "group": "Communication",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "shape",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "gauge.tsx",
         "target": "components"
       }
     ]

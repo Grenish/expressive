@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 76 components (22 AI), 12 installable blocks, 18 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 78 components (22 AI), 12 installable blocks, 18 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -82,7 +82,7 @@ Complete screens built from Expressive components and tokens. Full props and cal
 | Three-step onboarding with role cards, searchable chips & accent preview | `onboarding` | `OnboardingBlock` |
 | Photo gallery with Memories carousel, bento grid, lightbox & EXIF editor | `photo-gallery` | `PhotoGalleryBlock` |
 
-## Component picker (76 components)
+## Component picker (78 components)
 
 Full APIs are split by category in `references/components/*.md` (indexed in `references/components.md`).
 
@@ -90,6 +90,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | --- | --- | --- |
 | Main action on a screen | `Button` (filled) | a FAB, unless it's the screen's single primary action |
 | Secondary / low-emphasis action | `Button` tonal, outlined or text | |
+| A button that follows its action (loading, done, failed) | `Button status` with `statusText`, or just `loading` | a disabled button with a spinner inside |
 | On/off action with a label | `ToggleButton` | `Switch` (that's for settings) |
 | Icon-only action | `Button size="icon"` (usually `variant="standard"`) / `ToggleButton size="icon"` | a labeled-size `Button` with only an icon, or the deprecated `IconButton` |
 | A few related actions side by side | `ButtonGroup` | loose buttons with margins |
@@ -103,6 +104,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | Boolean setting | `Switch` (instant) or `Checkbox` (in forms, multi-select) | |
 | One of several, all visible | `RadioGroup` | `Menu` (hides the options) |
 | One or more choices from a long, searchable or server-loaded list | `Combobox` (same styles as `Select`) | a `Select` people have to scroll |
+| An exact number: quantity, price, measurement | `NumberField` (`format` for units and currency; `controls="split"` for a stepper) | a `TextField` with `type="number"` |
 | One or more choices in a dropdown field | `Select` (5 field styles; `multiple` for wrapping chips) | a `Menu` from a button |
 | A date or a date range in a form | `DatePicker` / `DateRangePicker` | a raw `<input type="date">` |
 | An always-visible month grid | `Calendar` (react-day-picker underneath, with range preview) | a hand-built grid |
@@ -141,6 +143,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | Several notifications, titles, types, promise progress | `useToast()` | snackbar |
 | Short label on hover/focus | `Tooltip`; with title and actions, `RichTooltip` | the only place important info lives |
 | Known progress or an indeterminate wait | `LinearProgress` (incl. wavy), `CircularProgress` | |
+| One reading on a known scale: speed, charge, temperature, load, a goal | `Gauge` (`zones`, `sweep`, `active` for live values) | `CircularProgress` (that's for tasks that finish) |
 | Branded "loading" moment | `Loading` (shape-morph, circular, wavy, spinning shape, dots, pulse) | spinners from elsewhere |
 | Placeholder while content loads; "generating…" text | `Skeleton`; `ShimmerText` | spinners in place of layout |
 | Turn an SVG icon or Material shape into a word and back | `Morphing` | |

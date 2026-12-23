@@ -194,6 +194,49 @@ describe("Slider", () => {
     expect(screen.getByText("75%")).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
+
+  describe("end dots", () => {
+    // A 200px track, reported as soon as it is observed.
+    class Measured {
+      callback: ResizeObserverCallback;
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+      }
+      observe() {
+        this.callback([{ contentRect: { width: 200, height: 200 } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+    afterEach(() => vi.unstubAllGlobals());
+
+    const dots = (slider: React.ReactElement) => {
+      const { container, unmount } = render(slider);
+      const shown = Array.from(container.querySelectorAll("span.size-1")).map((dot) => !dot.classList.contains("opacity-0"));
+      unmount();
+      return shown;
+    };
+
+    it.each(["xs", "sm", "md", "lg", "xl"] as const)("hides the dot once the handle reaches the end (%s)", (size) => {
+      vi.stubGlobal("ResizeObserver", Measured);
+      expect(dots(<Slider size={size} defaultValue={50} />)).toEqual([true]);
+      expect(dots(<Slider size={size} defaultValue={99} />)).toEqual([false]);
+      expect(dots(<Slider size={size} defaultValue={100} />)).toEqual([false]);
+      expect(dots(<Slider size={size} orientation="vertical" defaultValue={100} />)).toEqual([false]);
+      // Both ends, for sliders with inactive track on both sides.
+      expect(dots(<Slider size={size} defaultValue={[0, 100]} />)).toEqual([false, false]);
+      expect(dots(<Slider size={size} defaultValue={[0, 50]} />)).toEqual([false, true]);
+      expect(dots(<Slider size={size} variant="centered" defaultValue={0} />)).toEqual([false, true]);
+      expect(dots(<Slider size={size} variant="centered" defaultValue={100} />)).toEqual([true, false]);
+      expect(dots(<Slider size={size} stops step={50} defaultValue={0} />)).toEqual([false, true, true]);
+      expect(dots(<Slider size={size} stops step={50} defaultValue={100} />)).toEqual([true, true, false]);
+    });
+
+    it("hides it before the track is measured, as in the server render", () => {
+      expect(dots(<Slider size="lg" defaultValue={100} />)).toEqual([false]);
+      expect(dots(<Slider size="lg" defaultValue={40} />)).toEqual([true]);
+    });
+  });
 });
 
 describe("TextField", () => {

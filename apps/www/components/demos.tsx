@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button, ToggleButton } from "@/registry/components/button";
+import { Button, type ButtonStatus, ToggleButton } from "@/registry/components/button";
 import {
   IconButton,
   ToggleIconButton,
@@ -18,6 +18,7 @@ import {
   CardTitle,
 } from "@/registry/components/card";
 import { Shape } from "@/registry/components/shape";
+import { GaugeDemo } from "@/components/demos-gauge";
 import { MorphingDemo } from "@/components/demos-morphing";
 import {
   Dialog,
@@ -95,13 +96,37 @@ import {
   CarouselDemo,
   CodeBlockDemo,
   ComboboxDemo,
+  NumberFieldDemo,
   DatePickerDemo,
   PaginationDemo,
   SelectDemo,
   SidebarDemo,
 } from "@/components/demos-essentials";
 
+/** Stands in for a request: loads, then succeeds or fails. Success clears itself; an error waits for the next try. */
+function useFakeRequest({ failsFirst = false } = {}) {
+  const [status, setStatus] = React.useState<ButtonStatus>("idle");
+  const willFail = React.useRef(failsFirst);
+  const timer = React.useRef(0);
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
+  const run = () => {
+    window.clearTimeout(timer.current);
+    setStatus("loading");
+    timer.current = window.setTimeout(() => {
+      setStatus(willFail.current ? "error" : "success");
+      if (!willFail.current) timer.current = window.setTimeout(() => setStatus("idle"), 2400);
+      // Trying again works, and the time after that fails once more.
+      willFail.current = failsFirst && !willFail.current;
+    }, 2600);
+  };
+  return { status, run };
+}
+
 export function ButtonDemo() {
+  const send = useFakeRequest();
+  const publish = useFakeRequest({ failsFirst: true });
+  const save = useFakeRequest();
+  const archive = useFakeRequest();
   return (
     <div className="flex flex-col items-start gap-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -132,6 +157,30 @@ export function ButtonDemo() {
         <ToggleButton variant="outlined" shape="square">
           Outlined toggle
         </ToggleButton>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          icon={<Icon name="send" />}
+          status={send.status}
+          statusText={{ loading: "Sending", success: "Sent" }}
+          onClick={send.run}
+        >
+          Send
+        </Button>
+        <Button
+          icon={<Icon name="globe" />}
+          status={publish.status}
+          statusText={{ loading: "Publishing", success: "Published", error: "Failed, try again" }}
+          onClick={publish.run}
+        >
+          Publish
+        </Button>
+        <Button variant="tonal" status={save.status} onClick={save.run}>
+          Save changes
+        </Button>
+        <Button size="icon" variant="outlined" aria-label="Archive" status={archive.status} onClick={archive.run}>
+          <Icon name="archive" />
+        </Button>
       </div>
     </div>
   );
@@ -441,6 +490,7 @@ export const demos = {
   "navigation-rail": NavigationRailDemo,
   "top-app-bar": TopAppBarDemo,
   progress: ProgressDemo,
+  gauge: GaugeDemo,
   snackbar: SnackbarDemo,
   tooltip: TooltipDemo,
   shape: ShapeDemo,
@@ -472,6 +522,7 @@ export const demos = {
   chart: ChartDemo,
   "code-block": CodeBlockDemo,
   combobox: ComboboxDemo,
+  "number-field": NumberFieldDemo,
   select: SelectDemo,
   pagination: PaginationDemo,
   sidebar: SidebarDemo,

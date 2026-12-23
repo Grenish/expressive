@@ -253,6 +253,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React dropdown menu with nested submenus",
     description: "Build a keyboard-friendly React menu with grouped commands, checkbox items, radio choices and nested submenus using Base UI.",
   },
+  "number-field": {
+    title: "React number input with plus and minus buttons",
+    description: "Enter a quantity, price or temperature, or step it with buttons and arrow keys. A Material 3 number field with units, limits and hold to repeat.",
+  },
   "radio-group": {
     title: "React radio group for forms",
     description: "Let people choose one option in a form. See how Material 3 radio buttons handle keyboard navigation, disabled choices and controlled React values.",
@@ -400,6 +404,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   "progress": {
     title: "React linear and circular progress indicators",
     description: "Show measurable progress or an indeterminate wait with straight, wavy and circular Material 3 indicators. See the React props and motion options.",
+  },
+  "gauge": {
+    title: "React gauge and speedometer component",
+    description: "Show speed, battery, temperature or load on a React dial with a springy needle, tick marks, colored zones, half or full sweeps and live updates.",
   },
   "skeleton": {
     title: "React skeleton loaders and shimmer text",
@@ -614,6 +622,7 @@ const componentTaglines: Record<string, string> = {
   "navigation-bar": "Bottom navigation with a springy indicator and badges.",
   "navigation-rail": "Collapsed or expanded navigation for larger screens.",
   "top-app-bar": "Small, center-aligned, medium and large, tinting on scroll.",
+  gauge: "A springy needle for speed, charge, temperature, load or any reading on a scale.",
   progress: "Linear, wavy and circular; determinate or indeterminate.",
   snackbar: "One-at-a-time messages with an optional action.",
   tooltip: "Plain and rich tooltips with hover and keyboard triggers.",
@@ -646,6 +655,7 @@ const componentTaglines: Record<string, string> = {
   chart: "Area, line, bar, donut and sparkline charts from your seed color.",
   "code-block": "Copyable snippets and synced tabs, with icons.",
   combobox: "Type to filter a long list, then pick.",
+  "number-field": "Type a number, or step it with − and +.",
   select: "Pick one option or choose several with chips.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",

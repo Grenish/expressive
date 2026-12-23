@@ -51,8 +51,8 @@ const landscapeAccessibility = [
 export const componentDocs: Record<string, ComponentDoc> = {
   button: {
     overview:
-      "Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Icon buttons are the same component with an icon size, the shadcn way: `size=\"icon\"` (or `icon-xs` to `icon-xl`), usually with the `standard` variant. Corners spring toward square while pressed; as toggles, they swap between round and square.",
-    usage: `import { Button, ToggleButton } from "@/components/expressive/button";
+      "Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Icon buttons are the same component with an icon size, the shadcn way: `size=\"icon\"` (or `icon-xs` to `icon-xl`), usually with the `standard` variant. Corners spring toward square while pressed; as toggles, they swap between round and square. To follow a request, set `status`: a morphing Material shape takes the icon's place while it loads, then settles into a check mark or an error mark.",
+    usage: `import { Button, type ButtonStatus, ToggleButton } from "@/components/expressive/button";
 
 export function Actions() {
   return (
@@ -68,6 +68,31 @@ export function Actions() {
       </ToggleButton>
     </div>
   );
+}
+
+export function SendButton() {
+  const [status, setStatus] = useState<ButtonStatus>("idle");
+
+  async function send() {
+    setStatus("loading");
+    try {
+      const response = await fetch("/api/messages", { method: "POST" });
+      setStatus(response.ok ? "success" : "error");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return (
+    <Button
+      icon={<SendIcon />}
+      status={status}
+      statusText={{ loading: "Sending", success: "Sent", error: "Try again" }}
+      onClick={send}
+    >
+      Send
+    </Button>
+  );
 }`,
     props: {
       Button: [
@@ -76,6 +101,9 @@ export function Actions() {
         { name: "width", type: '"narrow" | "default" | "wide"', default: '"default"', description: "Icon sizes only: the container width relative to its height." },
         { name: "shape", type: '"round" | "square"', default: '"round"', description: "Resting corner shape." },
         { name: "icon", type: "ReactNode", description: "Leading icon for labeled sizes, sized automatically. For icon buttons, pass the icon as the child." },
+        { name: "status", type: '"idle" | "loading" | "success" | "error"', default: '"idle"', description: "Where the button's work has got to. `loading` shows a morphing shape in place of the icon and ignores presses. `success` settles it into a check mark and swaps round and square corners. `error` shakes it into an exclamation mark and uses the error colors. Both can be pressed again. A button without an icon shows the shape over its label." },
+        { name: "statusText", type: "{ loading?, success?, error? }", description: "Labels that replace the button's own, per status. The width springs to fit them; without them the size stays the same. Labeled sizes only." },
+        { name: "loading", type: "boolean", default: "false", description: "Shorthand for `status=\"loading\"`, for work that has no result to show. Wins over `status` while it's on." },
         motionProp,
         { name: "render", type: "ReactElement", description: "Render as another element, e.g. `<a href>` (set `nativeButton={false}`)." },
         className,
@@ -83,7 +111,7 @@ export function Actions() {
       ToggleButton: [
         { name: "pressed / defaultPressed", type: "boolean", description: "Selected state (controlled / uncontrolled)." },
         { name: "onPressedChange", type: "(pressed: boolean) => void", description: "Called when the selection changes." },
-        { name: "…", type: "", description: "Accepts every Button prop above." },
+        { name: "…", type: "", description: "Accepts the Button props above, except `status`, `statusText` and `loading`." },
       ],
     },
     accessibility: [
@@ -91,6 +119,10 @@ export function Actions() {
       "ToggleButton sets `aria-pressed`, so screen readers announce it as a toggle.",
       "Focus ring only appears for keyboard focus (`:focus-visible`).",
       "Disabled buttons keep their label legible at the disabled-content opacity.",
+      "A loading button sets `aria-busy` and `aria-disabled` instead of `disabled`, so keyboard focus stays on it. It also blocks form submits until loading ends.",
+      "The check and error marks are hidden from screen readers. Give the result words with `statusText`, or announce it with a Toast.",
+      "`success` and `error` stay until you change `status`. Leave an error up until the next try, so nobody misses it.",
+      "With reduced motion, the loading shape fades in and out instead of spinning, and the marks appear without the pop or shake.",
       "Icon buttons have no visible text, so the types require an accessible name; pair them with a Tooltip to show it on hover and focus.",
     ],
     notes: [
@@ -562,6 +594,86 @@ import { NavigationBar, NavigationBarItem } from "@/components/expressive/naviga
     accessibility: [
       "Exposes `role=\"progressbar\"` with `aria-valuenow` when determinate, and no value when indeterminate.",
       "Name it with `aria-label` or `aria-labelledby`.",
+    ],
+  },
+  gauge: {
+    overview:
+      "A gauge shows where one reading sits on a known scale: network speed, battery charge, temperature, engine speed, server load or a daily goal. The track parts around a bar-shaped needle, as on the M3 Expressive [slider](/docs/components/slider), and the needle turns the [Material shape](/docs/components/shape) behind the number. Material 3 has no gauge of its own, so this one is built from its parts.",
+    whenToUse:
+      "Use a gauge when people need to judge a value at a glance and the ends of the scale mean something. For a task that will finish, use [Progress](/docs/components/progress). For change over time or several series, use a [Chart](/docs/components/chart). To let people set the value, use a [Slider](/docs/components/slider).",
+    usage: `import { Gauge } from "@/components/expressive/gauge";
+
+<Gauge label="Storage" value={72} unit="%" />
+
+// Any range, including one that starts below zero
+<Gauge label="Outside" value={18} min={-20} max={40} divisions={6} unit="°C" />
+
+// A half dial, in another size, color and shape
+<Gauge label="Steps today" value={7482} max={10000} sweep={180} size="lg" color="tertiary" shape="flower" />`,
+    guides: [
+      {
+        title: "Color parts of the scale",
+        intro: [
+          "Pass `zones` in ascending order to mark a redline, a low battery or a comfortable range. Each one starts at `from` and runs to the next. Its tick marks take the zone's color, and the needle, arc and shape follow when the value enters it.",
+          "Give each zone a `label`. It appears under the gauge's label and is read out with the value, so the meaning never rests on color alone.",
+        ],
+        code: `const zones = [
+  { from: 0, color: "error", label: "Plug in soon" },
+  { from: 20, color: "primary", label: "Good to go" },
+] as const;
+
+<Gauge label="Phone" value={battery} unit="%" sweep={180} zones={zones} />`,
+      },
+      {
+        title: "Follow a live value",
+        intro: [
+          "Set `value` as often as readings arrive. The needle keeps its speed from one to the next, so ten updates a second still look like one sweep.",
+          "Set `active` while the reading isn't final, such as during a measurement or while a battery charges. A wave runs along the arc, then settles when you turn it off.",
+        ],
+        code: `"use client";
+
+import { useEffect, useState } from "react";
+import { Gauge } from "@/components/expressive/gauge";
+
+export function ServerLoad() {
+  const [load, setLoad] = useState(0);
+  const [live, setLive] = useState(false);
+
+  useEffect(() => {
+    const events = new EventSource("/api/load");
+    events.onopen = () => setLive(true);
+    events.onmessage = (event) => setLoad(Number(event.data));
+    events.onerror = () => setLive(false);
+    return () => events.close();
+  }, []);
+
+  return <Gauge label="CPU" value={load} unit="%" active={live} zones={[{ from: 80, color: "error", label: "High" }]} />;
+}`,
+      },
+    ],
+    props: {
+      Gauge: [
+        { name: "value", type: "number", description: "The reading. Past `min` or `max`, the needle stops at the end of the scale and the number still shows the real value." },
+        { name: "min / max", type: "number", default: "0 / 100", description: "The ends of the scale." },
+        { name: "label", type: "ReactNode", description: "What is measured. It is also the accessible name; without it, pass `aria-label`." },
+        { name: "unit", type: "string", description: 'Shown under the number and read out after it, such as "Mbps" or "°C".' },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "160, 224 or 304px wide, with type to match. The dial shrinks in a narrower container but the type does not, so pick a smaller size there." },
+        { name: "color", type: '"primary" | "secondary" | "tertiary" | "error"', default: '"primary"', description: "Color of the needle, arc and shape outside any zone." },
+        { name: "zones", type: "{ from, color, label? }[]", description: "Parts of the scale with their own color, in ascending order." },
+        { name: "sweep", type: "number", default: "270", description: "Degrees the scale spans, from 90 to 300. Use 180 for a half dial." },
+        { name: "divisions / subdivisions", type: "number", default: "10 / 5", description: "Major steps on the scale, and minor steps inside each. Use fewer on a narrow sweep; `divisions={0}` hides the tick marks." },
+        { name: "shape", type: "MaterialShapeName", default: '"cookie-12"', description: "Any of the 35 [Material shapes](/docs/components/shape). Change it and the shape morphs. Round shapes leave the most space for the number." },
+        { name: "active", type: "boolean", default: "false", description: "The reading isn't final yet: run a wave along the arc." },
+        { name: "format", type: "Intl.NumberFormatOptions", default: "whole numbers", description: "How to write the number, for example with one decimal or in compact notation." },
+        { name: "locale", type: "Intl.LocalesArgument", default: "runtime locale", description: "Language for the number. Set it when you render on a server whose locale differs from the reader's." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Renders `role=\"meter\"` with the value, the ends of the scale and a spoken form such as “354 Mbps” or “12 %, Plug in soon”. Screen readers get the real value, never the numbers the needle passes on the way.",
+      "`active` sets `aria-busy`. Updates aren't announced as they happen; when a measurement ends, put the result in a `role=\"status\"` element if people are waiting for it.",
+      "With reduced motion, or `motion=\"none\"`, the needle and number jump to the value and the wave stays still.",
     ],
   },
   snackbar: {
@@ -2050,6 +2162,64 @@ export function PeopleField() {
       "Focus stays in the text field. Arrow keys move through the options, Enter picks and Escape closes the menu. Pressing Escape again clears the field.",
       "In multiple mode, Backspace in an empty field removes the last chip. Arrow keys move between chips.",
       "Loading and empty messages are announced politely. Helper and error text are associated with the field.",
+    ],
+  },
+  "number-field": {
+    overview:
+      "Number field takes a quantity, a price or a measurement. Type it, or step it with the − and + buttons, the arrow keys or a held press. Use `format` to show a currency or unit. For a rough value on a scale, where the exact number matters less, use a [Slider](/docs/components/slider).",
+    usage: `import { NumberField } from "@/components/expressive/number-field";
+
+export function OrderFields() {
+  return (
+    <div className="grid gap-5">
+      <NumberField label="Quantity" name="quantity" variant="outlined" defaultValue={1} min={1} max={99} />
+
+      {/* Buttons on both sides of a centered value. */}
+      <NumberField label="Guests" name="guests" controls="split" defaultValue={2} min={1} max={8} />
+
+      {/* People can type "€1,250" or just "1250". */}
+      <NumberField
+        label="Budget"
+        name="budget"
+        variant="soft"
+        step={50}
+        format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
+      />
+    </div>
+  );
+}`,
+    props: {
+      NumberField: [
+        { name: "label", type: "string", description: "Visible name for the field." },
+        { name: "value / defaultValue", type: "number | null / number", description: "Controlled or initial value. An empty field is `null`." },
+        { name: "onValueChange", type: "(value: number | null, eventDetails) => void", description: "Called with every change, including while typing and on each step of a held button." },
+        { name: "onValueCommitted", type: "(value: number | null, eventDetails) => void", description: "Called once when the change is finished: on blur, or when a button is released. Use it to save." },
+        { name: "min / max", type: "number", description: "Limits. The buttons turn off at each end, and a typed value is pulled back into range on blur." },
+        { name: "step / largeStep / smallStep", type: "number", default: "1 / 10 / 0.1", description: "How far one press moves the value: on its own, with Shift, and with Alt." },
+        { name: "snapOnStep", type: "boolean", default: "false", description: "Round to the nearest multiple of `step` when stepping." },
+        { name: "format / locale", type: "Intl.NumberFormatOptions / Intl.LocalesArgument", description: "Show a currency, percentage or unit. Forms still submit the plain number." },
+        { name: "controls", type: '"end" | "split" | "none"', default: '"end"', description: "Both buttons at the end, one on each side of a centered value, or no buttons." },
+        { name: "variant", type: '"filled" | "outlined" | "soft" | "pill" | "underlined"', default: '"filled"', description: "Surface and outline style, matching TextField and Select." },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Field height and spacing." },
+        { name: "labelPlacement", type: '"inside" | "outside"', default: '"inside"', description: "Float the label inside the field or keep it above the control." },
+        { name: "leadingIcon", type: "ReactNode", description: "Icon at the start of the field. Not shown with `controls=\"split\"`." },
+        { name: "placeholder", type: "string", description: "Hint for an empty field. Inside labels reveal it on focus." },
+        { name: "supportingText / errorText / invalid", type: "ReactNode / ReactNode / boolean", description: "Show helper text or replace it with an error when invalid." },
+        { name: "name / required / disabled / readOnly", type: "string / boolean", description: "Form field name and states. A read-only field hides its buttons." },
+        { name: "allowWheelScrub", type: "boolean", default: "false", description: "Let the mouse wheel change the value while the field has focus." },
+        { name: "decreaseLabel / increaseLabel", type: "string", default: '"Decrease …" / "Increase …"', description: "Accessible names of the buttons. They include the label by default; set them to translate." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Built on Base UI Number Field. Label, helper and error text are linked to the input.",
+      "Up and Down step the value, Shift and Alt change the step size, and Home and End jump to `min` and `max`.",
+      "The buttons are left out of the Tab order because the arrow keys do the same. Screen readers and touch still reach them by name.",
+      "Phones open a number keyboard.",
+    ],
+    notes: [
+      "Don’t use it for phone numbers, card numbers or postcodes. Those are text that happens to use digits, so use [Text field](/docs/components/text-field) with `inputMode=\"numeric\"`.",
     ],
   },
   select: {

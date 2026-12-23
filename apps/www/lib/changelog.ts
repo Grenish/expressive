@@ -41,13 +41,15 @@ export const changelog: ChangelogRelease[] = [
     id: "combobox-morphing-and-ascii-shaders",
     date: "2026-12-23",
     displayDate: "December 23, 2026",
-    title: "Combobox, AI image generation & a new diff",
+    title: "Combobox, Gauge, AI image generation & a new diff",
     tag: "Latest",
     shape: "puffy",
     summary:
-      "Search a long list as you type, follow an AI image from noise to finished, or review a model’s edits one change at a time. Unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox and rounder Select menus in [issue #24](https://github.com/Grenish/expressive/issues/24).",
+      "Search a long list as you type, follow an AI image from noise to finished, or review a model’s edits one change at a time. Put a live reading on a springy dial, or step a number up and down. Unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox, Number field, loading buttons and several fixes in issues [#24](https://github.com/Grenish/expressive/issues/24) and [#27](https://github.com/Grenish/expressive/issues/27).",
     highlights: [
       { label: "Combobox", href: "/docs/components/combobox" },
+      { label: "Number field", href: "/docs/components/number-field" },
+      { label: "Gauge", href: "/docs/components/gauge" },
       { label: "Image generation", href: "/docs/components/image-generation" },
       { label: "Generative diff", href: "/docs/components/generative-diff" },
       { label: "Morphing", href: "/docs/components/morphing" },
@@ -61,6 +63,27 @@ export const changelog: ChangelogRelease[] = [
         title: "Combobox",
         description:
           "Type to narrow a long list, then pick with the arrow keys and Enter. [Combobox](/docs/components/combobox) supports groups, icons and loading messages. Set `multiple` to collect choices as removable chips, or `filter={null}` to let your server do the searching.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Number field",
+        description:
+          "Type a quantity, price or temperature, or step it with − and +. [Number field](/docs/components/number-field) repeats while you hold a button and stops at `min` and `max`. Set `format` for currencies and units, and `controls=\"split\"` to put the buttons on either side.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Loading, success and error buttons",
+        description:
+          "Set `status` on a [Button](/docs/components/button) to follow a request. Its icon turns into a morphing Material shape while loading, then settles into a check mark, or shakes into an error mark that can be pressed to try again. Add `statusText` to change the label at each step, or set `loading` when there's no result to show.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Gauge",
+        description:
+          "Show speed, charge, temperature, load or any other reading on a dial. The needle in [Gauge](/docs/components/gauge) keeps its speed between updates, so live values move in one sweep. Color parts of the scale with `zones`, set `sweep` for a half dial, and put any of the 35 [Material shapes](/docs/components/shape) behind the number.",
       },
       {
         kind: "added",
@@ -86,7 +109,7 @@ export const changelog: ChangelogRelease[] = [
       {
         kind: "added",
         category: "registry",
-        title: "76 components and 18 shaders",
+        title: "78 components and 18 shaders",
         description:
           "Run `npx @grenishrai/expressive add combobox` to install one with its dependencies. The new components are in the shadcn registry too. Shaders are still in preview and install with the Expressive CLI only. ASCII Hand uses a CC BY 4.0 model by DJMaesen, so [credit the author](/shaders/ascii-hand#docs) wherever you use it.",
       },
@@ -117,6 +140,20 @@ export const changelog: ChangelogRelease[] = [
         title: "Scrollbars that match the theme",
         description:
           "Scrollbars across the site are now slim pills in your theme’s colors. They fill out on hover and turn primary while you drag. Sidebars show theirs only while you use them, and On this page no longer has one. Touch screens and high contrast mode keep the system’s scrollbars.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Slider dot at 100%",
+        description:
+          "The dot at the end of a [Slider](/docs/components/slider) track now disappears when the handle reaches it. It used to stay on top of the filled track in sizes `md` and up. Range and centered sliders had the same problem at the start, and that is fixed too.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Square FAB in a collapsed navigation rail",
+        description:
+          "The FAB in the [Navigation rail](/docs/components/navigation-rail) example and the [Analytics dashboard](/blocks/analytics-dashboard) block is square again when the rail is collapsed. The hidden label was still taking up 12px.",
       },
       {
         kind: "fixed",

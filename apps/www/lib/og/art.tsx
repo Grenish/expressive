@@ -475,6 +475,36 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
         </div>
       );
     }
+    case "gauge": {
+      const at = (deg: number, r: number) => {
+        const a = (deg * Math.PI) / 180;
+        return `${(210 + r * Math.sin(a)).toFixed(1)} ${(210 - r * Math.cos(a)).toFixed(1)}`;
+      };
+      const needle = 48;
+      const line = (stroke: string, width: number, d: string) => <path d={d} stroke={stroke} strokeWidth={width} fill="none" strokeLinecap="round" />;
+      // Tick marks on one side of the needle, leaving it some room.
+      const ticks = (passed: boolean) =>
+        Array.from({ length: 41 }, (_, i) => ({ deg: -135 + i * 6.75, major: i % 4 === 0 }))
+          .filter(({ deg }) => (passed ? deg < needle - 7 : deg > needle + 7))
+          .map(({ deg, major }) => `M ${at(deg, 152)} L ${at(deg, major ? 132 : 143)}`)
+          .join(" ");
+      return (
+        <div style={{ display: "flex", position: "relative", width: 420, height: 372 }}>
+          <svg width={420} height={420} viewBox="0 0 420 420" style={{ position: "absolute", left: 0, top: 0 }}>
+            {line(c.secondaryContainer, 26, `M ${at(needle + 12, 182)} A 182 182 0 0 1 ${at(135, 182)}`)}
+            {line(c.primary, 26, `M ${at(-135, 182)} A 182 182 0 0 1 ${at(needle - 12, 182)}`)}
+            {line(c.outlineVariant, 5, ticks(false))}
+            {line(c.primary, 5, ticks(true))}
+            {line(c.primary, 11, `M ${at(needle, 116)} L ${at(needle, 204)}`)}
+          </svg>
+          <Shape name="cookie-12" size={206} color={c.primaryContainer} x={107} y={107} rotate={needle} />
+          <div style={col({ position: "absolute", left: 107, top: 107, width: 206, height: 206, alignItems: "center", justifyContent: "center", color: c.onPrimaryContainer })}>
+            <span style={display(74)}>68</span>
+            <span style={body(26)}>km/h</span>
+          </div>
+        </div>
+      );
+    }
     case "snackbar":
       return (
         <div style={col({ gap: 22, width: 480 })}>
@@ -1042,6 +1072,24 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
               <div key={label} style={row({ height: 66, padding: "0 22px", justifyContent: "space-between", borderRadius: 18, backgroundColor: i === 0 ? c.secondaryContainer : "transparent", ...body(28), color: i === 0 ? c.onSecondaryContainer : c.onSurface })}>
                 <span>{label}</span>
                 {i === 0 && <Icon name="mark" size={30} color={c.onSecondaryContainer} />}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "number-field":
+      return (
+        <div style={row({ width: 460, height: 124, padding: "0 20px 0 36px", justifyContent: "space-between", borderRadius: 30, backgroundColor: c.surfaceContainer, border: `4px solid ${c.primary}`, color: c.onSurface })}>
+          <div style={col({ gap: 2 })}>
+            <span style={{ ...body(24), color: c.primary }}>Quantity</span>
+            <span style={display(44, 600)}>7</span>
+          </div>
+          <div style={row({ gap: 12 })}>
+            {["M5 12h14", "M12 5v14M5 12h14"].map((d, i) => (
+              <div key={d} style={row({ width: 76, height: 76, justifyContent: "center", borderRadius: i ? 22 : 38, backgroundColor: i ? c.primary : c.secondaryContainer })}>
+                <svg width="38" height="38" viewBox="0 0 24 24">
+                  <path d={d} stroke={i ? c.onPrimary : c.onSecondaryContainer} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+                </svg>
               </div>
             ))}
           </div>
