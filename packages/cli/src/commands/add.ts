@@ -1,4 +1,8 @@
 import type { Command } from "commander";
+import { prepareItems, readLock, saveLock } from "../utils/lock";
+import { result } from "../utils/output";
+import { qualify } from "../utils/sources";
+import { isInteractive } from "../utils/prompt";
 import { groupItems } from "../utils/catalog";
 import { readConfig } from "../utils/config";
 import { installDependencies, missingDependencies } from "../utils/install";
@@ -25,12 +29,14 @@ export async function add(names: string[], options: AddOptions) {
     if (options.all || options.group) throw error;
     return [];
   });
-  const requested = new Set(names);
+  const requested = new Set(names.map((name) => qualify(registry, name)));
   if (options.all || options.group) {
     const selected = options.group ? groupItems(index, options.group) : index.filter((entry) => !entry.internal);
     for (const entry of selected) requested.add(entry.name);
   }
   const items = await resolveTree(registry, [...requested], options.cwd, index);
+  const lock = readLock(options.cwd, config);
+  const records = prepareItems(options.cwd, config, registry, items, lock);
   const dependencies = items.flatMap((item) => item.dependencies);
   const files = items.flatMap((item) => inspectItem(options.cwd, item, config).files);
   const created = files.filter((file) => file.local === undefined);
@@ -47,28 +53,38 @@ export async function add(names: string[], options: AddOptions) {
   }
   const previews = items.map((item) => item.name).filter((name) => statusOf(name) === "preview");
   if (previews.length) logger.warn("In preview, so the API may change: " + previews.join(", "));
+  const summary = {
+    items: items.map((item) => item.name), dependencies: missingDependencies(options.cwd, dependencies),
+    created: created.map((file) => file.path), changed: changed.map((file) => file.path),
+    dryRun: Boolean(options.dryRun),
+  };
   if (options.dryRun) {
     for (const file of created) logger.info("Create " + file.path);
-    const action = options.overwrite ? "Replace" : options.yes ? "Skip" : "Confirm";
+    const action = options.overwrite ? "Replace" : options.yes || !isInteractive() ? "Skip" : "Confirm";
     for (const file of changed) logger.info(action + " " + file.path);
-    return { items, written: [] };
+    return { ...summary, written: [], skipped: [] };
   }
 
   const written: string[] = [];
-  let skipped = 0;
-  for (const item of items) {
-    const result = await writeItem(options.cwd, item, config, options);
-    written.push(...result.written);
-    skipped += result.skipped.length;
+  const skipped: string[] = [];
+  for (const [i, item] of items.entries()) {
+    const record = records[i]!;
+    record.direct ||= requested.has(item.name);
+    record.internal ||= Boolean(index.find((entry) => entry.name === item.name)?.internal);
+    const change = await writeItem(options.cwd, item, config, options, record);
+    written.push(...change.written);
+    skipped.push(...change.skipped);
+    if (record.files.length) lock.set(item.name, record);
   }
+  saveLock(options.cwd, lock);
 
   for (const path of written) logger.success(path);
-  if (written.length === 0 && skipped === 0) logger.info("Everything is up to date.");
+  if (written.length === 0 && skipped.length === 0) logger.info("Everything is up to date.");
 
   if (options.install !== false) {
     await installDependencies(options.cwd, detectPackageManager(options.cwd), dependencies);
   }
-  return { items, written };
+  return { ...summary, written, skipped };
 }
 
 export function registerAdd(program: Command) {
@@ -85,6 +101,6 @@ export function registerAdd(program: Command) {
     .option("-r, --registry <url|path>", "registry to read from (defaults to expressive.json)")
     .option("-c, --cwd <path>", "project directory", process.cwd())
     .action(async (names: string[], options: AddOptions) => {
-      await add(names, options);
+      result(await add(names, options));
     });
 }

@@ -15,6 +15,12 @@ import {
   validateTheme,
   writeConfig,
 } from "../utils/config";
+import { setupSkills } from "./skills";
+import { prepareItems, readLock, saveLock } from "../utils/lock";
+import { isInteractive } from "../utils/prompt";
+import { result } from "../utils/output";
+import { shadcnMode } from "../utils/shadcn";
+import { checkedPath } from "../utils/safety";
 import { installDependencies } from "../utils/install";
 import { CliError, logger } from "../utils/logger";
 import { detectProject } from "../utils/project";
@@ -25,6 +31,8 @@ import { writeItem } from "../utils/write";
 export interface InitOptions {
   cwd: string;
   yes?: boolean;
+  shadcn?: string;
+  skills?: boolean;
   install?: boolean;
   registry?: string;
   css?: string;
@@ -40,6 +48,11 @@ export async function init(options: InitOptions) {
   const { cwd } = options;
   if (!existsSync(join(cwd, "package.json"))) throw new CliError("No package.json found. Run this inside your project.");
 
+  const mode = await shadcnMode(cwd, options.shadcn, options.yes);
+  if (mode === "register") {
+    result({ shadcn: mode, skills: await setupSkills(options) });
+    return;
+  }
   const project = detectProject(cwd);
   const css = options.css ?? project.css;
   if (!css) {
@@ -47,9 +60,10 @@ export async function init(options: InitOptions) {
       'Could not find a CSS file with `@import "tailwindcss"`. Expressive needs Tailwind CSS v4 — set it up (https://tailwindcss.com/docs/installation) or pass --css <file>.',
     );
   }
+  checkedPath(cwd, css);
   logger.step(`Detected ${project.framework} · ${project.packageManager} · ${css}`);
 
-  const answers: prompts.Answers<string> = options.yes
+  const answers: prompts.Answers<string> = options.yes || !isInteractive()
     ? {}
     : await prompts(
         [
@@ -121,6 +135,7 @@ export async function init(options: InitOptions) {
   const config: Config = {
     $schema: "https://expressive.grenishrai.pro/schema.json",
     registry: options.registry ?? DEFAULT_REGISTRY,
+    ...(mode === "bridge" && { shadcn: true }),
     framework: project.framework,
     rsc: project.rsc,
     css,
@@ -137,17 +152,24 @@ export async function init(options: InitOptions) {
       : {},
   };
   validateTheme(config.theme, config.motion);
-  writeConfig(cwd, config);
-  logger.success(`Wrote ${CONFIG_FILE}`);
+
 
   const foundation = ["utils", "motion", "tokens", "styles"];
   if (motion !== "css") foundation.push(`motion-adapter-${motion}`);
   const items = await resolveTree(config.registry, foundation, cwd);
-  for (const item of items) {
-    const { written } = await writeItem(cwd, item, config, { yes: options.yes });
+  const lock = readLock(cwd, config);
+  const records = prepareItems(cwd, config, config.registry, items, lock);
+  writeConfig(cwd, config);
+  logger.success(`Wrote ${CONFIG_FILE}`);
+  for (const [i, item] of items.entries()) {
+    const record = records[i]!;
+    record.direct = true;
+    const { written } = await writeItem(cwd, item, config, { yes: options.yes }, record);
+    if (record.files.length) lock.set(item.name, record);
     for (const path of written) logger.success(path);
   }
 
+  saveLock(cwd, lock);
   writeThemeToCss(cwd, config);
   logger.success(`Added theme (${seed}, ${variant}) to ${css}`);
 
@@ -160,6 +182,7 @@ export async function init(options: InitOptions) {
   if (font !== "Roboto Flex" || project.framework !== "next") {
     logger.dim(`Remember to load the "${font}" font (e.g. next/font, @fontsource-variable, or a <link>).`);
   }
+  result({ css, motion, theme: config.theme, items: items.map((item) => item.name), shadcn: mode, skills: await setupSkills(options) });
   return config;
 }
 
@@ -168,6 +191,9 @@ export function registerInit(program: Command) {
     .command("init")
     .description("set up Expressive: config, tokens, motion layer and theme")
     .option("-y, --yes", "accept defaults, no prompts", false)
+    .option("--shadcn <mode>", "register the namespace or bridge colors (register, bridge)")
+    .option("--skills", "install the skill in detected project agent folders")
+    .option("--no-skills", "skip agent setup")
     .option("--seed <hex>", "seed color for the color scheme")
     .option("--variant <scheme>", `color scheme (${Object.keys(schemeVariants).join(", ")})`)
     .option("--font <family>", "font family")

@@ -2,6 +2,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { cornerScale } from "@/registry/tokens/shape";
 import { createTheme, themeToCss } from "@/registry/tokens/theme";
+import { colorBridge } from "./shadcn";
+import { checkedPath } from "./safety";
 import type { Config, ShapeScale } from "./config";
 
 const START = "/* expressive:theme:start */";
@@ -35,7 +37,7 @@ export function buildThemeCss(theme: Config["theme"]) {
  * contains the generated theme between markers (replaced on every run).
  */
 export function writeThemeToCss(cwd: string, config: Config) {
-  const file = join(cwd, config.css);
+  const file = checkedPath(cwd, config.css);
   let css = readFileSync(file, "utf8");
 
   let stylesImport = relative(dirname(file), join(cwd, config.dirs.styles, "expressive.css")).split("\\").join("/");
@@ -50,7 +52,7 @@ export function writeThemeToCss(cwd: string, config: Config) {
     css = css.slice(0, offset) + (offset ? "\n" : "") + importLine + (offset ? "" : "\n") + css.slice(offset);
   }
 
-  const block = `${START}\n${buildThemeCss(config.theme)}\n${END}`;
+  const block = `${START}\n${buildThemeCss(config.theme)}${config.shadcn ? colorBridge() : ""}\n${END}`;
   const start = css.indexOf(START);
   const end = css.indexOf(END);
   css = start !== -1 && end > start ? css.slice(0, start) + block + css.slice(end + END.length) : `${css.trimEnd()}\n\n${block}\n`;

@@ -1,3 +1,5 @@
+import { isInteractive } from "./prompt";
+import { jsonMode } from "./output";
 import { execa } from "execa";
 import type { PackageManager } from "./project";
 import { logger } from "./logger";
@@ -15,5 +17,7 @@ export async function installDependencies(cwd: string, packageManager: PackageMa
 
   logger.step(`Installing ${missing.join(", ")}`);
   const command = packageManager === "npm" ? "install" : "add";
-  await execa(packageManager, [command, ...missing], { cwd, stdio: "inherit" });
+  await execa(packageManager, [command, ...missing], {
+    cwd, stdin: isInteractive() ? "inherit" : "ignore", stdout: jsonMode() ? process.stderr : "inherit", stderr: "inherit",
+  });
 }

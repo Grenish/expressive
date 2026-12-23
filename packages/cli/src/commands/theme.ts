@@ -13,6 +13,9 @@ import {
 } from "../utils/config";
 import { CliError, logger } from "../utils/logger";
 import { writeThemeToCss } from "../utils/theme";
+import { hash, portable, readLock, saveLock } from "../utils/lock";
+import { checkedPath } from "../utils/safety";
+import { result } from "../utils/output";
 import { add } from "./add";
 
 interface ThemeOptions {
@@ -39,13 +42,20 @@ const ADAPTER_EXPORT = /^(export\s*\{\s*adapter\s*\}\s*from\s*["'][^"'\n]*adapte
  */
 function prepareSwitch(cwd: string, config: Config, engine: MotionEngine) {
   const path = join(config.dirs.tokens, "motion.ts");
-  const file = join(cwd, path);
+  const file = checkedPath(cwd, path);
   if (!existsSync(file)) throw new CliError(`${path} not found. Run \`npx @grenishrai/expressive init\` first.`);
   const source = readFileSync(file, "utf8");
   if (!ADAPTER_EXPORT.test(source)) {
     throw new CliError(`${path} has a custom adapter export. Point it at the ${engine} adapter yourself, then set "motion": "${engine}" in expressive.json.`);
   }
   return () => {
+    const lock = readLock(cwd, config);
+    const tracked = lock.get("motion")?.files.find((entry) => entry.destination === portable(path));
+    if (tracked) {
+      tracked.base = tracked.base.replace(ADAPTER_EXPORT, `$1${engine}`);
+      tracked.hash = hash(tracked.base);
+      saveLock(cwd, lock);
+    }
     writeFileSync(file, source.replace(ADAPTER_EXPORT, `$1${engine}`));
     logger.success(`Switched ${path} to the ${engine} engine`);
   };
@@ -78,6 +88,7 @@ export async function theme(options: ThemeOptions) {
   }
   writeThemeToCss(options.cwd, updated);
   writeConfig(options.cwd, updated);
+  result({ css: updated.css, theme: next, motion: engine });
   logger.success(`Regenerated theme in ${config.css} (${next.seed}, ${next.variant}, motion: ${next.motionScheme ?? "expressive"})`);
 }
 
