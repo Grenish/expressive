@@ -5,6 +5,7 @@ import { type Config, type MotionEngine, readConfig, validateTheme, writeConfig 
 import { prepareSwitch } from "../utils/engine";
 import { EXPORT_FORMATS, type ExportFormat, exportTheme, type Mode } from "../utils/export";
 import { CliError, logger } from "../utils/logger";
+import { jsonMode, result } from "../utils/output";
 import { isInteractive, select } from "../utils/prompt";
 import { printTheme } from "../utils/report";
 import { writeThemeToCss } from "../utils/theme";
@@ -61,6 +62,7 @@ export async function theme(options: ThemeOptions) {
   if (!edit) printTheme(next.theme);
   const { seed, variant, motionScheme = "expressive" } = next.theme;
   logger.success(`Regenerated theme in ${config.css} (${seed}, ${variant}, motion: ${motionScheme})`);
+  result({ css: config.css, motion: next.motion, theme: next.theme });
 }
 
 interface ExportOptions {
@@ -74,7 +76,9 @@ export function themeExport({ cwd, format, mode, out }: ExportOptions) {
   if (mode && format !== "dtcg") throw new CliError("--mode only works with --format dtcg.");
   const output = exportTheme(readConfig(cwd).theme, format, mode);
   if (!out) {
-    process.stdout.write(output);
+    // The other formats are JSON already.
+    if (jsonMode() && format === "css") result({ css: output });
+    else process.stdout.write(output);
     return;
   }
   const file = resolve(cwd, out);
@@ -85,6 +89,7 @@ export function themeExport({ cwd, format, mode, out }: ExportOptions) {
     throw new CliError(`Can't write ${out}: ${(error as Error).message}`);
   }
   logger.success(`Wrote ${out}`);
+  result({ written: out });
 }
 
 export function registerTheme(program: Command) {

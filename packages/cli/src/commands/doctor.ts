@@ -6,11 +6,13 @@ import pc from "picocolors";
 import { CONFIG_FILE, type Config, readConfig } from "../utils/config";
 import { currentEngine, motionTokens, prepareSwitch } from "../utils/engine";
 import { installPackages, packageName } from "../utils/install";
+import { LOCK, readLock } from "../utils/lock";
 import { logger } from "../utils/logger";
+import { result } from "../utils/output";
 import { detectPackageManager, installedPackage, pathAliases, readPackageJson } from "../utils/project";
 import { fetchIndex, resolveTree } from "../utils/registry";
 import { applyThemeCss, cssImports, END, importStyles, START, stylesImport, themeBlock } from "../utils/theme";
-import { writeItem } from "../utils/write";
+import { writeItems } from "../utils/write";
 
 export interface DoctorCheck {
   id: string;
@@ -121,10 +123,20 @@ function checkMotion(cwd: string, config: Config, registry: string): Finding {
     async fix() {
       // The CSS adapter is part of the motion tokens.
       const items = await resolveTree(registry, [config.motion === "css" ? "motion" : `motion-adapter-${config.motion}`], cwd);
-      for (const item of items) writeItem(cwd, item, config, { keep: true });
+      writeItems(cwd, items, config, { keep: true }, { direct: (name) => name.startsWith("motion-adapter-") });
       prepareSwitch(cwd, config, config.motion)();
     },
   };
+}
+
+function checkLock(cwd: string, config: Config): Finding {
+  try {
+    const { size } = readLock(cwd, config);
+    if (size) return pass(`${LOCK} tracks ${size} ${size === 1 ? "item" : "items"}`);
+    return { status: "warn", message: "Installed files aren't tracked yet", hint: "Run `npx @grenishrai/expressive update --adopt`, so `update` and `remove` know them." };
+  } catch (error) {
+    return { status: "fail", message: (error as Error).message };
+  }
 }
 
 /** Packages imported by the files Expressive installed. */
@@ -204,6 +216,7 @@ export async function runDoctor({ cwd, fix, registry }: DoctorOptions): Promise<
     await check("theme", () => checkTheme(cwd, settings));
     await check("aliases", () => checkAliases(cwd, settings));
     await check("motion", () => checkMotion(cwd, settings, source));
+    await check("lock", () => checkLock(cwd, settings));
     await check("dependencies", () => checkDependencies(cwd, settings, source));
   }
   return { ok: checks.every((result) => result.status !== "fail"), checks };
@@ -219,7 +232,9 @@ export function registerDoctor(program: Command) {
     .option("-r, --registry <url|path>", "registry to repair from")
     .option("-c, --cwd <path>", "project directory", process.cwd())
     .action(async (options: DoctorOptions) => {
-      const { ok, checks } = await runDoctor(options);
+      const report = await runDoctor(options);
+      result(report);
+      const { ok, checks } = report;
       for (const { status, message, hint } of checks) {
         logger.info(`${marks[status]} ${status === "fixed" ? "Fixed: " : ""}${message}`);
         if (hint) logger.dim(`  ${hint}`);

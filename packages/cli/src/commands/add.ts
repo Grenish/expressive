@@ -3,11 +3,15 @@ import pc from "picocolors";
 import { groupItems, groupName, hasLocalFiles } from "../utils/catalog";
 import { type Config, readConfig } from "../utils/config";
 import { installDependencies, missingDependencies } from "../utils/install";
+import { prepareItems, readLock } from "../utils/lock";
 import { CliError, logger } from "../utils/logger";
+import { result } from "../utils/output";
 import { detectPackageManager } from "../utils/project";
 import { isInteractive, progress, search } from "../utils/prompt";
-import { fetchIndex, type RegistryIndexEntry, resolveTree } from "../utils/registry";
-import { askToReplace, inspectItem, type WriteOptions, writeItem } from "../utils/write";
+import { itemMetadata, type RegistryIndexEntry, resolveTree } from "../utils/registry";
+import { itemParts, namespacePattern } from "../utils/safety";
+import { qualify } from "../utils/sources";
+import { askToReplace, inspectItem, type WriteOptions, writeItems } from "../utils/write";
 
 export interface AddOptions extends WriteOptions {
   cwd: string;
@@ -46,17 +50,19 @@ export async function add(names: string[], options: AddOptions) {
   const registry = options.registry ?? config.registry;
   const pick = !names.length && !options.all && !options.group;
   if (pick && !isInteractive()) throw new CliError("Specify an item, --group or --all.");
-  // Older private registries may serve individual items without an index.
-  const index = await fetchIndex(registry, options.cwd).catch((error) => {
-    if (options.all || options.group || pick) throw error;
-    return [];
-  });
-  const requested = new Set(pick ? await pickItems(options.cwd, config, index) : names);
+  names = names.map((name) => qualify(registry, name, options.cwd));
+  const index = await itemMetadata(registry, options.cwd, names, Boolean(pick || options.all || options.group));
+  // Without a namespace: only the default registry's items, not those of a namespace that is named next to --group.
+  const scope = namespacePattern.test(registry) ? registry : "";
+  const own = index.filter((entry) => itemParts(entry.name).namespace === scope);
+  const requested = new Set(pick ? await pickItems(options.cwd, config, own) : names);
   if (options.all || options.group) {
-    const selected = options.group ? groupItems(index, options.group) : index.filter((entry) => !entry.internal);
+    const selected = options.group ? groupItems(own, options.group) : own.filter((entry) => !entry.internal);
     for (const entry of selected) requested.add(entry.name);
   }
   const items = await progress("Reading the registry", () => resolveTree(registry, [...requested], options.cwd, index));
+  // Stops here when a file belongs to another item.
+  prepareItems(options.cwd, config, items, readLock(options.cwd, config));
   const dependencies = items.flatMap((item) => item.dependencies);
   const files = items.flatMap((item) => inspectItem(options.cwd, item, config).files);
   const created = files.filter((file) => file.local === undefined);
@@ -73,29 +79,32 @@ export async function add(names: string[], options: AddOptions) {
   }
   const previews = items.map((item) => item.name).filter((name) => statusOf(name) === "preview");
   if (previews.length) logger.warn("In preview, so the API may change: " + previews.join(", "));
+  const summary = {
+    items: items.map((item) => item.name),
+    dependencies: missingDependencies(options.cwd, dependencies),
+    created: created.map((file) => file.path),
+    changed: changed.map((file) => file.path),
+    dryRun: Boolean(options.dryRun),
+  };
   if (options.dryRun) {
     for (const file of created) logger.info("Create " + file.path);
     const action = options.overwrite ? "Replace" : options.yes || !isInteractive() ? "Skip" : "Confirm";
     for (const file of changed) logger.info(action + " " + file.path);
-    return { items, written: [] };
+    return { ...summary, written: [], skipped: [] };
   }
 
   const replace = await askToReplace(options.cwd, items, config, options);
-  const written: string[] = [];
-  let skipped = 0;
-  for (const item of items) {
-    const result = writeItem(options.cwd, item, config, { ...options, replace });
-    written.push(...result.written);
-    skipped += result.skipped.length;
-  }
-
+  const { written, skipped } = writeItems(options.cwd, items, config, { ...options, replace }, {
+    direct: (name) => requested.has(name),
+    internal: (name) => Boolean(index.find((entry) => entry.name === name)?.internal),
+  });
   for (const path of written) logger.success(path);
-  if (written.length === 0 && skipped === 0) logger.info("Everything is up to date.");
+  if (written.length === 0 && skipped.length === 0) logger.info("Everything is up to date.");
 
   if (options.install !== false) {
     await installDependencies(options.cwd, detectPackageManager(options.cwd), dependencies);
   }
-  return { items, written };
+  return { ...summary, written, skipped };
 }
 
 export function registerAdd(program: Command) {
@@ -112,6 +121,6 @@ export function registerAdd(program: Command) {
     .option("-r, --registry <url|path>", "registry to read from (defaults to expressive.json)")
     .option("-c, --cwd <path>", "project directory", process.cwd())
     .action(async (names: string[], options: AddOptions) => {
-      await add(names, options);
+      result(await add(names, options));
     });
 }

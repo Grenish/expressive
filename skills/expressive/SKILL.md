@@ -42,7 +42,7 @@ Before writing UI code in a project:
 
 1. **Check how Expressive is installed:**
    - **`expressive.json`** at the project root → Expressive CLI setup. Read `dirs`, `aliases`, and `motion`.
-   - **`components.json` with `"@expressive"`** (or an existing `components/expressive/` folder without `expressive.json`) → shadcn CLI setup. **Do not** run `expressive init` over a shadcn setup; add items with `npx shadcn@latest add @expressive/<name>` and switch motion engines via `MotionAdapterContext`.
+   - **`components.json` with `"@expressive"`** (or an existing `components/expressive/` folder without `expressive.json`) → shadcn CLI setup. For a shared palette with the Expressive CLI, use `init --shadcn bridge` with user approval. Otherwise, add items with `npx shadcn@latest add @expressive/<name>` and switch motion engines via `MotionAdapterContext`.
    - **Neither exists** → Expressive isn't set up yet. See `references/setup-and-cli.md` and run `init` (or register `@expressive` in `components.json` if the project already uses shadcn/ui). Ask the user before choosing a brand seed color or font.
 2. **Respect the project's folders and aliases.** Components live in `dirs.components` (default `components/expressive/`, `src/components/expressive/`, or `resources/js/components/expressive/` in Laravel) and are imported via `aliases.components` (default `@/components/expressive`, or `~/components/expressive` in React Router). If `aliases` is empty, imports are relative. Never invent a path.
 3. **List what's installed** (inspect the components folder or run `npx @grenishrai/expressive list`). Add missing components or blocks with the CLI rather than recreating them.
@@ -61,7 +61,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 7. **Don't break the Base UI wiring.** When editing a component file, keep its Base UI parts, `data-*` attributes and ARIA props intact. To render a component as another element (a link, a router `Link`), use the `render` prop: `<Button render={<a href="/docs" />} nativeButton={false}>Docs</Button>`. Don't wrap it in an `<a>`.
 8. **Respect reduced motion for free.** Use the spring utilities, `useMotion`, and the built-in animation utilities, which already respect `prefers-reduced-motion`. Don't add raw CSS keyframes for UI state changes.
 9. **Next.js App Router:** component files start with `"use client"` (when `rsc` is true). They can be rendered from Server Components; hooks like `useSnackbar()` and `useToast()` must be called from Client Components.
-10. **Owned code, so edit with care.** Users customize these files. Before replacing a component with `add --overwrite`, run `npx @grenishrai/expressive diff <name>` and tell the user what local changes would be lost.
+10. **Owned code, so edit with care.** Users customize these files. Prefer `update --dry-run --json` before merging. Commit `.expressive-lock.json` alongside installed files. Before replacing a component with `add --overwrite`, run `npx @grenishrai/expressive diff <name>` and tell the user what local changes would be lost.
 
 ## Blocks picker (12 installable screens)
 

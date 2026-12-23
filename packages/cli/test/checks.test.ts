@@ -118,6 +118,17 @@ describe("doctor", () => {
     expect(read(adapter)).toContain("motion");
     expect(read(tokens)).toContain('adapters/motion"');
     expect(read(tokens)).toContain("// mine");
+    // The switch is a setting. Only the added line is a local edit.
+    const lock = JSON.parse(read(".expressive-lock.json"));
+    const motion = lock.items.find((item: { name: string }) => item.name === "motion");
+    expect(motion.files.find((file: { path: string }) => file.path === "motion.ts").base).toContain('adapters/motion"');
+  });
+
+  it("points out files the lock doesn't know, and a damaged lock", async () => {
+    rmSync(join(cwd, ".expressive-lock.json"));
+    expect(await problems()).toMatchObject({ lock: { status: "warn", hint: expect.stringContaining("update --adopt") } });
+    write(".expressive-lock.json", "{");
+    expect(await problems()).toMatchObject({ lock: { status: "fail", message: expect.stringContaining("is damaged") } });
   });
 
   it("installs only packages the components import, at the registry's versions", async () => {

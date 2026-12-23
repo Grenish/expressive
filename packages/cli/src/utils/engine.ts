@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Config, MotionEngine } from "./config";
+import { hash, portable, readLock, saveLock } from "./lock";
 import { CliError } from "./logger";
 
 /** The adapter export in tokens/motion.ts, up to the engine's name. Formatters may have changed its quotes. */
@@ -28,7 +29,16 @@ export function prepareSwitch(cwd: string, config: Config, engine: MotionEngine)
   }
   return () => {
     const file = join(cwd, path);
-    writeFileSync(file, readFileSync(file, "utf8").replace(ADAPTER_EXPORT, `$1${engine}`));
+    const change = (source: string) => source.replace(ADAPTER_EXPORT, `$1${engine}`);
+    // The engine is a setting, not a local edit, so the version `update` compares with changes too.
+    const lock = readLock(cwd, config);
+    const tracked = lock.get("motion")?.files.find((entry) => entry.destination === portable(path));
+    if (tracked) {
+      tracked.base = change(tracked.base);
+      tracked.hash = hash(tracked.base);
+      saveLock(cwd, lock);
+    }
+    writeFileSync(file, change(readFileSync(file, "utf8")));
     return path;
   };
 }

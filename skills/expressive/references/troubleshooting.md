@@ -26,7 +26,7 @@ missing import or an override. In Expressive CLI projects, `npx @grenishrai/expr
 | `shadcn add` keeps prompting to overwrite `tokens/motion.ts` | `tokens/motion.ts` was edited directly to switch engines | Revert `tokens/motion.ts` to the default CSS export and switch engines via `<MotionAdapterContext value={adapter}>` in your client `providers.tsx` |
 | `npx shadcn add @expressive/mesh-gradient` (or any shader) fails / 404 | The 18 preview shaders are `cliOnly` and excluded from `/r/shadcn/` | Install shaders with `npx @grenishrai/expressive add <shader>` or copy the source from https://expressive.grenishrai.pro/shaders |
 | Want a custom seed color in a shadcn CLI project | The shadcn `styles` item installs the default `#6750A4` theme | Add `@expressive/theme-provider` and wrap the app with `<ThemeProvider theme={createTheme({ colors: { seed: "#…" } })}>` |
-| Running `expressive init` broke shadcn colors | Both CLI setups wrote competing `--color-primary` definitions | Pick one workflow: in a shadcn app, use `@expressive` in `components.json` instead of `expressive init` |
+| Running `expressive init` broke shadcn colors | Both CLI setups wrote competing `--color-primary` definitions | Review the duplicate mappings. For new projects use `init --shadcn register` or `init --shadcn bridge` |
 
 ## Theme
 

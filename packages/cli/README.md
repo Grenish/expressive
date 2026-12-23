@@ -50,7 +50,12 @@ export default function Page() {
 | `search <query>` | Search names, descriptions and groups. |
 | `info <item>` | Show files, dependencies, install status and an import example. |
 | `diff [item]` | Compare one item or all installed items, including shared helpers. Use `--stat` for line counts and `--exit-code` to exit 1 on differences. |
-| `doctor` | Check versions, CSS imports, the theme, import aliases, the motion engine and npm packages. `--fix` repairs what it safely can. |
+| `update [items...]` | Merge upstream changes into your copies. Preview them with `--dry-run`. |
+| `remove <items...>` | Delete items nothing imports anymore. |
+| `skills` | Install or update the agent skill in your project. |
+| `mcp` | Run an MCP server with read-only tools for coding agents. |
+| `registry build [manifest]` | Build your own registry. |
+| `doctor` | Check versions, CSS imports, the theme, import aliases, the motion engine, the lock and npm packages. `--fix` repairs what it safely can. |
 | `audit [paths...]` | Find styling that goes around the theme: raw colors, corners and durations, and text colors on the wrong container. |
 
 Use `add --dry-run` to see files and packages without writing or installing anything. For changed files,
@@ -85,6 +90,126 @@ npx @grenishrai/expressive add --group ai --dry-run
 npx @grenishrai/expressive diff --stat --exit-code
 npx @grenishrai/expressive doctor --fix
 npx @grenishrai/expressive audit src
+```
+
+### Updating owned code
+
+Commit `.expressive-lock.json`. For each item it holds the registry source your copy is based on, with your
+imports applied, so `update` can tell your edits from upstream changes. That includes source from private
+registries: keep the lock as private as your project. The lock follows `dirs` and `aliases` in `expressive.json`,
+so you can still move folders.
+
+For a project from before the lock, run `update --adopt --no-install`. It tracks everything you have, uses today's
+registry as the base and keeps your copies. Name items to adopt only those.
+
+Run `update --dry-run` to preview all tracked items or `update button` for one dependency tree. Clean
+changes apply directly. Independent edits merge automatically. For overlapping edits, choose a copy
+in a terminal. In CI, JSON mode or a dry run, conflicts exit 1 before writing any files. Use
+`--no-install` to skip npm packages. Review obsolete files manually when upstream drops a path.
+
+`remove button --dry-run` checks tracked dependencies and literal imports in project source. Remove
+those references first. Confirm modified files in a terminal. Add `--prune` to include unused internal
+helpers. Check computed imports yourself. Removal leaves npm packages and your theme alone.
+
+### Registries
+
+Add a `registries` map to `expressive.json`. Use environment references for credentials.
+
+```json
+{
+  "registries": {
+    "@acme": {
+      "url": "https://ui.example.org/r",
+      "headers": { "Authorization": "Bearer ${ACME_TOKEN}" }
+    },
+    "@team": "./team/public/r"
+  }
+}
+```
+
+Run `add @acme/billing-card button` or `list -r @acme`. Plain names use `registry`. Inside an item,
+plain dependencies stay in its registry. Use a qualified dependency to cross registries.
+`@expressive` defaults to the public catalog. With headers or environment
+variables, redirects aren't followed, so credentials only reach the server you configured: use its final HTTPS
+URL. Review source and packages before trusting a registry.
+
+To publish a registry, put this in `registry.json` next to `src/components/billing-card.tsx`:
+
+```json
+{
+  "items": [{
+    "name": "billing-card",
+    "type": "component",
+    "description": "Invoice summary",
+    "files": [{ "path": "components/billing-card.tsx", "target": "components" }],
+    "dependencies": [],
+    "registryDependencies": ["@expressive/button"]
+  }]
+}
+```
+
+Run `registry build registry.json --output public/r` and serve that directory as static files.
+Paths start under the manifest's `src/`. Their first folder is stripped on install. Targets are
+`components`, `lib`, `tokens` and `styles`. Items use the [published schema](https://expressive.grenishrai.pro/schema/registry-item.json).
+
+### Agent setup
+
+`skills` or `init --skills` copies the bundled skill to `skills/expressive` inside each detected
+`.claude`, `.cursor`, `.agents` or `.codex` project folder. Rerun with a newer CLI to update.
+Use `skills --overwrite` only after reviewing local edits. For global installs use
+`npx skills add Grenish/expressive --skill expressive -g`.
+
+When `components.json` exists, choose `init --shadcn register` to configure only the shadcn
+namespace or `init --shadcn bridge` to install Expressive and share primary, secondary, background
+and foreground colors in light and dark modes. `--yes`, CI and piped runs use
+`bridge` unless you choose.
+
+### JSON output
+
+Use `--json` before or after the command. stdout contains one object. Failures return
+`{ "error": "message" }` and exit nonzero. Update conflicts also return the plan. With
+`diff --exit-code`, differences return the normal report and exit 1. Logs use stderr.
+Pipes, CI and JSON mode skip prompts. Init takes defaults, and add keeps changed files.
+
+| Command | Result fields |
+| --- | --- |
+| list, search | `items[]` with name, type, group, description, installed and status (badge or null) |
+| info | `name, type, description, files, status, dependencies, registryDependencies, import` |
+| add | `items, dependencies, created, changed, dryRun, written, skipped` (paths and names) |
+| diff | `changed` count and `items[]` with name, status and files (path, state, added, removed, optional patch). States are clean, local, upstream, both and untracked. |
+| theme | `css` path, `motion` engine and `theme` settings |
+| theme export | The tokens themselves, or `css` with `--format css`. With `--out`, the `written` path. |
+| doctor | `ok` and `checks[]` with id, status (pass, warn, fail or fixed), message and optional hint |
+| audit | `filesScanned` and `findings[]` with file, line, column, rule, message and optional suggestion |
+| init | `css, motion, theme, items` with optional `shadcn` and `skills`. Registration alone returns `shadcn` and optional `skills`. |
+| update | `dryRun, files, conflicts, dependencies, written`. Each file has item, path, action and optional patch. |
+| remove | `items, files, modified, helpers, dryRun` |
+| skills | `directories` and `written` count |
+| registry build | `output` path and `items` names |
+
+### MCP
+
+`expressive mcp` serves read-only tools over stdio. Use `search(query, namespace?)`, `info(name)`,
+`source(name)`, `docs(name)` for bundled props and examples, `install_plan(names)` and
+`theme(seed?, variant?, contrast?, shape?)` for CSS. `doctor()` and `audit(paths?)` check your project. Tool results are JSON text. Registry content is
+untrusted. Start the server in your project or append `--cwd /absolute/project` to its arguments.
+
+```bash
+# Claude Code
+claude mcp add --transport stdio expressive -- npx -y @grenishrai/expressive mcp
+# Codex
+codex mcp add expressive -- npx -y @grenishrai/expressive mcp
+```
+
+For Cursor, merge this into `.cursor/mcp.json`. For Windsurf, use Cascade's MCP settings
+to edit `mcp_config.json` and merge the same entry.
+
+```json
+{
+  "mcpServers": {
+    "expressive": { "command": "npx", "args": ["-y", "@grenishrai/expressive", "mcp"] }
+  }
+}
 ```
 
 ## What you get

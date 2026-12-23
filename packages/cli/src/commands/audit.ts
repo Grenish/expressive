@@ -5,6 +5,7 @@ import pc from "picocolors";
 import { colorRoles, toKebab } from "@/registry/tokens/colors";
 import { type Config, readConfig } from "../utils/config";
 import { CliError, logger } from "../utils/logger";
+import { result } from "../utils/output";
 import { IGNORED } from "../utils/project";
 import { themeBlock } from "../utils/theme";
 
@@ -205,7 +206,9 @@ export function registerAudit(program: Command) {
     .argument("[paths...]", "files or folders to check (default: the whole project)")
     .option("-c, --cwd <path>", "project directory", process.cwd())
     .action(async (paths: string[], { cwd }: { cwd: string }) => {
-      const { filesScanned, findings } = await runAudit({ cwd, paths });
+      const report = await runAudit({ cwd, paths });
+      result(report);
+      const { filesScanned, findings } = report;
       // Findings are sorted by file.
       const files = [...new Set(findings.map((finding) => finding.file))];
       for (const file of files) {

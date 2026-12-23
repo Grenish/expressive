@@ -7,6 +7,24 @@
   "properties": {
     "$schema": { "type": "string" },
     "registry": { "type": "string", "description": "Registry URL or local directory." },
+    "registries": {
+      "type": "object",
+      "propertyNames": { "pattern": "^@[a-zA-Z0-9][a-zA-Z0-9_.-]*$" },
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "required": ["url"],
+            "properties": {
+              "url": { "type": "string", "minLength": 1 },
+              "headers": { "type": "object", "additionalProperties": { "type": "string" } }
+            }
+          }
+        ]
+      }
+    },
+    "shadcn": { "type": "boolean", "description": "Share the Material palette with shadcn." },
     "framework": { "type": "string" },
     "rsc": { "type": "boolean" },
     "css": { "type": "string" },

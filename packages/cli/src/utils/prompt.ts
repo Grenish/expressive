@@ -1,5 +1,6 @@
 import * as clack from "@clack/prompts";
 import { CliError } from "./logger";
+import { jsonMode } from "./output";
 
 export interface Choice<T> {
   value: T;
@@ -9,7 +10,7 @@ export interface Choice<T> {
 
 /** Whether there is someone at the keyboard to answer. */
 export function isInteractive() {
-  return Boolean(process.stdin.isTTY && process.stdout.isTTY && !process.env.CI);
+  return Boolean(process.stdin.isTTY && process.stdout.isTTY && !process.env.CI && !jsonMode());
 }
 
 /** The answer to a clack prompt. Ctrl+C and Esc stop the command. */

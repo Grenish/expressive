@@ -172,9 +172,8 @@ export default function Why() {
           <strong>Using both together:</strong> add Expressive through its{" "}
           <TextLink href="/docs/installation#with-the-shadcn-cli">shadcn registry</TextLink> (<C>@expressive</C> in{" "}
           <C>components.json</C>). Files install into <C>components/expressive/</C> and Expressive bridges shadcn&apos;s{" "}
-          <C>--primary</C>, <C>--secondary</C> and <C>--background</C> onto Material roles so both sets share one palette. Avoid
-          running <C>expressive init</C> on top of a separate shadcn theme, since two independent <C>--color-primary</C> definitions
-          will compete.
+          <C>--primary</C>, <C>--secondary</C> and <C>--background</C> onto Material roles so both sets share one palette. For Expressive CLI theme controls,
+          use <C>init --shadcn bridge</C> to keep shadcn&apos;s existing Tailwind mappings.
         </li>
       </List>
 
@@ -213,7 +212,7 @@ export default function Why() {
         </li>
         <li>
           <strong>You want updates without thinking about them.</strong> Owned code means improvements arrive when you pull them, with{" "}
-          <C>expressive diff</C> and <C>add --overwrite</C>.
+          <C>expressive diff</C> and <C>expressive update</C>.
         </li>
         <li>
           <strong>You need vendor support.</strong> Expressive is a young open-source project.

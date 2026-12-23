@@ -1,7 +1,9 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { schemeVariants, type SchemeVariant } from "@/registry/tokens/colors";
 import type { FluidTokens, MotionScheme } from "@/registry/tokens/motion";
+import { patchConfig, readJsonc } from "./jsonc";
+import { checkedPath, namespacePattern } from "./safety";
 import { CliError } from "./logger";
 
 export const CONFIG_FILE = "expressive.json";
@@ -19,9 +21,24 @@ export function assertSchemeEngine(scheme: MotionScheme, engine: MotionEngine) {
 export type ShapeScale = "expressive" | "soft" | "sharp";
 export type Target = "components" | "lib" | "tokens" | "styles";
 
+export type Registries = Record<string, string | { url: string; headers?: Record<string, string> }>;
+
+export function validateRegistries(registries: Registries) {
+  if (!registries || typeof registries !== "object" || Array.isArray(registries)) throw new CliError("Invalid registries.");
+  for (const [name, entry] of Object.entries(registries)) {
+    const { url, headers = {} } = typeof entry === "string" ? { url: entry } : entry ?? {};
+    if (!namespacePattern.test(name) || !url || typeof url !== "string" || !headers || typeof headers !== "object"
+      || Array.isArray(headers) || Object.values(headers).some((value) => typeof value !== "string")) {
+      throw new CliError("Invalid registry configuration.");
+    }
+  }
+}
+
 export interface Config {
   $schema?: string;
   registry: string;
+  registries?: Registries;
+  shadcn?: boolean;
   framework: string;
   /** Keep `"use client"` directives (React Server Components). */
   rsc: boolean;
@@ -102,6 +119,8 @@ function validateConfig(config: Config) {
   if (config.$schema !== undefined) string(config.$schema, "$schema");
   for (const field of ["registry", "framework", "css"] as const) string(config[field], field);
   if (typeof config.rsc !== "boolean") throw new CliError("rsc must be a boolean.");
+  if (config.registries !== undefined) validateRegistries(config.registries);
+  if (config.shadcn !== undefined && typeof config.shadcn !== "boolean") throw new CliError("shadcn must be a boolean.");
   object(config.dirs, "dirs");
   object(config.aliases, "aliases");
   for (const key of ["components", "lib", "tokens", "styles"] as const) {
@@ -119,7 +138,7 @@ export function readConfig(cwd: string): Config {
   const file = join(cwd, CONFIG_FILE);
   if (!existsSync(file)) throw new CliError(`No ${CONFIG_FILE} found. Run \`npx @grenishrai/expressive init\` first.`);
   try {
-    const config = JSON.parse(readFileSync(file, "utf8"));
+    const config = readJsonc(readFileSync(file, "utf8"));
     validateConfig(config);
     return config;
   } catch (error) {
@@ -129,5 +148,5 @@ export function readConfig(cwd: string): Config {
 }
 
 export function writeConfig(cwd: string, config: Config) {
-  writeFileSync(join(cwd, CONFIG_FILE), `${JSON.stringify(config, null, 2)}\n`);
+  patchConfig(checkedPath(cwd, CONFIG_FILE), config, true);
 }

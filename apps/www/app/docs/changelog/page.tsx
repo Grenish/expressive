@@ -25,8 +25,8 @@ export default function ChangelogPage() {
     >
       <Callout title="Pulling updates into your project">
         Compare a local component with the latest registry using{" "}
-        <C>npx @grenishrai/expressive diff &lt;name&gt;</C>. Save your local edits before updating with{" "}
-        <C>npx @grenishrai/expressive add &lt;name&gt; --overwrite</C>. See the{" "}
+        <C>npx @grenishrai/expressive diff &lt;name&gt;</C>. Preview the merge with{" "}
+        <C>npx @grenishrai/expressive update &lt;name&gt; --dry-run</C>. See the{" "}
         <TextLink href="/docs/cli">CLI reference</TextLink> for details.
       </Callout>
 

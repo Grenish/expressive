@@ -1,3 +1,4 @@
+import { result } from "../utils/output";
 import { type Command, Option } from "commander";
 import pc from "picocolors";
 import { catalog, type CatalogOptions, groupItems, groupName, hasLocalFiles, itemType } from "../utils/catalog";
@@ -39,6 +40,10 @@ export async function list(options: ListOptions, query?: string) {
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group)!.push(row);
   }
+  result({ items: rows.flatMap((row) => row ? [{
+    name: row.entry.name, type: itemType(row.entry), group: groupName(row.entry), description: row.entry.description,
+    installed: Boolean(row.installed), status: row.entry.status ?? null,
+  }] : []) });
   if (!groups.size) logger.info("No matching items.");
   for (const [group, items] of groups) {
     logger.info(pc.bold(group));

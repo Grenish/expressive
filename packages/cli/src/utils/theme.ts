@@ -3,6 +3,8 @@ import { dirname, join, relative } from "node:path";
 import { cornerScale } from "@/registry/tokens/shape";
 import { createTheme, themeToCss } from "@/registry/tokens/theme";
 import { type Config, DARK_SELECTOR, type ShapeScale } from "./config";
+import { checkedPath } from "./safety";
+import { colorBridge } from "./shadcn";
 
 export const START = "/* expressive:theme:start */";
 export const END = "/* expressive:theme:end */";
@@ -79,12 +81,13 @@ export function importStyles(css: string, cwd: string, config: Config) {
 /** The CSS entry with expressive.css imported, and an up-to-date theme between the markers. */
 export function applyThemeCss(css: string, cwd: string, config: Config) {
   css = importStyles(css, cwd, config);
-  const block = `${START}\n${buildThemeCss(config.theme)}\n${END}`;
+  const bridge = config.shadcn ? colorBridge(config.theme.darkSelector) : "";
+  const block = `${START}\n${buildThemeCss(config.theme)}${bridge}\n${END}`;
   const current = themeBlock(css);
   return current ? css.slice(0, current.start) + block + css.slice(current.end) : `${css.trimEnd()}\n\n${block}\n`;
 }
 
 export function writeThemeToCss(cwd: string, config: Config) {
-  const file = join(cwd, config.css);
+  const file = checkedPath(cwd, config.css);
   writeFileSync(file, applyThemeCss(readFileSync(file, "utf8"), cwd, config));
 }

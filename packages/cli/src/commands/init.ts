@@ -4,19 +4,26 @@ import type { Command } from "commander";
 import { DEFAULT_SEED } from "@/registry/tokens/theme";
 import { CONFIG_FILE, type Config, DEFAULT_REGISTRY, type MotionEngine, validateTheme, writeConfig } from "../utils/config";
 import { installDependencies } from "../utils/install";
+import { prepareItems, readLock } from "../utils/lock";
 import { CliError, logger } from "../utils/logger";
+import { result } from "../utils/output";
 import { detectProject } from "../utils/project";
 import { isInteractive, progress } from "../utils/prompt";
 import { resolveTree } from "../utils/registry";
 import { printTheme } from "../utils/report";
+import { checkedPath } from "../utils/safety";
+import { shadcnMode } from "../utils/shadcn";
 import { writeThemeToCss } from "../utils/theme";
 import { addThemeFlags, applyFlags, expandFlags, type ThemeFlags, type ThemeSources } from "../utils/theme-flags";
 import { askEngine, askFont, askScheme, askSeed, askShape, askVariant } from "../utils/theme-prompts";
-import { askToReplace, writeItem } from "../utils/write";
+import { askToReplace, writeItems } from "../utils/write";
+import { askSkills, skills } from "./skills";
 
 export interface InitOptions extends ThemeFlags, ThemeSources {
   cwd: string;
   yes?: boolean;
+  shadcn?: string;
+  skills?: boolean;
   install?: boolean;
   registry?: string;
   css?: string;
@@ -50,6 +57,12 @@ export async function init(options: InitOptions) {
   const { cwd } = options;
   if (!existsSync(join(cwd, "package.json"))) throw new CliError("No package.json found. Run this inside your project.");
 
+  const mode = await shadcnMode(cwd, options.shadcn, options.yes);
+  if (mode === "register") {
+    result({ shadcn: mode, skills: (await askSkills(options)) ? await skills(options) : undefined });
+    return;
+  }
+
   const project = detectProject(cwd);
   const css = options.css ?? project.css;
   if (!css) {
@@ -57,6 +70,7 @@ export async function init(options: InitOptions) {
       'Could not find a CSS file with `@import "tailwindcss"`. Expressive needs Tailwind CSS v4 — set it up (https://tailwindcss.com/docs/installation) or pass --css <file>.',
     );
   }
+  checkedPath(cwd, css);
   logger.step(`Detected ${project.framework} · ${project.packageManager} · ${css}`);
 
   const given = await expandFlags<ThemeFlags & ThemeSources>(options, cwd);
@@ -70,6 +84,7 @@ export async function init(options: InitOptions) {
   const config: Config = {
     $schema: "https://expressive.grenishrai.pro/schema.json",
     registry: options.registry ?? DEFAULT_REGISTRY,
+    shadcn: mode === "bridge" || undefined,
     framework: project.framework,
     rsc: project.rsc,
     css,
@@ -88,13 +103,14 @@ export async function init(options: InitOptions) {
   const foundation = ["utils", "motion", "tokens", "styles"];
   if (motion !== "css") foundation.push(`motion-adapter-${motion}`);
   const items = await progress("Reading the registry", () => resolveTree(config.registry, foundation, cwd));
+  // Stops here when a file belongs to another item.
+  prepareItems(cwd, config, items, readLock(cwd, config));
   const replace = await askToReplace(cwd, items, config, { yes: options.yes });
+  const withSkills = await askSkills(options);
   writeConfig(cwd, config);
   logger.success(`Wrote ${CONFIG_FILE}`);
-  for (const item of items) {
-    const { written } = writeItem(cwd, item, config, { replace });
-    for (const path of written) logger.success(path);
-  }
+  const { written } = writeItems(cwd, items, config, { replace }, { direct: () => true });
+  for (const path of written) logger.success(path);
 
   writeThemeToCss(cwd, config);
   logger.success(`Added theme (${theme.seed}, ${theme.variant}) to ${css}`);
@@ -110,6 +126,10 @@ export async function init(options: InitOptions) {
   if (project.framework !== "next" || fonts.some((font) => font !== DEFAULT_FONT)) {
     logger.dim(`Remember to load ${fonts.map((font) => `"${font}"`).join(" and ")} (e.g. next/font, @fontsource-variable, or a <link>).`);
   }
+  result({
+    css, motion, theme, items: items.map((item) => item.name), shadcn: mode,
+    skills: withSkills ? await skills(options) : undefined,
+  });
   return config;
 }
 
@@ -119,6 +139,9 @@ export function registerInit(program: Command) {
     .description("set up Expressive: config, tokens, motion layer and theme")
     .option("-y, --yes", "accept defaults, no prompts", false);
   addThemeFlags(command)
+    .option("--shadcn <mode>", "next to shadcn: only register the namespace, or share one palette (register, bridge)")
+    .option("--skills", "install the agent skill in the project's agent folders")
+    .option("--no-skills", "don't ask about the agent skill")
     .option("--css <file>", "CSS entry that imports Tailwind")
     .option("--no-install", "don't install npm dependencies")
     .option("-r, --registry <url|path>", "registry URL or local directory", DEFAULT_REGISTRY)
