@@ -1,5 +1,11 @@
 # @grenishrai/expressive
 
+## 0.1.0
+
+### Minor Changes
+
+- a59be21: Search and inspect the registry, preview installs with `add --dry-run`, install groups, and check local edits with `diff --stat --exit-code`. Improve theme validation, font selection, workspace detection and registry errors.
+
 ## 0.0.2
 
 ### Patch Changes
