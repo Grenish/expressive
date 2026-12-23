@@ -53,7 +53,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Motion | Spring tokens, three schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
 | Catalog | 78 components (incl. 22 AI), 12 blocks, 18 preview shaders | Very large, plus MUI X |
-| Updates | Deliberate (`diff`, then `add --overwrite`) | `npm update`; breaking majors |
+| Updates | Deliberate (`diff`, then `update`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
 **Why Expressive instead:** you want the current Material spec; you use Tailwind and don't want a second styling
@@ -111,9 +111,7 @@ heavily on third-party shadcn community registries; the team already has an esta
 **Mixing / incremental adoption:** supported through the **shadcn registry** (`@expressive` in `components.json`).
 Components install into `components/expressive/` without touching `components/ui/`, and Expressive's `styles` registry
 item bridges shadcn's `--primary`, `--secondary` and `--background` (and their `-foreground` pairs) onto the Material
-color roles so both sets of components share one palette. What you **should avoid** is running `expressive init`
-alongside a separate manual shadcn CSS setup without using the `@expressive` registry, because two independent
-`--color-primary` definitions will compete.
+color roles so both sets of components share one palette. For an Expressive CLI setup alongside shadcn, run `init --shadcn bridge`.
 
 ## Expressive vs headless libraries (Base UI, Radix, React Aria)
 

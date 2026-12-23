@@ -33,8 +33,14 @@ export default function AgentSkills() {
       </P>
 
       <H2>Install</H2>
+      <Code code="npx @grenishrai/expressive skills" lang="bash" />
       <P>
-        Skills install with the open <TextLink href="https://github.com/vercel-labs/skills">skills</TextLink> CLI, which puts them where
+        Run this in your project or use <C>init --skills</C>. The CLI copies the bundled skill into each detected
+        <C> .claude</C>, <C>.cursor</C>, <C>.agents</C> or <C>.codex</C> folder. Run again to update.
+        Review local changes before using <C>skills --overwrite</C>.
+      </P>
+      <P>
+        For more agents or global installs, use the open <TextLink href="https://github.com/vercel-labs/skills">skills</TextLink> CLI, which puts them where
         your agents look for them. In your app&apos;s root:
       </P>
       <Code code="npx skills add Grenish/expressive --skill expressive" lang="bash" />
@@ -132,6 +138,29 @@ export default function AgentSkills() {
   <span className="text-body-medium text-on-surface-variant">{dates}</span>
 </button>`}
       />
+
+      <H2>Read-only MCP server</H2>
+      <P>
+        Use <C>search</C>, <C>info</C>, <C>source</C>, <C>docs</C> (including props), <C>install_plan</C> and
+        <C> theme</C> without writing to your project. The server reads the registry from the working directory.
+        Append <C>--cwd /absolute/project</C> to target another project.
+      </P>
+      <Code lang="bash" code={`# Claude Code
+claude mcp add --transport stdio expressive -- npx -y @grenishrai/expressive mcp
+# Codex
+codex mcp add expressive -- npx -y @grenishrai/expressive mcp`} />
+      <P>
+        In Cursor, edit <C>.cursor/mcp.json</C>. In Windsurf, open Cascade MCP settings and edit
+        <C> mcp_config.json</C>. Merge this entry with your servers.
+      </P>
+      <Code lang="json" code={`{
+  "mcpServers": {
+    "expressive": {
+      "command": "npx",
+      "args": ["-y", "@grenishrai/expressive", "mcp"]
+    }
+  }
+}`} />
 
       <H2>Without skills</H2>
       <P>

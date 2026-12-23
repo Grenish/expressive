@@ -110,7 +110,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <H2>With the shadcn CLI</H2>
       <P>
         Already using <TextLink href="https://ui.shadcn.com">shadcn/ui</TextLink>? Every component is also published as a shadcn
-        registry, so you can skip <C>init</C> and add components with the CLI you have. Register the namespace once in{" "}
+        registry, so you can skip <C>init</C> and add components with the CLI you have. Run <C>init --shadcn register</C> to register the namespace.
+        For Expressive CLI theme controls alongside shadcn, run <C>init --shadcn bridge</C> instead. It keeps shadcn&apos;s
+        Tailwind mappings and shares the Expressive palette. To register manually, edit{" "}
         <C>components.json</C>:
       </P>
       <Code
