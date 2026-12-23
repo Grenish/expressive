@@ -22,6 +22,6 @@
 - [ ] Components and tokens: the registry is rebuilt (`pnpm --filter @expressive/registry build`)
 - [ ] Components: styles use tokens only, with no raw colors, radii or durations
 - [ ] Components: keyboard, focus ring and screen reader behavior checked, and reduced motion respected
-- [ ] Docs updated (component docs, demo, and the "75 components and counting" copy for a new component)
+- [ ] Docs updated (component docs, demo, and the "76 components and counting" copy for a new component)
 - [ ] Checked in light and dark mode, and at phone width (390px)
 - [ ] CLI changes: a changeset is added (`pnpm changeset`), with no manual version bump

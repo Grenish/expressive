@@ -23,6 +23,7 @@ import { Carousel, CarouselItem } from "@/registry/components/carousel";
 import { CodeBlock, CodeTabs } from "@/registry/components/code-block";
 import { PackageManagerLogo } from "@/components/command-tabs";
 import { MANAGERS, cliCommand } from "@/lib/package-managers";
+import { Combobox, type ComboboxItemData } from "@/registry/components/combobox";
 import { Select } from "@/registry/components/select";
 import { Pagination } from "@/registry/components/pagination";
 import { Shape } from "@/registry/components/shape";
@@ -437,6 +438,62 @@ export function SelectDemo() {
         multiple
         defaultValue={["design", "frontend"]}
         items={taskLabels}
+        portalContainer={container}
+      />
+    </div>
+  );
+}
+
+const countries = [
+  { label: "Africa", items: ["Egypt", "Ethiopia", "Ghana", "Kenya", "Morocco", "Nigeria", "Rwanda", "Senegal", "South Africa", "Tanzania"] },
+  { label: "Americas", items: ["Argentina", "Brazil", "Canada", "Chile", "Colombia", "Costa Rica", "Mexico", "Peru", "United States", "Uruguay"] },
+  { label: "Asia", items: ["Bhutan", "India", "Indonesia", "Japan", "Malaysia", "Nepal", "Singapore", "South Korea", "Thailand", "Vietnam"] },
+  { label: "Europe", items: ["Denmark", "Finland", "France", "Germany", "Iceland", "Ireland", "Italy", "Netherlands", "Portugal", "Spain"] },
+  { label: "Oceania", items: ["Australia", "Fiji", "New Zealand", "Samoa", "Tonga"] },
+].map((group) => ({ ...group, items: group.items.map((label) => ({ value: label, label })) }));
+
+const teammates = [
+  "Aarav Joshi", "Amara Okafor", "Ben Carter", "Chloe Martin", "Daniel Kim", "Elena Rossi", "Farah Haddad", "Hana Sato", "Ines Duarte", "Jonas Berg",
+  "Lena Fischer", "Maya Chen", "Nico Silva", "Omar Farouk", "Priya Nair", "Sana Rai", "Tomás Vega", "Yuki Mori",
+].map((name) => ({ value: name, label: name, icon: <Avatar alt={name} size="xs" color="tertiary" /> }));
+
+/** Stands in for a search endpoint: answers after a short delay. */
+function usePeopleSearch(query: string) {
+  const [result, setResult] = React.useState<{ query: string; items: ComboboxItemData<string>[] }>();
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const needle = query.trim().toLowerCase();
+      setResult({ query, items: teammates.filter((person) => person.label.toLowerCase().includes(needle)).slice(0, 6) });
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+  return { items: result?.items, loading: result?.query !== query };
+}
+
+export function ComboboxDemo() {
+  const container = React.useRef<HTMLDivElement>(null);
+  const [query, setQuery] = React.useState("");
+  const search = usePeopleSearch(query);
+  return (
+    <div ref={container} className="grid w-full max-w-xl gap-5 sm:grid-cols-2">
+      <Combobox label="Country" variant="soft" clearable defaultValue="Nepal" items={countries} portalContainer={container} />
+      <Combobox label="Assignee" variant="outlined" placeholder="Type a name" items={teammates} portalContainer={container} />
+      <Combobox
+        label="Reviewers"
+        className="sm:col-span-2"
+        labelPlacement="outside"
+        variant="outlined"
+        placeholder="Search people"
+        supportingText="Results load as you type, like a server search."
+        multiple
+        defaultValue={["Amara Okafor"]}
+        itemToStringLabel={(name) => name}
+        filter={null}
+        items={search.items}
+        loading={search.loading}
+        onInputValueChange={(value, { reason }) => {
+          if (reason === "input-change" || reason === "input-clear") setQuery(value);
+        }}
         portalContainer={container}
       />
     </div>

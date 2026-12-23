@@ -980,6 +980,23 @@
     ]
   },
   {
+    "name": "combobox",
+    "type": "component",
+    "description": "A searchable select: type to filter long or server-loaded lists, with groups, loading and removable chips.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "combobox.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "select",
     "type": "component",
     "description": "Choose one or more options from a dropdown with icons, groups, and selection chips.",

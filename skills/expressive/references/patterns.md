@@ -109,7 +109,7 @@ pass `scrollTarget` when a container scrolls instead of the window.
     <label className="flex items-center gap-3 text-body-large"><Radio value="standard" /> Standard</label>
     <label className="flex items-center gap-3 text-body-large"><Radio value="express" /> Express</label>
   </RadioGroup>
-  <Select label="Country" name="country" items={countries} />
+  <Combobox label="Country" name="country" items={countries} />
   <Select label="Topics" name="topics" multiple items={topics} />
   <DatePicker label="Delivery date" name="delivery" calendarProps={{ disabled: { before: new Date() } }} />
   <label className="flex items-center gap-3 text-body-large">
@@ -124,8 +124,9 @@ pass `scrollTarget` when a container scrolls instead of the window.
 
 Rules:
 - Every field has a visible `label` (placeholders aren't labels); errors go in `errorText` with `invalid` so they're announced.
-- `TextField` and `Select` share five styles (`filled`, `outlined`, `soft`, `pill`, `underlined`), three sizes (`sm`, `md`, `lg`) and `labelPlacement` (`inside` / `outside`). Pick one style and label placement per form.
+- `TextField`, `Select` and `Combobox` share five styles (`filled`, `outlined`, `soft`, `pill`, `underlined`), three sizes (`sm`, `md`, `lg`) and `labelPlacement` (`inside` / `outside`). Pick one style and label placement per form.
 - `TextField` supports `prefix`, `suffix`, `clearable`, automatic `passwordToggle` (on by default when `type="password"`), `showCount`, and `multiline` with `maxRows`. `Select` supports `multiple` (renders wrapping chips) and per-option `icon`.
+- Use `Combobox` instead of `Select` once people would have to scroll to find an option, or when options come from an API (`loading`, and `filter={null}` for server search).
 - One filled button per form, the rest lower emphasis; settings that apply instantly use `Switch`, choices submitted with a form use `Checkbox`.
 
 ## Settings screen

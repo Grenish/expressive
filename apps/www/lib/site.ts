@@ -55,6 +55,7 @@ export const titles: Record<string, string> = {
   carousel: "Carousel",
   chart: "Chart",
   "code-block": "Code block",
+  combobox: "Combobox",
   select: "Select",
   pagination: "Pagination",
   sidebar: "Sidebar",
@@ -106,7 +107,7 @@ export const titles: Record<string, string> = {
 /**
  * Components marked "New" in the sidebar. Clear it a release or two after they ship.
  */
-export const newComponents = new Set(["file-tree", "image-generation", "morphing"]);
+export const newComponents = new Set(["combobox", "file-tree", "image-generation", "morphing"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
@@ -180,7 +181,7 @@ export function componentStatuses(name: string): DocStatus[] {
 
 export const groups: Array<{ title: string; items: string[] }> = [
   { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip"] },
-  { title: "Selection & input", items: ["calendar", "checkbox", "date-picker", "menu", "radio-group", "select", "slider", "switch", "text-field"] },
+  { title: "Selection & input", items: ["calendar", "checkbox", "combobox", "date-picker", "menu", "radio-group", "select", "slider", "switch", "text-field"] },
   { title: "Navigation", items: ["breadcrumb", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "tabs", "toolbar", "top-app-bar"] },
   { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "morphing", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "table"] },
   { title: "Communication", items: ["alert", "alert-dialog", "badge", "loading", "progress", "skeleton", "snackbar", "toast", "tooltip"] },

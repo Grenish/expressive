@@ -484,6 +484,14 @@ export const manifest: ManifestItem[] = [
     registryDependencies: ["utils", "use-copy", "styles"],
   },
   {
+    name: "combobox",
+    type: "component",
+    description: "A searchable select: type to filter long or server-loaded lists, with groups, loading and removable chips.",
+    files: [{ path: "components/combobox.tsx", target: "components" }],
+    dependencies: [BASE_UI],
+    registryDependencies: ["utils", "motion", "styles"],
+  },
+  {
     name: "select",
     type: "component",
     description: "Choose one or more options from a dropdown with icons, groups, and selection chips.",
