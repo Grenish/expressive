@@ -4,7 +4,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Button } from "@/registry/components/button";
 
-const shape = () => document.querySelector("[data-slot=button-loading]");
+const shape = () => document.querySelector("[data-slot=button-status]");
+const audit = async (container: HTMLElement) =>
+  (await axe.run(container, { rules: { "color-contrast": { enabled: false } } })).violations;
 
 describe("Button loading", () => {
   it("ignores presses, says it is busy and keeps keyboard focus", async () => {
@@ -23,8 +25,7 @@ describe("Button loading", () => {
     expect(onClick).not.toHaveBeenCalled();
     // The label is covered, not removed, so the button still has its name.
     expect(screen.getByRole("button", { name: "Save" })).toBe(button);
-    const result = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
-    expect(result.violations).toEqual([]);
+    expect(await audit(container)).toEqual([]);
 
     rerender(<Button onClick={onClick}>Save</Button>);
     expect(button).not.toHaveAttribute("aria-busy");
@@ -51,18 +52,13 @@ describe("Button loading", () => {
     expect(shape()!.parentElement).toBe(screen.getByRole("button"));
   });
 
-  it("swaps the label for loadingText", () => {
-    const { rerender } = render(<Button loadingText="Sending">Send</Button>);
-    expect(screen.getByRole("button")).toHaveAccessibleName("Send");
-    rerender(<Button loading loadingText="Sending">Send</Button>);
-    expect(screen.getByRole("button")).toHaveAccessibleName("Sending");
-  });
-
-  it("covers the icon of an icon button once, with or without loadingText", () => {
-    render(<Button size="icon" aria-label="Download" loading loadingText="Downloading"><svg data-testid="icon" /></Button>);
+  it("covers the icon of an icon button once, with or without statusText", () => {
+    render(
+      <Button size="icon" aria-label="Download" loading statusText={{ loading: "Downloading" }}><svg data-testid="icon" /></Button>,
+    );
     expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
     expect(screen.getByTestId("icon").parentElement).toHaveClass("opacity-0");
-    expect(document.querySelectorAll("[data-slot=button-loading]")).toHaveLength(1);
+    expect(document.querySelectorAll("[data-slot=button-status]")).toHaveLength(1);
   });
 
   it("stays really disabled when both are set", () => {
@@ -71,5 +67,69 @@ describe("Button loading", () => {
     expect(screen.getByRole("button")).toBeDisabled();
     fireEvent.click(screen.getByRole("button"));
     expect(onClick).not.toHaveBeenCalled();
+  });
+});
+
+describe("Button status", () => {
+  const statusText = { loading: "Sending", success: "Sent", error: "Try again" };
+
+  it.each([["success", "Sent"], ["error", "Try again"]] as const)("goes from loading to %s and can be pressed again", async (result, name) => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const { container, rerender } = render(<Button status="idle" statusText={statusText} onClick={onClick}>Send</Button>);
+    const button = screen.getByRole("button", { name: "Send" });
+    expect(shape()).toBeNull();
+    await user.tab();
+
+    rerender(<Button status="loading" statusText={statusText} onClick={onClick}>Send</Button>);
+    expect(button).toHaveAccessibleName("Sending");
+    const loading = shape();
+    expect(loading!.querySelector("mask path[stroke]")).toBeNull();
+
+    rerender(<Button status={result} statusText={statusText} onClick={onClick}>Send</Button>);
+    expect(button).toHaveAccessibleName(name);
+    expect(button).toHaveAttribute("data-status", result);
+    expect(button).not.toHaveAttribute("aria-busy");
+    expect(button).not.toHaveAttribute("aria-disabled");
+    expect(button).toHaveFocus();
+    // The shape that was loading turns into the mark, instead of a new one appearing.
+    expect(shape()).toBe(loading);
+    expect(loading!.querySelector("mask path[stroke]")).not.toBeNull();
+    expect(await audit(container)).toEqual([]);
+    await user.keyboard("{Enter}");
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the button's own label for a status without text", () => {
+    render(<Button status="success" statusText={{ loading: "Sending" }}>Send</Button>);
+    expect(screen.getByRole("button")).toHaveAccessibleName("Send");
+  });
+
+  it("keeps its name when there is no statusText", () => {
+    render(<Button status="error">Save</Button>);
+    expect(screen.getByRole("button")).toHaveAccessibleName("Save");
+    expect(screen.getByText("Save")).toHaveClass("opacity-0");
+  });
+
+  it("lets loading win over status while it is on", () => {
+    const { rerender } = render(<Button loading status="error">Save</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("data-status", "loading");
+    rerender(<Button loading={false} status="error">Save</Button>);
+    expect(screen.getByRole("button")).toHaveAttribute("data-status", "error");
+  });
+
+  it("swaps round and square corners on success", () => {
+    const { rerender } = render(<Button status="success">Save</Button>);
+    expect(screen.getByRole("button")).toHaveClass("rounded-shape-medium");
+    expect(screen.getByRole("button")).not.toHaveClass("rounded-pill");
+    rerender(<Button status="success" shape="square">Save</Button>);
+    expect(screen.getByRole("button")).toHaveClass("rounded-pill");
+    expect(screen.getByRole("button")).not.toHaveClass("rounded-shape-medium");
+  });
+
+  it("gives every button's mark its own mask", () => {
+    render(<><Button status="success">One</Button><Button status="error">Two</Button></>);
+    const ids = [...document.querySelectorAll("mask")].map((mask) => mask.id);
+    expect(new Set(ids).size).toBe(2);
   });
 });

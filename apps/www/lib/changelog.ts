@@ -74,9 +74,9 @@ export const changelog: ChangelogRelease[] = [
       {
         kind: "added",
         category: "components",
-        title: "Loading buttons",
+        title: "Loading, success and error buttons",
         description:
-          "Set `loading` on a [Button](/docs/components/button) and its icon turns into a morphing Material shape. The button keeps its size and keyboard focus, and ignores presses until the work is done. Add `loadingText` to change the label too.",
+          "Set `status` on a [Button](/docs/components/button) to follow a request. Its icon turns into a morphing Material shape while loading, then settles into a check mark, or shakes into an error mark that can be pressed to try again. Add `statusText` to change the label at each step, or set `loading` when there's no result to show.",
       },
       {
         kind: "added",

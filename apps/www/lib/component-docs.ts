@@ -51,8 +51,8 @@ const landscapeAccessibility = [
 export const componentDocs: Record<string, ComponentDoc> = {
   button: {
     overview:
-      "Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Icon buttons are the same component with an icon size, the shadcn way: `size=\"icon\"` (or `icon-xs` to `icon-xl`), usually with the `standard` variant. Corners spring toward square while pressed; as toggles, they swap between round and square. While work is under way, `loading` swaps the icon for a morphing Material shape.",
-    usage: `import { Button, ToggleButton } from "@/components/expressive/button";
+      "Buttons start actions. Pick the variant by emphasis: filled for the primary action on a screen, tonal for secondary actions, outlined and text for lower emphasis, elevated when the button sits on a busy background. Icon buttons are the same component with an icon size, the shadcn way: `size=\"icon\"` (or `icon-xs` to `icon-xl`), usually with the `standard` variant. Corners spring toward square while pressed; as toggles, they swap between round and square. To follow a request, set `status`: a morphing Material shape takes the icon's place while it loads, then settles into a check mark or an error mark.",
+    usage: `import { Button, type ButtonStatus, ToggleButton } from "@/components/expressive/button";
 
 export function Actions() {
   return (
@@ -71,19 +71,25 @@ export function Actions() {
 }
 
 export function SendButton() {
-  const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState<ButtonStatus>("idle");
 
   async function send() {
-    setSending(true);
+    setStatus("loading");
     try {
-      await fetch("/api/messages", { method: "POST" });
-    } finally {
-      setSending(false);
+      const response = await fetch("/api/messages", { method: "POST" });
+      setStatus(response.ok ? "success" : "error");
+    } catch {
+      setStatus("error");
     }
   }
 
   return (
-    <Button icon={<SendIcon />} loading={sending} loadingText="Sending" onClick={send}>
+    <Button
+      icon={<SendIcon />}
+      status={status}
+      statusText={{ loading: "Sending", success: "Sent", error: "Try again" }}
+      onClick={send}
+    >
       Send
     </Button>
   );
@@ -95,8 +101,9 @@ export function SendButton() {
         { name: "width", type: '"narrow" | "default" | "wide"', default: '"default"', description: "Icon sizes only: the container width relative to its height." },
         { name: "shape", type: '"round" | "square"', default: '"round"', description: "Resting corner shape." },
         { name: "icon", type: "ReactNode", description: "Leading icon for labeled sizes, sized automatically. For icon buttons, pass the icon as the child." },
-        { name: "loading", type: "boolean", default: "false", description: "Show a morphing shape in place of the icon and ignore presses. A button without an icon shows the shape over its label. The size stays the same." },
-        { name: "loadingText", type: "ReactNode", description: "Replaces the label while loading. The width springs to fit it. Labeled sizes only." },
+        { name: "status", type: '"idle" | "loading" | "success" | "error"', default: '"idle"', description: "Where the button's work has got to. `loading` shows a morphing shape in place of the icon and ignores presses. `success` settles it into a check mark and swaps round and square corners. `error` shakes it into an exclamation mark and uses the error colors. Both can be pressed again. A button without an icon shows the shape over its label." },
+        { name: "statusText", type: "{ loading?, success?, error? }", description: "Labels that replace the button's own, per status. The width springs to fit them; without them the size stays the same. Labeled sizes only." },
+        { name: "loading", type: "boolean", default: "false", description: "Shorthand for `status=\"loading\"`, for work that has no result to show. Wins over `status` while it's on." },
         motionProp,
         { name: "render", type: "ReactElement", description: "Render as another element, e.g. `<a href>` (set `nativeButton={false}`)." },
         className,
@@ -104,7 +111,7 @@ export function SendButton() {
       ToggleButton: [
         { name: "pressed / defaultPressed", type: "boolean", description: "Selected state (controlled / uncontrolled)." },
         { name: "onPressedChange", type: "(pressed: boolean) => void", description: "Called when the selection changes." },
-        { name: "…", type: "", description: "Accepts the Button props above, except `loading` and `loadingText`." },
+        { name: "…", type: "", description: "Accepts the Button props above, except `status`, `statusText` and `loading`." },
       ],
     },
     accessibility: [
@@ -112,8 +119,10 @@ export function SendButton() {
       "ToggleButton sets `aria-pressed`, so screen readers announce it as a toggle.",
       "Focus ring only appears for keyboard focus (`:focus-visible`).",
       "Disabled buttons keep their label legible at the disabled-content opacity.",
-      "A loading button sets `aria-busy` and `aria-disabled` instead of `disabled`, so keyboard focus stays on it. It also blocks form submits until `loading` is off.",
-      "With reduced motion, the loading shape fades in and out instead of spinning.",
+      "A loading button sets `aria-busy` and `aria-disabled` instead of `disabled`, so keyboard focus stays on it. It also blocks form submits until loading ends.",
+      "The check and error marks are hidden from screen readers. Give the result words with `statusText`, or announce it with a Toast.",
+      "`success` and `error` stay until you change `status`. Leave an error up until the next try, so nobody misses it.",
+      "With reduced motion, the loading shape fades in and out instead of spinning, and the marks appear without the pop or shake.",
       "Icon buttons have no visible text, so the types require an accessible name; pair them with a Tooltip to show it on hover and focus.",
     ],
     notes: [

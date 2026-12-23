@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button, ToggleButton } from "@/registry/components/button";
+import { Button, type ButtonStatus, ToggleButton } from "@/registry/components/button";
 import {
   IconButton,
   ToggleIconButton,
@@ -103,13 +103,30 @@ import {
   SidebarDemo,
 } from "@/components/demos-essentials";
 
-export function ButtonDemo() {
-  const [busy, setBusy] = React.useState<string>();
-  // Stands in for a request: loads for a moment, then settles.
-  const run = (name: string) => () => {
-    setBusy(name);
-    window.setTimeout(() => setBusy((current) => (current === name ? undefined : current)), 3200);
+/** Stands in for a request: loads, then succeeds or fails. Success clears itself; an error waits for the next try. */
+function useFakeRequest({ failsFirst = false } = {}) {
+  const [status, setStatus] = React.useState<ButtonStatus>("idle");
+  const willFail = React.useRef(failsFirst);
+  const timer = React.useRef(0);
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
+  const run = () => {
+    window.clearTimeout(timer.current);
+    setStatus("loading");
+    timer.current = window.setTimeout(() => {
+      setStatus(willFail.current ? "error" : "success");
+      if (!willFail.current) timer.current = window.setTimeout(() => setStatus("idle"), 2400);
+      // Trying again works, and the time after that fails once more.
+      willFail.current = failsFirst && !willFail.current;
+    }, 2600);
   };
+  return { status, run };
+}
+
+export function ButtonDemo() {
+  const send = useFakeRequest();
+  const publish = useFakeRequest({ failsFirst: true });
+  const save = useFakeRequest();
+  const archive = useFakeRequest();
   return (
     <div className="flex flex-col items-start gap-6">
       <div className="flex flex-wrap items-center gap-3">
@@ -142,13 +159,26 @@ export function ButtonDemo() {
         </ToggleButton>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button icon={<Icon name="send" />} loading={busy === "send"} loadingText="Sending" onClick={run("send")}>
+        <Button
+          icon={<Icon name="send" />}
+          status={send.status}
+          statusText={{ loading: "Sending", success: "Sent" }}
+          onClick={send.run}
+        >
           Send
         </Button>
-        <Button variant="tonal" loading={busy === "save"} onClick={run("save")}>
+        <Button
+          icon={<Icon name="globe" />}
+          status={publish.status}
+          statusText={{ loading: "Publishing", success: "Published", error: "Failed, try again" }}
+          onClick={publish.run}
+        >
+          Publish
+        </Button>
+        <Button variant="tonal" status={save.status} onClick={save.run}>
           Save changes
         </Button>
-        <Button size="icon" variant="outlined" aria-label="Archive" loading={busy === "archive"} onClick={run("archive")}>
+        <Button size="icon" variant="outlined" aria-label="Archive" status={archive.status} onClick={archive.run}>
           <Icon name="archive" />
         </Button>
       </div>

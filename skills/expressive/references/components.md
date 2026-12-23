@@ -22,7 +22,7 @@ For the **12 installable multi-component screens**, see [`references/blocks.md`]
 
 ## Actions (`components/actions.md`)
 
-- [Button](components/actions.md#button) (`button`) — Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size="icon"`) make icon buttons, and `loading` shows a morphing shape.
+- [Button](components/actions.md#button) (`button`) — Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size="icon"`) make icon buttons, and `status` shows loading, success and error with a morphing shape.
 - [Icon button](components/actions.md#icon-button) (`icon-button`) *(deprecated)* — Deprecated alias: IconButton and ToggleIconButton rendering Button with an icon size. Use `<Button size="icon">`.
 - [Button group](components/actions.md#button-group) (`button-group`) — Standard button groups whose buttons react to each other, and connected (segmented) toggle groups.
 - [Split button](components/actions.md#split-button) (`split-button`) — A main action joined to a menu button that morphs into a circle while its menu is open.

@@ -90,7 +90,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | --- | --- | --- |
 | Main action on a screen | `Button` (filled) | a FAB, unless it's the screen's single primary action |
 | Secondary / low-emphasis action | `Button` tonal, outlined or text | |
-| A button whose action is still running | `Button loading` (`loadingText` to change the label) | a disabled button with a spinner inside |
+| A button that follows its action (loading, done, failed) | `Button status` with `statusText`, or just `loading` | a disabled button with a spinner inside |
 | On/off action with a label | `ToggleButton` | `Switch` (that's for settings) |
 | Icon-only action | `Button size="icon"` (usually `variant="standard"`) / `ToggleButton size="icon"` | a labeled-size `Button` with only an icon, or the deprecated `IconButton` |
 | A few related actions side by side | `ButtonGroup` | loose buttons with margins |

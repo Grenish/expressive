@@ -135,7 +135,7 @@ export const manifest: ManifestItem[] = [
   {
     name: "button",
     type: "component",
-    description: "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons, and `loading` shows a morphing shape.",
+    description: "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons, and `status` shows loading, success and error with a morphing shape.",
     files: [{ path: "components/button.tsx", target: "components" }],
     dependencies: [BASE_UI, CVA],
     registryDependencies: ["utils", "ripple", "styles"],
