@@ -502,7 +502,7 @@ export function BlockFullViewer({
   const cliCommand = `npx @grenishrai/expressive add ${block.slug}`;
 
   return (
-    <div className={cn("flex min-h-dvh flex-col bg-surface text-on-surface", view === "code" && "h-dvh")}>
+    <div className={cn("site-canvas flex min-h-dvh flex-col bg-surface text-on-surface", view === "code" && "h-dvh")}>
       {/* Slim viewer toolbar */}
       <header className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-2 border-b border-on-surface/10 bg-surface-container-lowest/95 px-4 py-2.5 dark:bg-surface/95 backdrop-blur-md">
         <div className="flex items-center gap-2.5">
