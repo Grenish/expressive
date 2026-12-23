@@ -597,7 +597,7 @@ export function OnThisPage({ top = "#" }: { top?: string }) {
         className={cn(
           "focus-ring group mt-1 inline-flex items-center gap-2 self-start rounded-full bg-on-surface/5 px-3 py-1.5 text-label-medium text-on-surface/75 hover:bg-on-surface/9 hover:text-on-surface active:scale-[0.97]",
           "motion-safe:transition-[opacity,transform,background-color,color] motion-safe:spring-spatial-fast",
-          scrolled ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-1.5 opacity-0",
+          scrolled ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-1 opacity-0",
         )}
       >
         <Icon

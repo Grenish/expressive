@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { manifest } from "../registry";
+import { AsciiBrain } from "@/registry/components/shaders/ascii-brain";
+import { AsciiHand } from "@/registry/components/shaders/ascii-hand";
 import { AsciiPeaks } from "@/registry/components/shaders/ascii-peaks";
 import { Aurora } from "@/registry/components/shaders/aurora";
 import { Meadow } from "@/registry/components/shaders/meadow";
@@ -241,7 +243,7 @@ describe("shader backdrops", () => {
 });
 
 describe("interactive landscapes", () => {
-  for (const Scene of [Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks]) {
+  for (const Scene of [Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiHand]) {
     it(`${Scene.name} isolates SVG ids and keeps its foreground accessible`, async () => {
       const { container } = render(
         <>
@@ -300,6 +302,156 @@ describe("background shaders", () => {
     expect(container.textContent).not.toEqual(original);
     rerender(<AsciiPeaks rows={64} seed={37} palette="amber" />);
     expect(container.textContent).toEqual(original);
+  });
+
+  it("sets ASCII Brain in the given words and keeps every letter on its column", () => {
+    const words = "abcdefghijklmnopqrstuvwxyz";
+    const { container, rerender } = render(<AsciiBrain rows={36} text={words} />);
+    const tones = () => Array.from(container.querySelectorAll("svg g[font-weight]"), (tone) => Array.from(tone.children));
+    /** `row:column` to letter, checking that no cell is set twice. */
+    const letters = () => {
+      const cells = new Map<string, string>();
+      for (const rows of tones()) rows.forEach((line, row) => {
+        const content = line.textContent!;
+        if (content) expect(Number(line.getAttribute("textLength"))).toBe(content.length);
+        Array.from(content).forEach((char, i) => {
+          if (char === " ") return;
+          const cell = `${row}:${Number(line.getAttribute("x")) + i}`;
+          expect(cells.has(cell)).toBe(false);
+          cells.set(cell, char);
+        });
+      });
+      return cells;
+    };
+    const before = letters();
+    expect(before.size).toBeGreaterThan(600);
+    expect(new Set(before.values())).toEqual(new Set(words));
+
+    // The brain turns under the words: the picture changes, the letters stay put.
+    const art = container.querySelector("svg")!.innerHTML;
+    for (let ms = 1000; ms <= 3000; ms += 100) frame(ms);
+    expect(container.querySelector("svg")!.innerHTML).not.toBe(art);
+    const after = letters();
+    for (const [cell, char] of after) if (before.has(cell)) expect(before.get(cell)).toBe(char);
+
+    // New words replace the drawn ones without resetting the turn.
+    rerender(<AsciiBrain rows={36} text="xyz" />);
+    const rewritten = letters();
+    expect(new Set(rewritten.values())).toEqual(new Set("xyz"));
+    expect(rewritten.size).toBeGreaterThan(600);
+    rerender(<AsciiBrain rows={36} text={words} />);
+    expect(letters()).toEqual(after);
+  });
+
+  it("turns ASCII Brain slowly on its own and hesitates before following the pointer", () => {
+    const { container, rerender } = render(<AsciiBrain key="idle" rows={40} angle={0} activity={0} />);
+    let clock = 1000;
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) frame((clock += 100));
+    };
+    // Widest from the side and narrowest from the front, so the outline tells how far it has turned.
+    const outline = () => {
+      const lines = Array.from(container.querySelectorAll("svg text")).filter((line) => line.textContent);
+      const left = lines.map((line) => Number(line.getAttribute("x")));
+      return Math.max(...lines.map((line, i) => left[i]! + line.textContent!.length)) - Math.min(...left);
+    };
+    const side = outline();
+    run(1);
+    expect(side - outline()).toBeLessThan(4);
+    run(13);
+    const front = outline();
+    expect(front).toBeLessThan(side * 0.75);
+
+    rerender(<AsciiBrain key="follow" rows={40} angle={0} activity={0} speed={0} interactive />);
+    const root = container.querySelector<HTMLElement>('[data-slot="ascii-brain"]')!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+    expect(outline()).toBe(side);
+    fireEvent.pointerMove(root, { clientX: 500, clientY: 300 });
+    run(0.3);
+    expect(side - outline()).toBeLessThan(3);
+    run(1.7);
+    const midway = outline();
+    expect(midway).toBeLessThan(side - 5);
+    expect(midway).toBeGreaterThan(front + 5);
+    run(7);
+    expect(Math.abs(outline() - front)).toBeLessThan(6);
+    // With no idle turn, it goes back to the resting angle.
+    fireEvent.pointerLeave(root);
+    run(9);
+    expect(side - outline()).toBeLessThan(3);
+  });
+
+  /** Characters set in each tone: faint, regular, bold and knocked out. */
+  const tally = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll("svg g[font-weight]"), (tone) => tone.textContent!.replace(/ /g, "").length);
+
+  it("shades the ASCII figures with every tone, at rest and in motion", () => {
+    for (const element of [<AsciiBrain key="b" />, <AsciiBrain key="g" glow />, <AsciiHand key="h" />, <AsciiHand key="s" shadow={false} glow />]) {
+      const { container, unmount } = render(element);
+      const balanced = () => {
+        const tones = tally(container);
+        const total = tones.reduce((sum, count) => sum + count);
+        for (const count of tones) {
+          expect(count / total).toBeGreaterThan(0.05);
+          expect(count / total).toBeLessThan(0.75);
+        }
+      };
+      balanced();
+      for (let ms = 1000; ms <= 1500; ms += 100) frame(ms);
+      balanced();
+      unmount();
+    }
+  });
+
+  it("keeps the credit that the hand model's license asks for", () => {
+    const source = readFileSync(resolve(__dirname, "../src/lib/hand-model.ts"), "utf8");
+    expect(source).toMatch(/^\/\*! .*DJMaesen.*sketchfab\.com.*CC BY 4\.0.*Changed:/);
+  });
+
+  it("rotates the ASCII Hand, so its fingers point sideways or up", () => {
+    /** Width and height of the hand in characters, and how far the wrist's wide end is from the top. */
+    const measure = (rotate: number) => {
+      const { container, unmount } = render(<AsciiHand rotate={rotate} rows={60} shadow={false} body="#fff" activity={0} />);
+      const runs = Array.from(container.querySelector("svg path")!.getAttribute("d")!.matchAll(/M(\d+) (\d+)h(\d+)/g), (run) => run.slice(1).map(Number));
+      unmount();
+      const left = Math.min(...runs.map(([x]) => x!)), right = Math.max(...runs.map(([x, , w]) => x! + w!));
+      const rows = runs.map(([, y]) => y!), top = Math.min(...rows), bottom = Math.max(...rows);
+      const count = (row: number) => runs.filter(([, y]) => y === row).reduce((sum, [, , w]) => sum + w!, 0);
+      // A character is 0.6 times as wide as it is high.
+      return { width: (right - left) * 0.6, height: bottom - top + 1, top: count(top + 3), bottom: count(bottom - 3) };
+    };
+    const down = measure(0), side = measure(90), up = measure(180);
+    expect(down.height).toBeGreaterThan(down.width * 1.5);
+    expect(down.top).toBeGreaterThan(down.bottom);
+    expect(side.width).toBeGreaterThan(side.height * 1.3);
+    expect(up.height).toBeGreaterThan(up.width * 1.5);
+    expect(up.bottom).toBeGreaterThan(up.top);
+    expect(measure(360)).toEqual(down);
+  });
+
+  it("closes the ASCII Hand, moves its fingers and drops its shadow", () => {
+    const bottom = (container: HTMLElement) =>
+      Math.max(...Array.from(container.querySelectorAll("svg g[font-weight]"), (tone) =>
+        Array.from(tone.children).reduce((last, line, row) => (line.textContent ? row : last), -1)));
+    const hand = (props: React.ComponentProps<typeof AsciiHand>) => render(<AsciiHand angle={0} {...props} />).container;
+    const open = bottom(hand({ curl: 0, shadow: false }));
+    const fist = bottom(hand({ curl: 1, shadow: false }));
+    expect(fist).toBeLessThan(open - 8);
+    expect(bottom(hand({ curl: 1 }))).toBeGreaterThan(fist + 8);
+
+    // The body follows the outline, and only exists when asked for.
+    expect(hand({}).querySelectorAll("svg path")).toHaveLength(1);
+    const [body, ink] = hand({ body: "#fff" }).querySelectorAll("svg path");
+    expect(body!.getAttribute("style")).toMatch(/#fff|rgb\(255, 255, 255\)/);
+    expect(body!.getAttribute("d")).not.toBe(ink!.getAttribute("d"));
+  });
+
+  it("draws a complete ASCII Brain with reduced motion and falls back to sample notes", () => {
+    mockReducedMotion(true);
+    const { container } = render(<AsciiBrain text="   " align="right" glow />);
+    expect(raf).not.toHaveBeenCalled();
+    expect(container.textContent!.trim().length).toBeGreaterThan(1000);
+    expect(container.querySelector("path")!.getAttribute("d")).toMatch(/^M/);
   });
 
   it("moves ASCII Peaks with transforms only and releases its layer hints on pause", () => {
@@ -494,6 +646,9 @@ describe("shader entrances", () => {
 
 describe("shader distribution", () => {
   const shaders = [
+    "ascii-brain",
+    "ascii-figure",
+    "ascii-hand",
     "ascii-peaks",
     "echo",
     "neon-script",

@@ -13,6 +13,92 @@
   }
 }
 
+/* Match the page behind the canvas, so its scrollbar gutter and overscroll blend in. */
+@layer base {
+  body:has(.site-canvas) {
+    background-color: var(--ex-color-surface-container-lowest);
+  }
+  .dark body:has(.site-canvas) {
+    background-color: var(--ex-color-surface);
+  }
+}
+
+@property --scrollbar-quiet {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/*
+ * Scrollbars: a floating pill in theme colors, matching <ScrollArea>. It fills
+ * out on hover and turns primary while dragged. Scrolling itself stays native.
+ * Touch keeps its overlay bars, and forced colors keep the system's own.
+ */
+@layer base {
+  @media (not (pointer: coarse)) and (forced-colors: none) {
+    ::-webkit-scrollbar {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    /* The transparent border insets the pill and keeps the whole gutter grabbable. */
+    ::-webkit-scrollbar-thumb {
+      min-height: 3rem;
+      min-width: 3rem;
+      border: 0.25rem solid transparent;
+      border-radius: 999px;
+      background: var(--ex-color-outline) content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      border-width: 0.125rem;
+      background-color: var(--ex-color-on-surface-variant);
+    }
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 0.125rem;
+      background-color: var(--ex-color-primary);
+    }
+
+    /* The page's own bar is a little wider than the ones inside it. Chrome reads it from body. */
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      width: 0.875rem;
+    }
+
+    /*
+     * Sidebars: the pill fades in while the area is hovered or has keyboard
+     * focus. The color lives on the area because Chrome only repaints a
+     * scrollbar when its container's own style changes.
+     */
+    .scrollbar-quiet {
+      --scrollbar-quiet: transparent;
+      transition: --scrollbar-quiet var(--ex-spring-effects-default-duration) var(--ex-spring-effects-default-easing);
+    }
+    .scrollbar-quiet:is(:hover, :focus-within) {
+      --scrollbar-quiet: var(--ex-color-outline);
+    }
+    .scrollbar-quiet::-webkit-scrollbar-thumb:not(:hover, :active) {
+      background-color: var(--scrollbar-quiet);
+    }
+
+    /* Setting scrollbar-color turns the styles above off, so only browsers without them get it. */
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-color: var(--ex-color-outline) transparent;
+      }
+      .scrollbar-quiet {
+        scrollbar-width: thin;
+      }
+    }
+    /* Components that ask for thin native bars still follow the theme. */
+    [class*="scrollbar-width:thin"] {
+      scrollbar-color: var(--ex-color-outline) transparent;
+    }
+  }
+}
+
 /* Shiki output: let our surface show through; swap to dark token colors in dark mode. */
 .code-block .shiki {
   background-color: transparent !important;

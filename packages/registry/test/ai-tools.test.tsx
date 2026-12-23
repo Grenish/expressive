@@ -23,7 +23,6 @@ const versions = [
   { id: "b", title: "Final", time: "11:30", preview: "Latest" },
 ];
 const root = { id: "start", speaker: "Me", content: "Hello", replies: [{ id: "next", speaker: "Guide", content: "Hi" }] };
-const edits = [{ id: "intro", before: "old", after: "new" }];
 const answer = { id: "a", name: "Atlas", status: "done" as const, content: "Coast" };
 
 describe("AI tools", () => {
@@ -156,18 +155,6 @@ describe("AI tools", () => {
     expect(screen.getByText("Checking July")).toBeVisible();
   });
 
-  it("accepts, rejects and undoes changes by stable ID", async () => {
-    const decide = vi.fn();
-    const { rerender } = render(<GenerativeDiff edits={edits} decisions={{}} onDecision={decide} />);
-    await userEvent.click(button("Reject"));
-    expect(decide).toHaveBeenCalledWith("intro", "rejected");
-    await userEvent.click(button("Accept"));
-    expect(decide).toHaveBeenCalledWith("intro", "accepted");
-    rerender(<GenerativeDiff edits={edits} decisions={{ intro: "accepted" }} onDecision={decide} />);
-    await userEvent.click(button("Undo"));
-    expect(decide).toHaveBeenLastCalledWith("intro", "pending");
-  });
-
   it("forks from the chosen node without selecting a different ancestor", async () => {
     const select = vi.fn();
     const fork = vi.fn();
@@ -262,7 +249,7 @@ describe("AI tools", () => {
     const { container } = render(<main>
       <VoiceOrb /><AgentSwarm coordinator="Lead" agents={agents} />
       <ContextMeter segments={[{ label: "Map", tokens: 4 }]} capacity={10} defaultOpen />
-      <GenerativeDiff edits={edits} decisions={{}} onDecision={noop} />
+      <GenerativeDiff before="old" after="new" />
       <ConversationBranch root={root} selected="start" onSelect={noop} onFork={noop} />
       <Checkpoint versions={versions} current="a" onRestore={noop} />
       <ModelArena responses={[answer]} onSend={noop} onChoose={noop} />

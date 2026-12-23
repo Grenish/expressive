@@ -45,6 +45,7 @@ body:
         - Card
         - Dialog
         - Shape
+        - Morphing
         - Loading
         - Progress
         - Snackbar

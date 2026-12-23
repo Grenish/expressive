@@ -17,7 +17,7 @@ generated references in `skills/expressive/references/components.md` (`component
 
 | Path | What |
 | --- | --- |
-| `packages/registry/src/components/*.tsx` | Components (one file each, including the 21 AI components) |
+| `packages/registry/src/components/*.tsx` | Components (one file each, including the 22 AI components) |
 | `packages/registry/src/components/blocks/*.tsx` | Installable multi-component screens (`type: "block"`) |
 | `packages/registry/src/components/shaders/*.tsx` | Pure-SVG preview shaders (`cliOnly: true`) |
 | `packages/registry/src/tokens/*` | Color, typography, shape, motion, elevation, spacing, interaction, `material-shapes.ts`, `theme.ts` |
@@ -55,14 +55,15 @@ A new component touches about ten files. Missing one usually still type-checks, 
    Expressive guidelines for the spec.
 2. **Write `packages/registry/src/components/<name>.tsx`** following the conventions below.
 3. **Add a manifest entry in `packages/registry/registry.ts`**: `name` (kebab-case), `type: "component"`, a one-line
-   `description`, `files`, `dependencies` (`BASE_UI`, `CVA`, `DAY_PICKER` constants, versioned ranges),
+   `description`, `files`, `dependencies` (`BASE_UI`, `CVA`, `DAY_PICKER`, `DIFF` constants, versioned ranges),
    `registryDependencies` (always `utils` and `styles`; `motion` if you import from `lib/use-motion` or `lib/use-fluid`;
    `ripple`; other components you import). Set `cliOnly: true` only for preview items excluded from `/r/shadcn/`.
 4. **Write tests** in `packages/registry/test/` (see Testing).
 5. **Register it on the docs site:**
    - `apps/www/lib/site.ts`: a title in `titles`, the slug in one of `groups` (`Actions`, `Selection & input`,
      `Navigation`, `Containment`, `Communication`, `AI`), and add the slug to `newComponents` (or `updatedComponents`
-     for major refreshes; `deprecatedComponents` for deprecated aliases).
+     for major refreshes; `deprecatedComponents` for deprecated aliases). New, Updated and Fixed tags cover the latest
+     changelog release only, so clear the older ones when you add a release.
    - `apps/www/lib/component-docs.ts`: `overview`, `usage`, `props` (tables per part), `accessibility`, optional
      `notes` and `guides` (long how-tos with code, rendered after Usage).
    - A demo function (in `apps/www/components/demos*.tsx`) and its entry in the `demos` map in `demos.tsx`. **The

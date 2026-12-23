@@ -39,7 +39,7 @@ export function DocsShell({ children, sections }: { children: React.ReactNode; s
     <div className={canvas}>
       <SiteHeader menu={menu} />
       <div className={`${frame} grid gap-6 pt-2 sm:pt-4 lg:grid-cols-[15.5rem_minmax(0,1fr)] xl:gap-9`}>
-        <aside className="sticky top-24 hidden h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] bg-on-surface/4 [scrollbar-width:thin] lg:block">
+        <aside className="sticky top-24 hidden h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-[1.75rem] bg-on-surface/4 scrollbar-quiet [&::-webkit-scrollbar-track]:my-4 lg:block">
           <nav aria-label="Documentation" className="p-3">
             <DocsNavItems sections={sections} />
           </nav>

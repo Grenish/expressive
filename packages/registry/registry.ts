@@ -26,6 +26,7 @@ export interface ManifestItem {
 const BASE_UI = "@base-ui/react@^1.9.0";
 const CVA = "class-variance-authority@^0.7.1";
 const DAY_PICKER = "react-day-picker@^10.0.2";
+const DIFF = "diff@^9.0.0";
 
 export const manifest: ManifestItem[] = [
   {
@@ -274,6 +275,16 @@ export const manifest: ManifestItem[] = [
     registryDependencies: ["material-shapes", "motion", "utils", "styles"],
   },
   {
+    name: "morphing",
+    type: "component",
+    description: "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+    files: [
+      { path: "components/morphing.tsx", target: "components" },
+      { path: "lib/word-morph.ts", target: "lib" },
+    ],
+    registryDependencies: ["material-shapes", "motion", "utils", "styles"],
+  },
+  {
     name: "loading",
     type: "component",
     description: "Loading indicators: circular, wavy, the M3 Expressive shape morph, a spinning shape, bouncing dots and a pulse.",
@@ -474,6 +485,14 @@ export const manifest: ManifestItem[] = [
     registryDependencies: ["utils", "use-copy", "styles"],
   },
   {
+    name: "combobox",
+    type: "component",
+    description: "A searchable select: type to filter long or server-loaded lists, with groups, loading and removable chips.",
+    files: [{ path: "components/combobox.tsx", target: "components" }],
+    dependencies: [BASE_UI],
+    registryDependencies: ["utils", "motion", "styles"],
+  },
+  {
     name: "select",
     type: "component",
     description: "Choose one or more options from a dropdown with icons, groups, and selection chips.",
@@ -536,9 +555,10 @@ export const manifest: ManifestItem[] = [
   {
     name: "generative-diff",
     type: "component",
-    description: "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
+    description: "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
     files: [{ path: "components/generative-diff.tsx", target: "components" }],
-    registryDependencies: ["button", "utils", "styles"],
+    dependencies: [DIFF],
+    registryDependencies: ["button", "loading", "utils", "styles"],
   },
   {
     name: "conversation-branch",
@@ -560,6 +580,13 @@ export const manifest: ManifestItem[] = [
     description: "Send a shared prompt, compare streaming responses side by side and choose a winner.",
     files: [{ path: "components/model-arena.tsx", target: "components" }],
     registryDependencies: ["button", "shape", "utils", "styles"],
+  },
+  {
+    name: "image-generation",
+    type: "component",
+    description: "An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.",
+    files: [{ path: "components/image-generation.tsx", target: "components" }],
+    registryDependencies: ["button", "progress", "motion", "utils", "styles"],
   },
   {
     name: "inline-assistant",
@@ -710,6 +737,39 @@ export const manifest: ManifestItem[] = [
     files: [{ path: "lib/scenery.tsx", target: "lib" }],
     registryDependencies: ["shader", "grain", "utils", "motion"],
     internal: true,
+    cliOnly: true,
+  },
+  {
+    name: "ascii-figure",
+    type: "lib",
+    description: "Sets a 3D figure in type: layout, shading by character weight, and the slow turn shared by the ASCII figures.",
+    files: [{ path: "lib/ascii-figure.tsx", target: "lib" }],
+    registryDependencies: ["scenery", "shader"],
+    internal: true,
+    cliOnly: true,
+  },
+  {
+    name: "ascii-brain",
+    type: "component",
+    description: "A turning 3D brain written in your own words, shaded with faint, regular, bold and inverted characters.",
+    files: [{ path: "components/shaders/ascii-brain.tsx", target: "components" }],
+    registryDependencies: ["ascii-figure", "shader", "styles"],
+    cliOnly: true,
+  },
+  {
+    name: "hand-model",
+    type: "lib",
+    description: "The sculpted hand behind ASCII Hand, packed into one file. Based on a CC BY 4.0 model by DJMaesen.",
+    files: [{ path: "lib/hand-model.ts", target: "lib" }],
+    internal: true,
+    cliOnly: true,
+  },
+  {
+    name: "ascii-hand",
+    type: "component",
+    description: "A floating 3D hand written in your own words, with fingers that drift and curl above a soft shadow.",
+    files: [{ path: "components/shaders/ascii-hand.tsx", target: "components" }],
+    registryDependencies: ["ascii-figure", "hand-model", "styles"],
     cliOnly: true,
   },
   {

@@ -31,6 +31,18 @@ const landscapeProps: PropRow[] = [
   className,
 ];
 
+/** Props the ASCII figures share. */
+const figureProps = (figure: string, rows: string): PropRow[] => [
+  { name: "text", type: "string", description: `The words the ${figure} is made of, repeated to fill it. Defaults to a set of sample notes. Longer text repeats less.` },
+  { name: "color", type: "ShaderColor", default: '"on-primary-fixed"', description: "Ink: a theme color role or any CSS color." },
+  { name: "background", type: "ShaderColor", default: '"primary-fixed"', description: "Paper behind the ink: a theme color role or any CSS color." },
+  { name: "body", type: "ShaderColor", description: `Color of the ${figure} itself, under its words. Leave it out to let the paper show through.` },
+  { name: "glow", type: "boolean", default: "false", description: "Ink the lit side instead of the shadows. Use it with light ink on a dark background." },
+  { name: "rows", type: "number", default: rows, description: "Character rows from 28 to 110. Fewer rows make larger letters in short banners." },
+  { name: "zoom", type: "number", default: "1", description: `Size of the ${figure} from 0.5 to 1.8.` },
+  { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: `Move the ${figure} to one side to leave room for a headline.` },
+];
+
 const landscapeAccessibility = [
   "The SVG is decorative and hidden from assistive technology. Children remain accessible, so you can place a heading or link over the scene. Give text a solid backdrop for reliable contrast.",
   "Reduced motion or `motion=\"none\"` keeps the scenery still. For continuous motion, provide a pause control wired to `playing`.",
@@ -642,6 +654,89 @@ snackbar.show({ message: "Photo deleted", action: { label: "Undo", onClick: rest
     notes: [
       "Generated from Jetpack Compose's MaterialShapes and androidx.graphics.shapes (Apache-2.0), so the geometry matches Android.",
       "Morphing samples both outlines and interpolates between them. Sharp shapes (the pixel ones) land on their exact outline when the morph ends.",
+    ],
+  },
+  morphing: {
+    overview:
+      "Morphing unfolds an icon into a word, one letter at a time. Each letter takes its strokes from part of the icon. Reverse the animation and those strokes retrace their paths. Use it for a wordmark, a reveal or a compact action that expands into a label.",
+    usage: `"use client";
+
+import { Heart } from "lucide-react";
+import { Morphing } from "@/components/expressive/morphing";
+
+export function Examples() {
+  return (
+    <div className="flex flex-col items-center gap-8 text-5xl text-primary">
+      <Morphing icon={Heart} word="Love" />
+      <Morphing icon={<Heart strokeWidth={3} />} word="Like" start="word" />
+      <Morphing shape="flower" word="Bloom" />
+    </div>
+  );
+}`,
+    props: {
+      Morphing: [
+        { name: "word", type: "string", description: "The word to form. Its font, weight, spacing and color come from CSS." },
+        { name: "icon", type: "React.ComponentType | React.ReactElement", description: "Pass an imported icon component, JSX or an inline SVG. Supply either `icon` or `shape`." },
+        { name: "shape", type: "MaterialShapeName", description: "Use one of the 35 [Material shapes](/docs/components/shape) in place of an icon." },
+        { name: "show", type: '"icon" | "word"', description: "Animate to this side and stay there. Omit to loop back and forth." },
+        { name: "start", type: '"icon" | "word"', default: '"icon"', description: "Which side the automatic loop starts on." },
+        { name: "duration", type: "number", default: "950", description: "Milliseconds for the full trip in one direction." },
+        { name: "hold", type: "number", default: "1400", description: "Milliseconds to stay at each end of the loop." },
+        { name: "paused", type: "boolean", default: "false", description: "Freeze playback in place. Resume from the same frame." },
+        { name: "progress", type: "number", description: "Set an exact frame from 0 (icon) to 1 (word). Takes precedence over playback." },
+        { name: "onProgressChange", type: "(progress: number) => void", description: "Read playback position, for example to sync a scrubber." },
+        motionProp,
+        className,
+      ],
+    },
+    guides: [
+      {
+        title: "Use your own icon",
+        intro: [
+          "Pass a component directly when it can render without props. Use JSX to customize its weight, stroke or other props. The component reads the first SVG it renders, so you can use any icon library that outputs SVG.",
+          "An inline logo works the same way. Give it a viewBox and use currentColor to match the word.",
+        ],
+        code: `<Morphing
+  word="Home"
+  className="text-6xl text-primary"
+  icon={
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={2} strokeLinejoin="round">
+      <path d="M3 10 12 2l9 8v11h-6v-7H9v7H3Z" />
+    </svg>
+  }
+/>`,
+      },
+      {
+        title: "Reverse on demand",
+        intro: [
+          "Change `show` to steer the animation, even halfway through. This button starts on the word. Press it again to bring the label back.",
+        ],
+        code: `"use client";
+
+import { useState } from "react";
+import { Morphing } from "@/components/expressive/morphing";
+
+export function Wordmark() {
+  const [expanded, setExpanded] = useState(true);
+
+  return (
+    <button type="button" aria-label="Show wordmark" aria-pressed={expanded}
+      onClick={() => setExpanded(!expanded)}>
+      <Morphing shape="soft-burst" word="Surprise" aria-hidden
+        show={expanded ? "word" : "icon"} className="text-5xl" />
+    </button>
+  );
+}`,
+      },
+    ],
+    accessibility: [
+      "The word gives the graphic one stable accessible name. Override it with `aria-label`, or use `aria-hidden` when a nearby label says the same thing.",
+      "Offer a pause control for a continuous loop. Reduced motion and `motion=\"none\"` keep the loop still and switch controlled states immediately.",
+    ],
+    notes: [
+      "The icon is one em square. The component reserves room for both ends, so nearby content stays in place.",
+      "A canvas draws intermediate frames from the SVG silhouette and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.",
     ],
   },
   loading: {
@@ -1858,9 +1953,108 @@ const html = await codeToHtml(source, { lang: "tsx", theme: "github-dark" });
       "The synced choice is stored per `syncKey`; if storage is unavailable (private mode), blocks still sync on the page.",
     ],
   },
+  combobox: {
+    overview:
+      "Combobox is [Select](/docs/components/select) with a text field. People type to narrow the list, then pick. Use it once a list is long enough to scroll, such as countries, teammates or records from an API. For a handful of fixed choices, Select is quicker.",
+    usage: `import { useEffect, useState } from "react";
+import { Combobox, type ComboboxItemData } from "@/components/expressive/combobox";
+
+// Load the whole list once and filter it in the browser.
+export function CountryField() {
+  const [countries, setCountries] = useState<ComboboxItemData<string>[]>();
+
+  useEffect(() => {
+    const request = new AbortController();
+    fetch("/api/countries", { signal: request.signal })
+      .then((response) => response.json())
+      .then((rows: { code: string; name: string }[]) =>
+        setCountries(rows.map((row) => ({ value: row.code, label: row.name }))))
+      .catch(() => {});
+    return () => request.abort();
+  }, []);
+
+  return <Combobox label="Country" name="country" items={countries} loading={!countries} clearable />;
+}
+
+// Or let the server search: turn local filtering off with filter={null}.
+export function PeopleField() {
+  const [query, setQuery] = useState("");
+  const [people, setPeople] = useState<ComboboxItemData<string>[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const request = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(\`/api/people?q=\${encodeURIComponent(query)}\`, { signal: request.signal })
+        .then((response) => response.json())
+        .then((rows: { id: string; name: string }[]) => {
+          setPeople(rows.map((row) => ({ value: row.id, label: row.name })));
+          setLoading(false);
+        })
+        .catch(() => { if (!request.signal.aborted) setLoading(false); });
+    }, 200);
+    return () => { clearTimeout(timer); request.abort(); };
+  }, [query]);
+
+  return (
+    <Combobox
+      label="Reviewers"
+      name="reviewers"
+      multiple
+      filter={null}
+      items={people}
+      loading={loading}
+      onInputValueChange={(value, { reason }) => {
+        // Picking an option also changes the text. Only search for typing and clearing.
+        if (reason !== "input-change" && reason !== "input-clear") return;
+        setQuery(value);
+        setLoading(value !== query);
+      }}
+    />
+  );
+}`,
+    props: {
+      Combobox: [
+        { name: "label", type: "string", description: "Visible name for the field." },
+        { name: "items", type: "readonly ComboboxItemData<Value>[] | readonly ComboboxGroupData<Value>[]", description: "Options with a unique `value`, a text `label` and optional `icon` and `disabled`, or groups of them as `{ label, items }`." },
+        { name: "multiple", type: "boolean", default: "false", description: "Pick several options. Each becomes a removable chip in the field." },
+        { name: "value / defaultValue", type: "Value | null or readonly Value[]", description: "Controlled or initial selection. Use an array for multiple selection." },
+        { name: "onValueChange", type: "(value, eventDetails) => void", description: "Receives a single value or null, or an array in multiple mode." },
+        { name: "onInputValueChange", type: "(text, eventDetails) => void", description: "Called as the text changes. `eventDetails.reason` is `input-change` for typing." },
+        { name: "filter", type: "null | (item, query, itemToString) => boolean", description: "Replace the default match, which ignores case and accents. Pass `null` when your server does the filtering." },
+        { name: "limit", type: "number", default: "-1", description: "Most options to list at once. Typing still searches all of them." },
+        { name: "loading", type: "boolean", default: "false", description: "Show a spinner in the field, and `loadingText` while there is nothing to list." },
+        { name: "loadingText / emptyText", type: "ReactNode", default: '"Loading…" / "No matches"', description: "Messages in the menu when there are no options to show." },
+        { name: "clearable", type: "boolean", default: "false", description: "Add a button that clears the selection and text." },
+        { name: "autoHighlight", type: "boolean", default: "true", description: "Highlight the first match while typing, so Enter picks it." },
+        { name: "variant", type: '"filled" | "outlined" | "soft" | "pill" | "underlined"', default: '"filled"', description: "Surface and outline style, matching Select and TextField." },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Field height and spacing." },
+        { name: "labelPlacement", type: '"inside" | "outside"', default: '"inside"', description: "Float the label inside the field or keep it above the control." },
+        { name: "placeholder", type: "string", description: "Hint for an empty field. Inside labels reveal it on focus." },
+        { name: "leadingIcon", type: "ReactNode", description: "Fixed icon in the field. Overrides the selected option’s icon in single mode." },
+        { name: "name / required", type: "string / boolean", description: "Form field name and required constraint." },
+        { name: "disabled / readOnly", type: "boolean", description: "Disable interaction or prevent changes while keeping the value in form submissions." },
+        { name: "supportingText / errorText / invalid", type: "ReactNode / ReactNode / boolean", description: "Show helper text or replace it with an error when invalid." },
+        { name: "itemToStringLabel", type: "(value) => string", description: "Label for a selected value that has not been in `items` yet, such as a saved choice in a server search." },
+        { name: "portalContainer", type: "HTMLElement | ShadowRoot | ref", default: "document.body", description: "Mount the menu inside a scoped theme or dialog." },
+        motionProp,
+        className,
+      ],
+    },
+    notes: [
+      "Use a record’s ID as `value`, and look the record up in `onValueChange`. IDs still match after the list reloads; objects do not.",
+      "With a server search, options you have already seen keep their label and icon after the results change.",
+      "Every matching option is rendered. That suits a few hundred; beyond that, set `limit` or search on the server.",
+    ],
+    accessibility: [
+      "Focus stays in the text field. Arrow keys move through the options, Enter picks and Escape closes the menu. Pressing Escape again clears the field.",
+      "In multiple mode, Backspace in an empty field removes the last chip. Arrow keys move between chips.",
+      "Loading and empty messages are announced politely. Helper and error text are associated with the field.",
+    ],
+  },
   select: {
     overview:
-      "Use Select for a fixed list of choices. Pass `multiple` to keep the menu open while people toggle options. Selected labels wrap onto a new line as the field fills up.",
+      "Use Select for a short, fixed list of choices. When people would have to scroll to find theirs, use [Combobox](/docs/components/combobox) instead. Pass `multiple` to keep the menu open while people toggle options. Selected labels wrap onto a new line as the field fills up.",
     usage: `import { Select } from "@/components/expressive/select";
 
 export function TaskFields() {
@@ -2205,30 +2399,117 @@ export function Review({ jobs, retry, cancel }: {
     accessibility: ["Each agent is a button with a visible status. The completion count is announced as jobs finish."],
   },
   "generative-diff": {
-    overview: "Supply the edits as separate original and proposed strings. Keep the review decisions in your application and use the accepted replacements when composing the final document. Use empty strings for insertion or deletion.",
+    overview: "Pass the text before and after, and the component finds the changes for you. Code gets line numbers, marks inside changed lines and folds for the parts that stay the same. Prose shows removed and added words in the running text. People step through the changes, or accept or reject all that are left. onChange returns the text with the accepted changes in it, so there is nothing to merge yourself.",
     usage: `"use client";
 
 import * as React from "react";
-import { GenerativeDiff, type DiffDecision } from "@/components/expressive/generative-diff";
+import { GenerativeDiff } from "@/components/expressive/generative-diff";
 
-export function Review() {
-  const [decisions, set] = React.useState<Record<string, DiffDecision>>({});
-  return <GenerativeDiff
-    edits={[{ id: "title", before: "A walk", after: "The coast at dawn" }]}
-    decisions={decisions}
-    onDecision={(id, choice) => set(prev => ({ ...prev, [id]: choice }))}
-  />;
+export function ReviewRewrite({ draft, rewrite, onSave }: { draft: string; rewrite: string; onSave: (text: string) => void }) {
+  return (
+    <GenerativeDiff
+      name="Intro"
+      before={draft}
+      after={rewrite}
+      onChange={(text, { pending }) => {
+        if (pending === 0) onSave(text);
+      }}
+    />
+  );
 }`,
     props: {
       GenerativeDiff: [
-        { name: "edits", type: "readonly SuggestedEdit[]", description: "Each change has id, before, after and an optional label." },
-        { name: "decisions", type: "Partial<Record<string, DiffDecision>>", description: "Map edit IDs to pending, accepted or rejected. Missing entries are pending." },
-        { name: "onDecision", type: "(id, decision) => void", description: "Undo requests a return to pending." },
-        { name: "format", type: "\"prose\" | \"code\"", default: "\"prose\"", description: "Switch to monospaced code." },
+        { name: "before", type: "string", description: "The text as it is now. Keep it the same until the review is over, because changing it starts a new review." },
+        { name: "after", type: "string", description: "The text the model proposes." },
+        { name: "format", type: `"prose" | "code"`, default: `"prose"`, description: "prose compares words and shows them in the running text. code compares lines and shows line numbers." },
+        { name: "name", type: "string", default: `"Suggested changes"`, description: "What is being edited, such as a file name. It is also the accessible name." },
+        { name: "onChange", type: "(text: string, review: DiffReview) => void", description: "Called after each decision with the text so far, the decisions and how many are pending. Pending changes are not in the text." },
+        { name: "streaming", type: "boolean", default: "false", description: "Set while after is still being written. Text the model hasn't reached stays as it is, and the buttons wait." },
+        { name: "decisions", type: "Record<string, DiffDecision>", description: "accepted or rejected by change ID, if you keep the decisions yourself. A missing ID is pending." },
+        { name: "context", type: "number", default: "2", description: "Unchanged lines to show around each change in code. Longer runs fold away." },
+        { name: "highlight", type: "(code: string) => DiffToken[][]", description: "Syntax colors for code. Return the tokens of each line, and keep the function stable between renders." },
         className,
       ],
+      applyDecisions: [
+        { name: "before, after", type: "string", description: "The same two texts as in the review." },
+        { name: "decisions", type: "Record<string, DiffDecision>", description: "The decisions to apply. Changes without one are left out." },
+        { name: "format", type: `"prose" | "code"`, default: `"prose"`, description: "Must match the review, because the change IDs depend on it." },
+      ],
     },
-    accessibility: ["Original and proposed lines have text labels for assistive technology. Each decision can be undone."],
+    guides: [
+      {
+        title: "Review an edit while it is written",
+        intro: [
+          "Ask the model for the whole new text, pass what you have so far as after and set streaming. The changes appear as they are written, and the review starts when the stream ends.",
+          "Some models answer with pieces to find and replace instead. Apply them to a copy of the text and pass that copy as after.",
+        ],
+        code: `const [proposal, setProposal] = React.useState("");
+const [writing, setWriting] = React.useState(false);
+
+async function edit(instruction: string) {
+  setProposal("");
+  setWriting(true);
+  try {
+    const response = await fetch("/api/edit", {
+      method: "POST",
+      body: JSON.stringify({ file, instruction }),
+    });
+    if (!response.ok || !response.body) throw new Error("The edit failed.");
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      setProposal((text) => text + value);
+    }
+  } finally {
+    setWriting(false);
+  }
+}
+
+<GenerativeDiff
+  format="code"
+  name="route-card.tsx"
+  before={file}
+  after={proposal}
+  streaming={writing}
+/>`,
+        tips: ["If the stream stops early, don't show the review: everything the model didn't write would look removed."],
+      },
+      {
+        title: "Add syntax colors",
+        intro: ["The component has no highlighter of its own. Return tokens from the one you use, such as Shiki. Create it once, outside the component, so the function stays the same."],
+        code: `import type { CSSProperties } from "react";
+import { createHighlighter } from "shiki";
+import type { DiffToken } from "@/components/expressive/generative-diff";
+
+const shiki = await createHighlighter({
+  langs: ["tsx"],
+  themes: ["github-light", "github-dark"],
+});
+
+export const highlight = (code: string): DiffToken[][] =>
+  shiki
+    .codeToTokens(code, {
+      lang: "tsx",
+      themes: { light: "github-light", dark: "github-dark" },
+      defaultColor: false,
+    })
+    .tokens.map((line) =>
+      line.map(({ content, htmlStyle }) => ({
+        content,
+        style: htmlStyle as CSSProperties,
+        className: "text-(--shiki-light) dark:text-(--shiki-dark)",
+      })),
+    );`,
+        tips: ["Added text is green and removed text uses the theme's error color. Set --diff-add and --diff-remove on the component to change them."],
+      },
+    ],
+    accessibility: [
+      "A polite status reads the current change, for example: Change 2 of 4: replace “is quite” with “gets”.",
+      "Every action is a button. After a decision, the next open change becomes the current one and focus stays on the same button.",
+      "Additions and removals differ by a sign or a strikethrough as well as color, and are labeled for screen readers. The labels are left out when someone copies the text.",
+      "Wide code scrolls on its own and can be scrolled with the keyboard.",
+    ],
   },
   "conversation-branch": {
     overview: "Give the tree a root message and a stable ID for each reply. Select a message to change the active path. Add a child to that message in your app when a user forks.",
@@ -2278,6 +2559,158 @@ export function History() {
       ],
     },
     accessibility: ["The current step and the selected preview are distinct. Buttons allow keyboard navigation through the timeline."],
+  },
+  "image-generation": {
+    overview: "Image models report their work in different ways, so status is the only state you must pass. Set progress when your model counts steps, or leave it out and the frame shows the elapsed time. Set previewSrc each time a partial image arrives: it fades in under the noise, and the noise thins as more arrive. Set status to done with src to clear to the finished image. An image that is already done when it mounts appears at once. The preview simulates three kinds of API with a photo.",
+    usage: `"use client";
+
+import { ImageGeneration, type ImageGenerationStatus } from "@/components/expressive/image-generation";
+
+interface Job {
+  status: ImageGenerationStatus;
+  partial?: string;
+  url?: string;
+  error?: string;
+}
+
+export function GeneratedImage({ job, prompt, onRun, onStop }: { job: Job; prompt: string; onRun: () => void; onStop: () => void }) {
+  return (
+    <ImageGeneration
+      aspectRatio="2:3"
+      status={job.status}
+      previewSrc={job.partial}
+      src={job.url}
+      alt={prompt}
+      error={job.error}
+      onCancel={onStop}
+      onRetry={onRun}
+      downloadName="image.jpg"
+    />
+  );
+}`,
+    props: {
+      ImageGeneration: [
+        { name: "status", type: `"queued" | "generating" | "done" | "error" | "canceled"`, description: "Where the generation is. Going back to queued or generating starts a new run." },
+        { name: "progress", type: "number", description: "0 to 1, such as steps done out of all steps. Leave it out when the API reports no progress, and the frame shows the elapsed time." },
+        { name: "previewSrc", type: "string", description: "The newest partial image. The one before it stays up until this one has loaded." },
+        { name: "src", type: "string", description: "The finished image, shown when status is done." },
+        { name: "alt", type: "string", description: "Alternative text for the finished image." },
+        { name: "aspectRatio", type: "`${number}:${number}`", default: `"1:1"`, description: "Frame shape, width to height. Match the size you ask the model for, so nothing is cropped or moves." },
+        { name: "label", type: "string", description: `Replaces "Queued" and "Generating" in the status, for example "2nd in line".` },
+        { name: "error", type: "string", description: "Message shown when status is error." },
+        { name: "onCancel", type: "() => void", description: "Adds a cancel button while queued or generating. Stop the request here and set status to canceled." },
+        { name: "onRetry", type: "() => void", description: "Adds Try again after an error or a cancel, and a regenerate button to the finished image." },
+        { name: "downloadName", type: "string", description: "Adds a download button that saves the finished image under this file name. If the image's host blocks the download, it opens in a new tab." },
+        { name: "actions", type: "ReactNode", description: "More buttons for the finished image, before the built-in ones." },
+        { name: "motion", type: `MotionScheme | "none"`, description: "Spring character of the buttons. none, like reduced motion, keeps the noise still and swaps images without a fade." },
+        className,
+      ],
+    },
+    guides: [
+      {
+        title: "Stream partial images from OpenAI",
+        intro: [
+          "OpenAI's Image API can send up to three partial images before the finished one. It may send fewer than you ask for, and it never sends a percentage, so leave progress out.",
+          "Call the API from a route on your server, where the key stays private, and pass each image on as one line of JSON.",
+        ],
+        code: `// app/api/image/route.ts
+import OpenAI from "openai";
+
+const openai = new OpenAI();
+
+export async function POST(request: Request) {
+  const { prompt } = await request.json();
+  const events = await openai.images.generate({
+    model: "gpt-image-2.5-sunburst",
+    prompt,
+    size: "1024x1536",
+    output_format: "jpeg",
+    stream: true,
+    partial_images: 3,
+  }, { signal: request.signal });
+
+  const lines = new ReadableStream<string>({
+    async start(controller) {
+      const send = (line: object) => controller.enqueue(JSON.stringify(line) + "\\n");
+      try {
+        for await (const event of events) {
+          const url = \`data:image/jpeg;base64,\${event.b64_json}\`;
+          if (event.type === "image_generation.partial_image") send({ status: "generating", partial: url });
+          if (event.type === "image_generation.completed") send({ status: "done", url });
+        }
+      } catch {
+        if (request.signal.aborted) return;
+        send({ status: "error", error: "The image couldn't be generated." });
+      }
+      controller.close();
+    },
+  });
+  return new Response(lines.pipeThrough(new TextEncoderStream()));
+}`,
+        tips: [
+          "Check who is asking and limit how often they can, because every request costs money.",
+          "Each partial image adds to the cost of the request, so ask for fewer if you don't need three.",
+        ],
+      },
+      {
+        title: "Read the stream in React",
+        intro: ["Each line replaces the job, and the job goes straight into the component from the usage example. Aborting the request also stops it on the server."],
+        code: `const [job, setJob] = React.useState<Job>();
+const request = React.useRef<AbortController>(null);
+
+async function run() {
+  request.current?.abort();
+  const { signal } = (request.current = new AbortController());
+  setJob({ status: "generating" });
+  try {
+    const response = await fetch("/api/image", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+      signal,
+    });
+    if (!response.ok || !response.body) throw new Error();
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let text = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const lines = (text + value).split("\\n");
+      text = lines.pop() ?? "";
+      for (const line of lines) setJob(JSON.parse(line));
+    }
+  } catch {
+    if (!signal.aborted) setJob({ status: "error" });
+  }
+}
+
+function stop() {
+  request.current?.abort();
+  setJob((now) => ({ ...now, status: "canceled" }));
+}`,
+      },
+      {
+        title: "Show steps from your own model",
+        intro: [
+          "Diffusion models work in a fixed number of steps. If you host one with Diffusers, callback_on_step_end runs after each step, so your server can save the step number and, now and then, a small preview decoded from the latents.",
+          "Pass the steps as progress. The noise clears at the same pace, and small previews look right because they sit under it.",
+        ],
+        code: `<ImageGeneration
+  status={job.status}
+  label={job.position ? \`Number \${job.position} in line\` : undefined}
+  progress={job.step / job.steps}
+  previewSrc={job.preview}
+  src={job.url}
+  alt={job.prompt}
+/>`,
+      },
+    ],
+    accessibility: [
+      "The frame is aria-busy while queued or generating. A polite status announces each change (queued, generating, ready, canceled, failed), not every step or second.",
+      "The finished image uses alt. Partial images and the noise are hidden from assistive technology.",
+      "Buttons on the finished image appear on hover and on keyboard focus, and always show on devices without hover, such as phones.",
+      "When a pressed button goes away, such as Cancel, focus moves to the button that takes its place.",
+      "With reduced motion, the noise stays still and images change without a fade.",
+    ],
   },
   "model-arena": {
     overview: "Pass a response per model. Dispatch the same prompt to each provider in onSend and update content as each answer streams. Voting becomes available when streaming ends. The playground uses local sample responses.",
@@ -3181,6 +3614,51 @@ const toolStateMap: Record<string, ToolCallState> = {
       "Desktop panel renders as an `<aside>` landmark; when closed it sets `inert` and `aria-hidden` so Tab skips hidden controls.",
       "On phones (<768px) it becomes a modal BottomSheet with focus trapping, Escape dismissal and swipe-to-close.",
       "Copy announces confirmation politely via `aria-live=\"polite\"`; Preview and Code use accessible Base UI Tabs.",
+    ],
+  },
+  "ascii-brain": {
+    overview:
+      "ASCII Brain fills a slowly turning 3D brain with your text. The words stay on a fixed character grid while the light, the folds and passing ripples change how each letter is set. With `interactive`, the brain takes a moment to turn and look at the pointer, then goes back to its slow turn when the pointer leaves.",
+    usage: `import { AsciiBrain } from "@/components/expressive/shaders/ascii-brain";
+
+<AsciiBrain interactive align="right" text="Buy lemons. Call Noor. Finish the map." className="grid min-h-[70vh] items-center px-[6%]">
+  <h1 className="max-w-[9ch] text-display-large text-on-primary-fixed">Made of what you write</h1>
+</AsciiBrain>`,
+    props: {
+      AsciiBrain: [
+        ...figureProps("brain", "72"),
+        { name: "angle", type: "number", default: "18", description: "Where the turn starts, in degrees. 0 is a side view and 90 looks at the front. With `speed={0}` the brain rests here." },
+        { name: "activity", type: "number", default: "0.6", description: "Strength of the ripples that cross the folds, from 0 to 1." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "The text inside the brain is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-hand": {
+    overview:
+      "ASCII Hand floats a sculpted 3D hand over its own shadow and sets it in your text. It turns slowly while the fingers drift one after another. With `interactive`, the palm takes a moment to turn toward the pointer. Add `body` to give the hand its own color against the background. The hand is based on [giants' hand](https://sketchfab.com/3d-models/giants-hand-9c334165a98e423c952961821f9d3a82) by DJMaesen, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the author wherever you use this shader.",
+    usage: `import { AsciiHand } from "@/components/expressive/shaders/ascii-hand";
+
+<AsciiHand interactive align="right" color="#0b3b36" background="#86cfc3" body="#fff" className="grid min-h-[70vh] items-center px-[6%]">
+  <h1 className="max-w-[9ch] text-display-large text-[#0b3b36]">Made by hand</h1>
+</AsciiHand>`,
+    props: {
+      AsciiHand: [
+        ...figureProps("hand", "100"),
+        { name: "angle", type: "number", default: "56", description: "Where the turn starts, in degrees. 0 shows the palm and 180 the back. With `speed={0}` the hand rests here." },
+        { name: "rotate", type: "number", default: "0", description: "Rotate the hand clockwise, in degrees. 0 hangs down, 90 points the fingers left and 180 points them up. It keeps turning around its own axis." },
+        { name: "curl", type: "number", default: "0.4", description: "How far the fingers close, from 0 for an open hand to 1 for a loose fist." },
+        { name: "activity", type: "number", default: "0.6", description: "How much the fingers move on their own, from 0 to 1." },
+        { name: "shadow", type: "boolean", default: "true", description: "Show the shadow on the floor below." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The text inside the hand is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
     ],
   },
   "ascii-peaks": {

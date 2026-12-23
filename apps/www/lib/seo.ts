@@ -257,6 +257,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React radio group for forms",
     description: "Let people choose one option in a form. See how Material 3 radio buttons handle keyboard navigation, disabled choices and controlled React values.",
   },
+  "combobox": {
+    title: "React combobox with search and async items",
+    description: "Filter long lists as you type, or search on your server. Try groups, loading states and removable chips in a Material 3 combobox built on Base UI.",
+  },
   "select": {
     title: "React select with multiple values and chips",
     description: "Select one or more options in a React form. Compare five field styles, wrapping chips and keyboard controls with a Base UI example.",
@@ -447,7 +451,7 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   },
   "generative-diff": {
     title: "React AI text diff with accept and reject",
-    description: "Review AI edits to prose or code in React. Show proposed changes inline and let people accept, reject or undo individual edits.",
+    description: "Review AI edits to code or prose in React. Pass the text before and after, let people accept or reject each change, and get the merged text back.",
   },
   "inline-assistant": {
     title: "React inline AI writing assistant",
@@ -460,6 +464,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   "message": {
     title: "React chat message bubbles and actions",
     description: "Render user and assistant messages in React with avatars, action controls and space for a Markdown renderer. Add a caret while text streams.",
+  },
+  "image-generation": {
+    title: "React AI image generation component",
+    description: "Show an AI image from noise to finished in React, with streamed partial images, step progress or elapsed time, cancel, retry and download.",
   },
   "model-arena": {
     title: "React AI model comparison view",
@@ -496,6 +504,14 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   "voice-orb": {
     title: "Audio-reactive React voice orb",
     description: "Connect audio levels to a React voice assistant orb. Compare ribbon and fog effects and preview five voice states with Material 3 colors.",
+  },
+  "ascii-brain": {
+    title: "ASCII brain animation in SVG for React",
+    description: "Turn any text into a rotating 3D brain in React. Change the words, colors and angle, then move the pointer to light the folds in pure SVG.",
+  },
+  "ascii-hand": {
+    title: "ASCII hand animation in SVG for React",
+    description: "Float a 3D hand made of your own text over a soft shadow in React. Curl the fingers, change the colors and turn it with the pointer in pure SVG.",
   },
   "ascii-peaks": {
     title: "ASCII mountain landscape for React",
@@ -565,6 +581,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "Material 3 Expressive shapes: 35 SVG shapes",
     description: "All 35 Material 3 Expressive shapes for React, from flower and cookies to clovers and bursts, as SVG components and masks that morph into each other.",
   },
+  "morphing": {
+    title: "Morph an SVG icon into text in React",
+    description: "Animate a React icon, inline SVG or Material shape into a word and back. Type your own word, slow down the animation and scrub through each letter.",
+  },
 };
 
 /** One short line for each component's social card. */
@@ -572,9 +592,10 @@ const componentTaglines: Record<string, string> = {
   "voice-orb": "An audio-reactive ribbon or fog orb with custom colors and five voice states.",
   "context-meter": "Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit.",
   "agent-swarm": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently.",
-  "generative-diff": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
+  "generative-diff": "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
   "conversation-branch": "Explore alternate replies in a conversation tree and fork a new path from any message.",
   "checkpoint": "Preview saved versions, compare an earlier draft with the current one and restore a checkpoint.",
+  "image-generation": "Show an AI image from noise to finished, with partial previews, progress or elapsed time, cancel, retry and download.",
   "model-arena": "Send a shared prompt, compare streaming responses side by side and choose a winner.",
   "inline-assistant": "Edit a draft, request a change to a selection, review the replacement in context and undo it.",
   "ai-memory": "Choose which preferences an assistant uses. Add, edit, temporarily exclude or forget individual memories.",
@@ -597,6 +618,7 @@ const componentTaglines: Record<string, string> = {
   snackbar: "One-at-a-time messages with an optional action.",
   tooltip: "Plain and rich tooltips with hover and keyboard triggers.",
   shape: "All 35 Material 3 Expressive shapes, morphing on springs.",
+  morphing: "From an icon to a word and back, letter by letter.",
   loading: "The shape-morphing loader, plus five more variants.",
   "button-group": "Buttons that react to each other, and connected toggles.",
   "split-button": "A main action plus a menu that morphs open.",
@@ -623,6 +645,7 @@ const componentTaglines: Record<string, string> = {
   carousel: "Snapping items with masked edges and parallax.",
   chart: "Area, line, bar, donut and sparkline charts from your seed color.",
   "code-block": "Copyable snippets and synced tabs, with icons.",
+  combobox: "Type to filter a long list, then pick.",
   select: "Pick one option or choose several with chips.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",
@@ -642,6 +665,8 @@ const componentTaglines: Record<string, string> = {
   sources: "Inline citation pills with hover previews and sources tray.",
   plan: "Multi-step agent progress with tertiary active states.",
   artifact: "Preview / Code side panel that becomes a sheet on phones.",
+  "ascii-brain": "A turning brain, written in your own words.",
+  "ascii-hand": "A floating hand with your words for skin.",
   "ascii-peaks": "Drift past mountains drawn in ASCII under an arch of light.",
   echo: "Grainy arches of light rise like heat waves.",
   "neon-script": "Your words in neon, stroke by stroke.",

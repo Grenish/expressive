@@ -38,11 +38,100 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "combobox-morphing-and-ascii-shaders",
+    date: "2026-12-23",
+    displayDate: "December 23, 2026",
+    title: "Combobox, AI image generation & a new diff",
+    tag: "Latest",
+    shape: "puffy",
+    summary:
+      "Search a long list as you type, follow an AI image from noise to finished, or review a model’s edits one change at a time. Unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox and rounder Select menus in [issue #24](https://github.com/Grenish/expressive/issues/24).",
+    highlights: [
+      { label: "Combobox", href: "/docs/components/combobox" },
+      { label: "Image generation", href: "/docs/components/image-generation" },
+      { label: "Generative diff", href: "/docs/components/generative-diff" },
+      { label: "Morphing", href: "/docs/components/morphing" },
+      { label: "ASCII Brain", href: "/shaders/ascii-brain" },
+      { label: "ASCII Hand", href: "/shaders/ascii-hand" },
+    ],
+    changes: [
+      {
+        kind: "added",
+        category: "components",
+        title: "Combobox",
+        description:
+          "Type to narrow a long list, then pick with the arrow keys and Enter. [Combobox](/docs/components/combobox) supports groups, icons and loading messages. Set `multiple` to collect choices as removable chips, or `filter={null}` to let your server do the searching.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Image generation",
+        description:
+          "Follow an AI image from noise to finished. [Image generation](/docs/components/image-generation) shows partial images as they stream in, step progress or the elapsed time, and buttons to cancel, try again and download.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Morphing",
+        description:
+          "[Morphing](/docs/components/morphing) unfolds an icon into a word one letter at a time, then folds it back. Use any SVG icon, your own logo or one of the 35 [Material shapes](/docs/components/shape). Let it loop, or change `show` to turn it around partway.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "ASCII Brain and ASCII Hand shaders",
+        description:
+          "[ASCII Brain](/shaders/ascii-brain) and [ASCII Hand](/shaders/ascii-hand) are 3D figures set in your own words. They turn slowly, and with `interactive` they take a moment before following the pointer. Rotate the hand, curl its fingers or change the colors in the live controls.",
+      },
+      {
+        kind: "added",
+        category: "registry",
+        title: "76 components and 18 shaders",
+        description:
+          "Run `npx @grenishrai/expressive add combobox` to install one with its dependencies. The new components are in the shadcn registry too. Shaders are still in preview and install with the Expressive CLI only. ASCII Hand uses a CC BY 4.0 model by DJMaesen, so [credit the author](/shaders/ascii-hand#docs) wherever you use it.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Generative diff finds the changes for you",
+        description:
+          "Pass the text `before` and `after`, and [Generative diff](/docs/components/generative-diff) shows what changed. Code gets line numbers, marks on the changed words and folds for the rest. Prose shows edits in the running text. Accept or reject one change at a time or all at once, and `onChange` returns the merged text. Set `streaming` to show an edit while the model writes it.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Updating Generative diff",
+        description:
+          "The props are new, so change your code when you update. `before` and `after` replace `edits`, and `onChange` replaces `onDecision`. A change without a decision is now left out of `decisions` instead of marked `pending`. The component also installs the `diff` package.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Rounder Select menus",
+        description:
+          "The first and last options in a [Select](/docs/components/select) menu now follow the menu’s curve, and selected options round on every side. Combobox menus match.",
+      },
+      {
+        kind: "improved",
+        category: "docs",
+        title: "Scrollbars that match the theme",
+        description:
+          "Scrollbars across the site are now slim pills in your theme’s colors. They fill out on hover and turn primary while you drag. Sidebars show theirs only while you use them, and On this page no longer has one. Touch screens and high contrast mode keep the system’s scrollbars.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Centered avatar initials",
+        description:
+          "Initials in [Avatar](/docs/components/avatar) no longer sit slightly too high. The `+3` counter in an avatar group is centered too.",
+      },
+    ],
+  },
+  {
     id: "field-fills-and-motion-fixes",
     date: "2026-12-20",
     displayDate: "December 20, 2026",
     title: "Field colors, chevron animations and rounded corners",
-    tag: "Latest",
     shape: "gem",
     summary:
       "Thanks to [@nochilli](https://github.com/nochilli) for reporting these bugs in [issue #22](https://github.com/Grenish/expressive/issues/22). Focused fields keep their theme color, chevrons animate again, and rounded controls keep their shape during a press.",

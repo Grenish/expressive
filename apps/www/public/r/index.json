@@ -512,6 +512,28 @@
     ]
   },
   {
+    "name": "morphing",
+    "type": "component",
+    "description": "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+    "internal": false,
+    "registryDependencies": [
+      "material-shapes",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "morphing.tsx",
+        "target": "components"
+      },
+      {
+        "path": "word-morph.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
     "name": "loading",
     "type": "component",
     "description": "Loading indicators: circular, wavy, the M3 Expressive shape morph, a spinning shape, bouncing dots and a pulse.",
@@ -958,6 +980,23 @@
     ]
   },
   {
+    "name": "combobox",
+    "type": "component",
+    "description": "A searchable select: type to filter long or server-loaded lists, with groups, loading and removable chips.",
+    "internal": false,
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "combobox.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "select",
     "type": "component",
     "description": "Choose one or more options from a dropdown with icons, groups, and selection chips.",
@@ -1096,10 +1135,11 @@
   {
     "name": "generative-diff",
     "type": "component",
-    "description": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
+    "description": "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
     "internal": false,
     "registryDependencies": [
       "button",
+      "loading",
       "utils",
       "styles"
     ],
@@ -1158,6 +1198,25 @@
     "files": [
       {
         "path": "model-arena.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "image-generation",
+    "type": "component",
+    "description": "An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.",
+    "internal": false,
+    "registryDependencies": [
+      "button",
+      "progress",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "image-generation.tsx",
         "target": "components"
       }
     ]
@@ -1521,6 +1580,69 @@
       {
         "path": "scenery.tsx",
         "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "ascii-figure",
+    "type": "lib",
+    "description": "Sets a 3D figure in type: layout, shading by character weight, and the slow turn shared by the ASCII figures.",
+    "internal": true,
+    "registryDependencies": [
+      "scenery",
+      "shader"
+    ],
+    "files": [
+      {
+        "path": "ascii-figure.tsx",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "ascii-brain",
+    "type": "component",
+    "description": "A turning 3D brain written in your own words, shaded with faint, regular, bold and inverted characters.",
+    "internal": false,
+    "registryDependencies": [
+      "ascii-figure",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-brain.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "hand-model",
+    "type": "lib",
+    "description": "The sculpted hand behind ASCII Hand, packed into one file. Based on a CC BY 4.0 model by DJMaesen.",
+    "internal": true,
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "hand-model.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "ascii-hand",
+    "type": "component",
+    "description": "A floating 3D hand written in your own words, with fingers that drift and curl above a soft shadow.",
+    "internal": false,
+    "registryDependencies": [
+      "ascii-figure",
+      "hand-model",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-hand.tsx",
+        "target": "components"
       }
     ]
   },

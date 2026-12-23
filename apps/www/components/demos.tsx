@@ -18,6 +18,7 @@ import {
   CardTitle,
 } from "@/registry/components/card";
 import { Shape } from "@/registry/components/shape";
+import { MorphingDemo } from "@/components/demos-morphing";
 import {
   Dialog,
   DialogActions,
@@ -93,6 +94,7 @@ import {
   CalendarDemo,
   CarouselDemo,
   CodeBlockDemo,
+  ComboboxDemo,
   DatePickerDemo,
   PaginationDemo,
   SelectDemo,
@@ -442,6 +444,7 @@ export const demos = {
   snackbar: SnackbarDemo,
   tooltip: TooltipDemo,
   shape: ShapeDemo,
+  morphing: MorphingDemo,
   loading: LoadingDemo,
   "button-group": ButtonGroupDemo,
   "split-button": SplitButtonDemo,
@@ -468,6 +471,7 @@ export const demos = {
   carousel: CarouselDemo,
   chart: ChartDemo,
   "code-block": CodeBlockDemo,
+  combobox: ComboboxDemo,
   select: SelectDemo,
   pagination: PaginationDemo,
   sidebar: SidebarDemo,

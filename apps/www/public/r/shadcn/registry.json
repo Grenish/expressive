@@ -410,6 +410,30 @@
       ]
     },
     {
+      "name": "morphing",
+      "type": "registry:ui",
+      "description": "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/morphing.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/morphing.tsx"
+        },
+        {
+          "path": "registry/expressive/lib/word-morph.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/word-morph.ts"
+        }
+      ]
+    },
+    {
       "name": "loading",
       "type": "registry:ui",
       "description": "Loading indicators: circular, wavy, the M3 Expressive shape morph, a spinning shape, bouncing dots and a pulse.",
@@ -922,6 +946,26 @@
       ]
     },
     {
+      "name": "combobox",
+      "type": "registry:ui",
+      "description": "A searchable select: type to filter long or server-loaded lists, with groups, loading and removable chips.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/combobox.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/combobox.tsx"
+        }
+      ]
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "description": "Choose one or more options from a dropdown with icons, groups, and selection chips.",
@@ -1076,10 +1120,13 @@
     {
       "name": "generative-diff",
       "type": "registry:ui",
-      "description": "Review suggested changes to prose or code with per-edit accept, reject and undo actions.",
-      "dependencies": [],
+      "description": "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
+      "dependencies": [
+        "diff@^9.0.0"
+      ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/loading.json",
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
@@ -1143,6 +1190,26 @@
           "path": "registry/expressive/components/model-arena.tsx",
           "type": "registry:component",
           "target": "@components/expressive/model-arena.tsx"
+        }
+      ]
+    },
+    {
+      "name": "image-generation",
+      "type": "registry:ui",
+      "description": "An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/progress.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/image-generation.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/image-generation.tsx"
         }
       ]
     },

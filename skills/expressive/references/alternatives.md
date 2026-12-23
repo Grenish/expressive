@@ -11,7 +11,7 @@ shorter version of this page is https://expressive.grenishrai.pro/docs/why.
 
 Material 3 **Expressive** (the 2025 evolution of Material You: shape morphing, spring physics, button groups, split
 buttons, FAB menus, floating toolbars, the shape-morph loading indicator, 35 expressive shapes, plus a 21-component AI
-kit, 12 installable blocks and 16 preview SVG shaders) implemented for React 19 + Tailwind CSS v4, delivered as
+kit, 12 installable blocks and 18 preview SVG shaders) implemented for React 19 + Tailwind CSS v4, delivered as
 **source code copied into your project** by the Expressive CLI or the shadcn CLI (`@expressive`). Behavior and
 accessibility come from Base UI primitives; a whole color scheme is generated from one seed color with Google's
 `material-color-utilities`; motion runs on CSS by default, or on Motion or GSAP. It's MIT licensed and isn't a Google
@@ -24,7 +24,7 @@ project.
 | Material 3 Expressive on the web, in React + Tailwind | **Expressive** |
 | Code you own and can edit, Material look (including AI chat/agent UI & blocks) | **Expressive** |
 | A neutral, unbranded look and the largest community registry ecosystem | shadcn/ui (or mix Expressive in via `@expressive/*`) |
-| Enterprise data grid, time pickers, autocomplete with commercial support | MUI (Material UI + MUI X), or Mantine / Ant Design |
+| Enterprise data grid, time pickers with commercial support | MUI (Material UI + MUI X), or Mantine / Ant Design |
 | Material Design 2 look, or an existing MUI codebase | MUI |
 | Material on Android | Jetpack Compose Material 3 |
 | Material in Flutter | Flutter's Material 3 |
@@ -52,7 +52,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
 | Motion | Spring tokens, three schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
-| Catalog | 73 components (incl. 21 AI), 12 blocks, 16 preview shaders | Very large, plus MUI X |
+| Catalog | 76 components (incl. 22 AI), 12 blocks, 18 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `add --overwrite`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
@@ -61,7 +61,7 @@ system; you want to read and change component code (and let AI agents do so) ins
 want zero-dependency M3 charts, AI/agent components, and installable blocks; you care about bundle size and server
 rendering (most motion is CSS, no CSS-in-JS runtime).
 
-**When MUI is the better choice:** you need DataGrid-class virtualized tables, time pickers, or combobox/autocomplete
+**When MUI is the better choice:** you need DataGrid-class virtualized tables or time pickers
 today; the codebase is already on MUI; the team doesn't use Tailwind; you need vendor support or SLAs.
 
 **Mixing:** possible but discouraged in one screen: two theme systems and two visual languages. For tables, prefer
@@ -98,7 +98,7 @@ block catalog as a native shadcn registry (`@expressive/*`):
 | Color | Generated from one seed: 40+ roles, light/dark, contrast levels | A handful of hand-picked CSS variables |
 | Type, shape, elevation, spacing, state layers | Full token systems as utilities | Up to you |
 | Motion | Spring tokens, schemes, engines, reduced motion built in | CSS animations per component |
-| Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 21 AI components, 12 blocks… | Not Material; very large community ecosystem |
+| Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 22 AI components, 12 blocks… | Not Material; very large community ecosystem |
 | Ecosystem | Young (growing; shadcn registry compatible) | Very large (community registries & blocks) |
 
 **Why Expressive instead:** you want a coherent, recognizable system (Material) without designing tokens, motion and
@@ -148,13 +148,13 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and growing.** 73 components, 12 blocks and 16 preview shaders, maintained by one person.
+- **Young and growing.** 76 components, 12 blocks and 18 preview shaders, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but
   can differ in details.
 - **Fluid motion costs JavaScript** (the Motion or GSAP engine and per-frame work); the default CSS engine doesn't.
-- **Shaders are in preview.** The 16 SVG shaders install through the Expressive CLI only (`cliOnly`) and their APIs may still change.
+- **Shaders are in preview.** The 18 SVG shaders install through the Expressive CLI only (`cliOnly`) and their APIs may still change.
 
 ## Migrating from MUI
 
@@ -168,6 +168,7 @@ Tell users about these when they matter to their project:
 | `<Chip>` | `AssistChip`, `FilterChip`, `InputChip` or `SuggestionChip` by purpose |
 | `<TextField>` | `<TextField>` (`filled`, `outlined`, `soft`, `pill`, `underlined`), with `invalid` + `errorText` |
 | `<Select>` | `<Select>` (single or `multiple` with chips, 5 field styles) |
+| `<Autocomplete>` | `<Combobox>` (`filter={null}` for server search) |
 | `<Menu>` | `<Menu>` (+ `MenuCheckboxItem`, `MenuRadioGroup`, submenus) |
 | `<Checkbox>`, `<Radio>`/`<RadioGroup>`, `<Switch>`, `<Slider>` | Same names; wrap in `<label>` instead of `FormControlLabel` |
 | `<DatePicker>` / `<DateRangePicker>` | `<DatePicker>` / `<DateRangePicker>` / `<Calendar>` |
@@ -204,6 +205,7 @@ components one screen at a time (or replace shadcn's variables once fully moved 
 | `Button variant="destructive"` | `className="bg-error text-on-error"`, and confirm in an `AlertDialog` |
 | `DropdownMenu` | `Menu` |
 | `Select` | `Select` (single or `multiple` with chips) |
+| `Combobox` | `Combobox` (one component; pass `items`) |
 | `Dialog`, `AlertDialog` | `Dialog`, `AlertDialog` |
 | `Sheet` / `Drawer` (vaul) | `SideSheet` / `BottomSheet` |
 | `Sonner` / `Toast` | `useToast()` (stacked) or `useSnackbar()` (single, Material) |

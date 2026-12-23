@@ -109,7 +109,7 @@ pass `scrollTarget` when a container scrolls instead of the window.
     <label className="flex items-center gap-3 text-body-large"><Radio value="standard" /> Standard</label>
     <label className="flex items-center gap-3 text-body-large"><Radio value="express" /> Express</label>
   </RadioGroup>
-  <Select label="Country" name="country" items={countries} />
+  <Combobox label="Country" name="country" items={countries} />
   <Select label="Topics" name="topics" multiple items={topics} />
   <DatePicker label="Delivery date" name="delivery" calendarProps={{ disabled: { before: new Date() } }} />
   <label className="flex items-center gap-3 text-body-large">
@@ -124,8 +124,9 @@ pass `scrollTarget` when a container scrolls instead of the window.
 
 Rules:
 - Every field has a visible `label` (placeholders aren't labels); errors go in `errorText` with `invalid` so they're announced.
-- `TextField` and `Select` share five styles (`filled`, `outlined`, `soft`, `pill`, `underlined`), three sizes (`sm`, `md`, `lg`) and `labelPlacement` (`inside` / `outside`). Pick one style and label placement per form.
+- `TextField`, `Select` and `Combobox` share five styles (`filled`, `outlined`, `soft`, `pill`, `underlined`), three sizes (`sm`, `md`, `lg`) and `labelPlacement` (`inside` / `outside`). Pick one style and label placement per form.
 - `TextField` supports `prefix`, `suffix`, `clearable`, automatic `passwordToggle` (on by default when `type="password"`), `showCount`, and `multiline` with `maxRows`. `Select` supports `multiple` (renders wrapping chips) and per-option `icon`.
+- Use `Combobox` instead of `Select` once people would have to scroll to find an option, or when options come from an API (`loading`, and `filter={null}` for server search).
 - One filled button per form, the rest lower emphasis; settings that apply instantly use `Switch`, choices submitted with a form use `Checkbox`.
 
 ## Settings screen
@@ -167,7 +168,7 @@ Interactive items with `selected` get `aria-current`. Always pass `alt` to `Avat
 ## AI interfaces (chat, copilot & voice)
 
 If you want a ready-made layout, start from `ai-chatbox`, `ai-copilot`, or `voice-assistant` (`references/blocks.md`).
-When composing from the 21 AI components (`references/components/ai.md`), follow Expressive's AI conventions:
+When composing from the 22 AI components (`references/components/ai.md`), follow Expressive's AI conventions:
 
 - **Tertiary accent for active AI work:** thinking traces (`Reasoning`), running steps (`Plan`, `ChainOfThought`), and
   `ShimmerText` use the seed-derived `tertiary` role so active AI states stand apart from primary user actions across
@@ -276,7 +277,88 @@ Choose the right specialist AI component as the workflow grows:
 - **Multi-step execution:** `Plan` + `PlanStep` alongside `ToolCall`.
 - **Generated code or previews:** `Artifact` (docks beside the chat on desktop, becomes a `BottomSheet` on phones).
 - **Voice:** `VoiceInput` + `useMicrophoneLevel` for dictation; `VoiceOrb` (`variant="ribbon"` or `"fog"`) + `LiveTranscript` for full voice sessions.
-- **Editing, versioning & comparison:** `InlineAssistant` + `GenerativeDiff`, `Checkpoint`, `ConversationBranch`, `ModelArena`, `ContextMeter`, `AiMemory`, `AgentSwarm`.
+- **Editing, versioning & comparison:** `InlineAssistant` + `GenerativeDiff`, `Checkpoint`, `ConversationBranch`, `ModelArena`, `ImageGeneration`, `ContextMeter`, `AiMemory`, `AgentSwarm`.
+
+### Generate an image
+
+Keep one job object and pass it straight to `ImageGeneration`. Only set `progress` when the model really counts steps;
+without it the frame shows the elapsed time.
+
+```tsx
+"use client";
+
+import { type ImageGenerationStatus, ImageGeneration } from "@/components/expressive/image-generation";
+
+type ImageJob = {
+  status: ImageGenerationStatus;
+  prompt: string;
+  step?: number;
+  steps?: number;
+  partial?: string;
+  url?: string;
+  error?: string;
+};
+
+export function GeneratedImage({ job, onRun, onStop }: { job: ImageJob; onRun: () => void; onStop: () => void }) {
+  return (
+    <ImageGeneration
+      aspectRatio="2:3"
+      status={job.status}
+      progress={job.step !== undefined && job.steps ? job.step / job.steps : undefined}
+      previewSrc={job.partial}
+      src={job.url}
+      alt={job.prompt}
+      error={job.error}
+      onCancel={onStop}
+      onRetry={onRun}
+      downloadName="image.jpg"
+    />
+  );
+}
+```
+
+- Match `aspectRatio` to the size you ask the model for, so nothing is cropped.
+- `onCancel` must stop the request and set `status` to `canceled`. The component doesn't do either.
+- For streaming from OpenAI, see the guides in `references/components/ai.md#image-generation`.
+
+### Review an AI edit
+
+Give `GenerativeDiff` the full text before and after. It finds the changes, and `onChange` returns the text with the
+accepted ones in it, so don't build a list of edits or merge anything yourself.
+
+```tsx
+"use client";
+
+import { GenerativeDiff } from "@/components/expressive/generative-diff";
+
+type EditReviewProps = {
+  path: string;
+  original: string;
+  proposal: string;
+  writing: boolean;
+  onSave: (text: string) => void;
+};
+
+export function EditReview({ path, original, proposal, writing, onSave }: EditReviewProps) {
+  return (
+    <GenerativeDiff
+      format="code"
+      name={path}
+      before={original}
+      after={proposal}
+      streaming={writing}
+      onChange={(text, { pending }) => {
+        if (pending === 0) onSave(text);
+      }}
+    />
+  );
+}
+```
+
+- Keep `before` the same until the review is over. Passing the saved text back in starts a new review.
+- Leave out `format` for prose: it compares words and shows edits in the running text.
+- If the model answers with find-and-replace pieces, apply them to a copy and pass that as `after`.
+- If the stream fails partway, don't show the review: text that was never written would look removed.
 
 ## Charts and dashboards
 

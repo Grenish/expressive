@@ -158,7 +158,7 @@ export function DocsBody({ children, prev, next, top }: {
           </nav>
         )}
       </div>
-      <aside data-pagefind-ignore="all" data-md-skip="" className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] xl:block">
+      <aside data-pagefind-ignore="all" data-md-skip="" className="sticky top-28 hidden max-h-[calc(100dvh-8rem)] self-start overflow-y-auto [scrollbar-width:none] xl:block [&::-webkit-scrollbar]:hidden">
         <OnThisPage top={top} />
       </aside>
     </div>

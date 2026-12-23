@@ -41,6 +41,15 @@ export interface AvatarProps extends Omit<BaseAvatar.Root.Props, "className"> {
   className?: string;
 }
 
+/*
+ * Centers the capitals instead of their line box, which sits too high. The gap
+ * below them is a whole number of pixels, so the text and the circle snap to
+ * the screen together wherever the avatar lands. No tracking: it would add a
+ * gap after the last letter. Older browsers keep the line box centered.
+ */
+const initialsText =
+  "block whitespace-nowrap tracking-normal supports-[text-box:trim-both_cap_alphabetic]:mb-[round((100%-1cap)/2,1px)] supports-[text-box:trim-both_cap_alphabetic]:self-end supports-[text-box:trim-both_cap_alphabetic]:[text-box:trim-both_cap_alphabetic]";
+
 function initials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return ((words[0]?.[0] ?? "") + (words.length > 1 ? (words[words.length - 1]?.[0] ?? "") : "")).toUpperCase();
@@ -65,7 +74,11 @@ export function Avatar({ className, src, alt, fallback, size = "md", shape = "ci
     >
       {src && <BaseAvatar.Image src={src} alt={alt} className="size-full object-cover" />}
       <BaseAvatar.Fallback aria-label={src ? undefined : alt} role={src ? undefined : "img"} className="flex size-full items-center justify-center">
-        {fallback ?? <span aria-hidden="true">{initials(alt)}</span>}
+        {fallback == null || typeof fallback === "string" ? (
+          <span aria-hidden={fallback == null || undefined} className={initialsText}>{fallback ?? initials(alt)}</span>
+        ) : (
+          fallback
+        )}
       </BaseAvatar.Fallback>
     </BaseAvatar.Root>
   );
@@ -97,7 +110,7 @@ export function AvatarGroup({ className, max, size = "md", children, ...props }:
           aria-label={`${rest} more`}
           className={cn("relative inline-flex shrink-0 items-center justify-center rounded-shape-full bg-surface-container-highest text-on-surface-variant", sizes[size])}
         >
-          <span aria-hidden="true">+{rest}</span>
+          <span aria-hidden="true" className={initialsText}>+{rest}</span>
         </span>
       )}
     </div>

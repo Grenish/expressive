@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 73 components (21 AI), 12 installable blocks, 16 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 76 components (22 AI), 12 installable blocks, 18 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -82,7 +82,7 @@ Complete screens built from Expressive components and tokens. Full props and cal
 | Three-step onboarding with role cards, searchable chips & accent preview | `onboarding` | `OnboardingBlock` |
 | Photo gallery with Memories carousel, bento grid, lightbox & EXIF editor | `photo-gallery` | `PhotoGalleryBlock` |
 
-## Component picker (73 components)
+## Component picker (76 components)
 
 Full APIs are split by category in `references/components/*.md` (indexed in `references/components.md`).
 
@@ -102,6 +102,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | A list of choices from a button | `Menu` (+ `MenuCheckboxItem`, `MenuRadioItem`, submenus) | a popover with buttons |
 | Boolean setting | `Switch` (instant) or `Checkbox` (in forms, multi-select) | |
 | One of several, all visible | `RadioGroup` | `Menu` (hides the options) |
+| One or more choices from a long, searchable or server-loaded list | `Combobox` (same styles as `Select`) | a `Select` people have to scroll |
 | One or more choices in a dropdown field | `Select` (5 field styles; `multiple` for wrapping chips) | a `Menu` from a button |
 | A date or a date range in a form | `DatePicker` / `DateRangePicker` | a raw `<input type="date">` |
 | An always-visible month grid | `Calendar` (react-day-picker underneath, with range preview) | a hand-built grid |
@@ -142,6 +143,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | Known progress or an indeterminate wait | `LinearProgress` (incl. wavy), `CircularProgress` | |
 | Branded "loading" moment | `Loading` (shape-morph, circular, wavy, spinning shape, dots, pulse) | spinners from elsewhere |
 | Placeholder while content loads; "generating…" text | `Skeleton`; `ShimmerText` | spinners in place of layout |
+| Turn an SVG icon or Material shape into a word and back | `Morphing` | |
 | Decorative or masked Material shapes | `Shape`, `shape-*` mask utilities | custom SVG blobs |
 | AI chat: scrolling log that follows a streaming reply | `Conversation` + `ConversationContent` + `ConversationScrollButton` | a div with scrollIntoView on every token |
 | AI chat: one turn (user bubble, assistant prose, actions) | `Message`, `MessageContent` (bring your own markdown renderer), `MessageActions` | cards per message |
@@ -152,7 +154,8 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | Inspect context token budget and stored preferences | `ContextMeter`, `AiMemory` | |
 | Follow parallel agents or compare answers side by side | `AgentSwarm`, `ModelArena` | |
 | Fork a thread or restore a saved snapshot | `ConversationBranch`, `Checkpoint` | |
-| Request an inline rewrite or approve per-edit changes | `InlineAssistant`, `GenerativeDiff` | |
+| An AI image being generated: partial previews, progress or elapsed time, cancel, retry, download | `ImageGeneration` | an `<img>` with a spinner |
+| Request an inline rewrite, or review an AI edit from the text before and after | `InlineAssistant`, `GenerativeDiff` | a list of edit cards |
 | A reply's searches, tool results and sources (`compact`, `cards`, `focus`) | `ChainOfThought` | |
 | A model's "thinking" trace (`pill`, `ghost`, `card`, `peek`) | `Reasoning` | an accordion |
 | An agent's tool call, with approve / deny | `ToolCall` (+ `ToolCallApproval`) | a dialog per call |
@@ -160,11 +163,11 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | An agent's multi-step plan | `Plan` + `PlanStep` | a checklist by hand |
 | Generated code or a preview beside the chat (sheet on phones) | `Artifact` (+ `ArtifactCard` in the message) | a dialog |
 
-### Preview SVG Shaders (16, Expressive CLI only)
+### Preview SVG Shaders (18, Expressive CLI only)
 
 Pure-SVG scenes, backgrounds, lettering and surface filters that pause off-screen and respect reduced motion. Full APIs are in `references/components/shaders.md` (install with `npx @grenishrai/expressive add <slug>`; not published to the shadcn registry yet):
 
-- **Scenes & backgrounds:** `ascii-peaks`, `echo`, `silk`, `sunset`, `aurora`, `meadow`, `mesh-gradient`, `topo-waves`, `dot-field`, `warp-grid`
+- **Scenes & backgrounds:** `ascii-brain`, `ascii-hand`, `ascii-peaks`, `echo`, `silk`, `sunset`, `aurora`, `meadow`, `mesh-gradient`, `topo-waves`, `dot-field`, `warp-grid`
 - **Lettering:** `neon-script`
 - **Surface effects (wrappers):** `grain`, `liquid`, `goo`, `halftone`, `chromatic`
 
