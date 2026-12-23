@@ -1858,9 +1858,108 @@ const html = await codeToHtml(source, { lang: "tsx", theme: "github-dark" });
       "The synced choice is stored per `syncKey`; if storage is unavailable (private mode), blocks still sync on the page.",
     ],
   },
+  combobox: {
+    overview:
+      "Combobox is [Select](/docs/components/select) with a text field. People type to narrow the list, then pick. Use it once a list is long enough to scroll, such as countries, teammates or records from an API. For a handful of fixed choices, Select is quicker.",
+    usage: `import { useEffect, useState } from "react";
+import { Combobox, type ComboboxItemData } from "@/components/expressive/combobox";
+
+// Load the whole list once and filter it in the browser.
+export function CountryField() {
+  const [countries, setCountries] = useState<ComboboxItemData<string>[]>();
+
+  useEffect(() => {
+    const request = new AbortController();
+    fetch("/api/countries", { signal: request.signal })
+      .then((response) => response.json())
+      .then((rows: { code: string; name: string }[]) =>
+        setCountries(rows.map((row) => ({ value: row.code, label: row.name }))))
+      .catch(() => {});
+    return () => request.abort();
+  }, []);
+
+  return <Combobox label="Country" name="country" items={countries} loading={!countries} clearable />;
+}
+
+// Or let the server search: turn local filtering off with filter={null}.
+export function PeopleField() {
+  const [query, setQuery] = useState("");
+  const [people, setPeople] = useState<ComboboxItemData<string>[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const request = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(\`/api/people?q=\${encodeURIComponent(query)}\`, { signal: request.signal })
+        .then((response) => response.json())
+        .then((rows: { id: string; name: string }[]) => {
+          setPeople(rows.map((row) => ({ value: row.id, label: row.name })));
+          setLoading(false);
+        })
+        .catch(() => { if (!request.signal.aborted) setLoading(false); });
+    }, 200);
+    return () => { clearTimeout(timer); request.abort(); };
+  }, [query]);
+
+  return (
+    <Combobox
+      label="Reviewers"
+      name="reviewers"
+      multiple
+      filter={null}
+      items={people}
+      loading={loading}
+      onInputValueChange={(value, { reason }) => {
+        // Picking an option also changes the text. Only search for typing and clearing.
+        if (reason !== "input-change" && reason !== "input-clear") return;
+        setQuery(value);
+        setLoading(value !== query);
+      }}
+    />
+  );
+}`,
+    props: {
+      Combobox: [
+        { name: "label", type: "string", description: "Visible name for the field." },
+        { name: "items", type: "readonly ComboboxItemData<Value>[] | readonly ComboboxGroupData<Value>[]", description: "Options with a unique `value`, a text `label` and optional `icon` and `disabled`, or groups of them as `{ label, items }`." },
+        { name: "multiple", type: "boolean", default: "false", description: "Pick several options. Each becomes a removable chip in the field." },
+        { name: "value / defaultValue", type: "Value | null or readonly Value[]", description: "Controlled or initial selection. Use an array for multiple selection." },
+        { name: "onValueChange", type: "(value, eventDetails) => void", description: "Receives a single value or null, or an array in multiple mode." },
+        { name: "onInputValueChange", type: "(text, eventDetails) => void", description: "Called as the text changes. `eventDetails.reason` is `input-change` for typing." },
+        { name: "filter", type: "null | (item, query, itemToString) => boolean", description: "Replace the default match, which ignores case and accents. Pass `null` when your server does the filtering." },
+        { name: "limit", type: "number", default: "-1", description: "Most options to list at once. Typing still searches all of them." },
+        { name: "loading", type: "boolean", default: "false", description: "Show a spinner in the field, and `loadingText` while there is nothing to list." },
+        { name: "loadingText / emptyText", type: "ReactNode", default: '"Loading…" / "No matches"', description: "Messages in the menu when there are no options to show." },
+        { name: "clearable", type: "boolean", default: "false", description: "Add a button that clears the selection and text." },
+        { name: "autoHighlight", type: "boolean", default: "true", description: "Highlight the first match while typing, so Enter picks it." },
+        { name: "variant", type: '"filled" | "outlined" | "soft" | "pill" | "underlined"', default: '"filled"', description: "Surface and outline style, matching Select and TextField." },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Field height and spacing." },
+        { name: "labelPlacement", type: '"inside" | "outside"', default: '"inside"', description: "Float the label inside the field or keep it above the control." },
+        { name: "placeholder", type: "string", description: "Hint for an empty field. Inside labels reveal it on focus." },
+        { name: "leadingIcon", type: "ReactNode", description: "Fixed icon in the field. Overrides the selected option’s icon in single mode." },
+        { name: "name / required", type: "string / boolean", description: "Form field name and required constraint." },
+        { name: "disabled / readOnly", type: "boolean", description: "Disable interaction or prevent changes while keeping the value in form submissions." },
+        { name: "supportingText / errorText / invalid", type: "ReactNode / ReactNode / boolean", description: "Show helper text or replace it with an error when invalid." },
+        { name: "itemToStringLabel", type: "(value) => string", description: "Label for a selected value that has not been in `items` yet, such as a saved choice in a server search." },
+        { name: "portalContainer", type: "HTMLElement | ShadowRoot | ref", default: "document.body", description: "Mount the menu inside a scoped theme or dialog." },
+        motionProp,
+        className,
+      ],
+    },
+    notes: [
+      "Use a record’s ID as `value`, and look the record up in `onValueChange`. IDs still match after the list reloads; objects do not.",
+      "With a server search, options you have already seen keep their label and icon after the results change.",
+      "Every matching option is rendered. That suits a few hundred; beyond that, set `limit` or search on the server.",
+    ],
+    accessibility: [
+      "Focus stays in the text field. Arrow keys move through the options, Enter picks and Escape closes the menu. Pressing Escape again clears the field.",
+      "In multiple mode, Backspace in an empty field removes the last chip. Arrow keys move between chips.",
+      "Loading and empty messages are announced politely. Helper and error text are associated with the field.",
+    ],
+  },
   select: {
     overview:
-      "Use Select for a fixed list of choices. Pass `multiple` to keep the menu open while people toggle options. Selected labels wrap onto a new line as the field fills up.",
+      "Use Select for a short, fixed list of choices. When people would have to scroll to find theirs, use [Combobox](/docs/components/combobox) instead. Pass `multiple` to keep the menu open while people toggle options. Selected labels wrap onto a new line as the field fills up.",
     usage: `import { Select } from "@/components/expressive/select";
 
 export function TaskFields() {

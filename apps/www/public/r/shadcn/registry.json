@@ -922,6 +922,26 @@
       ]
     },
     {
+      "name": "combobox",
+      "type": "registry:ui",
+      "description": "A searchable select: type to filter long or server-loaded lists, with groups, loading and removable chips.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/combobox.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/combobox.tsx"
+        }
+      ]
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "description": "Choose one or more options from a dropdown with icons, groups, and selection chips.",

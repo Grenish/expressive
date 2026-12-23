@@ -257,6 +257,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React radio group for forms",
     description: "Let people choose one option in a form. See how Material 3 radio buttons handle keyboard navigation, disabled choices and controlled React values.",
   },
+  "combobox": {
+    title: "React combobox with search and async items",
+    description: "Filter long lists as you type, or search on your server. Try groups, loading states and removable chips in a Material 3 combobox built on Base UI.",
+  },
   "select": {
     title: "React select with multiple values and chips",
     description: "Select one or more options in a React form. Compare five field styles, wrapping chips and keyboard controls with a Base UI example.",
@@ -623,6 +627,7 @@ const componentTaglines: Record<string, string> = {
   carousel: "Snapping items with masked edges and parallax.",
   chart: "Area, line, bar, donut and sparkline charts from your seed color.",
   "code-block": "Copyable snippets and synced tabs, with icons.",
+  combobox: "Type to filter a long list, then pick.",
   select: "Pick one option or choose several with chips.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",

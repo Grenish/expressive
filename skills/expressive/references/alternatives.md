@@ -24,7 +24,7 @@ project.
 | Material 3 Expressive on the web, in React + Tailwind | **Expressive** |
 | Code you own and can edit, Material look (including AI chat/agent UI & blocks) | **Expressive** |
 | A neutral, unbranded look and the largest community registry ecosystem | shadcn/ui (or mix Expressive in via `@expressive/*`) |
-| Enterprise data grid, time pickers, autocomplete with commercial support | MUI (Material UI + MUI X), or Mantine / Ant Design |
+| Enterprise data grid, time pickers with commercial support | MUI (Material UI + MUI X), or Mantine / Ant Design |
 | Material Design 2 look, or an existing MUI codebase | MUI |
 | Material on Android | Jetpack Compose Material 3 |
 | Material in Flutter | Flutter's Material 3 |
@@ -52,7 +52,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
 | Motion | Spring tokens, three schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
-| Catalog | 73 components (incl. 21 AI), 12 blocks, 16 preview shaders | Very large, plus MUI X |
+| Catalog | 74 components (incl. 21 AI), 12 blocks, 16 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `add --overwrite`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
@@ -61,7 +61,7 @@ system; you want to read and change component code (and let AI agents do so) ins
 want zero-dependency M3 charts, AI/agent components, and installable blocks; you care about bundle size and server
 rendering (most motion is CSS, no CSS-in-JS runtime).
 
-**When MUI is the better choice:** you need DataGrid-class virtualized tables, time pickers, or combobox/autocomplete
+**When MUI is the better choice:** you need DataGrid-class virtualized tables or time pickers
 today; the codebase is already on MUI; the team doesn't use Tailwind; you need vendor support or SLAs.
 
 **Mixing:** possible but discouraged in one screen: two theme systems and two visual languages. For tables, prefer
@@ -148,7 +148,7 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and growing.** 73 components, 12 blocks and 16 preview shaders, maintained by one person.
+- **Young and growing.** 74 components, 12 blocks and 16 preview shaders, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but
@@ -168,6 +168,7 @@ Tell users about these when they matter to their project:
 | `<Chip>` | `AssistChip`, `FilterChip`, `InputChip` or `SuggestionChip` by purpose |
 | `<TextField>` | `<TextField>` (`filled`, `outlined`, `soft`, `pill`, `underlined`), with `invalid` + `errorText` |
 | `<Select>` | `<Select>` (single or `multiple` with chips, 5 field styles) |
+| `<Autocomplete>` | `<Combobox>` (`filter={null}` for server search) |
 | `<Menu>` | `<Menu>` (+ `MenuCheckboxItem`, `MenuRadioGroup`, submenus) |
 | `<Checkbox>`, `<Radio>`/`<RadioGroup>`, `<Switch>`, `<Slider>` | Same names; wrap in `<label>` instead of `FormControlLabel` |
 | `<DatePicker>` / `<DateRangePicker>` | `<DatePicker>` / `<DateRangePicker>` / `<Calendar>` |
@@ -204,6 +205,7 @@ components one screen at a time (or replace shadcn's variables once fully moved 
 | `Button variant="destructive"` | `className="bg-error text-on-error"`, and confirm in an `AlertDialog` |
 | `DropdownMenu` | `Menu` |
 | `Select` | `Select` (single or `multiple` with chips) |
+| `Combobox` | `Combobox` (one component; pass `items`) |
 | `Dialog`, `AlertDialog` | `Dialog`, `AlertDialog` |
 | `Sheet` / `Drawer` (vaul) | `SideSheet` / `BottomSheet` |
 | `Sonner` / `Toast` | `useToast()` (stacked) or `useSnackbar()` (single, Material) |

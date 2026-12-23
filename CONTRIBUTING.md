@@ -9,7 +9,7 @@ By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Ways to help
 
 - **Report a bug** in a component, the CLI, the tokens or the docs, using the bug report form.
-- **Request a component.** There are 73 so far and counting; the component request form asks for the Material 3 Expressive
+- **Request a component.** There are 74 so far and counting; the component request form asks for the Material 3 Expressive
   spec you have in mind.
 - **Fix something.** Issues labeled `good first issue` are a good place to start.
 - **Improve the docs.** Typos, unclear explanations and missing examples are all welcome.
@@ -93,7 +93,7 @@ Everything in "Changing a component", plus the docs site, which needs to know ab
 | `apps/www/lib/seo.ts` | its search description and Open Graph subtitle |
 | `apps/www/lib/og/art.tsx` | the artwork on its social card |
 
-The docs site reads the component count dynamically, while hardcoded copy ("73 components and counting") appears in `README.md`, `CONTRIBUTING.md`, `packages/cli/README.md`, `.github/`, and `skills/expressive/`. Bump those in the same PR (`test/skills.test.ts` checks the skill counts).
+The docs site reads the component count dynamically, while hardcoded copy ("74 components and counting") appears in `README.md`, `CONTRIBUTING.md`, `packages/cli/README.md`, `.github/`, and `skills/expressive/`. Bump those in the same PR (`test/skills.test.ts` checks the skill counts).
 
 ## Changing tokens
 

@@ -132,7 +132,7 @@ export default function Why() {
           read and change instead of override.
         </li>
         <li>
-          <strong>Choose MUI</strong> if you need a data grid, time pickers or autocomplete today, already have an MUI
+          <strong>Choose MUI</strong> if you need a data grid or time pickers today, already have an MUI
           codebase, don&apos;t use Tailwind, or need paid support.
         </li>
       </List>
@@ -233,6 +233,7 @@ export default function Why() {
           [<C>{"<TextField>"}</C>, <><C>{"<TextField>"}</C>, with <C>invalid</C> and <C>errorText</C></>],
           [<C>{"<FormControlLabel>"}</C>, <>A plain <C>{"<label>"}</C> around the control</>],
           [<C>{"<Select>"}</C>, <><C>{"<Select>"}</C> (single or <C>multiple</C> with chips, 5 field styles)</>],
+          [<C>{"<Autocomplete>"}</C>, <C>{"<Combobox>"}</C>],
           [<C>{"<Menu>"}</C>, <><C>{"<Menu>"}</C> (checkbox, radio and submenu items)</>],
           [<C>{"<DatePicker>"}</C>, <><C>{"<DatePicker>"}</C> / <C>{"<DateRangePicker>"}</C> / <C>{"<Calendar>"}</C></>],
           [<C>{"<TreeView>"}</C>, <C>{"<FileTree>"}</C>],
@@ -258,6 +259,7 @@ export default function Why() {
           [<C>variant=&quot;destructive&quot;</C>, <><C>className=&quot;bg-error text-on-error&quot;</C>, and confirm in an <C>AlertDialog</C></>],
           [<C>DropdownMenu</C>, <C>Menu</C>],
           [<C>Select</C>, <><C>Select</C> (single or <C>multiple</C> with chips)</>],
+          [<C>Combobox</C>, <><C>Combobox</C> (one component; pass <C>items</C>)</>],
           [<C>Dialog / AlertDialog</C>, <><C>Dialog</C> / <C>AlertDialog</C></>],
           [<C>HoverCard</C>, <C>PreviewCard</C>],
           [<C>Sheet / Drawer</C>, <><C>SideSheet</C> / <C>BottomSheet</C></>],

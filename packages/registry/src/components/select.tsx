@@ -268,10 +268,13 @@ export function SelectItem({ className, icon, children, ...props }: SelectItemPr
     <BaseSelect.Item
       data-slot="select-item"
       className={cn(
-        "state-layer relative flex min-h-10 shrink-0 cursor-pointer select-none items-center gap-3 rounded-shape-medium px-3 py-2 text-body-medium outline-none",
-        "transition-colors spring-effects-fast",
+        "state-layer relative flex min-h-10 shrink-0 cursor-pointer select-none items-center gap-3 px-3 py-2 text-body-medium outline-none",
+        "transition-[border-radius,background-color,color] spring-spatial-fast",
+        // Outer corners follow the menu's curve; a selected option rounds on every side.
+        "rounded-shape-extra-small first:rounded-t-[calc(var(--ex-shape-corner-large)-0.375rem)] last:rounded-b-[calc(var(--ex-shape-corner-large)-0.375rem)]",
+        "[[data-slot=select-group-label]+&]:rounded-t-[calc(var(--ex-shape-corner-large)-0.375rem)]",
         "data-highlighted:before:opacity-(--ex-state-hover)",
-        "data-selected:bg-secondary-container data-selected:text-on-secondary-container",
+        "data-selected:rounded-shape-medium data-selected:bg-secondary-container data-selected:text-on-secondary-container",
         "data-disabled:cursor-default data-disabled:opacity-(--ex-disabled-content)",
         "[&_svg]:size-5 [&_svg]:shrink-0",
         className,
@@ -292,7 +295,7 @@ export function SelectItem({ className, icon, children, ...props }: SelectItemPr
 export const SelectGroup = BaseSelect.Group;
 
 export function SelectGroupLabel({ className, ...props }: BaseSelect.GroupLabel.Props & { className?: string }) {
-  return <BaseSelect.GroupLabel className={cn("px-3 pt-2 pb-1 text-label-medium text-on-surface-variant", className)} {...props} />;
+  return <BaseSelect.GroupLabel data-slot="select-group-label" className={cn("px-3 pt-2 pb-1 text-label-medium text-on-surface-variant", className)} {...props} />;
 }
 
 export function SelectSeparator({ className, ...props }: BaseSelect.Separator.Props & { className?: string }) {

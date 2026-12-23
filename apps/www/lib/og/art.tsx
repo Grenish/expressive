@@ -1016,6 +1016,27 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
+    case "combobox":
+      return (
+        <div style={col({ width: 440, gap: 12, color: c.onSurface })}>
+          <span style={display(25, 600)}>Country</span>
+          <div style={row({ gap: 4, height: 76, padding: "0 20px", borderRadius: 22, backgroundColor: c.surfaceContainer, border: `3px solid ${c.primary}` })}>
+            <span style={body(28)}>Ne</span>
+            <div style={{ width: 3, height: 34, backgroundColor: c.primary }} />
+            <svg width="30" height="30" viewBox="0 0 24 24" style={{ marginLeft: "auto" }}>
+              <path d="m6 15 6-6 6 6" stroke={c.primary} strokeWidth={2} strokeLinecap="round" fill="none" />
+            </svg>
+          </div>
+          <div style={col({ padding: 10, gap: 4, borderRadius: 24, backgroundColor: c.surfaceContainer, boxShadow: "0 12px 30px rgba(0,0,0,0.14)" })}>
+            {["Nepal", "Netherlands", "New Zealand"].map((label, i) => (
+              <div key={label} style={row({ height: 66, padding: "0 22px", justifyContent: "space-between", borderRadius: 18, backgroundColor: i === 0 ? c.secondaryContainer : "transparent", ...body(28), color: i === 0 ? c.onSecondaryContainer : c.onSurface })}>
+                <span>{label}</span>
+                {i === 0 && <Icon name="mark" size={30} color={c.onSecondaryContainer} />}
+              </div>
+            ))}
+          </div>
+        </div>
+      );
     case "pagination":
       return (
         <div style={row({ gap: 8 })}>
