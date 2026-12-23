@@ -4,6 +4,8 @@ import { type Theme, themeToCss } from "@/registry/tokens/theme";
 interface ThemeProviderProps {
   /** A theme from `createTheme()`. */
   theme: Theme;
+  /** What turns dark mode on, when that isn't the `.dark` class. Match `theme.darkSelector` in expressive.json. */
+  darkSelector?: string;
   children?: React.ReactNode;
 }
 
@@ -12,8 +14,8 @@ interface ThemeProviderProps {
  * theme changes while the app runs (user-picked seed, per-tenant brand);
  * otherwise prefer the static CSS written by `expressive init`.
  */
-export function ThemeProvider({ theme, children }: ThemeProviderProps) {
-  const css = React.useMemo(() => themeToCss(theme), [theme]);
+export function ThemeProvider({ theme, darkSelector, children }: ThemeProviderProps) {
+  const css = React.useMemo(() => themeToCss(theme, { darkSelector }), [theme, darkSelector]);
   return (
     <>
       <style data-expressive-theme="">{css}</style>
