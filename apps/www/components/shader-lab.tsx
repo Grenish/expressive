@@ -9,8 +9,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/registry/components/button";
 import { ConnectedButton, ConnectedButtonGroup } from "@/registry/components/button-group";
 import { AsciiBrain, type AsciiBrainProps } from "@/registry/components/shaders/ascii-brain";
+import { AsciiDonut, type AsciiDonutProps } from "@/registry/components/shaders/ascii-donut";
 import { AsciiHand, type AsciiHandProps } from "@/registry/components/shaders/ascii-hand";
+import { AsciiKoi, type AsciiKoiProps } from "@/registry/components/shaders/ascii-koi";
+import { AsciiLoong, type AsciiLoongProps } from "@/registry/components/shaders/ascii-loong";
 import { AsciiPeaks, type AsciiPeaksProps } from "@/registry/components/shaders/ascii-peaks";
+import { AsciiRose, type AsciiRoseProps } from "@/registry/components/shaders/ascii-rose";
 import { Echo, type EchoProps } from "@/registry/components/shaders/echo";
 import { NeonScript, type NeonScriptProps } from "@/registry/components/shaders/neon-script";
 import { Silk, type SilkProps } from "@/registry/components/shaders/silk";
@@ -19,6 +23,7 @@ import { Sunset } from "@/registry/components/shaders/sunset";
 import { Aurora } from "@/registry/components/shaders/aurora";
 import { Meadow } from "@/registry/components/shaders/meadow";
 import { Chromatic } from "@/registry/components/shaders/chromatic";
+import { Dither, type DitherProps } from "@/registry/components/shaders/dither";
 import { DotField } from "@/registry/components/shaders/dot-field";
 import { GooBlobs } from "@/registry/components/shaders/goo";
 import { Grain } from "@/registry/components/shaders/grain";
@@ -47,7 +52,12 @@ import { usePlayground } from "@/lib/playground";
  */
 
 export type ShaderSlug =
+  | "dither"
+  | "ascii-loong"
+  | "ascii-koi"
+  | "ascii-rose"
   | "ascii-brain"
+  | "ascii-donut"
   | "ascii-hand"
   | "ascii-peaks"
   | "echo"
@@ -352,6 +362,44 @@ const brainPalettes: Record<string, Pick<AsciiBrainProps, "color" | "background"
   terminal: { color: "#8dffb8", background: "#06130d", glow: true },
 };
 
+const ditherPalettes: Record<string, DitherProps["colors"]> = {
+  dusk: ["#1a0f2e", "#6b2d7b", "#f2545b", "#ffb56b", "#fff1c9"],
+  night: ["#0b1020", "#24408e", "#6f9bff", "#f4f1de"],
+  peach: ["#fff3e4", "#ffc49b", "#f2747c", "#6a4bb0"],
+  ink: ["#f3efe4", "#16130f"],
+  theme: undefined,
+};
+
+const loongPalettes: Record<string, Omit<AsciiLoongProps, "text">> = {
+  ivory: { color: "#1b0d14", background: "#12203a", body: "#fbf3e2", belly: "#e8cfa0", scales: "#d9bd8c", mane: "#d8282c", horns: "#ecb93f", pearl: "#ffe07a", fire: "#ff6a2b", cloud: "#2b4270" },
+  theme: {},
+  temple: { color: "#2a0508", background: "#8e1418", body: "#f6b72f", belly: "#ffe9ab", scales: "#d98a1c", mane: "#1fa58c", horns: "#fff3d6", pearl: "#fffbe6", fire: "#ff7a2b", cloud: "#b3282a" },
+  jade: { color: "#04211c", background: "#f3ead3", body: "#3fb58f", belly: "#dff0c4", scales: "#1f8a6d", mane: "#f0873a", horns: "#fffaf0", pearl: "#ffd34d", fire: "#ee4b2b", cloud: "#dfd0ab" },
+  ink: { color: "#17130f", background: "#efe6d2", pearl: "#d8282c", fire: "#d8282c" },
+};
+
+const koiPalettes: Record<string, Pick<AsciiKoiProps, "color" | "background" | "body" | "patches" | "fins">> = {
+  pond: { color: "#06262e", background: "#2c8c86", body: "#fff6ea", patches: "#f2502b" },
+  theme: {},
+  night: { color: "#04101c", background: "#123450", body: "#f6f1e6", patches: "#f04a2a" },
+  paper: { color: "#20140a", background: "#f4e7d0", body: "#fffaf0", patches: "#e8432a" },
+  gold: { color: "#0f2a1c", background: "#5f9c78", body: "#ffc744", patches: "#f07f1e", fins: "#ffe7a3" },
+};
+
+/** The ink matches the page in "velvet", so the shadows melt into the dark. */
+const rosePalettes: Record<string, Pick<AsciiRoseProps, "color" | "background" | "body" | "rim" | "leaves">> = {
+  velvet: { color: "#1a0710", background: "#1a0710", body: "#e2374f", rim: "#ff9a9a", leaves: "#5c9a62" },
+  theme: {},
+  garden: { color: "#3a0a18", background: "#f3ead7", body: "#e2374f", rim: "#ff9a9a", leaves: "#6fa562" },
+  tea: { color: "#47200f", background: "#c9dcec", body: "#ffc655", rim: "#ff9583", leaves: "#6da267" },
+};
+
+const donutPalettes: Record<string, Pick<AsciiDonutProps, "color" | "background" | "body" | "icing" | "sprinkleColors">> = {
+  strawberry: { color: "#4a1230", background: "#ffd9e4", body: "#f0b97a", icing: "#ff8fb8", sprinkleColors: ["#fff6d8", "#ffd84d", "#7fe0d0"] },
+  theme: {},
+  matcha: { color: "#24381c", background: "#f3efd9", body: "#eebf82", icing: "#a5cf78", sprinkleColors: ["#fffbe9", "#ff9db4"] },
+};
+
 const handPalettes: Record<string, Pick<AsciiHandProps, "color" | "background" | "body" | "glow">> = {
   mint: { color: "#0b3b36", background: "#86cfc3", body: "#fbf8f6" },
   theme: {},
@@ -366,6 +414,29 @@ const lights = {
 } satisfies Record<string, [string, string, string] | undefined>;
 
 export const labs: Record<ShaderSlug, Lab> = {
+  dither: {
+    landscape: true,
+    defaults: { ...sceneDefaults, pattern: "dunes", palette: "dusk", pixel: 6, matrix: "4", scale: 1, intensity: 1, seed: 1 },
+    controls: [
+      { type: "choice", key: "pattern", label: "Pattern", options: ["dunes", "clouds", "planet"] },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(ditherPalettes) },
+      { type: "range", key: "pixel", label: "Pixel size", min: 3, max: 16, step: 1 },
+      { type: "choice", key: "matrix", label: "Dither matrix", options: ["2", "4", "8"] },
+      { type: "range", key: "scale", label: "Zoom", min: 0.5, max: 2, step: 0.05 },
+      { type: "range", key: "intensity", label: "Light", min: 0.3, max: 1.7, step: 0.05 },
+      { type: "range", key: "seed", label: "Seed", min: 1, max: 99, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) =>
+      s.playing && s.interactive
+        ? { dunes: "Raise a ridge with the pointer. Press to send a ring", clouds: "Light the clouds with the pointer. Press to send a ring", planet: "Your pointer is the sun. Press to send a ring" }[str(s.pattern)]
+        : undefined,
+    Stage: ({ settings: s, mode }) => (
+      <Dither {...sceneProps(s)} pattern={s.pattern as DitherProps["pattern"]} colors={ditherPalettes[str(s.palette)]}
+        pixel={mode === "tile" ? Math.min(4, num(s.pixel)) : num(s.pixel)} matrix={num(s.matrix) as DitherProps["matrix"]}
+        scale={num(s.scale)} intensity={num(s.intensity)} seed={num(s.seed)} />
+    ),
+  },
   "ascii-brain": {
     landscape: true,
     defaults: { ...sceneDefaults, text: "", palette: "blush", align: "center", rows: 72, zoom: 1, angle: 18, activity: 0.6, seed: 1 },
@@ -385,6 +456,93 @@ export const labs: Record<ShaderSlug, Lab> = {
       <AsciiBrain {...sceneProps(s)} {...brainPalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
         align={s.align as AsciiBrainProps["align"]} rows={mode === "tile" ? 44 : num(s.rows)} zoom={num(s.zoom)}
         angle={num(s.angle)} activity={num(s.activity)} seed={num(s.seed)} />
+    ),
+  },
+  "ascii-loong": {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "", palette: "ivory", align: "center", rows: 104, zoom: 1, activity: 0.5, clouds: 0.7, breath: true },
+    controls: [
+      { type: "text", key: "text", label: "Fill it with your words", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(loongPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "activity", label: "Restlessness", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "clouds", label: "Clouds", min: 0, max: 1, step: 0.1 },
+      { type: "switch", key: "breath", label: "Breathe fire" },
+      { type: "range", key: "rows", label: "Character rows", min: 28, max: 110, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.5, max: 1.8, step: 0.05 },
+      ...sceneControls,
+    ],
+    hint: (s) => (s.breath ? "Lead it with the pointer. Press to breathe fire" : "Lead it with the pointer"),
+    Stage: ({ settings: s, mode }) => (
+      <AsciiLoong {...sceneProps(s)} {...loongPalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
+        align={s.align as AsciiLoongProps["align"]} rows={mode === "tile" ? 72 : num(s.rows)} zoom={num(s.zoom)}
+        activity={num(s.activity)} clouds={num(s.clouds)} breath={Boolean(s.breath)} />
+    ),
+  },
+  "ascii-koi": {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "", palette: "pond", align: "center", rows: 100, zoom: 1, activity: 0.6, angle: 28, shadow: true },
+    controls: [
+      { type: "text", key: "text", label: "Fill it with your words", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(koiPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "activity", label: "Swimming", min: 0, max: 1, step: 0.05 },
+      { type: "switch", key: "shadow", label: "Shadow" },
+      { type: "range", key: "rows", label: "Character rows", min: 28, max: 110, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.5, max: 1.8, step: 0.05 },
+      { type: "range", key: "angle", label: "Start angle", min: -180, max: 180, step: 2 },
+      ...sceneControls,
+    ],
+    hint: (s) => (str(s.text).trim() ? undefined : "Add your own words in the controls"),
+    Stage: ({ settings: s, mode }) => (
+      <AsciiKoi {...sceneProps(s)} {...koiPalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
+        align={s.align as AsciiKoiProps["align"]} rows={mode === "tile" ? 64 : num(s.rows)} zoom={num(s.zoom)}
+        activity={num(s.activity)} angle={num(s.angle)} shadow={Boolean(s.shadow)} />
+    ),
+  },
+  "ascii-rose": {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "", palette: "velvet", align: "center", rows: 92, zoom: 1, bloom: 0.85, activity: 0.5, angle: -20, seed: 1 },
+    controls: [
+      { type: "text", key: "text", label: "Fill it with your words", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(rosePalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "bloom", label: "Bloom", min: 0, max: 1, step: 0.02 },
+      { type: "range", key: "activity", label: "Petal movement", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "rows", label: "Character rows", min: 28, max: 110, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.5, max: 1.8, step: 0.05 },
+      { type: "range", key: "angle", label: "Start angle", min: -180, max: 180, step: 2 },
+      { type: "range", key: "seed", label: "Seed", min: 1, max: 99, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => (str(s.text).trim() ? undefined : "Add your own words in the controls"),
+    Stage: ({ settings: s, mode }) => (
+      <AsciiRose {...sceneProps(s)} {...rosePalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
+        align={s.align as AsciiRoseProps["align"]} rows={mode === "tile" ? 62 : num(s.rows)} zoom={num(s.zoom)}
+        bloom={num(s.bloom)} activity={num(s.activity)} angle={num(s.angle)} seed={num(s.seed)} />
+    ),
+  },
+  "ascii-donut": {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "", palette: "strawberry", align: "center", rows: 84, zoom: 1, sprinkles: 0.7, bite: false, tumble: 0.6, angle: -24, seed: 1 },
+    controls: [
+      { type: "text", key: "text", label: "Fill it with your words", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(donutPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "sprinkles", label: "Sprinkles", min: 0, max: 1, step: 0.05 },
+      { type: "switch", key: "bite", label: "Take a bite" },
+      { type: "range", key: "tumble", label: "Tumble", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "rows", label: "Character rows", min: 28, max: 110, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.5, max: 1.8, step: 0.05 },
+      { type: "range", key: "angle", label: "Start angle", min: -180, max: 180, step: 2 },
+      { type: "range", key: "seed", label: "Seed", min: 1, max: 99, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => (str(s.text).trim() ? undefined : "Add your own words in the controls"),
+    Stage: ({ settings: s, mode }) => (
+      <AsciiDonut {...sceneProps(s)} {...donutPalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
+        align={s.align as AsciiDonutProps["align"]} rows={mode === "tile" ? 58 : num(s.rows)} zoom={num(s.zoom)}
+        sprinkles={num(s.sprinkles)} bite={Boolean(s.bite)} tumble={num(s.tumble)} angle={num(s.angle)} seed={num(s.seed)} />
     ),
   },
   "ascii-hand": {
@@ -710,11 +868,13 @@ export interface ShaderInfo {
   tagline: string;
 }
 
+/** Categories appear in this order, in the gallery's filter and the docs sidebar. Newest first within each. */
 const genre: Record<ShaderSlug, string> = {
-  "ascii-brain": "Scenes", "ascii-hand": "Scenes", "ascii-peaks": "Scenes", echo: "Backgrounds", "neon-script": "Type", silk: "Backgrounds",
-  sunset: "Scenes", aurora: "Scenes", meadow: "Scenes", "mesh-gradient": "Backgrounds",
-  "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
-  grain: "Effects", liquid: "Type", goo: "Effects", halftone: "Effects", chromatic: "Type",
+  "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
+  sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
+  dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
+  "neon-script": "Type", liquid: "Type", chromatic: "Type",
+  grain: "Effects", goo: "Effects", halftone: "Effects",
 };
 
 const categories = [...new Set(Object.values(genre))];
@@ -743,7 +903,7 @@ export function ShaderGallery({ items, install }: { items: ShaderInfo[]; install
           <div className="pointer-events-none absolute inset-0 -z-1 bg-linear-to-r from-[#0e092d]/85 via-[#0e092d]/40 to-transparent max-sm:bg-[#0e092d]/40" />
           <h1 className={collectionTitle}>Shaders</h1>
           <p className="mt-4 max-w-[28rem] text-base leading-snug text-pretty sm:w-[58%] sm:text-xl">
-            Interactive SVG scenes, backgrounds, and type effects for React. Open a shader to tune it live.
+            Interactive SVG ASCII art, scenes, backgrounds, type, and effects for React. Open a shader to tune it live.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link href="/shaders/silk" className={`${collectionAction} bg-white text-[#211337] hover:bg-white/90`}>
@@ -834,7 +994,7 @@ export function ShaderViewer({
 }) {
   const lab = labs[slug];
   const [settings, set, reset] = useSettings(lab);
-  const [panel, setPanel] = React.useState(!["ascii-brain", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const [panel, setPanel] = React.useState(!["dither", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
     // Keep the interactive foreground reachable on phones.

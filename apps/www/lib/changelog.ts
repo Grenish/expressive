@@ -45,11 +45,13 @@ export const changelog: ChangelogRelease[] = [
     tag: "Latest",
     shape: "cookie-12",
     summary:
-      "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK.",
+      "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK. Five new shaders join them, led by a dragon written in your own words.",
     highlights: [
       { label: "Time picker", href: "/docs/components/time-picker" },
       { label: "Date picker", href: "/docs/components/date-picker" },
       { label: "Calendar", href: "/docs/components/calendar" },
+      { label: "ASCII Loong", href: "/shaders/ascii-loong" },
+      { label: "Dither", href: "/shaders/dither" },
     ],
     changes: [
       {
@@ -65,6 +67,27 @@ export const changelog: ChangelogRelease[] = [
         title: "Type a time without leaving the clock",
         description:
           "The hour and minute above the dial take typing at any moment: `0930` sets half past nine, `A` and `P` pick the half of the day, and the arrow keys step. Set `min`, `max` and `minuteStep` for opening hours, `hourCycle` for 12 or 24 hours, and use `TimeDial` for a clock that stays open.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Four ASCII shaders",
+        description:
+          "Fill them with your own words. [ASCII Loong](/shaders/ascii-loong) is a Chinese dragon that weaves through clouds, chases the pointer and breathes fire when you press. [ASCII Koi](/shaders/ascii-koi) swims after you above its own shadow, [ASCII Rose](/shaders/ascii-rose) opens petal by petal, and [ASCII Donut](/shaders/ascii-donut) tumbles in icing and sprinkles.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Dither shader",
+        description:
+          "[Dither](/shaders/dither) paints rolling dunes, clouds or a ringed planet in chunky pixels, blending only the colors you choose. The pointer raises a ridge, lights the clouds or becomes the planet's sun, and a press sends a ring through the pixels.",
+      },
+      {
+        kind: "added",
+        category: "registry",
+        title: "79 components and 23 shaders",
+        description:
+          "Run `npx @grenishrai/expressive add time-picker` to install one with its dependencies. Shaders are still in preview and install with the Expressive CLI only. ASCII Koi uses a CC BY 4.0 model by nurulaini, so [credit the author](/shaders/ascii-koi#docs) wherever you use it.",
       },
       {
         kind: "improved",
@@ -93,6 +116,13 @@ export const changelog: ChangelogRelease[] = [
         title: "Disabled days around a month",
         description:
           "Days from the neighbouring months that can’t be picked now look disabled in [Calendar](/docs/components/calendar). They used to look the same as the ones that can.",
+      },
+      {
+        kind: "improved",
+        category: "docs",
+        title: "Shaders by category",
+        description:
+          "[Shaders](/shaders) now shows the newest first, grouped into ASCII, scenes, backgrounds, type and effects.",
       },
       {
         kind: "fixed",

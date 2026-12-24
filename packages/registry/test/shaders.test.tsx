@@ -5,10 +5,15 @@ import axe from "axe-core";
 import { renderToString } from "react-dom/server";
 import { manifest } from "../registry";
 import { AsciiBrain } from "@/registry/components/shaders/ascii-brain";
+import { AsciiDonut } from "@/registry/components/shaders/ascii-donut";
 import { AsciiHand } from "@/registry/components/shaders/ascii-hand";
+import { AsciiKoi } from "@/registry/components/shaders/ascii-koi";
+import { AsciiLoong } from "@/registry/components/shaders/ascii-loong";
 import { AsciiPeaks } from "@/registry/components/shaders/ascii-peaks";
+import { AsciiRose } from "@/registry/components/shaders/ascii-rose";
 import { Aurora } from "@/registry/components/shaders/aurora";
 import { Meadow } from "@/registry/components/shaders/meadow";
+import { Dither } from "@/registry/components/shaders/dither";
 import { Echo } from "@/registry/components/shaders/echo";
 import { NeonScript } from "@/registry/components/shaders/neon-script";
 import { Silk } from "@/registry/components/shaders/silk";
@@ -244,7 +249,7 @@ describe("shader backdrops", () => {
 });
 
 describe("interactive landscapes", () => {
-  for (const Scene of [Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiHand]) {
+  for (const Scene of [Dither, Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiDonut, AsciiHand, AsciiRose, AsciiKoi, AsciiLoong]) {
     it(`${Scene.name} isolates SVG ids and keeps its foreground accessible`, async () => {
       const { container } = render(
         <>
@@ -387,7 +392,7 @@ describe("background shaders", () => {
     Array.from(container.querySelectorAll("svg g[font-weight]"), (tone) => tone.textContent!.replace(/ /g, "").length);
 
   it("shades the ASCII figures with every tone, at rest and in motion", () => {
-    for (const element of [<AsciiBrain key="b" />, <AsciiBrain key="g" glow />, <AsciiHand key="h" />, <AsciiHand key="s" shadow={false} glow />]) {
+    for (const element of [<AsciiBrain key="b" />, <AsciiBrain key="g" glow />, <AsciiHand key="h" />, <AsciiHand key="s" shadow={false} glow />, <AsciiDonut key="d" />, <AsciiDonut key="t" icing="#ff8fb8" />, <AsciiDonut key="l" glow bite />, <AsciiRose key="r" />, <AsciiRose key="p" rim="#f99" />, <AsciiKoi key="k" />, <AsciiKoi key="q" body="#fff" patches="#f52" shadow={false} />, <AsciiLoong key="n" />, <AsciiLoong key="i" body="#fff" scales="#dcb" mane="#d22" />]) {
       const { container, unmount } = render(element);
       const balanced = () => {
         const tones = tally(container);
@@ -404,9 +409,9 @@ describe("background shaders", () => {
     }
   });
 
-  it("keeps the credit that the hand model's license asks for", () => {
-    const source = readFileSync(resolve(__dirname, "../src/lib/hand-model.ts"), "utf8");
-    expect(source).toMatch(/^\/\*! .*DJMaesen.*sketchfab\.com.*CC BY 4\.0.*Changed:/);
+  it.each([["hand", "DJMaesen"], ["koi", "nurulaini"]])("keeps the credit that the %s model's license asks for", (model, author) => {
+    const source = readFileSync(resolve(__dirname, `../src/lib/${model}-model.ts`), "utf8");
+    expect(source).toMatch(new RegExp(`^/\\*! .*${author}.*sketchfab\\.com.*CC BY 4\\.0.*Changed:`));
   });
 
   it("rotates the ASCII Hand, so its fingers point sideways or up", () => {
@@ -445,6 +450,272 @@ describe("background shaders", () => {
     const [body, ink] = hand({ body: "#fff" }).querySelectorAll("svg path");
     expect(body!.getAttribute("style")).toMatch(/#fff|rgb\(255, 255, 255\)/);
     expect(body!.getAttribute("d")).not.toBe(ink!.getAttribute("d"));
+  });
+
+  /** Cells covered by a path of row runs. */
+  const area = (path: Element | undefined) =>
+    Array.from(path!.getAttribute("d")!.matchAll(/M\d+ \d+h(\d+)/g)).reduce((sum, run) => sum + Number(run[1]), 0);
+
+  it("decorates the ASCII Donut: icing, sprinkles and a bite", () => {
+    const donut = (props: React.ComponentProps<typeof AsciiDonut>) => {
+      const { container, unmount } = render(<AsciiDonut body="#fc9" icing="#f9c" {...props} />);
+      const areas = Array.from(container.querySelectorAll("svg path"), area);
+      const fills = Array.from(container.querySelectorAll<SVGPathElement>("svg path"), (path) => path.style.fill);
+      unmount();
+      return { body: areas[0]!, icing: areas[1]!, sprinkles: areas.slice(2, -1), fills };
+    };
+    const plain = donut({ sprinkles: 0 });
+    // The icing covers most of the front, but the dough shows below it.
+    expect(plain.icing).toBeGreaterThan(plain.body * 0.5);
+    expect(plain.icing).toBeLessThan(plain.body * 0.98);
+    expect(donut({ sprinkles: 0, angle: 180 }).icing).toBeLessThan(plain.icing * 0.3);
+
+    const party = donut({ sprinkles: 1, sprinkleColors: ["#fff", "primary"] });
+    expect(party.fills.slice(2, 4)).toEqual(["#fff", "var(--ex-color-primary)"]);
+    for (const color of party.sprinkles) expect(color).toBeGreaterThan(plain.body * 0.03);
+    // They sit on the icing and take its place, standing out a little at the edge.
+    const topped = party.icing + party.sprinkles[0]! + party.sprinkles[1]!;
+    expect(Math.abs(topped / plain.icing - 1)).toBeLessThan(0.05);
+    expect(donut({ sprinkles: 0.2, sprinkleColors: ["#fff"] }).sprinkles[0]).toBeLessThan(party.sprinkles[0]!);
+
+    const bitten = donut({ sprinkles: 0, bite: true });
+    expect(bitten.body).toBeLessThan(plain.body * 0.96);
+    expect(bitten.body).toBeGreaterThan(plain.body * 0.75);
+  });
+
+  it("opens the ASCII Rose from a bud, on its own and by hand", () => {
+    const rose = (props: React.ComponentProps<typeof AsciiRose>) => render(<AsciiRose rows={48} body="#e34" rim="#f99" leaves="#696" {...props} />);
+    /** Characters in the flower without its leaves, and in the rims and the leaves. */
+    const measure = (container: HTMLElement) => {
+      const [body, rim, leaves] = Array.from(container.querySelectorAll("svg path"), area);
+      return { flower: body! - leaves!, rim: rim!, leaves: leaves! };
+    };
+    const still = (bloom: number) => {
+      const { container, unmount } = rose({ bloom });
+      const parts = measure(container);
+      unmount();
+      return parts;
+    };
+    const bud = still(0), half = still(0.4), full = still(1);
+    expect(half.flower).toBeGreaterThan(bud.flower * 1.5);
+    expect(full.flower).toBeGreaterThan(half.flower);
+    // The rims only trace the petals, and a bud hides less of the stem.
+    for (const { flower, rim, leaves } of [bud, half, full]) {
+      expect(rim).toBeGreaterThan(flower * 0.05);
+      expect(rim).toBeLessThan(flower * 0.6);
+      expect(leaves).toBeGreaterThan(100);
+    }
+    expect(bud.leaves).toBeGreaterThan(full.leaves);
+
+    // Halfway through its cycle the flower has closed a little. A quarter turn later it is open again.
+    const { container } = rose({ activity: 1 });
+    const start = measure(container).flower;
+    let clock = 1000;
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) frame((clock += 100));
+    };
+    run(7.5);
+    const closed = measure(container).flower;
+    expect(closed).toBeLessThan(start * 0.92);
+    expect(closed).toBeGreaterThan(bud.flower);
+    run(7.5);
+    expect(measure(container).flower).toBeGreaterThan(closed);
+  });
+
+  /** Middle and outline of a path of row runs, in rows. A character is 0.6 times as wide as it is high. */
+  const placed = (path: Element | undefined) => {
+    const runs = Array.from(path!.getAttribute("d")!.matchAll(/M(\d+) (\d+)h(\d+)/g), (run) => run.slice(1).map(Number));
+    const count = runs.reduce((sum, [, , w]) => sum + w!, 0);
+    return {
+      x: (runs.reduce((sum, [x, , w]) => sum + (x! + w! / 2) * w!, 0) / count) * 0.6,
+      y: runs.reduce((sum, [, y, w]) => sum + y! * w!, 0) / count,
+      left: Math.min(...runs.map(([x]) => x!)) * 0.6, right: Math.max(...runs.map(([x, , w]) => x! + w!)) * 0.6,
+      top: Math.min(...runs.map(([, y]) => y!)), bottom: Math.max(...runs.map(([, y]) => y!)) + 1,
+    };
+  };
+
+  it("marks the ASCII Koi, keeps it on the page and trails its tail behind it", () => {
+    const ROWS = 60;
+    for (let angle = 0; angle < 360; angle += 45) {
+      const { container, unmount } = render(<AsciiKoi rows={ROWS} angle={angle} body="#fff" patches="#f52" fins="#fda" />);
+      const [body, patches, fins] = container.querySelectorAll("svg path");
+      const share = area(patches) / area(body);
+      const fish = placed(body), tail = placed(fins);
+      unmount();
+      expect(share, `${angle}`).toBeGreaterThan(0.1);
+      expect(share, `${angle}`).toBeLessThan(0.45);
+      expect(fish.left, `${angle}`).toBeGreaterThan(0);
+      expect(fish.right, `${angle}`).toBeLessThan((ROWS * 1000) / 600);
+      expect(fish.top, `${angle}`).toBeGreaterThan(0);
+      expect(fish.bottom, `${angle}`).toBeLessThan(ROWS);
+      // Fins and tail sit behind the middle of the fish, whichever way it swims.
+      const heading = (angle * Math.PI) / 180;
+      expect((tail.x - fish.x) * Math.cos(heading) - (tail.y - fish.y) * Math.sin(heading), `${angle}`).toBeLessThan(-2);
+    }
+  });
+
+  it("casts the ASCII Koi's shadow and turns the fish to swim at the pointer", () => {
+    const letters = (container: HTMLElement) => tally(container).reduce((sum, count) => sum + count);
+    const bare = render(<AsciiKoi rows={48} shadow={false} />), pond = render(<AsciiKoi rows={48} />);
+    expect(letters(pond.container)).toBeGreaterThan(letters(bare.container) * 1.3);
+    bare.unmount();
+    pond.unmount();
+
+    const { container } = render(<AsciiKoi rows={48} angle={0} speed={0} body="#fff" patches="#f52" fins="#fda" interactive />);
+    /** Where the fish is heading: from its tail to its markings, 0 to the right and 90 up. */
+    const heading = () => {
+      const [, patches, fins] = Array.from(container.querySelectorAll("svg path"), (path) => path);
+      const front = placed(patches), back = placed(fins);
+      return (Math.atan2(back.y - front.y, front.x - back.x) * 180) / Math.PI;
+    };
+    const root = container.querySelector<HTMLElement>('[data-slot="ascii-koi"]')!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+    let clock = 1000;
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) frame((clock += 100));
+    };
+    expect(Math.abs(heading())).toBeLessThan(35);
+    fireEvent.pointerMove(root, { clientX: 500, clientY: 20 });
+    run(0.3);
+    expect(Math.abs(heading())).toBeLessThan(35);
+    run(9);
+    expect(heading()).toBeGreaterThan(55);
+    expect(heading()).toBeLessThan(125);
+    // Over its own middle there is no way to go, so it stays as it is.
+    const before = heading();
+    fireEvent.pointerMove(root, { clientX: 505, clientY: 295 });
+    run(3);
+    expect(Math.abs(heading() - before)).toBeLessThan(12);
+  });
+
+  it("leaves no letter behind while the ASCII figures move", () => {
+    const TEXT = "eel ate tee  lee  ";
+    /** Every letter by its cell, in whichever tone. Each cell of the figure holds the letter the text puts there, once. */
+    const check = (container: HTMLElement) => {
+      const found = new Map<string, string>();
+      for (const tone of container.querySelectorAll("svg g[font-weight]")) for (const line of tone.querySelectorAll("text")) {
+        const row = Math.round(Number(line.getAttribute("y")) * 0.6 - 0.77), x = Number(line.getAttribute("x"));
+        Array.from(line.textContent!).forEach((char, i) => {
+          if (char === " ") return;
+          expect(found.has(`${x + i} ${row}`), `${x + i} ${row} is set twice`).toBe(false);
+          found.set(`${x + i} ${row}`, char);
+        });
+      }
+      let letters = 0;
+      for (const [, x, y, w] of container.querySelector("svg path")!.getAttribute("d")!.matchAll(/M(\d+) (\d+)h(\d+)/g)) {
+        for (let col = Number(x); col < Number(x) + Number(w); col++) {
+          const char = TEXT[(Math.floor(Number(y) * 0.618034 * TEXT.length) + col) % TEXT.length]!;
+          expect(found.get(`${col} ${y}`) ?? " ").toBe(char);
+          if (char !== " ") letters++;
+        }
+      }
+      expect(letters).toBeGreaterThan(100);
+    };
+    for (const element of [<AsciiKoi key="k" text={TEXT} rows={40} body="#fff" patches="#f52" />, <AsciiLoong key="l" text={TEXT} rows={40} body="#fff" clouds={0} />, <AsciiDonut key="d" text={TEXT} rows={40} body="#fc9" />]) {
+      const { container, unmount } = render(element);
+      check(container);
+      for (let ms = 1000; ms <= 3000; ms += 100) {
+        frame(ms);
+        check(container);
+      }
+      unmount();
+    }
+  });
+
+  it("flies the ASCII Loong around the page and brings it to the pointer", () => {
+    const { container } = render(<AsciiLoong rows={48} body="#fff" belly="#eec" scales="#dcb" mane="#d22" horns="#eb4" pearl="#fe7" fire="#f62" cloud="#247" clouds={0} breath={false} interactive />);
+    const root = container.querySelector<HTMLElement>('[data-slot="ascii-loong"]')!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+    const loong = () => placed(container.querySelector("svg path")!);
+    let clock = 1000;
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) frame((clock += 100));
+    };
+    const places: number[] = [];
+    let lit = 0;
+    for (let i = 0; i < 8; i++) {
+      run(2);
+      const at = loong();
+      places.push(at.x);
+      expect(at.right - at.left, `${i}`).toBeGreaterThan(20);
+      expect(at.x, `${i}`).toBeGreaterThan(8);
+      expect(at.x, `${i}`).toBeLessThan(72);
+      // Its pearl is in sight or passing behind it, never lost.
+      lit += Number(area(container.querySelectorAll("svg path")[5]) > 12);
+    }
+    expect(Math.max(...places) - Math.min(...places)).toBeGreaterThan(4);
+    expect(lit).toBeGreaterThanOrEqual(6);
+    // Coiled around the pointer, all of it is on that side of the page.
+    for (const [clientX, cell] of [[180, 14.4], [820, 65.6]] as const) {
+      fireEvent.pointerMove(root, { clientX, clientY: 300 });
+      run(14);
+      expect(Math.abs(loong().x - cell), `${clientX}`).toBeLessThan(13);
+    }
+  });
+
+  it("lets the ASCII Loong breathe fire while pressed, unless breath is off", () => {
+    const flames = (breath: boolean) => {
+      const { container, unmount } = render(<AsciiLoong rows={48} body="#fff" fire="#f62" pearl="#fe7" clouds={0} breath={breath} interactive />);
+      const root = container.querySelector<HTMLElement>('[data-slot="ascii-loong"]')!;
+      vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+      let clock = 1000;
+      const run = (seconds: number) => {
+        let most = 0;
+        for (let i = 0; i < seconds * 10; i++) {
+          frame((clock += 100));
+          // After the body come the belly, scales, mane, horns, pearl and fire.
+          most = Math.max(most, area(container.querySelectorAll("svg path")[6]));
+        }
+        return most;
+      };
+      fireEvent.pointerMove(root, { clientX: 500, clientY: 300 });
+      const calm = run(3);
+      fireEvent.pointerDown(root, { clientX: 500, clientY: 300 });
+      const pressed = run(2);
+      fireEvent.pointerUp(window, { clientX: 500, clientY: 300 });
+      unmount();
+      return pressed / calm;
+    };
+    expect(flames(true)).toBeGreaterThan(1.8);
+    expect(flames(false)).toBeLessThan(1.6);
+  });
+
+  it("tumbles the ASCII Donut, and turns its icing to the pointer however far it has rolled", () => {
+    const icing = (container: HTMLElement) => {
+      const [body, iced] = container.querySelectorAll("svg path");
+      return area(iced) / area(body);
+    };
+    let clock = 1000;
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 10; i++) frame((clock += 100));
+    };
+    const donut = (tumble: number) => <AsciiDonut key={tumble} rows={28} speed={3} body="#fc9" icing="#f9c" sprinkles={0} tumble={tumble} interactive />;
+    const { container, rerender } = render(donut(0));
+    const still = icing(container);
+    const art = container.querySelector("svg")!.innerHTML;
+    // Without the tumble it still spins in place, with the icing in view.
+    run(4);
+    expect(container.querySelector("svg")!.innerHTML).not.toBe(art);
+    expect(Math.abs(icing(container) - still)).toBeLessThan(0.1);
+
+    rerender(donut(1));
+    let least = 1;
+    for (let i = 0; i < 20; i++) {
+      run(0.5);
+      least = Math.min(least, icing(container));
+    }
+    expect(least).toBeLessThan(0.2);
+    const root = container.querySelector<HTMLElement>('[data-slot="ascii-donut"]')!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+    fireEvent.pointerMove(root, { clientX: 500, clientY: 300 });
+    run(7);
+    expect(icing(container)).toBeGreaterThan(0.9);
+    // It holds that pose for as long as the pointer stays.
+    run(4);
+    expect(icing(container)).toBeGreaterThan(0.9);
+    fireEvent.pointerLeave(root);
+    run(7);
+    expect(icing(container)).toBeLessThan(0.7);
   });
 
   it("draws a complete ASCII Brain with reduced motion and falls back to sample notes", () => {
@@ -594,6 +865,80 @@ describe("background shaders", () => {
   });
 });
 
+describe("Dither", () => {
+  /** Pixels painted in each color above the background. */
+  const painted = (container: Element) =>
+    Array.from(container.querySelectorAll("svg g > g"), (color) =>
+      Array.from(color.querySelectorAll("path"), (path) => [...(path.getAttribute("d") ?? "").matchAll(/h(\d+)v1/g)].reduce((sum, run) => sum + Number(run[1]), 0)).reduce((a, b) => a + b, 0),
+    );
+  const drawing = (container: Element) => Array.from(container.querySelectorAll("path"), (path) => path.getAttribute("d")).join("");
+
+  it("blends with only the colors it is given, on whole pixels", () => {
+    for (const pattern of ["dunes", "clouds", "planet"] as const) {
+      const { container, unmount } = render(<Dither pattern={pattern} colors={["#111", "primary", "#fff"]} />);
+      const colors = Array.from(container.querySelectorAll<SVGGElement>("svg g > g"), (color) => color.style.fill);
+      expect(colors).toEqual(["var(--ex-color-primary)", "#fff"]);
+      const [middle, bright] = painted(container);
+      expect(bright).toBeGreaterThan(0);
+      expect(middle).toBeGreaterThan(bright!);
+      expect(drawing(container)).toMatch(/^[Mhv\d -]+$/);
+      unmount();
+    }
+  });
+
+  it("covers more as the light goes up, from nothing to everything", () => {
+    const { container, rerender } = render(<Dither colors={["#111", "#fff"]} intensity={0} />);
+    const covered = [0.4, 1, 1.6].map((intensity) => {
+      rerender(<Dither colors={["#111", "#fff"]} intensity={intensity} />);
+      return painted(container)[0]!;
+    });
+    expect([...covered].sort((a, b) => a - b)).toEqual(covered);
+    expect(covered[0]).toBeLessThan(covered[2]! / 2);
+    rerender(<Dither colors={["#111", "#fff"]} intensity={0} />);
+    expect(painted(container)).toEqual([0]);
+  });
+
+  it("repeats a seed and redraws when a setting changes", () => {
+    const { container, rerender } = render(<Dither seed={4} />);
+    const first = drawing(container);
+    for (const props of [{ seed: 5 }, { seed: 4, matrix: 8 as const }, { seed: 4, scale: 1.5 }, { seed: 4, pattern: "clouds" as const }]) {
+      rerender(<Dither {...props} />);
+      expect(drawing(container)).not.toBe(first);
+    }
+    rerender(<Dither seed={4} />);
+    expect(drawing(container)).toBe(first);
+  });
+
+  it("grows its pixels on huge screens instead of drawing more of them", () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 3840, 2160));
+    const { container } = render(<Dither pixel={4} />);
+    const [, , columns, rows] = container.querySelector("svg")!.getAttribute("viewBox")!.split(" ").map(Number);
+    expect(columns! * rows!).toBeLessThan(46_000);
+    expect(columns! / rows!).toBeCloseTo(16 / 9, 1);
+  });
+
+  it("sends a ring out from a press, then comes to rest", () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 600, 300));
+    const { container } = render(<Dither interactive speed={0} colors={["#111", "#fff"]} intensity={0} />);
+    const root = container.querySelector<HTMLElement>('[data-slot="dither"]')!;
+    expect(painted(container)).toEqual([0]);
+    fireEvent.pointerDown(root, { clientX: 300, clientY: 150 });
+    fireEvent.pointerUp(root);
+    fireEvent.pointerLeave(root);
+    let now = 1000;
+    const seen: number[] = [];
+    for (; now < 6000; now += 90) {
+      const asked = raf.mock.calls.length;
+      frame(now);
+      seen.push(painted(container)[0]!);
+      if (raf.mock.calls.length === asked) break;
+    }
+    expect(Math.max(...seen)).toBeGreaterThan(50);
+    expect(seen.at(-1)).toBe(0);
+    expect(now).toBeLessThan(5000);
+  });
+});
+
 describe("server rendering", () => {
   // `**`, Math.sin and the like may end in a different digit in Node than in the browser.
   it.each([
@@ -662,10 +1007,19 @@ describe("shader entrances", () => {
 
 describe("shader distribution", () => {
   const shaders = [
+    "dither",
     "ascii-brain",
+    "ascii-donut",
     "ascii-figure",
     "ascii-hand",
+    "ascii-koi",
+    "ascii-loong",
+    "ascii-mesh",
     "ascii-peaks",
+    "ascii-rose",
+    "hand-model",
+    "koi-model",
+    "loong",
     "echo",
     "neon-script",
     "silk",

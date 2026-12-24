@@ -517,9 +517,29 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "Audio-reactive React voice orb",
     description: "Connect audio levels to a React voice assistant orb. Compare ribbon and fog effects and preview five voice states with Material 3 colors.",
   },
+  dither: {
+    title: "Dither background animation in SVG for React",
+    description: "Add a dithered pixel background to React. Pick dunes, clouds or a ringed planet, choose your colors, and light it with the pointer in pure SVG.",
+  },
   "ascii-brain": {
     title: "ASCII brain animation in SVG for React",
     description: "Turn any text into a rotating 3D brain in React. Change the words, colors and angle, then move the pointer to light the folds in pure SVG.",
+  },
+  "ascii-loong": {
+    title: "ASCII Chinese dragon animation in SVG for React",
+    description: "Fly a Chinese dragon made of your own text in React. It weaves through clouds, chases the pointer and breathes fire when pressed, in pure SVG.",
+  },
+  "ascii-koi": {
+    title: "ASCII koi fish animation in SVG for React",
+    description: "Fill a swimming 3D koi with your own text in React. Color the body, markings and fins, and let it turn to follow the pointer in pure SVG.",
+  },
+  "ascii-rose": {
+    title: "ASCII rose animation in SVG for React",
+    description: "Grow a 3D rose from your own text in React. Open it from bud to full bloom, color the petals and leaves, and turn it with the pointer in pure SVG.",
+  },
+  "ascii-donut": {
+    title: "ASCII donut animation in SVG for React",
+    description: "Tumble a frosted 3D donut made of your own text in React. Pick the icing and sprinkles, take a bite, and turn it with the pointer in pure SVG.",
   },
   "ascii-hand": {
     title: "ASCII hand animation in SVG for React",
@@ -680,7 +700,12 @@ const componentTaglines: Record<string, string> = {
   sources: "Inline citation pills with hover previews and sources tray.",
   plan: "Multi-step agent progress with tertiary active states.",
   artifact: "Preview / Code side panel that becomes a sheet on phones.",
+  dither: "Moving light in chunky pixels and a few colors.",
   "ascii-brain": "A turning brain, written in your own words.",
+  "ascii-loong": "A dragon of your own words, chasing its pearl.",
+  "ascii-koi": "Your words, swimming after your pointer.",
+  "ascii-rose": "Your words, opening petal by petal.",
+  "ascii-donut": "The spinning terminal donut, now with icing.",
   "ascii-hand": "A floating hand with your words for skin.",
   "ascii-peaks": "Drift past mountains drawn in ASCII under an arch of light.",
   echo: "Grainy arches of light rise like heat waves.",

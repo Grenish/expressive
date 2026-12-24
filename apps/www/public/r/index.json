@@ -2015,6 +2015,168 @@
     ]
   },
   {
+    "name": "ascii-mesh",
+    "type": "lib",
+    "description": "Finds what each character of an ASCII figure sees on a mesh of triangles.",
+    "internal": true,
+    "group": "Libraries",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-figure"
+    ],
+    "files": [
+      {
+        "path": "ascii-mesh.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "koi-model",
+    "type": "lib",
+    "description": "The sculpted fish behind ASCII Koi, packed into one file. Based on a CC BY 4.0 model by nurulaini.",
+    "internal": true,
+    "group": "Libraries",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "koi-model.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "loong",
+    "type": "lib",
+    "description": "How ASCII Loong flies and what it is made of: its trail, body, mane and sculpted head and claws.",
+    "internal": true,
+    "group": "Libraries",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-figure",
+      "ascii-mesh"
+    ],
+    "files": [
+      {
+        "path": "loong.ts",
+        "target": "lib"
+      },
+      {
+        "path": "loong-model.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "dither",
+    "type": "component",
+    "description": "Dunes, clouds or a ringed planet in chunky pixels and a handful of colors, lit by your pointer.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/dither.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "ascii-loong",
+    "type": "component",
+    "description": "A Chinese dragon written in your own words that flies the page, coils around your pointer and breathes fire.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-figure",
+      "ascii-mesh",
+      "loong",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-loong.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "ascii-koi",
+    "type": "component",
+    "description": "A 3D koi written in your own words, bending through slow turns above its shadow on the pond floor.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-figure",
+      "ascii-mesh",
+      "koi-model",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-koi.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "ascii-rose",
+    "type": "component",
+    "description": "A 3D rose written in your own words, with petals that open from a bud and curl over at the rim.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-figure",
+      "ascii-mesh",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-rose.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "ascii-donut",
+    "type": "component",
+    "description": "A tumbling 3D donut written in your own words, with dripping icing, sprinkles and an optional bite.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-figure",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-donut.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "ascii-brain",
     "type": "component",
     "description": "A turning 3D brain written in your own words, shaded with faint, regular, bold and inverted characters.",
@@ -2060,6 +2222,7 @@
     "dependencies": [],
     "registryDependencies": [
       "ascii-figure",
+      "ascii-mesh",
       "hand-model",
       "styles"
     ],

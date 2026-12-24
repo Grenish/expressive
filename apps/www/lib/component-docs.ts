@@ -3871,6 +3871,147 @@ const toolStateMap: Record<string, ToolCallState> = {
       ...landscapeAccessibility,
     ],
   },
+  "ascii-loong": {
+    overview:
+      "ASCII Loong flies a Chinese dragon made of your text around the page. It weaves through clouds and passes over and under its own coils, with its mane, whiskers and tail trailing behind. With `interactive`, it races to the pointer and coils around it, and pressing makes it breathe fire. Leave out the colors to draw it in ink alone, or set `body` and the rest to paint it.",
+    usage: `import { AsciiLoong } from "@/components/expressive/shaders/ascii-loong";
+
+<AsciiLoong
+  interactive
+  color="#1b0d14"
+  background="#12203a"
+  body="#fbf3e2"
+  belly="#e8cfa0"
+  scales="#d9bd8c"
+  mane="#d8282c"
+  horns="#ecb93f"
+  pearl="#ffe07a"
+  fire="#ff6a2b"
+  cloud="#2b4270"
+  className="grid min-h-[80vh] items-end p-[6%]"
+>
+  <h1 className="max-w-[10ch] text-display-large text-[#fbf3e2]">Year of the loong</h1>
+</AsciiLoong>`,
+    props: {
+      AsciiLoong: [
+        ...figureProps("loong", "104"),
+        { name: "belly", type: "ShaderColor", description: "Color of the belly plates. Leave out any of these colors to let the body color or the paper show through." },
+        { name: "scales", type: "ShaderColor", description: "Color of the lines between the scales." },
+        { name: "mane", type: "ShaderColor", description: "Color of the mane, whiskers, crest and tail." },
+        { name: "horns", type: "ShaderColor", description: "Color of the antlers, claws and fangs." },
+        { name: "pearl", type: "ShaderColor", description: "Color of the pearl, the eyes and the heart of the fire." },
+        { name: "fire", type: "ShaderColor", description: "Color of the flames and the mouth." },
+        { name: "cloud", type: "ShaderColor", description: "Color of the clouds. Leave it out for faint letters on the paper." },
+        { name: "activity", type: "number", default: "0.5", description: "How restless it is, from 0 to 1: its speed, its waves and its stride." },
+        { name: "clouds", type: "number", default: "0.7", description: "How many clouds it flies through, from 0 for a clear sky to 1." },
+        { name: "breath", type: "boolean", default: "true", description: "Breathe fire now and then, and while the pointer is pressed if `interactive` is on." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The text inside the loong is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-koi": {
+    overview:
+      "ASCII Koi sets a sculpted 3D koi in your text, seen from above as it swims. Its whole body bends into slow turns, the tail sweeps behind it and its shadow follows along the bottom. With `interactive`, it takes a moment to turn and head for the pointer. Add `body` and `patches` for a white koi with red markings, or leave them out to draw it in ink alone. The koi is based on [IkanKoi3D_032](https://sketchfab.com/3d-models/ikankoi3d-032-721a743e2a7d49eaa59e07a67a23a7e8) by nurulaini, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the author wherever you use this shader.",
+    usage: `import { AsciiKoi } from "@/components/expressive/shaders/ascii-koi";
+
+<AsciiKoi
+  interactive
+  align="right"
+  color="#06262e"
+  background="#2c8c86"
+  body="#fff6ea"
+  patches="#f2502b"
+  className="grid min-h-[70vh] items-center px-[6%]"
+>
+  <h1 className="max-w-[9ch] text-display-large text-[#fff6ea]">Take the slow way</h1>
+</AsciiKoi>`,
+    props: {
+      AsciiKoi: [
+        ...figureProps("koi", "100"),
+        { name: "patches", type: "ShaderColor", description: "Color of the markings on its back: a theme color role or any CSS color. Leave it out to set them apart by shade alone." },
+        { name: "fins", type: "ShaderColor", description: "Color of the fins and tail. Leave it out to give them the color of the body." },
+        { name: "angle", type: "number", default: "28", description: "Which way the koi starts out, in degrees. 0 swims to the right and 90 up the page. With `speed={0}` it stays on this heading." },
+        { name: "activity", type: "number", default: "0.6", description: "How hard it swims, from 0 to 1. At 0 it glides, with only a trace of movement in the tail." },
+        { name: "shadow", type: "boolean", default: "true", description: "Show its shadow on the bottom of the pond." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The text inside the koi is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-rose": {
+    overview:
+      "ASCII Rose grows a 3D rose out of your text. Every petal is cupped and curls over at its rim, and the outer ones open first. The words stay on a fixed character grid while the flower turns, closes a little and opens again. With `interactive`, it takes a moment to lean toward the pointer. Set `bloom` anywhere from a bud to a full flower, for example from scroll progress. Leave out the colors for a rose in ink alone.",
+    usage: `import { AsciiRose } from "@/components/expressive/shaders/ascii-rose";
+
+<AsciiRose
+  interactive
+  align="right"
+  color="#1a0710"
+  background="#1a0710"
+  body="#e2374f"
+  rim="#ff9a9a"
+  leaves="#5c9a62"
+  className="grid min-h-[70vh] items-center px-[6%]"
+>
+  <h1 className="max-w-[9ch] text-display-large text-[#ffe3df]">Say it with words</h1>
+</AsciiRose>`,
+    props: {
+      AsciiRose: [
+        ...figureProps("rose", "92"),
+        { name: "rim", type: "ShaderColor", description: "Color where the petals curl over: a theme color role or any CSS color. Leave it out to set the rims apart by shade alone." },
+        { name: "leaves", type: "ShaderColor", description: "Color of the stem and leaves. Leave it out to give them the color of the petals." },
+        { name: "bloom", type: "number", default: "0.85", description: "How far the flower is open, from 0 for a bud to 1." },
+        { name: "activity", type: "number", default: "0.5", description: "How far the flower closes and opens again on its own, from 0 to 1. At 0 it holds still at `bloom`." },
+        { name: "angle", type: "number", default: "-20", description: "Where the turn starts, in degrees. At 0 the flower leans toward you and at 180 away. With `speed={0}` the rose rests here." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "The text inside the rose is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-donut": {
+    overview:
+      "ASCII Donut tumbles a frosted 3D donut made of your text, a nod to Andy Sloane’s [donut.c](https://www.a1k0n.net/2011/07/20/donut-math.html). The words stay on a fixed character grid while the light, the dripping icing and the sprinkles change how each letter is set. With `interactive`, it stops tumbling and turns its icing toward the pointer. Leave out the colors for a donut in ink alone, or add `body`, `icing` and `sprinkleColors` to decorate it.",
+    usage: `import { AsciiDonut } from "@/components/expressive/shaders/ascii-donut";
+
+<AsciiDonut
+  interactive
+  align="right"
+  color="#4a1230"
+  background="#ffd9e4"
+  body="#f0b97a"
+  icing="#ff8fb8"
+  sprinkleColors={["#fff6d8", "#ffd84d", "#7fe0d0"]}
+  className="grid min-h-[70vh] items-center px-[6%]"
+>
+  <h1 className="max-w-[9ch] text-display-large text-[#4a1230]">Fresh at five</h1>
+</AsciiDonut>`,
+    props: {
+      AsciiDonut: [
+        ...figureProps("donut", "84"),
+        { name: "icing", type: "ShaderColor", description: "Color of the icing: a theme color role or any CSS color. Leave it out to set the icing apart by shade alone." },
+        { name: "sprinkles", type: "number", default: "0.7", description: "How many sprinkles, from 0 for none to 1. `seed` moves them and the drips around." },
+        { name: "sprinkleColors", type: "ShaderColor[]", description: "Colors the sprinkles take turns with. Leave it out for sprinkles that are only shaded." },
+        { name: "bite", type: "boolean", default: "false", description: "Take a bite out of the donut." },
+        { name: "tumble", type: "number", default: "0.6", description: "How fast the donut rolls over, from 0 to 1. At 0 it spins in place with the icing toward you." },
+        { name: "angle", type: "number", default: "-24", description: "Where the turn starts, in degrees. 0 shows the icing and 180 the plain back. With `speed={0}` the donut rests here." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "The text inside the donut is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
   "ascii-hand": {
     overview:
       "ASCII Hand floats a sculpted 3D hand over its own shadow and sets it in your text. It turns slowly while the fingers drift one after another. With `interactive`, the palm takes a moment to turn toward the pointer. Add `body` to give the hand its own color against the background. The hand is based on [giants' hand](https://sketchfab.com/3d-models/giants-hand-9c334165a98e423c952961821f9d3a82) by DJMaesen, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the author wherever you use this shader.",
@@ -3911,6 +4052,38 @@ const toolStateMap: Record<string, ToolCallState> = {
       ],
     },
     accessibility: landscapeAccessibility,
+  },
+  dither: {
+    overview:
+      "Dither draws moving light with only the colors you give it. Between two colors it mixes pixels in an ordered pattern, the way old screens and printers faked the shades they didn't have. Choose rolling dunes, folding clouds or a ringed planet. With `interactive`, the pointer raises a ridge, lights the clouds or becomes the planet's sun, and a press sends a ring through the pixels.",
+    usage: `import { Dither } from "@/components/expressive/shaders/dither";
+
+<Dither
+  interactive
+  pattern="dunes"
+  colors={["#1a0f2e", "#6b2d7b", "#f2545b", "#ffb56b", "#fff1c9"]}
+  className="grid min-h-[30rem] place-items-center rounded-3xl"
+>
+  <h1 className="rounded-2xl bg-[#1a0f2e] px-6 py-3 text-5xl font-bold text-white">
+    Every pixel counts
+  </h1>
+</Dither>`,
+    props: {
+      Dither: [
+        { name: "pattern", type: '"dunes" | "clouds" | "planet"', default: '"dunes"', description: "What the pixels draw: ridges of light, drifting clouds, or a ringed planet among stars." },
+        { name: "colors", type: "ShaderColor[]", default: '["surface-container-low", "primary-container", "primary"]', description: "The only colors used, from the background to the brightest light: theme color roles or CSS colors. Two make a 1-bit picture. Three to five look best." },
+        { name: "pixel", type: "number", default: "6", description: "Width of one pixel, from 2 to 24 CSS pixels. Pixels grow on very large screens to keep the animation light." },
+        { name: "matrix", type: "2 | 4 | 8", default: "4", description: "Side of the dither matrix. 2 makes bold checks, 4 the classic crosshatch, 8 the smoothest blends." },
+        { name: "scale", type: "number", default: "1", description: "Size of the shapes, from 0.5 (small and busy) to 2 (broad and calm)." },
+        { name: "intensity", type: "number", default: "1", description: "How far the light reaches up the colors, from 0 to 2. Lower values leave more plain background for text." },
+        { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: "Where the planet sits, to leave room for text beside it. The other patterns fill the whole surface." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "Pixels of every color can pass behind your text. Put text on a solid backdrop, or lower `intensity` and check contrast against the brightest color it can meet.",
+      ...landscapeAccessibility,
+    ],
   },
   echo: {
     overview:
