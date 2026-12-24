@@ -98,7 +98,9 @@ describe("SplitButton", () => {
     const trailing = screen.getByRole("button", { name: "Save options" });
     expect(trailing).toHaveAttribute("aria-haspopup", "menu");
     await userEvent.click(trailing);
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Save as copy" }));
+    const option = await screen.findByRole("menuitem", { name: "Save as copy" });
+    expect(option).toHaveClass("first:rounded-t-[calc(var(--ex-shape-corner-large)-0.25rem)]", "last:rounded-b-[calc(var(--ex-shape-corner-large)-0.25rem)]");
+    await userEvent.click(option);
     expect(onSelect).toHaveBeenCalledOnce();
     await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   });
@@ -159,6 +161,15 @@ describe("Menu", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Options" }));
     const menu = await screen.findByRole("menu");
+    for (const role of ["menuitem", "menuitemcheckbox", "menuitemradio"]) {
+      for (const entry of screen.getAllByRole(role)) {
+        expect(entry).toHaveClass(
+          "first:rounded-t-[calc(var(--ex-shape-corner-large)-0.25rem)]",
+          "last:rounded-b-[calc(var(--ex-shape-corner-large)-0.25rem)]",
+          "[[data-slot=menu-group-label]+&]:rounded-t-[calc(var(--ex-shape-corner-large)-0.25rem)]",
+        );
+      }
+    }
     expect(screen.getByRole("menuitemradio", { name: "By name" })).toHaveAttribute("aria-checked", "true");
     await userEvent.click(screen.getByRole("menuitemcheckbox", { name: "Show grid" }));
     expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());

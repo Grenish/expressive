@@ -240,6 +240,12 @@ describe("Slider", () => {
 });
 
 describe("TextField", () => {
+  it("anchors the floating label to inline-start in RTL", () => {
+    const { container } = render(<div dir="rtl"><TextField label="اسم المستخدم" variant="outlined" defaultValue="test" /></div>);
+    expect(screen.getByRole("textbox", { name: "اسم المستخدم" })).toHaveValue("test");
+    expect(container.querySelector('[data-slot="text-field-label"]')).toHaveClass("rtl:origin-top-right");
+  });
+
   it("labels the input and announces errors", async () => {
     const { container } = render(
       <>

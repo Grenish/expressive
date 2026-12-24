@@ -31,7 +31,7 @@ interface FieldProps {
   name?: string;
   /** Locale for the field text (the calendar takes `calendarProps.locale`). */
   locale?: string;
-  /** Outlined fields cut the label out of the border; set the color behind the field when it isn't `surface`. */
+  /** @deprecated Outlined fields now cut a transparent notch; kept for backward compatibility. */
   labelBackground?: string;
   /** Extra props for the calendar: `disabled` dates, `startMonth`, `captionLayout`, `locale`, `numberOfMonths`… */
   calendarProps?: Partial<CalendarProps>;
@@ -86,50 +86,71 @@ function PickerField({
       style={labelBackground ? ({ "--ex-field-label-bg": labelBackground } as React.CSSProperties) : undefined}
     >
       <Popover.Root open={open} onOpenChange={onOpenChange}>
-        <Popover.Trigger
-          disabled={disabled}
-          aria-labelledby={`${id}-label ${id}-value`}
-          aria-describedby={description ? `${id}-description` : undefined}
-          aria-invalid={invalid || undefined}
-          className={cn(
-            "group state-layer relative flex h-14 w-full cursor-pointer items-center gap-3 px-4 text-start text-on-surface outline-none transition-colors spring-effects-fast",
-            "disabled:cursor-default [&_svg]:size-6 [&_svg]:shrink-0",
-            filled
-              ? [
-                  "rounded-t-shape-extra-small bg-surface-container-highest",
-                  "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-on-surface-variant after:transition-[height,background-color] after:spring-effects-fast",
-                  "focus-visible:after:h-0.5 focus-visible:after:bg-primary data-popup-open:after:h-0.5 data-popup-open:after:bg-primary",
-                  "group-data-invalid/picker:after:bg-error",
-                ]
-              : [
-                  "rounded-shape-extra-small border border-outline hover:border-on-surface",
-                  "focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_1px_var(--ex-color-primary)] data-popup-open:border-primary data-popup-open:shadow-[inset_0_0_0_1px_var(--ex-color-primary)]",
-                  "group-data-invalid/picker:border-error group-data-invalid/picker:shadow-[inset_0_0_0_1px_var(--ex-color-error)]",
-                ],
-          )}
-        >
-          <span className="relative flex h-full min-w-0 flex-1 flex-col justify-center">
-            <span
-              id={`${id}-label`}
+        <div className="relative rounded-shape-extra-small">
+          <Popover.Trigger
+            disabled={disabled}
+            aria-labelledby={`${id}-label ${id}-value`}
+            aria-describedby={description ? `${id}-description` : undefined}
+            aria-invalid={invalid || undefined}
+            className={cn(
+              "peer group state-layer relative flex h-14 w-full cursor-pointer items-center gap-3 px-4 text-start text-on-surface outline-none transition-colors spring-effects-fast",
+              "disabled:cursor-default [&_svg]:size-6 [&_svg]:shrink-0",
+              filled
+                ? [
+                    "rounded-t-shape-extra-small bg-surface-container-highest",
+                    "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-on-surface-variant after:transition-[height,background-color] after:spring-effects-fast",
+                    "focus-visible:after:h-0.5 focus-visible:after:bg-primary data-popup-open:after:h-0.5 data-popup-open:after:bg-primary",
+                    "group-data-invalid/picker:after:bg-error",
+                  ]
+                : "rounded-shape-extra-small",
+            )}
+          >
+            <span className="relative flex h-full min-w-0 flex-1 flex-col justify-center">
+              <span
+                id={`${id}-label`}
+                className={cn(
+                  "pointer-events-none absolute start-0 origin-top-left rtl:origin-top-right max-w-full truncate text-body-large text-on-surface-variant transition-[transform,translate,scale,rotate,top,color] spring-spatial-fast",
+                  "group-data-popup-open:text-primary group-data-invalid/picker:text-error",
+                  floated ? (filled ? "top-2 scale-75" : "-top-2 scale-75") : "top-1/2 -translate-y-1/2",
+                )}
+              >
+                {label}
+              </span>
+              <span
+                id={`${id}-value`}
+                className={cn("truncate text-body-large", filled && "pt-4", hasValue ? "text-on-surface" : "text-on-surface-variant", !floated && "opacity-0")}
+              >
+                {text ?? placeholder ?? ""}
+              </span>
+            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="text-on-surface-variant group-data-invalid/picker:text-error">
+              <path d="M5 22q-.82 0-1.41-.59Q3 20.83 3 20V6q0-.82.59-1.41Q4.18 4 5 4h1V2h2v2h8V2h2v2h1q.82 0 1.41.59Q21 5.18 21 6v14q0 .83-.59 1.41Q19.82 22 19 22Zm0-2h14V10H5Zm0-12h14V6H5Zm0 0V6v2Z" />
+            </svg>
+          </Popover.Trigger>
+          {!filled && (
+            <fieldset
+              data-slot="date-picker-outline"
+              aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute start-0 origin-top-left truncate text-body-large text-on-surface-variant transition-[transform,translate,scale,rotate,top,color] spring-spatial-fast",
-                "group-data-popup-open:text-primary group-data-invalid/picker:text-error",
-                floated ? (filled ? "top-2 scale-75" : "-top-2 -ms-1 scale-75 bg-(--ex-field-label-bg,var(--ex-color-surface)) px-1") : "top-1/2 -translate-y-1/2",
+                "pointer-events-none absolute -top-1.5 inset-x-0 bottom-0 m-0 min-w-0 rounded-[inherit] border border-outline px-3 transition-colors spring-effects-fast",
+                "peer-hover:border-on-surface",
+                "peer-focus-visible:border-2 peer-focus-visible:border-primary peer-focus-visible:px-[11px]",
+                "peer-data-popup-open:border-2 peer-data-popup-open:border-primary peer-data-popup-open:px-[11px]",
+                invalid && "border-2 border-error px-[11px] peer-hover:border-error peer-focus-visible:border-error peer-data-popup-open:border-error",
               )}
             >
-              {label}
-            </span>
-            <span
-              id={`${id}-value`}
-              className={cn("truncate text-body-large", filled && "pt-4", hasValue ? "text-on-surface" : "text-on-surface-variant", !floated && "opacity-0")}
-            >
-              {text ?? placeholder ?? ""}
-            </span>
-          </span>
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="text-on-surface-variant group-data-invalid/picker:text-error">
-            <path d="M5 22q-.82 0-1.41-.59Q3 20.83 3 20V6q0-.82.59-1.41Q4.18 4 5 4h1V2h2v2h8V2h2v2h1q.82 0 1.41.59Q21 5.18 21 6v14q0 .83-.59 1.41Q19.82 22 19 22Zm0-2h14V10H5Zm0-12h14V6H5Zm0 0V6v2Z" />
-          </svg>
-        </Popover.Trigger>
+              <legend
+                className={cn(
+                  "block h-3 max-w-[0.01px] overflow-hidden whitespace-nowrap p-0 text-[0.75rem] leading-none tracking-[0.025em] opacity-0",
+                  "transition-[max-width,padding] spring-spatial-fast",
+                  floated && "max-w-[calc(100%-2.25rem)] px-1",
+                )}
+              >
+                {label}
+              </legend>
+            </fieldset>
+          )}
+        </div>
         <Popover.Portal>
           <Popover.Positioner side="bottom" align="start" sideOffset={4} collisionPadding={8} className="z-50">
             <Popover.Popup

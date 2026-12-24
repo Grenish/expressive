@@ -1840,7 +1840,7 @@ const [date, setDate] = useState<Date>();
         { name: "label", type: "string", description: "Required visible label." },
         { name: "value / defaultValue", type: "Date | null", description: "The date (controlled / uncontrolled). `null` means nothing picked." },
         { name: "onValueChange", type: "(date: Date | undefined) => void", description: "Called when a date is picked." },
-        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style, matching TextField." },
+        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style, matching TextField. The outlined label cuts a transparent notch, including on tinted surfaces." },
         { name: "name", type: "string", description: "Submits the date as `YYYY-MM-DD` with forms." },
         { name: "format", type: "(date: Date) => string", description: "Field text. Defaults to the locale's medium date (\"Oct 20, 2026\")." },
         { name: "locale", type: "string", description: "Locale for the field text." },

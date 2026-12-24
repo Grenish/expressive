@@ -189,6 +189,44 @@ describe("Calendar", () => {
 });
 
 describe("DatePicker", () => {
+  it("cuts a transparent outlined notch with a decorative legend for a selected date", () => {
+    const { container } = render(
+      <div dir="rtl" style={{ background: "linear-gradient(red, blue)" }}>
+        <DatePicker label="Departure" variant="outlined" locale="en-US" defaultValue={new Date(2026, 9, 1)} labelBackground="red" />
+      </div>,
+    );
+    const trigger = screen.getByRole("button", { name: /Departure/ });
+    const outline = container.querySelector('[data-slot="date-picker-outline"]')!;
+    const label = screen.getAllByText("Departure").find((el) => trigger.contains(el))!;
+    expect(trigger).toHaveAccessibleName("Departure Oct 1, 2026");
+    expect(outline.tagName).toBe("FIELDSET");
+    expect(outline).toHaveAttribute("aria-hidden", "true");
+    expect(trigger.contains(outline)).toBe(false);
+    expect(outline.querySelector("legend")).toHaveClass("px-1");
+    expect(label).toHaveClass("rtl:origin-top-right");
+    expect(label.className).not.toContain("bg-");
+  });
+
+  it("opens the empty outline notch, closes it when empty, and leaves filled fields unchanged", async () => {
+    const { container, rerender } = render(<DatePicker label="Departure" variant="outlined" locale="en-US" />);
+    const legend = container.querySelector("legend")!;
+    expect(legend).not.toHaveClass("px-1");
+    await userEvent.click(screen.getByRole("button", { name: /Departure/ }));
+    expect(legend).toHaveClass("px-1");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(legend).not.toHaveClass("px-1"));
+    rerender(<DatePicker label="Departure" variant="filled" locale="en-US" />);
+    expect(container.querySelector('[data-slot="date-picker-outline"]')).toBeNull();
+  });
+
+  it("uses the same transparent notch in an outlined date range", () => {
+    const { container } = render(
+      <DateRangePicker label="Stay" variant="outlined" defaultValue={{ from: new Date(2026, 9, 1), to: new Date(2026, 9, 3) }} />,
+    );
+    expect(container.querySelector('[data-slot="date-picker-outline"] legend')).toHaveClass("px-1");
+    expect(screen.getByRole("button", { name: /Stay/ })).toBeInTheDocument();
+  });
+
   it("picks a date, shows it in the field and submits it", async () => {
     const onValueChange = vi.fn();
     render(

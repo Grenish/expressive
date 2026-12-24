@@ -59,8 +59,11 @@ export function MenuContent({ className, color, side, align, sideOffset = 4, mot
 }
 
 const item = [
-  "state-layer relative flex h-11 shrink-0 cursor-pointer select-none items-center gap-3 rounded-shape-small px-3 text-label-large outline-none",
+  "state-layer relative flex h-11 shrink-0 cursor-pointer select-none items-center gap-3 px-3 text-label-large outline-none",
   "transition-[border-radius,background-color,color] spring-spatial-fast",
+  // Match the outer item corners to the popup's curve (4px inset).
+  "rounded-shape-small first:rounded-t-[calc(var(--ex-shape-corner-large)-0.25rem)] last:rounded-b-[calc(var(--ex-shape-corner-large)-0.25rem)]",
+  "[[data-slot=menu-group-label]+&]:rounded-t-[calc(var(--ex-shape-corner-large)-0.25rem)]",
   "data-highlighted:before:opacity-(--ex-state-hover)",
   "data-disabled:cursor-default data-disabled:opacity-(--ex-disabled-content)",
   "[&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",

@@ -466,7 +466,7 @@ export function TextField({
           <Field.Label
             data-slot="text-field-label"
             className={cn(
-              "pointer-events-none absolute z-10 max-w-[calc(100%-2rem)] origin-top-left truncate text-on-surface-variant",
+              "pointer-events-none absolute z-10 max-w-[calc(100%-2rem)] origin-top-left rtl:origin-top-right truncate text-on-surface-variant",
               textSize,
               "transition-[transform,translate,scale,rotate,top,inset-inline-start,color] spring-spatial-fast",
               labelRestStart,
