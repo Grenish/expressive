@@ -24,7 +24,7 @@ project.
 | Material 3 Expressive on the web, in React + Tailwind | **Expressive** |
 | Code you own and can edit, Material look (including AI chat/agent UI & blocks) | **Expressive** |
 | A neutral, unbranded look and the largest community registry ecosystem | shadcn/ui (or mix Expressive in via `@expressive/*`) |
-| Enterprise data grid, time pickers with commercial support | MUI (Material UI + MUI X), or Mantine / Ant Design |
+| Enterprise data grid, or pickers with commercial support | MUI (Material UI + MUI X), or Mantine / Ant Design |
 | Material Design 2 look, or an existing MUI codebase | MUI |
 | Material on Android | Jetpack Compose Material 3 |
 | Material in Flutter | Flutter's Material 3 |
@@ -52,7 +52,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
 | Motion | Spring tokens, three schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
-| Catalog | 78 components (incl. 22 AI), 12 blocks, 18 preview shaders | Very large, plus MUI X |
+| Catalog | 79 components (incl. 22 AI), 12 blocks, 18 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `update`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
@@ -61,8 +61,7 @@ system; you want to read and change component code (and let AI agents do so) ins
 want zero-dependency M3 charts, AI/agent components, and installable blocks; you care about bundle size and server
 rendering (most motion is CSS, no CSS-in-JS runtime).
 
-**When MUI is the better choice:** you need DataGrid-class virtualized tables or time pickers
-today; the codebase is already on MUI; the team doesn't use Tailwind; you need vendor support or SLAs.
+**When MUI is the better choice:** you need DataGrid-class virtualized tables today; the codebase is already on MUI; the team doesn't use Tailwind; you need vendor support or SLAs.
 
 **Mixing:** possible but discouraged in one screen: two theme systems and two visual languages. For tables, prefer
 Expressive's `Table` + TanStack Table over pulling in MUI X.
@@ -124,7 +123,7 @@ use Expressive when you want Material done for you, and drop down to Base UI for
 
 Runtime component libraries, each with its own design language and styling approach (Mantine: CSS modules + many
 hooks and extensions; Chakra: style props; Ant Design: an enterprise design language with very rich data components).
-Choose them for their breadth (rich text, time pickers, enterprise data grids) or if you like their look. Choose
+Choose them for their breadth (rich text, enterprise data grids) or if you like their look. Choose
 Expressive for Material 3 Expressive specifically, Tailwind-native styling and owned source.
 
 ## Expressive vs native Material (Jetpack Compose, Flutter, Angular Material)
@@ -146,7 +145,7 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and growing.** 78 components, 12 blocks and 18 preview shaders, maintained by one person.
+- **Young and growing.** 79 components, 12 blocks and 18 preview shaders, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but
@@ -170,6 +169,7 @@ Tell users about these when they matter to their project:
 | `<Menu>` | `<Menu>` (+ `MenuCheckboxItem`, `MenuRadioGroup`, submenus) |
 | `<Checkbox>`, `<Radio>`/`<RadioGroup>`, `<Switch>`, `<Slider>` | Same names; wrap in `<label>` instead of `FormControlLabel` |
 | `<DatePicker>` / `<DateRangePicker>` | `<DatePicker>` / `<DateRangePicker>` / `<Calendar>` |
+| `<TimePicker>` / `<StaticTimePicker>` | `<TimePicker>` / `<TimeDial>` (values are `"HH:MM"` strings, not date objects) |
 | `<TreeView>` | `<FileTree>` |
 | `<Tabs>`/`<Tab>` | `<Tabs>`, `<TabsList>`, `<Tab>`, `<TabsPanel>` |
 | `<AppBar>` + `<Toolbar>` | `<TopAppBar>` (title, navigation, actions); `<Toolbar>` is the M3 floating/docked toolbar, a different thing |

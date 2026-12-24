@@ -1779,7 +1779,7 @@ import { Breadcrumb, BreadcrumbItem } from "@/components/expressive/breadcrumb";
   },
   calendar: {
     overview:
-      "The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style: circular days, today outlined, and ranges joined by a tonal band. The band wraps from row to row as a rounded capsule, and once the first end is picked, pointing at (or arrowing to) another day previews the range in a lighter tone before you commit it. It moves like the rest of Expressive: months slide in on the spatial spring as you page, and the selected day's circle springs open. The caption opens M3's year picker, a grid of years to jump straight to. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.",
+      "The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style. The picked day sits on a soft shape with as many sides as its month, ten in October and twelve in December, and rolls to the next day you pick while the days around it jump aside. Today is outlined in the same shape, and ranges are joined by a tonal band. The band wraps from row to row as a rounded capsule, and once the first end is picked, pointing at (or arrowing to) another day previews the range in a lighter tone before you commit it. Months slide in on the spatial spring as you page. The caption opens M3's year picker, a grid of years to jump straight to. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.",
     usage: `import { Calendar } from "@/components/expressive/calendar";
 
 const [date, setDate] = useState<Date>();
@@ -1807,7 +1807,7 @@ const [date, setDate] = useState<Date>();
         { name: "animate", type: "boolean", default: "true", description: "Slide months in on the spatial spring when paging. Instant under reduced motion." },
         { name: "captionLayout", type: '"label" | "dropdown" | …', default: '"label"', description: "`dropdown` swaps the year picker for month and year menus in the caption (Expressive menus, not the browser's select list), spanning 100 years back to 25 ahead unless you set `startMonth` / `endMonth`." },
         { name: "locale / weekStartsOn / timeZone", type: "", description: "Localization, from react-day-picker." },
-        { name: "showOutsideDays", type: "boolean", default: "true", description: "Show days from the neighbouring months." },
+        { name: "showOutsideDays", type: "boolean", default: "true", description: "Show days from the neighbouring months, in smaller numbers." },
         { name: "classNames", type: "Partial<ClassNames>", description: "Override any part's classes." },
       ],
     },
@@ -1817,6 +1817,7 @@ const [date, setDate] = useState<Date>();
       "In a range, the ends are announced as selected; the preview band is visual only, so nothing is announced until you pick the second day.",
       "Month names, weekdays and the first day of the week follow `locale`.",
       "The caption is a button with `aria-expanded`. In the year grid, arrow keys move by year and row, Enter picks, Escape goes back to the days; focus returns to the caption either way.",
+      "Under reduced motion the shape appears on the new day without rolling there.",
     ],
     notes: [
       "Adds `react-day-picker` (and `date-fns`) to your dependencies. Don't import react-day-picker's stylesheet: the classes here replace it.",
@@ -1825,10 +1826,12 @@ const [date, setDate] = useState<Date>();
   },
   "date-picker": {
     overview:
-      "Date pickers are fields that open a calendar, M3's \"docked\" picker: `DatePicker` for one date, `DateRangePicker` for a start and end. They close when the choice is complete, return focus to the field, and submit with forms through a hidden input.",
+      "Date pickers are fields that open a calendar in a dialog: `DatePicker` for one date, `DateRangePicker` for a start and end. They're the siblings of `TimePicker`. The day, month and year on top roll as they change, and take typing at any moment. The months stand in a ring around the sun, so winding past December takes you into the next year, and the ring unfolds into a rippling page of days. The picked day has as many sides as its month and rolls to the next one, or follows your finger. Nothing reaches the field until OK.",
     usage: `import { DatePicker, DateRangePicker } from "@/components/expressive/date-picker";
 
 <DatePicker label="Departure" name="departure" value={date ?? null} onValueChange={setDate} />
+
+<DatePicker label="Birthday" calendarProps={{ disabled: { after: new Date() } }} />
 
 <DateRangePicker
   label="Stay"
@@ -1837,31 +1840,92 @@ const [date, setDate] = useState<Date>();
 />`,
     props: {
       DatePicker: [
-        { name: "label", type: "string", description: "Required visible label." },
+        { name: "label", type: "string", description: "Required visible label. It names the dialog too." },
         { name: "value / defaultValue", type: "Date | null", description: "The date (controlled / uncontrolled). `null` means nothing picked." },
-        { name: "onValueChange", type: "(date: Date | undefined) => void", description: "Called when a date is picked." },
-        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style, matching TextField." },
+        { name: "onValueChange", type: "(date: Date | undefined) => void", description: "Called with the new date on OK, or with `undefined` when it was cleared." },
+        { name: "calendarProps", type: "Partial<CalendarProps>", description: "What can be picked, and how the days are laid out: `disabled`, `startMonth`, `endMonth`, `defaultMonth`, `weekStartsOn`, `numberOfMonths`, `timeZone`…" },
+        { name: "locale", type: "string", description: "Locale for the field and the dialog: the order of day, month and year, their names, and the first day of the week. Defaults to the browser's." },
+        { name: "labels", type: "Partial<DatePickerLabels>", description: "Text and accessible names, for translation: `day`, `month`, `year`, `start`, `end`, `previous`, `next`, `today`, `keyboard`, `calendar`, `cancel`, `done`." },
         { name: "name", type: "string", description: "Submits the date as `YYYY-MM-DD` with forms." },
+        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style, matching TextField." },
         { name: "format", type: "(date: Date) => string", description: "Field text. Defaults to the locale's medium date (\"Oct 20, 2026\")." },
-        { name: "locale", type: "string", description: "Locale for the field text." },
-        { name: "calendarProps", type: "CalendarProps", description: "Passed to the calendar: `disabled`, `startMonth`, `captionLayout`, `locale`…" },
         { name: "supportingText / errorText / invalid", type: "", description: "Helper and error text, as on TextField." },
-        { name: "open / onOpenChange", type: "boolean", description: "Control the popover." },
+        { name: "open / onOpenChange", type: "boolean", description: "Control the dialog." },
         motionProp,
       ],
       DateRangePicker: [
         { name: "value / defaultValue", type: "DateRange | null", description: "`{ from, to }`." },
-        { name: "onValueChange", type: "(range) => void", description: "Called as each end is picked." },
+        { name: "onValueChange", type: "(range: DateRange | undefined) => void", description: "Called once, with both ends, on OK. One day on its own is a range that starts and ends on it." },
+        { name: "calendarProps", type: "Partial<CalendarProps>", description: "As on DatePicker, plus `min` and `max` for the shortest and longest range, and `excludeDisabled`." },
         { name: "name", type: "string", description: "Submits `YYYY-MM-DD/YYYY-MM-DD` with forms." },
         { name: "…", type: "", description: "Every other DatePicker prop." },
       ],
     },
     accessibility: [
       "The field is a button named by its label and current value, with the supporting or error text as its description.",
-      "The calendar takes focus on the selected day (or today); Escape closes it and returns focus to the field.",
-      "The calendar's keyboard grid is described on the Calendar page.",
+      "In the dialog, Enter on a date you typed is OK, and so is pressing the picked day again. Escape or a press outside is Cancel, which leaves the field as it was. Focus goes back to the field.",
+      "Focus starts on the picked day, or today. Type digits from there and they fill in the date from its first part: `10311987` is October 31, 1987. Months also take names, so `jul` works.",
+      "The day, month and year are spinbuttons. Up and Down step, Home and End go to the first and last, Left and Right switch parts, and Backspace on the day clears the date.",
+      "The month's name opens the ring, a slider: arrow keys go month by month, Page Up and Page Down by year, Enter picks and Escape goes back to the days.",
+      "Everything dragging does, a press or a key does too. The calendar's own keys are described on the [Calendar](/docs/components/calendar) page.",
+      "Tapping a number on a phone keeps the on-screen keyboard away; the keyboard button brings it up.",
+      "Under reduced motion the numbers, ring and picked day change without animating.",
     ],
-    notes: ["Typing a date isn't supported yet; for keyboard-heavy forms, a `TextField` with `type=\"date\"` is the fallback."],
+    notes: [
+      "In `calendarProps.disabled`, `{ before }` and `{ after }` also set the first and last month you can go to.",
+      "A typed date that can't be picked moves to the closest one that can. Two digits make a year close by: `26` is 2026 and `87` is 1987.",
+      "Drag across the days to paint a range, or drag one of its ends to move it. On phones, `numberOfMonths` shows one month at a time.",
+    ],
+  },
+  "time-picker": {
+    overview:
+      "Time pickers set an hour and a minute. `TimePicker` is a field that opens a clock in a dialog, and sits beside `DatePicker` in a form; `TimeDial` is the same clock on its own, for an alarm or a booking page. It follows M3's dial with softer parts: the face has one lobe per choice, both hands bend as they swing, and the handle has as many sides as the number it points at. The middle is a sun by day and a moon by night, so 7 AM and 7 PM never look alike.",
+    usage: `import { TimeDial, TimePicker } from "@/components/expressive/time-picker";
+
+<TimePicker label="Start" name="start" value={time ?? null} onValueChange={setTime} />
+
+<TimePicker label="Appointment" min="09:00" max="17:30" minuteStep={15} />
+
+<TimeDial aria-label="Alarm" defaultValue="06:45" />`,
+    props: {
+      TimePicker: [
+        { name: "label", type: "string", description: "Required visible label." },
+        { name: "value / defaultValue", type: "string | null", description: "The time as 24-hour `\"HH:MM\"`, like `<input type=\"time\">` (controlled / uncontrolled). `null` means nothing picked." },
+        { name: "onValueChange", type: "(time: string | undefined) => void", description: "Called with the new time on OK, or with `undefined` when it was cleared. TimeDial calls it as the time changes, also while dragging." },
+        { name: "min / max", type: "string", description: "Earliest and latest time. When `min` is later than `max`, the window runs past midnight." },
+        { name: "minuteStep", type: "number", default: "1", description: "Minutes between choices, e.g. `5` or `15`." },
+        { name: "hourCycle", type: "12 | 24", description: "AM and PM, or 24 hours. Defaults to the locale's own." },
+        { name: "locale", type: "string", description: "Locale for the numbers, AM/PM and field text. Defaults to the browser's." },
+        { name: "defaultMode", type: '"dial" | "input"', default: '"dial"', description: "Open on the clock, or on the hour and minute alone. People can switch with the button at the bottom." },
+        { name: "sky", type: "boolean", default: "true", description: "Color the clock by time of day, with the sun or moon in the middle. `false` gives M3's plain dial colors." },
+        { name: "name", type: "string", description: "Submits the time as `HH:MM` with forms." },
+        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style, matching DatePicker." },
+        { name: "format", type: "(time: string) => string", description: "Field text. Defaults to the locale's short time (\"9:30 AM\")." },
+        { name: "supportingText / errorText / invalid", type: "", description: "Helper and error text, as on TextField." },
+        { name: "labels", type: "Partial<TimePickerLabels>", description: "Text and accessible names, for translation: `hour`, `minute`, `period`, `keyboard`, `dial`, `cancel`, `done`." },
+        { name: "open / onOpenChange", type: "boolean", description: "Control the dialog." },
+        motionProp,
+      ],
+      TimeDial: [
+        { name: "aria-label", type: "string", description: "What the time is for, e.g. \"Alarm\". Or use `aria-labelledby`." },
+        { name: "autoFocus", type: "boolean", default: "false", description: "Focus the hour on mount and swing the hands in from twelve, for a dial that opens in a dialog." },
+        { name: "onDone", type: "() => void", description: "Called on Enter." },
+        { name: "actions", type: "ReactNode", description: "Buttons for a row under the clock, such as Cancel and OK in a dialog of your own." },
+        { name: "…", type: "", description: "The time, limit, locale, `sky`, `name`, `labels` and `motion` props of TimePicker." },
+      ],
+    },
+    accessibility: [
+      "The hour and minute are spinbuttons, so everything the dial does also works from the keyboard and with a screen reader. The dial itself is hidden from assistive tech.",
+      "Type digits to set a part. The hour moves on to the minute by itself, so `0930` sets half past nine, and `13` on a 12-hour clock means 1 PM.",
+      "Up and Down step to the next time that's allowed, Home and End go to the first and last, Left and Right switch between hour and minute, and A or P picks the half of the day.",
+      "Backspace clears the time. In the dialog, Enter is OK, and Escape or a press outside is Cancel, which leaves the field as it was.",
+      "Tapping a number on a phone keeps the on-screen keyboard away; the keyboard button brings it up.",
+      "Under reduced motion the hands, numbers and colors change without animating.",
+    ],
+    notes: [
+      "Values have no date or time zone. To get a moment in time, join one to a date: `2026-10-20T09:30`.",
+      "A typed time outside `min` and `max`, or between steps, moves to the closest one that's allowed.",
+    ],
   },
   carousel: {
     overview:

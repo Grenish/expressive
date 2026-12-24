@@ -247,7 +247,11 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   },
   "date-picker": {
     title: "React date picker and date range picker",
-    description: "Choose a single date or a range from a calendar anchored to a React field. Configure locales, disabled dates and form values with Material 3 styles.",
+    description: "Pick a date or a range by typing, dragging or winding through the months. A Material 3 React date picker with locales, disabled dates and form values.",
+  },
+  "time-picker": {
+    title: "React time picker with a springy clock dial",
+    description: "Pick a time by dragging soft clock hands or typing it. A Material 3 React time picker with 12 or 24 hours, minute steps, opening hours and form values.",
   },
   "menu": {
     title: "React dropdown menu with nested submenus",
@@ -650,7 +654,8 @@ const componentTaglines: Record<string, string> = {
   "file-tree": "Browse nested folders and select a file.",
   breadcrumb: "Where this page sits in the hierarchy.",
   calendar: "Single, multiple and range selection, keyboard first.",
-  "date-picker": "A field that opens a calendar, for dates and ranges.",
+  "date-picker": "Type a date, drag a range, or wind through the year.",
+  "time-picker": "Drag soft clock hands from day into night, or just type.",
   carousel: "Snapping items with masked edges and parallax.",
   chart: "Area, line, bar, donut and sparkline charts from your seed color.",
   "code-block": "Copyable snippets and synced tabs, with icons.",

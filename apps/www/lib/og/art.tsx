@@ -62,6 +62,29 @@ export function Shape({ name, size, color, x, y, rotate = 0, opacity = 1 }: { na
   );
 }
 
+/** The days of December 2026 and the ones around it, from a Sunday. December's shape has twelve sides. */
+const december = Array.from({ length: 35 }, (_, i) => i - 1).map((d) => ({ d, out: d < 1 || d > 31, text: String(d < 1 ? 30 + d : d > 31 ? d - 31 : d) }));
+
+/** A rounded page with a rippling edge, `count` ripples to a side, like the date picker's. */
+function ripples(width: number, height: number, radius: number, count: number) {
+  const inset = 5;
+  const [w, h, r] = [width / 2 - inset, height / 2 - inset, radius];
+  // Clockwise, each side from the middle of one corner to the middle of the next, so there's a crest on both.
+  const points = [0, 1, 2, 3].flatMap((turn) => {
+    const [a, b] = turn % 2 ? [h, w] : [w, h];
+    const [side, arc] = [2 * (a - r), (Math.PI / 2) * r];
+    return Array.from({ length: 90 }, (_, i) => {
+      const along = (i / 90) * (side + arc) - arc / 2;
+      const bend = (Math.min(along, 0) + Math.max(0, along - side)) / r;
+      const out = r + inset * Math.cos((i / 90) * count * 2 * Math.PI);
+      const [x, y] = [Math.min(Math.max(along, 0), side) - a + r + out * Math.sin(bend), -(b - r) - out * Math.cos(bend)];
+      const [cos, sin] = [[1, 0], [0, 1], [-1, 0], [0, -1]][turn]!;
+      return `${(width / 2 + x * cos! - y * sin!).toFixed(1)} ${(height / 2 + x * sin! + y * cos!).toFixed(1)}`;
+    });
+  });
+  return `M${points.join("L")}Z`;
+}
+
 /** A Material shape in normal flow. */
 function Glyph({ name, size, color, rotate = 0 }: { name: MaterialShapeName; size: number; color: string; rotate?: number }) {
   return (
@@ -935,31 +958,76 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           ))}
         </div>
       );
-    case "calendar":
-    case "date-picker": {
-      const days = Array.from({ length: 35 }, (_, i) => i - 2);
+    case "calendar": {
       return (
         <div style={col({ gap: 16, width: 470, padding: 28, borderRadius: 36, backgroundColor: c.surfaceContainerHigh, boxShadow: "0 18px 50px rgba(0,0,0,0.14)" })}>
-          {name === "date-picker" && (
-            <div style={row({ height: 76, padding: "0 22px", borderRadius: "10px 10px 0 0", backgroundColor: c.surfaceContainerHighest, borderBottom: `4px solid ${c.primary}`, justifyContent: "space-between", ...body(26), color: c.onSurface })}>
-              <span>Oct 20 – 24, 2026</span>
-              <Glyph name="square" size={30} color={c.onSurfaceVariant} />
-            </div>
-          )}
-          <span style={{ ...display(24, 600), color: c.onSurfaceVariant }}>October 2026</span>
+          <span style={{ ...display(24, 600), color: c.onSurfaceVariant }}>December 2026</span>
           <div style={{ display: "flex", flexWrap: "wrap", width: 414 }}>
-            {days.map((d) => {
+            {december.map(({ d, out, text }) => {
               const inRange = d >= 20 && d <= 24;
               const end = d === 20 || d === 24;
               return (
-                <div key={d} style={row({ justifyContent: "center", width: 59, height: 52, backgroundColor: inRange && !end ? c.secondaryContainer : "transparent" })}>
-                  <div style={row({ justifyContent: "center", width: 44, height: 44, borderRadius: 22, backgroundColor: end ? c.primary : "transparent", border: d === 14 ? `2px solid ${c.primary}` : undefined, ...body(20), color: end ? c.onPrimary : d < 1 ? c.outline : c.onSurface })}>
-                    {d < 1 ? 30 + d : d}
-                  </div>
+                <div key={d} style={row({ position: "relative", justifyContent: "center", width: 59, height: 52 })}>
+                  {inRange && <div style={{ position: "absolute", left: d === 20 ? 30 : 0, top: 3, width: end ? 30 : 60, height: 46, backgroundColor: c.secondaryContainer }} />}
+                  {end && <Shape name="cookie-12" size={54} color={c.primary} x={3} y={-1} />}
+                  <span style={{ ...body(out ? 16 : 20), color: end ? c.onPrimary : out ? c.outline : inRange ? c.onSecondaryContainer : c.onSurface }}>{text}</span>
                 </div>
               );
             })}
           </div>
+        </div>
+      );
+    }
+    case "date-picker":
+      return (
+        <div style={col({ gap: 20, width: 440 })}>
+          <div style={row({ gap: 10 })}>
+            {["Dec", "24", "2026"].map((part, i) => (
+              <div key={part} style={row({ justifyContent: "center", height: 84, width: [126, 142, 152][i], borderRadius: i === 1 ? 42 : 20, backgroundColor: i === 1 ? c.primaryContainer : c.surfaceContainerHighest, color: i === 1 ? c.onPrimaryContainer : c.onSurface, ...display(42, 600) })}>
+                {part}
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", position: "relative", width: 440, height: 364, padding: "26px 20px", flexWrap: "wrap" }}>
+            <svg width={440} height={364} viewBox="0 0 440 364" style={{ position: "absolute", left: 0, top: 0 }}>
+              <path d={ripples(440, 364, 48, 7)} fill={c.primaryContainer} />
+            </svg>
+            {[...["S", "M", "T", "W", "T", "F", "S"].map((text) => ({ d: 0, out: false, text })), ...december].map(({ d, out, text }, i) => (
+              <div key={i} style={row({ position: "relative", justifyContent: "center", width: 57, height: 52 })}>
+                {d === 24 && <Shape name="cookie-12" size={60} color={c.onPrimaryContainer} x={-1} y={-4} />}
+                <span style={{ ...body(out ? 16 : 21), color: d === 24 ? c.primaryContainer : c.onPrimaryContainer }}>{text}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "time-picker": {
+      const spot = (hour: number, r: number) => {
+        const a = (hour * Math.PI) / 6;
+        return { x: 210 + r * Math.sin(a), y: 210 - r * Math.cos(a) };
+      };
+      const hand = (hour: number, from: number, to: number, width: number, opacity: number) => {
+        const [a, b] = [spot(hour, from), spot(hour, to)];
+        return <path d={`M ${a.x} ${a.y} L ${b.x} ${b.y}`} stroke={c.onPrimaryContainer} strokeWidth={width} strokeLinecap="round" opacity={opacity} fill="none" />;
+      };
+      const handle = spot(7, 150);
+      return (
+        <div style={{ display: "flex", position: "relative", width: 420, height: 420 }}>
+          <Shape name="cookie-12" size={420} color={c.primaryContainer} x={0} y={0} />
+          <svg width={420} height={420} viewBox="0 0 420 420" style={{ position: "absolute", left: 0, top: 0 }}>
+            {hand(2, 52, 118, 9, 0.35)}
+            {hand(7, 52, 140, 12, 1)}
+          </svg>
+          {Array.from({ length: 12 }, (_, i) => i + 1)
+            .filter((hour) => hour !== 7)
+            .map((hour) => (
+              <div key={hour} style={row({ position: "absolute", left: spot(hour, 150).x - 30, top: spot(hour, 150).y - 20, width: 60, height: 40, justifyContent: "center", color: c.onPrimaryContainer, ...body(28) })}>
+                {hour}
+              </div>
+            ))}
+          <Shape name="cookie-7" size={84} color={c.onPrimaryContainer} x={handle.x - 42} y={handle.y - 42} rotate={30} />
+          <div style={row({ position: "absolute", left: handle.x - 30, top: handle.y - 24, width: 60, height: 48, justifyContent: "center", color: c.primaryContainer, ...display(32) })}>7</div>
+          <Shape name="sunny" size={74} color={c.tertiaryFixedDim} x={173} y={173} />
         </div>
       );
     }

@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 78 components (22 AI), 12 installable blocks, 18 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 79 components (22 AI), 12 installable blocks, 18 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -82,7 +82,7 @@ Complete screens built from Expressive components and tokens. Full props and cal
 | Three-step onboarding with role cards, searchable chips & accent preview | `onboarding` | `OnboardingBlock` |
 | Photo gallery with Memories carousel, bento grid, lightbox & EXIF editor | `photo-gallery` | `PhotoGalleryBlock` |
 
-## Component picker (78 components)
+## Component picker (79 components)
 
 Full APIs are split by category in `references/components/*.md` (indexed in `references/components.md`).
 
@@ -106,7 +106,8 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | One or more choices from a long, searchable or server-loaded list | `Combobox` (same styles as `Select`) | a `Select` people have to scroll |
 | An exact number: quantity, price, measurement | `NumberField` (`format` for units and currency; `controls="split"` for a stepper) | a `TextField` with `type="number"` |
 | One or more choices in a dropdown field | `Select` (5 field styles; `multiple` for wrapping chips) | a `Menu` from a button |
-| A date or a date range in a form | `DatePicker` / `DateRangePicker` | a raw `<input type="date">` |
+| A date or a date range in a form | `DatePicker` / `DateRangePicker` (`calendarProps` for `disabled` days and limits, `labels` to translate; `onValueChange` fires on OK) | a raw `<input type="date">` |
+| A time of day in a form, or an always-open clock | `TimePicker` / `TimeDial` (`"HH:MM"` strings; `min`, `max`, `minuteStep`, 12 or 24 hours) | a raw `<input type="time">` or two `Select`s |
 | An always-visible month grid | `Calendar` (react-day-picker underneath, with range preview) | a hand-built grid |
 | A value in a range | `Slider` (5 sizes, centered, range, stops, vertical) | |
 | Text input | `TextField` (`filled`, `outlined`, `soft`, `pill`, `underlined`; inside/outside labels, clearable, password toggle, counter) | raw `<input>` |

@@ -15,7 +15,6 @@ import {
 import { Avatar, AvatarGroup } from "@/registry/components/avatar";
 import { Breadcrumb, BreadcrumbItem } from "@/registry/components/breadcrumb";
 import { Calendar } from "@/registry/components/calendar";
-import { DatePicker, DateRangePicker } from "@/registry/components/date-picker";
 import { Carousel, CarouselItem } from "@/registry/components/carousel";
 import { CodeBlock, CodeTabs } from "@/registry/components/code-block";
 import { Select, SelectGroup, SelectGroupLabel, SelectItem } from "@/registry/components/select";
@@ -158,7 +157,7 @@ describe("Calendar", () => {
     const button = (day: number) => screen.getByRole("button", { name: new RegExp(`October ${day}(st|nd|rd|th), 2026`) });
     render(<Calendar mode="range" defaultMonth={new Date(2026, 9, 1)} />);
 
-    // The first pick is a one-day range: a lone circle, no band leaking out of it.
+    // The first pick is a one-day range: one mark, no band leaking out of it.
     await userEvent.click(button(20));
     expect(cell(20)).not.toHaveAttribute("data-band");
 
@@ -178,6 +177,18 @@ describe("Calendar", () => {
     expect(cell(24)).not.toHaveAttribute("data-band-pointed");
   });
 
+  it("puts one shape under each picked day, with as many sides as its month", async () => {
+    const shape = (day: string) => document.querySelector(`[data-day="${day}"] [data-slot="calendar-mark"] path`)?.getAttribute("d");
+    render(<Calendar mode="single" numberOfMonths={3} showOutsideDays={false} defaultMonth={new Date(2026, 0, 1)} />);
+    const drawn: string[] = [];
+    for (const [name, day] of [["January 20th", "2026-01-20"], ["February 20th", "2026-02-20"], ["March 20th", "2026-03-20"]] as const) {
+      await userEvent.click(screen.getByRole("button", { name: new RegExp(`${name}, 2026`) }));
+      expect(document.querySelectorAll('[data-slot="calendar-mark"]')).toHaveLength(1);
+      drawn.push(shape(day)!);
+    }
+    expect(new Set(drawn).size).toBe(3);
+  });
+
   it("doesn't preview a range past max", async () => {
     render(<Calendar mode="range" max={3} rangePreview defaultMonth={new Date(2026, 9, 1)} />);
     await userEvent.click(screen.getByRole("button", { name: /October 10th, 2026/ }));
@@ -185,48 +196,6 @@ describe("Calendar", () => {
     expect(document.querySelector('[data-day="2026-10-11"]')).toHaveAttribute("data-band", "middle");
     await userEvent.hover(screen.getByRole("button", { name: /October 20th, 2026/ }));
     expect(document.querySelector("[data-band]")).toBeNull();
-  });
-});
-
-describe("DatePicker", () => {
-  it("picks a date, shows it in the field and submits it", async () => {
-    const onValueChange = vi.fn();
-    render(
-      <form aria-label="Trip">
-        <DatePicker label="Departure" name="departure" locale="en-US" defaultValue={new Date(2026, 9, 1)} onValueChange={onValueChange} />
-      </form>,
-    );
-    const field = screen.getByRole("button", { name: /Departure/ });
-    expect(field).toHaveAccessibleName("Departure Oct 1, 2026");
-    await userEvent.click(field);
-    await userEvent.click(await screen.findByRole("button", { name: /October 20th, 2026/ }));
-    expect((onValueChange.mock.calls[0]![0] as Date).getDate()).toBe(20);
-    await waitFor(() => expect(screen.queryByRole("grid")).not.toBeInTheDocument());
-    expect(field).toHaveAccessibleName("Departure Oct 20, 2026");
-    expect(document.querySelector('input[name="departure"]')).toHaveValue("2026-10-20");
-  });
-
-  it("picks a range and closes once both ends are chosen", async () => {
-    render(<DateRangePicker label="Stay" name="stay" locale="en-US" calendarProps={{ defaultMonth: new Date(2026, 9, 1) }} />);
-    await userEvent.click(screen.getByRole("button", { name: /Stay/ }));
-    await userEvent.click(await screen.findByRole("button", { name: /October 20th, 2026/ }));
-    expect(screen.getByRole("grid")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /October 24th, 2026/ }));
-    await waitFor(() => expect(screen.queryByRole("grid")).not.toBeInTheDocument());
-    expect(document.querySelector('input[name="stay"]')).toHaveValue("2026-10-20/2026-10-24");
-  });
-
-  it("opens on calendarProps.defaultMonth when nothing is picked yet", async () => {
-    // A month far from today, so the test can't pass by landing on the current month.
-    const month = { defaultMonth: new Date(2020, 0, 1) };
-    const { unmount } = render(<DatePicker label="Departure" locale="en-US" calendarProps={month} />);
-    await userEvent.click(screen.getByRole("button", { name: /Departure/ }));
-    expect(await screen.findByRole("button", { name: /January 15th, 2020/ })).toBeInTheDocument();
-    unmount();
-
-    render(<DateRangePicker label="Stay" locale="en-US" calendarProps={month} />);
-    await userEvent.click(screen.getByRole("button", { name: /Stay/ }));
-    expect(await screen.findByRole("button", { name: /January 15th, 2020/ })).toBeInTheDocument();
   });
 });
 

@@ -132,8 +132,8 @@ export default function Why() {
           read and change instead of override.
         </li>
         <li>
-          <strong>Choose MUI</strong> if you need a data grid or time pickers today, already have an MUI
-          codebase, don&apos;t use Tailwind, or need paid support.
+          <strong>Choose MUI</strong> if you need a data grid today, already have an MUI codebase,
+          don&apos;t use Tailwind, or need paid support.
         </li>
       </List>
 
@@ -235,6 +235,7 @@ export default function Why() {
           [<C>{"<Autocomplete>"}</C>, <C>{"<Combobox>"}</C>],
           [<C>{"<Menu>"}</C>, <><C>{"<Menu>"}</C> (checkbox, radio and submenu items)</>],
           [<C>{"<DatePicker>"}</C>, <><C>{"<DatePicker>"}</C> / <C>{"<DateRangePicker>"}</C> / <C>{"<Calendar>"}</C></>],
+          [<C>{"<TimePicker>"}</C>, <><C>{"<TimePicker>"}</C> / <C>{"<TimeDial>"}</C></>],
           [<C>{"<TreeView>"}</C>, <C>{"<FileTree>"}</C>],
           [<C>{"<AppBar>"}</C>, <C>{"<TopAppBar>"}</C>],
           [<C>{"<BottomNavigation>"}</C>, <C>{"<NavigationBar>"}</C>],

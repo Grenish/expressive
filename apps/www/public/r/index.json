@@ -413,7 +413,6 @@
     "description": "A field for numbers with − and + buttons: units, currencies, limits, and keys that step it.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -599,7 +598,6 @@
     "description": "A dial for one reading on a known scale, with a springy needle, tick marks, colored zones and full or half sweeps.",
     "internal": false,
     "group": "Communication",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -663,7 +661,6 @@
     "description": "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
     "internal": false,
     "group": "Containment",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "material-shapes",
@@ -1118,6 +1115,46 @@
     ]
   },
   {
+    "name": "dial",
+    "type": "lib",
+    "description": "Soft shapes drawn from a few numbers, and the spring loop that moves them, for the time and date pickers.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [],
+    "registryDependencies": [
+      "motion"
+    ],
+    "files": [
+      {
+        "path": "dial.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "picker",
+    "type": "lib",
+    "description": "The field, dialog, rolling numbers and typeable parts the time and date pickers share.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "button",
+      "dial",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "picker.tsx",
+        "target": "lib"
+      }
+    ]
+  },
+  {
     "name": "calendar",
     "type": "component",
     "description": "Month grid for single, multiple or range selection, on react-day-picker.",
@@ -1130,6 +1167,8 @@
     "registryDependencies": [
       "utils",
       "select",
+      "dial",
+      "motion",
       "styles"
     ],
     "files": [
@@ -1142,7 +1181,7 @@
   {
     "name": "date-picker",
     "type": "component",
-    "description": "Docked date and date-range pickers: a field that opens a calendar.",
+    "description": "Date and date-range fields that open a soft, springy calendar: roll the day around, wind the months around the sun, drag out a range, or type.",
     "internal": false,
     "group": "Selection & input",
     "dependencies": [
@@ -1151,13 +1190,41 @@
     ],
     "registryDependencies": [
       "utils",
+      "button",
       "calendar",
+      "dial",
+      "picker",
       "motion",
       "styles"
     ],
     "files": [
       {
         "path": "date-picker.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "time-picker",
+    "type": "component",
+    "description": "A field that opens a soft, springy clock, and the clock on its own: drag the hands or type, with 12 or 24 hours, limits and minute steps.",
+    "internal": false,
+    "group": "Selection & input",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "button",
+      "dial",
+      "picker",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "time-picker.tsx",
         "target": "components"
       }
     ]
@@ -1226,7 +1293,6 @@
     "description": "A searchable select: type to filter long or server-loaded lists, with groups, loading and removable chips.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -1488,7 +1554,6 @@
     "description": "An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.",
     "internal": false,
     "group": "AI",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "button",

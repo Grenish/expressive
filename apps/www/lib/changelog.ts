@@ -38,11 +38,69 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "time-and-date-pickers",
+    date: "2026-12-24",
+    displayDate: "December 24, 2026",
+    title: "Time and date pickers made of something softer",
+    tag: "Latest",
+    shape: "cookie-12",
+    summary:
+      "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK.",
+    highlights: [
+      { label: "Time picker", href: "/docs/components/time-picker" },
+      { label: "Date picker", href: "/docs/components/date-picker" },
+      { label: "Calendar", href: "/docs/components/calendar" },
+    ],
+    changes: [
+      {
+        kind: "added",
+        category: "components",
+        title: "Time picker",
+        description:
+          "[Time picker](/docs/components/time-picker) is a field that opens a clock in a dialog, and sits beside [Date picker](/docs/components/date-picker) in a form. The face has one lobe per choice, the hands bend as they swing, and the handle has as many sides as the number it points at. A sun or moon in the middle shows which half of the day you're in.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Type a time without leaving the clock",
+        description:
+          "The hour and minute above the dial take typing at any moment: `0930` sets half past nine, `A` and `P` pick the half of the day, and the arrow keys step. Set `min`, `max` and `minuteStep` for opening hours, `hourCycle` for 12 or 24 hours, and use `TimeDial` for a clock that stays open.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "A new date picker",
+        description:
+          "[Date picker](/docs/components/date-picker) now opens in a dialog, with the date in large numbers that roll as they change and take typing: `10311987`, or `jul` for the month. Months go around the sun, so winding past December takes you into the next year. Drag to move a day, paint a range or pull one of its ends.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Updating Date picker",
+        description:
+          "The props are the same, but `onValueChange` now waits for OK. `DateRangePicker` calls it once with both ends, no longer as each end is picked, and one day on its own is saved as a range that starts and ends on it. `locale` now covers the dialog as well as the field, and the new `labels` prop translates its buttons.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Days with a shape",
+        description:
+          "The picked day in a [Calendar](/docs/components/calendar) has as many sides as its month and rolls to the next day you pick, while the days around it jump aside. Days from the neighbouring months are smaller, and easier to read than when they were faded.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Disabled days around a month",
+        description:
+          "Days from the neighbouring months that can’t be picked now look disabled in [Calendar](/docs/components/calendar). They used to look the same as the ones that can.",
+      },
+    ],
+  },
+  {
     id: "combobox-morphing-and-ascii-shaders",
     date: "2026-12-23",
     displayDate: "December 23, 2026",
     title: "Combobox, Gauge, AI image generation & a new diff",
-    tag: "Latest",
     shape: "puffy",
     summary:
       "Search a long list as you type, follow an AI image from noise to finished, or review a model’s edits one change at a time. Put a live reading on a springy dial, or step a number up and down. Unfold an icon into a word, or fill a turning brain or hand with your own text. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Combobox, Number field, loading buttons and several fixes in issues [#24](https://github.com/Grenish/expressive/issues/24) and [#27](https://github.com/Grenish/expressive/issues/27).",

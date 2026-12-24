@@ -899,6 +899,8 @@
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/select.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dial.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -912,14 +914,17 @@
     {
       "name": "date-picker",
       "type": "registry:ui",
-      "description": "Docked date and date-range pickers: a field that opens a calendar.",
+      "description": "Date and date-range fields that open a soft, springy calendar: roll the day around, wind the months around the sun, drag out a range, or type.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
         "react-day-picker@^10.0.2"
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/calendar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dial.json",
+        "https://expressive.grenishrai.pro/r/shadcn/picker.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
@@ -928,6 +933,29 @@
           "path": "registry/expressive/components/date-picker.tsx",
           "type": "registry:component",
           "target": "@components/expressive/date-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "description": "A field that opens a soft, springy clock, and the clock on its own: drag the hands or type, with 12 or 24 hours, limits and minute steps.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dial.json",
+        "https://expressive.grenishrai.pro/r/shadcn/picker.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/time-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/time-picker.tsx"
         }
       ]
     },
