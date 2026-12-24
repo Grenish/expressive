@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { type SpringSpeed, getSpring } from "@/registry/tokens/motion";
-import { type SpringState, springSettled, stepSpring } from "@/registry/lib/spring";
+import { type Spring, type SpringState, springSettled, stepSpring } from "@/registry/lib/spring";
 import { resolveScheme } from "@/registry/lib/use-fluid";
 import type { MotionProp } from "@/registry/lib/use-motion";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
@@ -59,12 +59,13 @@ export function useSprings<Name extends string>(ref: React.RefObject<Element | n
       return;
     }
 
+    const springs = Object.fromEntries(names.map((name) => [name, getSpring(scheme, "spatial", aims[name].speed, ref.current)])) as Record<Name, Spring>;
     let frame = 0;
     const tick = (now: number) => {
       // `time` outlives the effect, so a drag that keeps moving the target doesn't drop frames.
       const dt = clamp((now - (time.current || now)) / 1000, 0, 0.064);
       time.current = now;
-      for (const name of names) stepSpring(state[name], state[name].goal, getSpring(scheme, "spatial", aims[name].speed), dt);
+      for (const name of names) stepSpring(state[name], state[name].goal, springs[name], dt);
       if (settled()) return rest();
       draw();
       frame = requestAnimationFrame(tick);

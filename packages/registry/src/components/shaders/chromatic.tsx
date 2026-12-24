@@ -178,7 +178,7 @@ export function Chromatic({
       onPointerEnter={(event) => {
         onPointerEnter?.(event);
         const scheme = resolveScheme(ref.current, motion);
-        live.current.spring = getSpring(scheme === "none" ? "expressive" : scheme, "spatial", "default");
+        live.current.spring = getSpring(scheme === "none" ? "expressive" : scheme, "spatial", "default", ref.current);
         live.current.last = null;
         point(event);
       }}

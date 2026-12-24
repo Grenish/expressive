@@ -141,6 +141,14 @@ export function themeToCss(theme: Theme, { darkSelector = ".dark" } = {}): strin
           [`--ex-motion-${scheme}-${type}-${speed}-easing`, springToLinear(spring)],
           [`--ex-motion-${scheme}-${type}-${speed}-duration`, `${springDuration(spring)}ms`],
         );
+        // Script-driven motion has the default springs already (see `getSpring`), so it only needs the changed ones.
+        const { dampingRatio, stiffness } = defaultMotion.springs[scheme][type][speed];
+        if (spring.dampingRatio !== dampingRatio || spring.stiffness !== stiffness) {
+          root.push(
+            [`--ex-motion-${scheme}-${type}-${speed}-damping`, String(spring.dampingRatio)],
+            [`--ex-motion-${scheme}-${type}-${speed}-stiffness`, String(spring.stiffness)],
+          );
+        }
       }
     }
   }

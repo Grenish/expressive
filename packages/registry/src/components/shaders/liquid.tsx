@@ -167,8 +167,8 @@ export function Liquid({
         if (ambient) return;
         const scheme = resolveScheme(ref.current, motion);
         const name = scheme === "none" ? "expressive" : scheme;
-        live.current.effects = getSpring(name, "effects", "slow");
-        live.current.spatial = getSpring(name, "spatial", "default");
+        live.current.effects = getSpring(name, "effects", "slow", ref.current);
+        live.current.spatial = getSpring(name, "spatial", "default", ref.current);
         track(event);
       }}
       onPointerMove={(event) => {

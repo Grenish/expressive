@@ -168,6 +168,9 @@ describe("theme export", () => {
     expect(tokens.color.light.primary.$value).toMatchObject({ colorSpace: "srgb", hex: expect.stringMatching(/^#[0-9a-f]{6}$/) });
     expect(tokens.type["body-large"].$value).toMatchObject({ fontFamily: "{font.plain}", fontSize: { value: 16, unit: "px" }, lineHeight: 1.5 });
     expect((tokens.elevation["1"] as Token).$value).toHaveLength(2);
+    for (const [name, { $value }] of Object.entries<Token>(tokens.easing).filter(([name]) => name !== "$type")) {
+      expect($value, name).toEqual(name === "emphasized" ? "{easing.standard}" : [expect.any(Number), expect.any(Number), expect.any(Number), expect.any(Number)]);
+    }
     expect(JSON.stringify(tokens)).not.toMatch(/NaN|null|var\(/);
   });
 

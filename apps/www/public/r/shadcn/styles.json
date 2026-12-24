@@ -490,7 +490,7 @@
       "--ex-easing-standard": "cubic-bezier(0.2, 0, 0, 1)",
       "--ex-easing-standard-decelerate": "cubic-bezier(0, 0, 0, 1)",
       "--ex-easing-standard-accelerate": "cubic-bezier(0.3, 0, 1, 1)",
-      "--ex-easing-emphasized": "cubic-bezier(0.2, 0, 0, 1)",
+      "--ex-easing-emphasized": "linear(0, 0.008 3.2%, 0.033 6.2%, 0.073 9%, 0.127 11.4%, 0.193 13.3%, 0.271 15%, 0.348 16.1%, 0.478 17.5%, 0.545 18.3%, 0.607 19.4%, 0.66 20.6%, 0.717 22.4%, 0.765 24.6%, 0.808 27.2%, 0.845 30.4%, 0.883 35%, 0.915 40.6%, 0.963 55%, 0.991 74.4%, 1)",
       "--ex-easing-emphasized-decelerate": "cubic-bezier(0.05, 0.7, 0.1, 1)",
       "--ex-easing-emphasized-accelerate": "cubic-bezier(0.3, 0, 0.8, 0.15)",
       "--ex-fluid-viscosity": "0.05",

@@ -43,6 +43,23 @@ export default function Motion() {
       </P>
       <Code code={`<Button motion="standard">Save</Button>\n<Dialog>…<DialogContent motion="expressive">…</DialogContent></Dialog>\n<Switch motion="none" />`} />
 
+      <H3>Changing a spring</H3>
+      <P>
+        Pass new numbers for the springs you want to change and the rest stay as they are. CSS transitions and script-driven motion (the
+        ripple, morphing shapes, the carousel) both follow:
+      </P>
+      <Code
+        code={`createTheme({
+  motion: {
+    springs: { expressive: { spatial: { fast: { dampingRatio: 0.7, stiffness: 600 } } } },
+  },
+});`}
+      />
+      <P>
+        To use a spring in your own script, <C>{`getSpring("expressive", "spatial", "fast", element)`}</C> from{" "}
+        <C>tokens/motion.ts</C> returns the one that applies to <C>element</C>.
+      </P>
+
       <H2>Fluid</H2>
       <P>
         Fluid motion treats elements like droplets instead of rigid boxes. It&apos;s built from four behaviors, all driven by real
@@ -142,6 +159,11 @@ function Pop() {
   return <div ref={ref} onClick={pop} />;
 }`}
       />
+      <P>
+        <C>animate</C> returns <C>finished</C>, a promise, and <C>cancel</C>. The last keyframe stays on the element when it ends; call{" "}
+        <C>cancel</C> to give the element its own styles back, for example after animating <C>height</C> so it can grow with its
+        content again.
+      </P>
 
       <H2>Engines</H2>
       <P>
@@ -170,7 +192,12 @@ export const adapter: MotionAdapter = {
       delay,
       fill: "forwards",
     });
-    return { finished: animation.finished.then(() => {}), cancel: () => animation.cancel() };
+    return {
+      // Resolves when it ends or is cancelled.
+      finished: animation.finished.then(() => {}, () => {}),
+      // Gives the element its own styles back.
+      cancel: () => animation.cancel(),
+    };
   },
 };`}
       />

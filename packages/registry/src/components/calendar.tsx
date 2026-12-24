@@ -152,7 +152,7 @@ function Mark({ end, sides, className }: { end?: MarkEnd; sides: number; classNa
 
     if (!marks.moving || reducedMotion || scheme === "none") rest();
     else {
-      const spring = getSpring(scheme, "spatial", "fast");
+      const spring = getSpring(scheme, "spatial", "fast", element);
       const way = Math.hypot(travel.x.value - homeX, travel.y.value - homeY);
       let [last, landed] = [0, way < 20];
       const tick = (now: number) => {

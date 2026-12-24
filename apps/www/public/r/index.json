@@ -69,6 +69,10 @@
         "target": "lib"
       },
       {
+        "path": "adapters/inline-styles.ts",
+        "target": "lib"
+      },
+      {
         "path": "adapters/css.ts",
         "target": "lib"
       },

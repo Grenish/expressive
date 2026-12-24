@@ -1,5 +1,6 @@
 import type { Spring } from "@/registry/lib/spring";
 
+/** CSS properties in camelCase, each with the values to move through. */
 export type Keyframes = Record<string, Array<string | number>>;
 
 export interface AnimateOptions {
@@ -8,7 +9,12 @@ export interface AnimateOptions {
 }
 
 export interface MotionControls {
+  /** Resolves when the animation ends or is cancelled. Never rejects. */
   finished: Promise<void>;
+  /**
+   * Stop, and give the element its own styles back. After the end it lets go of
+   * the final keyframe, which stays on the element until then.
+   */
   cancel(): void;
 }
 

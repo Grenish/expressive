@@ -145,7 +145,7 @@ function useNeedle(ref: React.RefObject<Element | null>, position: number, activ
       return;
     }
 
-    const spring = getSpring(scheme, "spatial", "slow");
+    const spring = getSpring(scheme, "spatial", "slow", ref.current);
     let frame = 0;
     const tick = (now: number) => {
       // `time` outlives the effect, so frequent readings don't drop the frame in between.

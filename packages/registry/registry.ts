@@ -59,6 +59,7 @@ export const manifest: ManifestItem[] = [
       { path: "tokens/motion.ts", target: "tokens" },
       { path: "lib/spring.ts", target: "lib" },
       { path: "lib/adapters/types.ts", target: "lib" },
+      { path: "lib/adapters/inline-styles.ts", target: "lib" },
       { path: "lib/adapters/css.ts", target: "lib" },
       { path: "lib/use-motion.ts", target: "lib" },
       { path: "lib/use-reduced-motion.ts", target: "lib" },

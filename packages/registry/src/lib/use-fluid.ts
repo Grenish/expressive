@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { type MotionScheme, defaultMotion, getSpring } from "@/registry/tokens/motion";
+import { defaultMotion, getSpring } from "@/registry/tokens/motion";
 import type { FluidDriver, FluidSpring } from "@/registry/lib/adapters/types";
 import { type Spring, springSettled, stepSpring } from "@/registry/lib/spring";
 import {
@@ -15,7 +15,7 @@ import {
   shapeSpring,
   targetStretch,
 } from "@/registry/lib/fluid";
-import { MotionAdapterContext, type MotionProp } from "@/registry/lib/use-motion";
+import { MotionAdapterContext, type MotionProp, resolveScheme } from "@/registry/lib/use-motion";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 
 /*
@@ -26,15 +26,9 @@ import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
  * transform animation over to script with the `fluid:` variant.
  */
 
-let warned = false;
+export { resolveScheme };
 
-/** The motion scheme that applies to `element`. */
-export function resolveScheme(element: Element | null, motion?: MotionProp): MotionScheme | "none" {
-  if (motion) return motion;
-  if (!element || typeof getComputedStyle === "undefined") return defaultMotion.scheme;
-  const value = getComputedStyle(element).getPropertyValue("--ex-motion-scheme").trim();
-  return (value as MotionScheme | "none") || defaultMotion.scheme;
-}
+let warned = false;
 
 function useFluidDriver(motion?: MotionProp) {
   const engine = React.useContext(MotionAdapterContext);
@@ -212,7 +206,7 @@ export function useFluidPress(ref: React.RefObject<HTMLElement | null>, motion?:
       const body = start();
       if (!body) return;
       pressed = true;
-      body.to("squash", readFluidTokens(element, defaultMotion.fluid).squash, getSpring("fluid", "spatial", "fast"));
+      body.to("squash", readFluidTokens(element, defaultMotion.fluid).squash, getSpring("fluid", "spatial", "fast", element));
     };
     const release = () => {
       if (!pressed) return;
@@ -276,8 +270,9 @@ export function useFluidPop(
     const body = bodyFor(driver);
     const { wobble } = readFluidTokens(subject, defaultMotion.fluid);
     if (on) {
-      body.to("sx", 1, getSpring("fluid", "spatial", "fast"), { from });
-      body.to("sy", 1, getSpring("fluid", "spatial", "fast"), { from });
+      const spring = getSpring("fluid", "spatial", "fast", subject);
+      body.to("sx", 1, spring, { from });
+      body.to("sy", 1, spring, { from });
       body.to("squash", 0, jelly(wobble), { velocity: 1.4 });
     } else {
       body.to("squash", 0, jelly(wobble), { velocity: -0.8 });
@@ -323,7 +318,7 @@ export function useFluidLayout(
     if (!driver || !previous) return;
     const body = bodyFor(driver);
     const { pose } = body;
-    const spring = getSpring("fluid", "spatial", "default");
+    const spring = getSpring("fluid", "spatial", "default", element);
     body.to("x", 0, spring, { from: previous.cx + pose.x - next.cx });
     body.to("y", 0, spring, { from: previous.cy + pose.y - next.cy });
     if (next.w > 0 && next.h > 0) {
@@ -358,7 +353,7 @@ export function useFluidEnter({ from = 0.6, motion }: { from?: number; motion?: 
       if (!driver) return;
       const entering = new FluidBody(element, driver);
       body.current = entering;
-      const spring = getSpring("fluid", "spatial", "default");
+      const spring = getSpring("fluid", "spatial", "default", element);
       entering.to("sx", 1, spring, { from });
       entering.to("sy", 1, spring, { from: from * 0.85 });
       entering.to("y", 0, spring, { from: 24 });

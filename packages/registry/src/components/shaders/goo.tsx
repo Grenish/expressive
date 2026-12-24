@@ -258,7 +258,7 @@ export function GooBlobs({
         onPointerEnter?.(event);
         if (!interactive) return;
         const scheme = resolveScheme(ref.current, motion);
-        live.current.spatial = getSpring(scheme === "none" ? "expressive" : scheme, "spatial", "slow");
+        live.current.spatial = getSpring(scheme === "none" ? "expressive" : scheme, "spatial", "slow", ref.current);
         const at = toViewBox(event);
         Object.assign(live.current.follow, { x: { value: at.x, velocity: 0 }, y: { value: at.y, velocity: 0 } });
         live.current.pointer = at;

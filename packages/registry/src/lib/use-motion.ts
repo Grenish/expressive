@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { type MotionScheme, type SpringSpeed, type SpringType, adapter, defaultMotion, getSpring } from "@/registry/tokens/motion";
+import { cssName, keepStyles } from "@/registry/lib/adapters/inline-styles";
 import type { Keyframes, MotionAdapter, MotionControls } from "@/registry/lib/adapters/types";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 
@@ -21,10 +22,10 @@ export const MotionAdapterContext = React.createContext<MotionAdapter>(adapter);
 
 const noop: MotionControls = { finished: Promise.resolve(), cancel() {} };
 
-/** The scheme that applies to `element`: the prop, else `--ex-motion-scheme` from the theme. */
-function schemeOf(element: Element, motion?: MotionProp): MotionScheme | "none" {
+/** The motion scheme that applies to `element`: the prop, else `--ex-motion-scheme` from the theme. */
+export function resolveScheme(element: Element | null, motion?: MotionProp): MotionScheme | "none" {
   if (motion) return motion;
-  if (typeof getComputedStyle === "undefined") return defaultMotion.scheme;
+  if (!element || typeof getComputedStyle === "undefined") return defaultMotion.scheme;
   const value = getComputedStyle(element).getPropertyValue("--ex-motion-scheme").trim();
   return (value as MotionScheme | "none") || defaultMotion.scheme;
 }
@@ -43,23 +44,23 @@ export function useMotion(motion?: MotionProp) {
   const animate = React.useCallback(
     (element: Element | null, keyframes: Keyframes, { type = "spatial", speed = "default", delay }: MotionAnimateOptions = {}) => {
       if (!element) return noop;
-      let scheme = schemeOf(element, motion);
+      let scheme = resolveScheme(element, motion);
       if (reducedMotion || scheme === "none") {
-        const style = (element as HTMLElement).style;
+        const cancel = keepStyles(element, Object.keys(keyframes));
         for (const [property, values] of Object.entries(keyframes)) {
-          style.setProperty(property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), String(values[values.length - 1]));
+          (element as HTMLElement).style.setProperty(cssName(property), String(values[values.length - 1]));
         }
-        return noop;
+        return { finished: Promise.resolve(), cancel };
       }
       if (scheme === "fluid" && !engine.fluid) scheme = "expressive";
-      return engine.animate(element, keyframes, { spring: getSpring(scheme, type, speed), delay });
+      return engine.animate(element, keyframes, { spring: getSpring(scheme, type, speed, element), delay });
     },
     [reducedMotion, engine, motion],
   );
 
   /** Whether `element` currently animates with the fluid scheme. */
   const isFluid = React.useCallback(
-    (element: Element | null) => Boolean(element && engine.fluid && !reducedMotion && schemeOf(element, motion) === "fluid"),
+    (element: Element | null) => Boolean(element && engine.fluid && !reducedMotion && resolveScheme(element, motion) === "fluid"),
     [engine, reducedMotion, motion],
   );
 

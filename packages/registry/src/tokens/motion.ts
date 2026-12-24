@@ -82,11 +82,20 @@ export const durations = {
   "extra-long": 700,
 } as const;
 
+/**
+ * Material's emphasized curve is two joined Béziers, which `cubic-bezier()`
+ * can't draw: `M 0,0 C 0.05,0 0.133,0.06 0.167,0.4 C 0.208,0.82 0.25,1 1,1`.
+ * These points follow it to within 0.5%.
+ */
+const emphasized =
+  "linear(0, 0.008 3.2%, 0.033 6.2%, 0.073 9%, 0.127 11.4%, 0.193 13.3%, 0.271 15%, 0.348 16.1%, 0.478 17.5%, 0.545 18.3%, " +
+  "0.607 19.4%, 0.66 20.6%, 0.717 22.4%, 0.765 24.6%, 0.808 27.2%, 0.845 30.4%, 0.883 35%, 0.915 40.6%, 0.963 55%, 0.991 74.4%, 1)";
+
 export const easings = {
   standard: "cubic-bezier(0.2, 0, 0, 1)",
   "standard-decelerate": "cubic-bezier(0, 0, 0, 1)",
   "standard-accelerate": "cubic-bezier(0.3, 0, 1, 1)",
-  emphasized: "cubic-bezier(0.2, 0, 0, 1)",
+  emphasized,
   "emphasized-decelerate": "cubic-bezier(0.05, 0.7, 0.1, 1)",
   "emphasized-accelerate": "cubic-bezier(0.3, 0, 0.8, 0.15)",
 } as const;
@@ -119,7 +128,16 @@ export interface MotionTokens {
 
 export const defaultMotion: MotionTokens = { scheme: "expressive", springs, durations, easings, fluid };
 
-/** Resolve a spring token, e.g. `getSpring("expressive", "spatial", "fast")`. */
-export function getSpring(scheme: MotionScheme, type: SpringType, speed: SpringSpeed = "default"): Spring {
-  return springs[scheme][type][speed];
+/**
+ * Resolve a spring token, e.g. `getSpring("expressive", "spatial", "fast")`.
+ * Pass the element that moves to get its theme's version: springs changed with
+ * `createTheme({ motion: { springs } })` are in its CSS variables.
+ */
+export function getSpring(scheme: MotionScheme, type: SpringType, speed: SpringSpeed = "default", element?: Element | null): Spring {
+  const spring = springs[scheme][type][speed];
+  if (!element || typeof getComputedStyle === "undefined") return spring;
+  const style = getComputedStyle(element);
+  const read = (name: string, fallback: number) =>
+    Number.parseFloat(style.getPropertyValue(`--ex-motion-${scheme}-${type}-${speed}-${name}`)) || fallback;
+  return { dampingRatio: read("damping", spring.dampingRatio), stiffness: read("stiffness", spring.stiffness) };
 }

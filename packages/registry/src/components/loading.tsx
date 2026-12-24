@@ -83,7 +83,7 @@ function Ring({ size, value, wavy }: { size: number; value: number | null; wavy:
   return (
     <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true" className={cn("shrink-0", value === null && spin)}>
       {value === null ? (
-        shapeEl({ strokeDasharray: "140 200", className: "stroke-primary motion-safe:[animation:ex-progress-arc_1.4s_var(--ex-easing-emphasized)_infinite]" })
+        shapeEl({ strokeDasharray: "140 200", className: "stroke-primary motion-safe:[animation:ex-progress-arc_1.4s_var(--ex-easing-standard)_infinite]" })
       ) : (
         <g className="origin-center -rotate-90">
           {shapeEl({
@@ -177,7 +177,7 @@ export function Loading({
         <div className={spin} style={{ width: size, height: size, animationDuration: "2.4s" }}>
           <Shape
             name={shape}
-            className="size-full text-primary motion-safe:[animation:ex-loading-breathe_1.2s_var(--ex-easing-emphasized)_infinite] group-data-contained:text-on-primary-container"
+            className="size-full text-primary motion-safe:[animation:ex-loading-breathe_1.2s_var(--ex-easing-standard)_infinite] group-data-contained:text-on-primary-container"
             style={{ scale: ACTIVE_SCALE }}
           />
         </div>
@@ -190,7 +190,7 @@ export function Loading({
             <Shape
               key={i}
               name={shape}
-              className="text-primary motion-reduce:animate-pulse motion-safe:[animation:ex-loading-bounce_1.1s_var(--ex-easing-emphasized)_infinite]"
+              className="text-primary motion-reduce:animate-pulse motion-safe:[animation:ex-loading-bounce_1.1s_var(--ex-easing-standard)_infinite]"
               style={{ width: size * 0.24, height: size * 0.24, animationDelay: `${i * 0.14}s` }}
             />
           ))}

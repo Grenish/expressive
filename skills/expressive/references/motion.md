@@ -55,6 +55,9 @@ animated component accepts:
 <Switch motion="none" />  {/* no animation for this one */}
 ```
 
+Change single springs with `createTheme({ motion: { springs: { expressive: { spatial: { fast: { stiffness: 600 } } } } } })`.
+CSS transitions and script-driven motion both follow it.
+
 Choosing: `expressive` for consumer, playful or brand-forward products; `standard` for dense productivity and data
 tools; `fluid` for a signature, tactile feel where performance budgets allow (it runs per-frame JavaScript).
 
@@ -129,7 +132,9 @@ function Pop() {
 
 - `animate(element, keyframes, { type, speed, delay })` returns `{ finished, cancel }`. It reads the element's scheme
   (the `motion` argument, else `--ex-motion-scheme` from the theme), and under reduced motion or `"none"` jumps to the
-  last keyframe.
+  last keyframe. Keyframes are CSS properties (`transform`, `height`, `opacity`), not Motion or GSAP shorthands like `x`.
+- `finished` resolves when the animation ends or is cancelled. The last keyframe stays on the element until `cancel()`
+  gives the element its own styles back, so call it after animating `height` to let the content reflow.
 - `isFluid(element)` reports whether `element` currently animates with the fluid scheme on a fluid-capable engine.
 - `reducedMotion` is `true` under OS reduced motion or `motion="none"`.
 - `engine` is the active adapter's name (`"css"`, `"motion"`, `"gsap"`, or custom).
@@ -180,10 +185,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
 ### Custom engines
 
 Implement `MotionAdapter` (`{ name, animate(element, keyframes, { spring, delay }), fluid? }`) using
-`springDuration(spring)` and `springToLinear(spring)` from `@/lib/expressive/spring`.
+`springDuration(spring)` and `springToLinear(spring)` from `@/lib/expressive/spring`. `finished` must also resolve on
+`cancel()`, and `cancel()` must restore the element's own styles, even after the end.
 
 Using Motion or GSAP for your own animations alongside Expressive is fine. Read spring values with
-`getSpring(scheme, type, speed)` from `tokens/motion.ts` (returns `{ dampingRatio, stiffness }`) to stay consistent.
+`getSpring(scheme, type, speed, element)` from `tokens/motion.ts` (returns `{ dampingRatio, stiffness }`) to stay
+consistent. With `element`, it includes springs the theme changed.
 
 ## Enter and exit with Base UI
 
