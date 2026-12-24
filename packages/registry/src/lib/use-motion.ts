@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { type MotionScheme, type SpringSpeed, type SpringType, adapter, defaultMotion, getSpring } from "@/registry/tokens/motion";
+import { type MotionScheme, type SpringSpeed, type SpringType, adapter, defaultMotion, getSpring, isSoftScheme } from "@/registry/tokens/motion";
 import { cssName, keepStyles } from "@/registry/lib/adapters/inline-styles";
 import type { Keyframes, MotionAdapter, MotionControls } from "@/registry/lib/adapters/types";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
@@ -34,8 +34,8 @@ export function resolveScheme(element: Element | null, motion?: MotionProp): Mot
  * Imperative animations through the active motion adapter (CSS, Motion, GSAP
  * or your own). Without a `motion` argument the element's own scheme applies.
  * Respects `prefers-reduced-motion` and `motion="none"` by jumping straight to
- * the final keyframe. `fluid` falls back to `expressive` on engines without a
- * fluid driver.
+ * the final keyframe. `fluid` and `gooey` fall back to `expressive` on engines
+ * without a fluid driver.
  */
 export function useMotion(motion?: MotionProp) {
   const engine = React.useContext(MotionAdapterContext);
@@ -52,15 +52,15 @@ export function useMotion(motion?: MotionProp) {
         }
         return { finished: Promise.resolve(), cancel };
       }
-      if (scheme === "fluid" && !engine.fluid) scheme = "expressive";
+      if (isSoftScheme(scheme) && !engine.fluid) scheme = "expressive";
       return engine.animate(element, keyframes, { spring: getSpring(scheme, type, speed, element), delay });
     },
     [reducedMotion, engine, motion],
   );
 
-  /** Whether `element` currently animates with the fluid scheme. */
+  /** Whether `element` currently animates with a soft scheme: fluid or gooey. */
   const isFluid = React.useCallback(
-    (element: Element | null) => Boolean(element && engine.fluid && !reducedMotion && resolveScheme(element, motion) === "fluid"),
+    (element: Element | null) => Boolean(element && engine.fluid && !reducedMotion && isSoftScheme(resolveScheme(element, motion))),
     [engine, reducedMotion, motion],
   );
 

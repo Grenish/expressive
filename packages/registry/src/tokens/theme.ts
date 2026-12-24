@@ -74,7 +74,7 @@ const block = (selector: string, vars: Array<[string, string]>) =>
 
 const springTypes: SpringType[] = ["spatial", "effects"];
 const springSpeeds: SpringSpeed[] = ["fast", "default", "slow"];
-const motionSchemes: MotionScheme[] = ["expressive", "standard", "tactile", "fluid"];
+const motionSchemes: MotionScheme[] = ["expressive", "standard", "tactile", "fluid", "gooey"];
 
 /**
  * Springs for one scheme, plus `--ex-motion-scheme` so script-driven motion
@@ -154,13 +154,10 @@ export function themeToCss(theme: Theme, { darkSelector = ".dark" } = {}): strin
   }
   for (const [name, value] of Object.entries(theme.motion.durations)) root.push([`--ex-duration-${name}`, `${value}ms`]);
   for (const [name, value] of Object.entries(theme.motion.easings)) root.push([`--ex-easing-${name}`, value]);
-  const { viscosity, maxStretch, squash, wobble } = theme.motion.fluid;
-  root.push(
-    ["--ex-fluid-viscosity", String(viscosity)],
-    ["--ex-fluid-max-stretch", String(maxStretch)],
-    ["--ex-fluid-squash", String(squash)],
-    ["--ex-fluid-wobble", String(wobble)],
-  );
+  // `--ex-fluid-max-stretch`, `--ex-gooey-reach`, …
+  for (const scheme of ["fluid", "gooey"] as const) {
+    for (const [name, value] of Object.entries(theme.motion[scheme])) root.push([`--ex-${scheme}-${toKebab(name)}`, String(value)]);
+  }
   root.push(...motionAliases(theme.motion.scheme));
 
   const dark = colorRoles.map((role): [string, string] => [`--ex-color-${toKebab(role)}`, theme.colors.dark[role]]);

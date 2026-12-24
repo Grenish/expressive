@@ -5,6 +5,7 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { cn } from "@/registry/lib/utils";
 import type { MotionProp } from "@/registry/lib/use-motion";
 import { useComposedRef, useFluidPress } from "@/registry/lib/use-fluid";
+import { useGooBuds } from "@/registry/lib/use-goo";
 import { fabVariants } from "@/registry/components/fab";
 import { Ripple } from "@/registry/components/ripple";
 
@@ -13,6 +14,9 @@ import { Ripple } from "@/registry/components/ripple";
  * open the FAB morphs into a smaller, filled close button and the actions
  * spring up above it as pill-shaped items, one after another. It's a menu
  * underneath, so arrow keys, typeahead and Escape all work.
+ *
+ * In the gooey motion scheme the items are drops that pull off the FAB, and
+ * run back into it when it closes.
  */
 
 type FabMenuColor = "primary" | "secondary" | "tertiary";
@@ -65,7 +69,9 @@ export function FabMenu({
   ref,
 }: FabMenuProps) {
   const local = React.useRef<HTMLButtonElement>(null);
-  useFluidPress(local, motion, !disabled);
+  const nudge = useFluidPress(local, motion, !disabled);
+  // Gooey: the items bud off the FAB, and it gulps as it takes each one back.
+  const buds = useGooBuds(local, { items: "[data-slot=fab-menu-item]", motion, onSwallow: () => nudge(1.6) });
   const count = React.Children.count(children);
   return (
     <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} modal={false}>
@@ -102,10 +108,11 @@ export function FabMenu({
       <BaseMenu.Portal>
         <BaseMenu.Positioner side="top" align="end" sideOffset={8} collisionPadding={16} className="z-50 outline-none">
           <BaseMenu.Popup
+            ref={buds}
             data-slot="fab-menu-list"
             data-motion={motion}
             className={cn(
-              "group/fab-menu flex flex-col items-end gap-1 outline-none",
+              "group/fab-menu relative isolate flex flex-col items-end gap-1 outline-none",
               "transition-opacity spring-effects-default data-ending-style:opacity-0",
             )}
           >

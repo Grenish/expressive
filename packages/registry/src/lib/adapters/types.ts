@@ -34,7 +34,7 @@ export interface FluidSpring {
 }
 
 /**
- * Velocity-aware springs for the `fluid` scheme. Engines that can report
+ * Velocity-aware springs for the `fluid` and `gooey` schemes. Engines that can report
  * velocity every frame (Motion, GSAP) provide this; CSS can't.
  */
 export interface FluidDriver {
@@ -48,6 +48,6 @@ export interface FluidDriver {
 export interface MotionAdapter {
   name: string;
   animate(element: Element, keyframes: Keyframes, options: AnimateOptions): MotionControls;
-  /** Present only on engines that support the `fluid` scheme. */
+  /** Present only on engines that support the `fluid` and `gooey` schemes. */
   fluid?: FluidDriver;
 }

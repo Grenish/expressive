@@ -6,7 +6,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/registry/lib/utils";
 import type { MotionProp } from "@/registry/lib/use-motion";
-import { useFluidPop } from "@/registry/lib/use-fluid";
+import { useGooPop } from "@/registry/lib/use-goo";
 
 /*
  * Navigation drawer: destinations in a column, for apps with many top-level
@@ -22,10 +22,10 @@ export interface NavigationDrawerProps extends React.ComponentProps<"nav"> {
   "aria-label"?: string;
 }
 
-const sheet = "flex w-90 max-w-full flex-col gap-0.5 overflow-y-auto overscroll-contain p-3 text-on-surface-variant";
+const sheet = "relative isolate flex w-90 max-w-full flex-col gap-0.5 overflow-y-auto overscroll-contain p-3 text-on-surface-variant";
 
 export function NavigationDrawer({ className, "aria-label": ariaLabel = "Main", ...props }: NavigationDrawerProps) {
-  return <nav data-slot="navigation-drawer" aria-label={ariaLabel} className={cn(sheet, "h-full shrink-0", className)} {...props} />;
+  return <nav data-slot="navigation-drawer" data-goo="" aria-label={ariaLabel} className={cn(sheet, "h-full shrink-0", className)} {...props} />;
 }
 
 export interface ModalNavigationDrawerProps extends Omit<BaseDrawer.Root.Props, "swipeDirection" | "children"> {
@@ -65,7 +65,7 @@ export function ModalNavigationDrawer({ trigger, "aria-label": ariaLabel = "Main
               className,
             )}
           >
-            <nav aria-label={ariaLabel} className={cn(sheet, "w-full")}>
+            <nav data-goo="" aria-label={ariaLabel} className={cn(sheet, "w-full")}>
               {children}
             </nav>
           </BaseDrawer.Popup>
@@ -93,8 +93,8 @@ export interface NavigationDrawerItemProps extends useRender.ComponentProps<"a">
 export function NavigationDrawerItem({ className, icon, activeIcon, label, active = false, badge, render, ref, ...props }: NavigationDrawerItemProps) {
   const root = React.useRef<HTMLAnchorElement>(null);
   const indicator = React.useRef<HTMLSpanElement>(null);
-  // Fluid: the indicator swells open with a jelly wobble.
-  useFluidPop(root, { attributes: ["data-active"], target: indicator, from: 0.6 });
+  // Fluid: the indicator swells open with a jelly wobble. Gooey: it travels here from the old item.
+  useGooPop(root, { attributes: ["data-active"], target: indicator, from: 0.6 });
   return useRender({
     defaultTagName: "a",
     render,

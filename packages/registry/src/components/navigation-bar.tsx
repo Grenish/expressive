@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/registry/lib/utils";
-import { useFluidPop } from "@/registry/lib/use-fluid";
+import { useGooPop } from "@/registry/lib/use-goo";
 
 /*
  * Bottom navigation bar (M3 Expressive "flexible" bar). Items are links:
@@ -55,9 +55,10 @@ export function NavigationBar({
       data-layout={layout}
       data-labels={labels}
       data-variant={variant}
+      data-goo=""
       aria-label={ariaLabel}
       className={cn(
-        "group/bar flex items-stretch bg-surface-container text-on-surface-variant",
+        "group/bar relative isolate flex items-stretch bg-surface-container text-on-surface-variant",
         floating
           ? "mx-auto h-16 w-fit max-w-full gap-1 rounded-shape-full px-2 shadow-elevation-3"
           : // Docked bars are the container `layout="auto"` measures (a floating bar sizes to its items, so it can't be one).
@@ -147,8 +148,8 @@ const labelInside = cn(
 export function NavigationBarItem({ className, icon, activeIcon, label, active = false, badge, render, ref, ...props }: NavigationItemProps) {
   const root = React.useRef<HTMLAnchorElement>(null);
   const indicator = React.useRef<HTMLSpanElement>(null);
-  // Fluid: the indicator swells open with a jelly wobble.
-  useFluidPop(root, { attributes: ["data-active"], target: indicator, from: 0.35 });
+  // Fluid: the indicator swells open with a jelly wobble. Gooey: it travels here from the old item.
+  useGooPop(root, { attributes: ["data-active"], target: indicator, from: 0.35 });
   return useRender({
     defaultTagName: "a",
     render,

@@ -4,6 +4,7 @@ import { Code } from "@/components/code";
 import { PackageCommand } from "@/components/package-command";
 import { C, Callout, DocsPage, H2, H3, List, P } from "@/components/docs/prose";
 import { SpringPlot } from "@/components/docs/foundations";
+import { GooDemo } from "@/components/docs/goo-demo";
 import { SchemeCompare } from "@/components/docs/scheme-compare";
 import { MotionShowcase } from "@/components/landing/sections";
 
@@ -41,8 +42,12 @@ export default function Motion() {
           <strong>fluid</strong>: soft and alive. Shapes drift, stretch and wobble like liquid. Needs the Motion or GSAP engine;
           see <a href="#fluid" className="text-primary underline underline-offset-4">Fluid</a> below.
         </li>
+        <li>
+          <strong>gooey</strong>: fluid, and sticky too. Shapes pull apart with a neck between them, snap, and run back together. Needs
+          Motion or GSAP; see <a href="#gooey" className="text-primary underline underline-offset-4">Gooey</a> below.
+        </li>
       </List>
-      <P>The same controls in all four. Press, toggle and switch tabs to feel the difference:</P>
+      <P>The same controls in all five. Press, toggle and switch tabs to feel the difference:</P>
       <SchemeCompare />
       <P>
         Set the default in your theme (<C>{`createTheme({ motion: { scheme: "standard" } })`}</C>), or per component with the{" "}
@@ -87,7 +92,7 @@ export default function Motion() {
           crossed it.
         </li>
         <li>
-          <strong>Gooey arrivals.</strong> Checkboxes, radios and navigation indicators swell in with a jelly settle; dialogs swell in
+          <strong>Soft arrivals.</strong> Checkboxes, radios and navigation indicators swell in with a jelly settle; dialogs swell in
           from below; ripples spread as irregular blobs that relax into circles.
         </li>
       </List>
@@ -144,6 +149,81 @@ function Indicator({ index }: { index: number }) {
         While fluid is active the element gets <C>data-fluid</C>. Use the <C>fluid:</C> variant to switch off CSS transitions of
         whatever the hooks animate, as above, so the two don&apos;t fight.
       </P>
+
+      <H2>Gooey</H2>
+      <P>
+        Gooey does everything fluid does to a single shape, and adds what happens <em>between</em> shapes: surface tension. Switch
+        tabs, jump from the first to the last, change your mind halfway, and open the menu:
+      </P>
+      <GooDemo />
+      <List>
+        <li>
+          <strong>Necks.</strong> An indicator doesn&apos;t slide. A drop pulls out of it while the rest clings on, joined by a neck that
+          drains it. Go far enough and the neck snaps, both ends whip back, and a bead is left where it broke.
+        </li>
+        <li>
+          <strong>Swallowing.</strong> Whatever stayed behind is flung after the drop, which gulps it down and jiggles.
+        </li>
+        <li>
+          <strong>Budding.</strong> A FAB menu&apos;s items rise out of the FAB as a string of drops, pinch apart, and spread into their
+          labels. Close it and the FAB takes them back one by one.
+        </li>
+      </List>
+      <P>
+        Tabs (<C>primary</C>, <C>secondary</C>, <C>pill</C>, <C>segmented</C> and <C>floating</C>), the navigation bar, rail and drawer, the
+        sidebar and the FAB menu stick this way. Everything else has nothing to stick to, so it moves like fluid, on slightly bouncier
+        springs. Like fluid, it needs the Motion or GSAP engine:
+      </P>
+      <PackageCommand args={["theme --scheme gooey --motion motion"]} />
+
+      <H3>What it costs</H3>
+      <P>
+        There&apos;s no blur filter. Each frame works out the outline of the melted shapes and draws it as one SVG path behind your
+        content, so edges stay sharp, colors and shadows come from your theme, and text is never touched. The path exists only while
+        something moves: at rest the real element is back, and nothing runs.
+      </P>
+
+      <H3>Tuning gooey</H3>
+      <P>
+        It takes the same settings as fluid, plus two of its own. Both are measured in thicknesses of the shape, so small and large
+        ones behave alike:
+      </P>
+      <Code
+        code={`createTheme({
+  motion: {
+    scheme: "gooey",
+    gooey: {
+      stick: 0.42, // how far apart shapes start to melt together
+      reach: 2.4,  // how far a neck stretches before it snaps
+    },
+  },
+});`}
+      />
+      <P>
+        Or set <C>--ex-gooey-stick</C> and <C>--ex-gooey-reach</C> in your CSS, for the whole page or one part of it.
+      </P>
+
+      <H3>Goo in your own components</H3>
+      <P>
+        <C>useGooLayout</C> is <C>useFluidLayout</C> for a plain filled shape that moves, like an indicator. In any other scheme it
+        leaves the element to its CSS:
+      </P>
+      <Code
+        code={`import { useGooLayout } from "@/lib/expressive/use-goo";
+
+function Indicator({ index }: { index: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useGooLayout(ref, { attributes: ["data-index"] });
+  return (
+    <span
+      ref={ref}
+      data-index={index}
+      style={{ left: index * 96 }}
+      className="absolute h-10 w-20 rounded-shape-full bg-primary transition-[left] spring-spatial-fast fluid:transition-none"
+    />
+  );
+}`}
+      />
 
       <H2>How it runs</H2>
       <P>
@@ -212,7 +292,7 @@ export const adapter: MotionAdapter = {
       <H2>Reduced motion</H2>
       <P>
         When the operating system asks for reduced motion, every spring duration becomes 0, <C>useMotion</C> jumps straight to the
-        final state, and fluid deformation turns off. You don&apos;t need to handle it yourself. <C>motion=&quot;none&quot;</C> does the same for one component.
+        final state, and fluid and gooey shapes turn off. You don&apos;t need to handle it yourself. <C>motion=&quot;none&quot;</C> does the same for one component.
       </P>
       <Callout>Indeterminate progress indicators keep animating, because their movement is the information.</Callout>
     </DocsPage>

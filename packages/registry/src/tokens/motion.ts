@@ -11,15 +11,18 @@
  *   - "@/registry/lib/adapters/gsap"    GSAP
  *   - "./my-motion"             your own adapter implementing `MotionAdapter`
  *
- * The `fluid` scheme needs the Motion or GSAP engine: it reads velocity every
- * frame to stretch and wobble shapes. With the CSS engine it falls back to
- * `expressive`.
+ * The `fluid` and `gooey` schemes need the Motion or GSAP engine: they read
+ * velocity every frame to stretch, wobble and melt shapes. With the CSS engine
+ * they fall back to `expressive`.
  */
 import type { Spring } from "@/registry/lib/spring";
 
 export { adapter } from "@/registry/lib/adapters/css";
 
-export type MotionScheme = "standard" | "expressive" | "tactile" | "fluid";
+export type MotionScheme = "standard" | "expressive" | "tactile" | "fluid" | "gooey";
+/** Schemes drawn frame by frame from velocity, which only the Motion and GSAP engines report. */
+export type SoftScheme = "fluid" | "gooey";
+export const isSoftScheme = (scheme: string): scheme is SoftScheme => scheme === "fluid" || scheme === "gooey";
 export type SpringType = "spatial" | "effects";
 export type SpringSpeed = "fast" | "default" | "slow";
 
@@ -76,6 +79,23 @@ export const springs: Record<MotionScheme, SpringTokens> = {
       fast: { dampingRatio: 1, stiffness: 1400 },
       default: { dampingRatio: 1, stiffness: 700 },
       slow: { dampingRatio: 1, stiffness: 360 },
+    },
+  },
+  /*
+   * Gooey: everything `fluid` does, but sticky. Shapes that part keep hold of
+   * each other through a neck until it snaps (see GooeyTokens), so the springs
+   * leave quickly, to stretch it, and land soft.
+   */
+  gooey: {
+    spatial: {
+      fast: { dampingRatio: 0.72, stiffness: 480 },
+      default: { dampingRatio: 0.74, stiffness: 260 },
+      slow: { dampingRatio: 0.8, stiffness: 130 },
+    },
+    effects: {
+      fast: { dampingRatio: 1, stiffness: 1600 },
+      default: { dampingRatio: 1, stiffness: 800 },
+      slow: { dampingRatio: 1, stiffness: 400 },
     },
   },
   standard: {
@@ -135,6 +155,16 @@ export interface FluidTokens {
 
 export const fluid: FluidTokens = { viscosity: 0.05, maxStretch: 0.3, squash: 0.07, wobble: 0.3 };
 
+/** How gooey motion bends shapes, and how they hold on to each other. Distances are in thicknesses of the shape. */
+export interface GooeyTokens extends FluidTokens {
+  /** Surface tension: how far apart shapes melt together, and how round the join is. */
+  stick: number;
+  /** How far a neck stretches before it snaps. */
+  reach: number;
+}
+
+export const gooey: GooeyTokens = { viscosity: 0.06, maxStretch: 0.38, squash: 0.1, wobble: 0.3, stick: 0.42, reach: 2.4 };
+
 export interface MotionTokens {
   /** Scheme used when a component has no `motion` prop. */
   scheme: MotionScheme;
@@ -142,9 +172,10 @@ export interface MotionTokens {
   durations: Record<string, number>;
   easings: Record<string, string>;
   fluid: FluidTokens;
+  gooey: GooeyTokens;
 }
 
-export const defaultMotion: MotionTokens = { scheme: "expressive", springs, durations, easings, fluid };
+export const defaultMotion: MotionTokens = { scheme: "expressive", springs, durations, easings, fluid, gooey };
 
 /**
  * Resolve a spring token, e.g. `getSpring("expressive", "spatial", "fast")`.
