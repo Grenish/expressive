@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
+import { renderToString } from "react-dom/server";
 import { manifest } from "../registry";
 import { AsciiBrain } from "@/registry/components/shaders/ascii-brain";
 import { AsciiHand } from "@/registry/components/shaders/ascii-hand";
@@ -590,6 +591,21 @@ describe("background shaders", () => {
       render(element).unmount();
       expect(raf).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("server rendering", () => {
+  // `**`, Math.sin and the like may end in a different digit in Node than in the browser.
+  it.each([
+    ["aurora", <Aurora />, /<use [^>]*?opacity="([^"]+)"/g, 49],
+    ["meadow", <Meadow />, /<use [^>]*?color="[^>]*?transform="([^"]+)"/g, 82],
+    ["neon-script", <NeonScript text="Hello" />, /viewBox="([^"]+)"/g, 1],
+    ["echo's waves", <Echo />, /style="(transform:translate3d[^"]+)"/g, 8],
+    ["echo's arches", <Echo />, /viewBox%3D%22(.+?)%22/g, 14],
+  ])("rounds what %s computes with inexact math, so hydration matches", (_, shader, pattern, count) => {
+    const values = [...renderToString(shader).matchAll(pattern)].map((match) => match[1]!);
+    expect(values).toHaveLength(count);
+    expect(values.filter((value) => /\.\d{7}/.test(value))).toEqual([]);
   });
 });
 

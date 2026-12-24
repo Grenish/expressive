@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { isStill, useShaderId, useShaderLoop } from "@/registry/lib/shader";
+import { isStill, round, useShaderId, useShaderLoop } from "@/registry/lib/shader";
 import type { MotionProp } from "@/registry/lib/use-motion";
 import { cn } from "@/registry/lib/utils";
 
@@ -168,7 +168,7 @@ export function NeonScript({
     }
   }, [paths, write, reducedMotion, motion, width]);
 
-  const height = (underline ? 222 : 214) + width * Math.abs(Math.sin(tilt * Math.PI / 180));
+  const height = round((underline ? 222 : 214) + width * Math.abs(Math.sin(tilt * Math.PI / 180)), 2);
   const end = width + 105;
   return (
     <div {...props} data-slot="neon-script" ref={root} className={cn("relative", className)}>

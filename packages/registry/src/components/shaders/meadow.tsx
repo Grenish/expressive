@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Landscape, useScenery, type SceneryProps } from "@/registry/lib/scenery";
-import { seededRandom, shaderColor, type ShaderColor } from "@/registry/lib/shader";
+import { round, seededRandom, shaderColor, type ShaderColor } from "@/registry/lib/shader";
 
 export interface MeadowProps extends SceneryProps {
   /** Petal colors, including theme color roles. */
@@ -15,10 +15,10 @@ function field(width: number, seed: number) {
   const random = seededRandom(seed);
   return Array.from({ length: 82 }, (_, i) => {
     const depth = i / 82;
-    const x = random() * width;
+    const x = round(random() * width, 1);
     const size = (0.14 + depth ** 2 * 1.5) * Math.min(1, 0.62 + width / 1900) * (0.6 + random() * 0.65);
     const y = 395 + depth * 244 + Math.sin(x * 0.008) * 14;
-    return { x, y, size, lean: (random() - 0.5) * 43, color: Math.floor(random() * 10) };
+    return { x, y: round(y, 1), size: round(size), lean: round((random() - 0.5) * 43, 1), color: Math.floor(random() * 10) };
   });
 }
 

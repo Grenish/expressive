@@ -115,7 +115,7 @@ export const titles: Record<string, string> = {
  */
 export const newComponents = new Set(["time-picker"]);
 export const updatedComponents = new Set(["calendar", "date-picker"]);
-const fixedComponents = new Set(["calendar"]);
+const fixedComponents = new Set(["calendar", "gauge"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead

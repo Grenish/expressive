@@ -48,6 +48,14 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
+/**
+ * Rounds a computed number before it goes into markup. `**`, `Math.sin` and the like may
+ * end in a different digit on the server than in the browser, and React reports the mismatch.
+ */
+export function round(value: number, digits = 4): number {
+  return Number(value.toFixed(digits));
+}
+
 /** An SVG string as a data URI, for `background-image` or `<feImage href>`. */
 export function svgDataUri(svg: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;

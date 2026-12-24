@@ -94,6 +94,13 @@ export const changelog: ChangelogRelease[] = [
         description:
           "Days from the neighbouring months that can’t be picked now look disabled in [Calendar](/docs/components/calendar). They used to look the same as the ones that can.",
       },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Hydration warnings",
+        description:
+          "[Aurora](/shaders/aurora), [Echo](/shaders/echo), [Meadow](/shaders/meadow), [Neon script](/shaders/neon-script) and [Gauge](/docs/components/gauge) could log a hydration mismatch when the server and the browser disagreed on a number's last digit. They now round it first.",
+      },
     ],
   },
   {

@@ -4,7 +4,7 @@ import * as React from "react";
 import { Grain } from "@/registry/components/shaders/grain";
 import { type SceneryProps, useScenery } from "@/registry/lib/scenery";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
-import { isStill, svgDataUri } from "@/registry/lib/shader";
+import { isStill, round, svgDataUri } from "@/registry/lib/shader";
 
 const palettes = {
   iris: ["#110e16", "#221a45", "#4c3a99", "#a5c7f8", "#829c45", "#e1f8fa", "#f9d995"],
@@ -36,8 +36,8 @@ function lens(w: number, h: number, bend: number) {
 
 function arch(scale: number, colors: string[], curvature: number) {
   const w = 598 * scale;
-  const h = 75 * scale ** 0.72;
-  const bend = 160 * scale ** 1.35 * Math.max(0, curvature);
+  const h = round(75 * scale ** 0.72);
+  const bend = round(160 * scale ** 1.35 * Math.max(0, curvature));
   const blur = 3.3 + 3.2 * scale;
   const pad = blur * 3;
   const stops = [1, 0.92, 0.805, 0.645, 0.477, 0.334];
@@ -49,8 +49,9 @@ function arch(scale: number, colors: string[], curvature: number) {
   }).join("");
   const width = (w + pad) * 2;
   const height = h * 2 + bend + pad * 2;
-  const image = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-width / 2} ${-h - pad} ${width} ${height}" preserveAspectRatio="none">
-    <filter id="b" filterUnits="userSpaceOnUse" x="${-width / 2}" y="${-h - pad}" width="${width}" height="${height}" color-interpolation-filters="sRGB">
+  const [x, y, across, down] = [-width / 2, -h - pad, width, height].map((value) => round(value));
+  const image = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${across} ${down}" preserveAspectRatio="none">
+    <filter id="b" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${across}" height="${down}" color-interpolation-filters="sRGB">
       <feGaussianBlur stdDeviation="${blur}"/>
     </filter><g filter="url(#b)">${paths}</g></svg>`);
   return { image, width, height, offset: h + pad };
@@ -59,7 +60,7 @@ function arch(scale: number, colors: string[], curvature: number) {
 // One unit of travel carries a wave to its neighbor. Sample the same curve
 // on either side of the handoff so its position and velocity stay continuous.
 const intervals = 8;
-const depthAt = (step: number) => (step / 6) ** 1.7;
+const depthAt = (step: number) => round((step / 6) ** 1.7, 6);
 
 // A critically damped start lets the front spread before its center lifts.
 // Both approach the running wave continuously, without a stop at the top.
@@ -78,8 +79,8 @@ function waveStyle(step: number, dx: number, dy: number, age = 10) {
   const x = dx * parallax * 32 + drift * 4;
   const y = dy * parallax * 16 - depth * 438 / 5.4;
   return {
-    transform: `translate3d(${x * lift}%, ${y * lift}%, 0) scale(${depth * spread}, ${depth ** 0.82 * lift}) skewY(${drift * 3}deg)`,
-    opacity: Math.min(1, depth / 0.13) ** 1.6 * Math.min(1, lift * 2),
+    transform: `translate3d(${round(x * lift)}%, ${round(y * lift)}%, 0) scale(${round(depth * spread, 6)}, ${round(depth ** 0.82 * lift, 6)}) skewY(${drift * 3}deg)`,
+    opacity: round(Math.min(1, depth / 0.13) ** 1.6 * Math.min(1, lift * 2)),
   };
 }
 
@@ -116,7 +117,7 @@ export function Echo({ palette = "iris", horizon = 0.91, curvature = 1, grain = 
     if (i === 0 || i === intervals) return undefined;
     const depth = depthAt(i);
     const { image, width, height, offset } = arch(depth, colors, curvature);
-    const vertical = depth ** 0.82;
+    const vertical = round(depth ** 0.82, 6);
     return {
       backgroundImage: `url("${image}")`, backgroundSize: "100% 100%",
       width: `${width / depth / 9.8}%`, height: `${height / vertical / 5.4}%`,

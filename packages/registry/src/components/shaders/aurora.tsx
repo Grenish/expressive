@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Landscape, ridge, useScenery, type SceneryProps } from "@/registry/lib/scenery";
-import { seededRandom, shaderColor, type ShaderColor } from "@/registry/lib/shader";
+import { round, seededRandom, shaderColor, type ShaderColor } from "@/registry/lib/shader";
 
 export interface AuroraProps extends SceneryProps {
   /** Colors along the curtain, left to right. */
@@ -28,7 +28,8 @@ function forest(seed: number, width: number) {
   return Array.from({ length: count }, (_, i) => {
     const x = (i / count) * width;
     const h = 42 + (0.14 + (2 * x / width - 1) ** 2) * (40 + random() * 140);
-    return `M${x.toFixed(1)} ${(615 - h).toFixed(1)}l${-h * 0.12} ${h * 0.62}l${h * 0.06} ${-h * 0.04}l${-h * 0.13} ${h * 0.42}h${h * 0.38}l${-h * 0.13} ${-h * 0.42}l${h * 0.06} ${h * 0.04}Z`;
+    const part = (size: number) => round(h * size, 2);
+    return `M${x.toFixed(1)} ${(615 - h).toFixed(1)}l${part(-0.12)} ${part(0.62)}l${part(0.06)} ${part(-0.04)}l${part(-0.13)} ${part(0.42)}h${part(0.38)}l${part(-0.13)} ${part(-0.42)}l${part(0.06)} ${part(0.04)}Z`;
   }).join("");
 }
 
@@ -82,10 +83,10 @@ export function Aurora({ colors = ["#44fbf3", "#6bffa3", "#a382ff"], intensity =
         <g fill="none" stroke={`url(#${id}light)`} style={{ mixBlendMode: "screen" }}>
           {Array.from({ length: 40 }, (_, i) => (
             <use key={i} href={`#${id}veil`} transform={`translate(${i * 0.7} ${-i * 5 * intensity})`}
-              strokeWidth={14 + i * 0.7} opacity={0.34 * (1 - i / 40) ** 3} />
+              strokeWidth={14 + i * 0.7} opacity={round(0.34 * (1 - i / 40) ** 3)} />
           ))}
           {Array.from({ length: 9 }, (_, i) => (
-            <use key={i} href={`#${id}veil`} strokeWidth={18 + 9 * i} opacity={0.055 * (1 - i / 9) ** 2} />
+            <use key={i} href={`#${id}veil`} strokeWidth={18 + 9 * i} opacity={round(0.055 * (1 - i / 9) ** 2)} />
           ))}
         </g>
         <path fill="#62558e" d={ridge(w, [382, 407, 358, 434, 461, 428, 442, 411, 368, 421, 381], seed, 43)} />
