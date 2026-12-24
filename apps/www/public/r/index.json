@@ -2072,6 +2072,51 @@
     ]
   },
   {
+    "name": "phoenix",
+    "type": "lib",
+    "description": "How ASCII Phoenix flies, lands, sits, burns and rises, and the model it is made of. Based on a public domain (CC0) model by Noobozkurt.",
+    "internal": true,
+    "group": "Libraries",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-figure",
+      "shader"
+    ],
+    "files": [
+      {
+        "path": "phoenix.ts",
+        "target": "lib"
+      },
+      {
+        "path": "phoenix-model.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "ascii-phoenix",
+    "type": "component",
+    "description": "A phoenix written in your own words that soars, lands on its pyre, burns to ash and bursts back out of the flames.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-figure",
+      "ascii-mesh",
+      "phoenix",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-phoenix.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "ascii-yin-yang",
     "type": "component",
     "description": "Yin and yang as water and fire, each written in its own words and chasing the other inside a ring of trigrams.",

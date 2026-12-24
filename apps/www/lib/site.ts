@@ -91,6 +91,7 @@ export const titles: Record<string, string> = {
   artifact: "Artifact",
   dither: "Dither",
   "ascii-brain": "ASCII Brain",
+  "ascii-phoenix": "ASCII Phoenix",
   "ascii-yin-yang": "ASCII Yin Yang",
   "ascii-loong": "ASCII Loong",
   "ascii-koi": "ASCII Koi",

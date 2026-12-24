@@ -815,7 +815,24 @@ export const manifest: ManifestItem[] = [
     internal: true,
     cliOnly: true,
   },
+  {
+    name: "phoenix",
+    type: "lib",
+    description: "How ASCII Phoenix flies, lands, sits, burns and rises, and the model it is made of. Based on a public domain (CC0) model by Noobozkurt.",
+    files: [{ path: "lib/phoenix.ts", target: "lib" }, { path: "lib/phoenix-model.ts", target: "lib" }],
+    registryDependencies: ["ascii-figure", "shader"],
+    internal: true,
+    cliOnly: true,
+  },
   // The gallery at /shaders shows them in this order. Add new ones at the top.
+  {
+    name: "ascii-phoenix",
+    type: "component",
+    description: "A phoenix written in your own words that soars, lands on its pyre, burns to ash and bursts back out of the flames.",
+    files: [{ path: "components/shaders/ascii-phoenix.tsx", target: "components" }],
+    registryDependencies: ["ascii-figure", "ascii-mesh", "phoenix", "shader", "styles"],
+    cliOnly: true,
+  },
   {
     name: "ascii-yin-yang",
     type: "component",

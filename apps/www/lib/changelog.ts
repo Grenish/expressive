@@ -45,11 +45,12 @@ export const changelog: ChangelogRelease[] = [
     tag: "Latest",
     shape: "cookie-12",
     summary:
-      "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK. Six new shaders join them, led by a yin yang of fire and water written in your own words.",
+      "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK. Seven new shaders join them, led by a phoenix written in your own words that burns to ash and rises again.",
     highlights: [
       { label: "Time picker", href: "/docs/components/time-picker" },
       { label: "Date picker", href: "/docs/components/date-picker" },
       { label: "Calendar", href: "/docs/components/calendar" },
+      { label: "ASCII Phoenix", href: "/shaders/ascii-phoenix" },
       { label: "ASCII Yin Yang", href: "/shaders/ascii-yin-yang" },
       { label: "ASCII Loong", href: "/shaders/ascii-loong" },
       { label: "Dither", href: "/shaders/dither" },
@@ -68,6 +69,13 @@ export const changelog: ChangelogRelease[] = [
         title: "Type a time without leaving the clock",
         description:
           "The hour and minute above the dial take typing at any moment: `0930` sets half past nine, `A` and `P` pick the half of the day, and the arrow keys step. Set `min`, `max` and `minuteStep` for opening hours, `hourCycle` for 12 or 24 hours, and use `TimeDial` for a clock that stays open.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "ASCII Phoenix",
+        description:
+          "[ASCII Phoenix](/shaders/ascii-phoenix) burns to a heap of ash when you press it, and bursts back out of the fire. Set `state` to `idle` and it flies a lap, lands on its pyre and settles in to preen, stretch and cry fire. Set it to `flying` and it leaps off again.",
       },
       {
         kind: "added",
@@ -93,7 +101,7 @@ export const changelog: ChangelogRelease[] = [
       {
         kind: "added",
         category: "registry",
-        title: "79 components and 24 shaders",
+        title: "79 components and 25 shaders",
         description:
           "Run `npx @grenishrai/expressive add time-picker` to install one with its dependencies. Shaders are still in preview and install with the Expressive CLI only. ASCII Koi uses a CC BY 4.0 model by nurulaini, so [credit the author](/shaders/ascii-koi#docs) wherever you use it.",
       },

@@ -3871,6 +3871,55 @@ const toolStateMap: Record<string, ToolCallState> = {
       ...landscapeAccessibility,
     ],
   },
+  "ascii-phoenix": {
+    overview:
+      "ASCII Phoenix sets a phoenix in your text, with every feather shaded in its own letters. Change `state` and it acts out the way there: on `idle` it circles behind the page, spreads its wings to brake and settles on its pyre, where it preens, stretches, ruffles its feathers and cries fire. On `flying` it crouches, opens its wings and leaps off. With `interactive`, it hovers at the pointer, and a press burns it to a heap of ash that it bursts out of again. That rebirth is also the intro. Leave out the colors to draw it in ink alone.",
+    usage: `import { useState } from "react";
+import { Button } from "@/components/expressive/button";
+import { AsciiPhoenix } from "@/components/expressive/shaders/ascii-phoenix";
+
+export function Hero() {
+  const [state, setState] = useState<"flying" | "idle">("flying");
+  return (
+    <AsciiPhoenix
+      interactive
+      state={state}
+      color="#1c0709"
+      background="#150a14"
+      body="#8f1626"
+      feathers={["#d8322c", "#f47a2a", "#ffbe46", "#ffedb8"]}
+      fire={["#fff0b0", "#ff8a2b"]}
+      ash="#6f5f68"
+      align="right"
+      className="grid min-h-[80vh] content-center justify-items-start gap-6 p-[6%]"
+    >
+      <h1 className="max-w-[8ch] text-display-large text-[#ffedb8]">Rise first, explain later</h1>
+      <Button onClick={() => setState(state === "idle" ? "flying" : "idle")}>
+        {state === "idle" ? "Take off" : "Land"}
+      </Button>
+    </AsciiPhoenix>
+  );
+}`,
+    props: {
+      AsciiPhoenix: [
+        { name: "state", type: '"flying" | "idle"', default: '"flying"', description: "Let it fly, or sit on its pyre. When this changes, it lands or takes off, and it can change its mind halfway." },
+        ...figureProps("phoenix", "104"),
+        { name: "feathers", type: "readonly ShaderColor[]", description: "Up to four colors for its feathers over `body`, from dark to bright. Leave them out to show the feathers in shade alone." },
+        { name: "fire", type: "readonly ShaderColor[]", description: "Two colors for the fire, from its heart out: flame and fire. One color paints all of it." },
+        { name: "ash", type: "ShaderColor", description: "Color of the ashes and the logs." },
+        { name: "pyre", type: "boolean", default: "true", description: "Show the logs it burns and sits on, at the bottom of the page. Without them it sits on the ground." },
+        { name: "spirit", type: "number", default: "0.5", description: "How lively it is, from 0 to 1: its speed, its wingbeats, and how much it does while it sits." },
+        { name: "rebirth", type: "boolean", default: "true", description: "Let it burn and rise again now and then, and on a press if `interactive` is on." },
+        { name: "intro", type: "boolean", default: "true", description: "Open with a rebirth when it first comes into view. Give the component a new `key` to play it again. Reduced motion skips it." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The text inside the phoenix is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      "It bursts out of the fire with a bright ring that crosses the page once. Set `intro={false}` and `rebirth={false}` for a calm page.",
+      ...landscapeAccessibility,
+    ],
+  },
   "ascii-yin-yang": {
     overview:
       "ASCII Yin Yang sets fire and water chasing each other's tails, each half made of its own words. It opens with a six-second intro that follows the old creation story: the void bursts into two comets, the two spiral into the wheel, and the wheel gives rise to the eight trigrams. After that, the trigrams read the wheel as it turns, so each one shows how much yin and yang is passing below it. With `interactive`, the wheel leans toward the pointer, and a press makes the dot in each half flood it until fire and water have traded places. Leave out the colors for the classic symbol in ink alone.",

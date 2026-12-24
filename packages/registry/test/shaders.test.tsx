@@ -10,6 +10,7 @@ import { AsciiHand } from "@/registry/components/shaders/ascii-hand";
 import { AsciiKoi } from "@/registry/components/shaders/ascii-koi";
 import { AsciiLoong } from "@/registry/components/shaders/ascii-loong";
 import { AsciiPeaks } from "@/registry/components/shaders/ascii-peaks";
+import { AsciiPhoenix } from "@/registry/components/shaders/ascii-phoenix";
 import { AsciiRose } from "@/registry/components/shaders/ascii-rose";
 import { AsciiYinYang } from "@/registry/components/shaders/ascii-yin-yang";
 import { Aurora } from "@/registry/components/shaders/aurora";
@@ -250,7 +251,7 @@ describe("shader backdrops", () => {
 });
 
 describe("interactive landscapes", () => {
-  for (const Scene of [Dither, Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiDonut, AsciiHand, AsciiRose, AsciiKoi, AsciiLoong, AsciiYinYang]) {
+  for (const Scene of [Dither, Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiDonut, AsciiHand, AsciiRose, AsciiKoi, AsciiLoong, AsciiYinYang, AsciiPhoenix]) {
     it(`${Scene.name} isolates SVG ids and keeps its foreground accessible`, async () => {
       const { container } = render(
         <>
@@ -393,7 +394,7 @@ describe("background shaders", () => {
     Array.from(container.querySelectorAll("svg g[font-weight]"), (tone) => tone.textContent!.replace(/ /g, "").length);
 
   it("shades the ASCII figures with every tone, at rest and in motion", () => {
-    for (const element of [<AsciiBrain key="b" />, <AsciiBrain key="g" glow />, <AsciiHand key="h" />, <AsciiHand key="s" shadow={false} glow />, <AsciiDonut key="d" />, <AsciiDonut key="t" icing="#ff8fb8" />, <AsciiDonut key="l" glow bite />, <AsciiRose key="r" />, <AsciiRose key="p" rim="#f99" />, <AsciiKoi key="k" />, <AsciiKoi key="q" body="#fff" patches="#f52" shadow={false} />, <AsciiYinYang key="y" />, <AsciiLoong key="n" />, <AsciiLoong key="i" body="#fff" scales="#dcb" mane="#d22" />]) {
+    for (const element of [<AsciiBrain key="b" />, <AsciiBrain key="g" glow />, <AsciiHand key="h" />, <AsciiHand key="s" shadow={false} glow />, <AsciiDonut key="d" />, <AsciiDonut key="t" icing="#ff8fb8" />, <AsciiDonut key="l" glow bite />, <AsciiRose key="r" />, <AsciiRose key="p" rim="#f99" />, <AsciiKoi key="k" />, <AsciiKoi key="q" body="#fff" patches="#f52" shadow={false} />, <AsciiYinYang key="y" />, <AsciiPhoenix key="x" intro={false} />, <AsciiPhoenix key="c" intro={false} body="#a22" feathers={["#d32", "#f73", "#fb4", "#feb"]} />, <AsciiLoong key="n" />, <AsciiLoong key="i" body="#fff" scales="#dcb" mane="#d22" />]) {
       const { container, unmount } = render(element);
       const balanced = () => {
         const tones = tally(container);
@@ -612,7 +613,7 @@ describe("background shaders", () => {
       }
       expect(letters).toBeGreaterThan(100);
     };
-    for (const element of [<AsciiKoi key="k" text={TEXT} rows={40} body="#fff" patches="#f52" />, <AsciiLoong key="l" text={TEXT} rows={40} body="#fff" clouds={0} />, <AsciiDonut key="d" text={TEXT} rows={40} body="#fc9" />, <AsciiYinYang key="y" text={TEXT} rows={40} body="#fc9" intro={false} />]) {
+    for (const element of [<AsciiKoi key="k" text={TEXT} rows={40} body="#fff" patches="#f52" />, <AsciiLoong key="l" text={TEXT} rows={40} body="#fff" clouds={0} />, <AsciiDonut key="d" text={TEXT} rows={40} body="#fc9" />, <AsciiYinYang key="y" text={TEXT} rows={40} body="#fc9" intro={false} />, <AsciiPhoenix key="p" text={TEXT} rows={40} body="#fc9" intro={false} />]) {
       const { container, unmount } = render(element);
       check(container);
       for (let ms = 1000; ms <= 3000; ms += 100) {
@@ -772,6 +773,111 @@ describe("background shaders", () => {
       expect(calm).toBeLessThan(1.6);
       // The wheel spins faster during a trade, and still the fire falls behind: it moves to the other half.
       expect(travel(true)).toBeLessThan(calm - 0.8);
+    });
+  });
+
+  describe("ASCII Phoenix", () => {
+    const colors = { body: "#a22", feathers: ["#d32", "#f73", "#fb4", "#feb"], fire: ["#ffa", "#fa3"], ash: "#765" };
+    type Props = React.ComponentProps<typeof AsciiPhoenix>;
+    const show = (props: Props) => {
+      const element = (more?: Props) => <AsciiPhoenix rows={48} rebirth={false} {...colors} {...props} {...more} />;
+      const view = render(element());
+      let clock = 1000;
+      const drawn = (...fills: string[]) => Array.from(view.container.querySelectorAll<SVGPathElement>("svg path")).filter((path) => fills.includes(path.style.fill) && area(path));
+      const sum = (paths: SVGPathElement[]) => paths.reduce((total, path) => total + area(path), 0);
+      return {
+        ...view,
+        change: (more: Props) => view.rerender(element(more)),
+        run(seconds: number, each?: () => void) {
+          for (let i = 0; i < Math.round(seconds * 10); i++) { frame((clock += 100)); each?.(); }
+        },
+        ash: () => sum(drawn(colors.ash)),
+        /** The middle of its feathers, their size in characters and how wide they reach. The color of its body runs on under the ashes. */
+        bird() {
+          const paths = drawn(...colors.feathers), size = sum(paths), at = paths.map((path) => ({ ...placed(path), cells: area(path) }));
+          const middle = (key: "x" | "y") => at.reduce((total, one) => total + one[key] * one.cells, 0) / size;
+          return { x: middle("x"), y: middle("y"), size, wide: size ? Math.max(...at.map(({ right }) => right)) - Math.min(...at.map(({ left }) => left)) : 0 };
+        },
+      };
+    };
+
+    it("opens by burning to ash and rising from it", () => {
+      const { bird, ash, run } = show({});
+      const [size, logs] = [bird().size, ash()];
+      expect(size).toBeGreaterThan(250);
+      run(2.4);
+      expect(bird().size).toBeLessThan(size * 0.05);
+      expect(ash()).toBeGreaterThan(logs * 1.1);
+      run(5.6);
+      expect(bird().size).toBeGreaterThan(size * 0.6);
+      expect(ash()).toBeLessThan(logs * 1.1);
+    });
+
+    it("starts in the air without the intro", () => {
+      const { bird, run } = show({ intro: false });
+      const { size } = bird();
+      run(4, () => expect(bird().size).toBeGreaterThan(size * 0.5));
+    });
+
+    it("lands and sits when idle, and leaps off when flying again", () => {
+      const { bird, run, change } = show({ intro: false });
+      run(2);
+      const flying = bird();
+      change({ state: "idle" });
+      // It takes the way there through the air, instead of blinking over.
+      run(0.1);
+      expect(Math.hypot(bird().x - flying.x, bird().y - flying.y)).toBeLessThan(6);
+      run(9);
+      const seat = bird(), widths: number[] = [];
+      expect(seat.y).toBeGreaterThan(flying.y + 2);
+      expect(seat.wide).toBeLessThan(flying.wide * 0.8);
+      const arts = new Set<number>();
+      run(12, () => {
+        const now = bird();
+        expect(Math.abs(now.x - seat.x)).toBeLessThan(8);
+        expect(Math.abs(now.y - seat.y)).toBeLessThan(8);
+        widths.push(now.wide);
+        arts.add(now.size);
+      });
+      // It keeps itself busy, and opens its wings now and then.
+      expect(arts.size).toBeGreaterThan(20);
+      expect(Math.max(...widths)).toBeGreaterThan(Math.min(...widths) * 1.3);
+
+      change({ state: "flying" });
+      let high = 99, wide = 0;
+      run(3, () => ({ y: high, wide } = { y: Math.min(high, bird().y), wide: Math.max(wide, bird().wide) }));
+      expect(high).toBeLessThan(seat.y - 5);
+      expect(wide).toBeGreaterThan(seat.wide * 1.4);
+    });
+
+    it("draws the state it starts in, before anything moves", () => {
+      const air = show({}).bird(), seat = show({ state: "idle" }).bird();
+      expect(seat.y).toBeGreaterThan(air.y + 3);
+      expect(seat.wide).toBeLessThan(air.wide * 0.8);
+    });
+
+    it("burns when pressed, unless rebirth is off", () => {
+      const left = (rebirth: boolean, state: Props["state"]) => {
+        const { container, bird, run, unmount } = show({ intro: false, interactive: true, rebirth, state });
+        const root = container.querySelector<HTMLElement>('[data-slot="ascii-phoenix"]')!;
+        vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+        run(1);
+        const { size } = bird();
+        fireEvent.pointerDown(root, { clientX: 500, clientY: 300 });
+        fireEvent.pointerUp(root, { clientX: 500, clientY: 300 });
+        run(2.4);
+        const rest = bird().size / size;
+        unmount();
+        return rest;
+      };
+      expect(left(true, "flying")).toBeLessThan(0.05);
+      expect(left(true, "idle")).toBeLessThan(0.05);
+      expect(left(false, "flying")).toBeGreaterThan(0.5);
+    });
+
+    it("leaves the logs out without a pyre", () => {
+      expect(show({}).ash()).toBeGreaterThan(20);
+      expect(show({ pyre: false }).ash()).toBe(0);
     });
   });
 
@@ -1111,11 +1217,13 @@ describe("shader distribution", () => {
     "ascii-loong",
     "ascii-mesh",
     "ascii-peaks",
+    "ascii-phoenix",
     "ascii-rose",
     "ascii-yin-yang",
     "hand-model",
     "koi-model",
     "loong",
+    "phoenix",
     "echo",
     "neon-script",
     "silk",

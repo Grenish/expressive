@@ -15,6 +15,7 @@ import { AsciiKoi, type AsciiKoiProps } from "@/registry/components/shaders/asci
 import { AsciiLoong, type AsciiLoongProps } from "@/registry/components/shaders/ascii-loong";
 import { AsciiPeaks, type AsciiPeaksProps } from "@/registry/components/shaders/ascii-peaks";
 import { AsciiRose, type AsciiRoseProps } from "@/registry/components/shaders/ascii-rose";
+import { AsciiPhoenix, type AsciiPhoenixProps } from "@/registry/components/shaders/ascii-phoenix";
 import { AsciiYinYang, type AsciiYinYangProps } from "@/registry/components/shaders/ascii-yin-yang";
 import { Echo, type EchoProps } from "@/registry/components/shaders/echo";
 import { NeonScript, type NeonScriptProps } from "@/registry/components/shaders/neon-script";
@@ -54,6 +55,7 @@ import { usePlayground } from "@/lib/playground";
 
 export type ShaderSlug =
   | "dither"
+  | "ascii-phoenix"
   | "ascii-yin-yang"
   | "ascii-loong"
   | "ascii-koi"
@@ -372,6 +374,14 @@ const ditherPalettes: Record<string, DitherProps["colors"]> = {
   theme: undefined,
 };
 
+const phoenixPalettes: Record<string, Pick<AsciiPhoenixProps, "color" | "background" | "body" | "feathers" | "fire" | "ash">> = {
+  ember: { color: "#1c0709", background: "#150a14", body: "#8f1626", feathers: ["#d8322c", "#f47a2a", "#ffbe46", "#ffedb8"], fire: ["#fff0b0", "#ff8a2b"], ash: "#6f5f68" },
+  theme: { color: "scrim", background: "scrim", body: "on-primary-fixed", feathers: ["on-tertiary-fixed-variant", "tertiary-fixed-dim", "primary-fixed-dim", "primary-fixed"], fire: ["tertiary-fixed", "tertiary-fixed-dim"], ash: "outline" },
+  frost: { color: "#04142b", background: "#071426", body: "#15407f", feathers: ["#1f74c4", "#45b6e8", "#a5e6f5", "#f4fdff"], fire: ["#f0fdff", "#5cc8ff"], ash: "#41587a" },
+  feng: { color: "#200a17", background: "#f6e9d2", body: "#23408e", feathers: ["#0f8a74", "#d9363a", "#f5a623", "#ffe08a"], fire: ["#ffd23f", "#f0562d"], ash: "#8a7468" },
+  ink: { color: "#17130f", background: "#f3ecdf" },
+};
+
 const yinYangPalettes: Record<string, Pick<AsciiYinYangProps, "color" | "background" | "yang" | "yin" | "ring">> = {
   elements: { color: "#0a0914", background: "#0b0a15", yang: ["#ffe9a0", "#ff8432", "#cf2f27"], yin: ["#f2f9ff", "#4a9ce0", "#1c4a96"], ring: "#d6b06a" },
   theme: {},
@@ -466,6 +476,30 @@ export const labs: Record<ShaderSlug, Lab> = {
       <AsciiBrain {...sceneProps(s)} {...brainPalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
         align={s.align as AsciiBrainProps["align"]} rows={mode === "tile" ? 44 : num(s.rows)} zoom={num(s.zoom)}
         angle={num(s.angle)} activity={num(s.activity)} seed={num(s.seed)} />
+    ),
+  },
+  "ascii-phoenix": {
+    landscape: true,
+    defaults: { ...sceneDefaults, state: "flying", text: "", palette: "ember", align: "center", spirit: 0.5, pyre: true, rebirth: true, intro: true, rows: 104, zoom: 1 },
+    controls: [
+      { type: "choice", key: "state", label: "State", options: ["flying", "idle"] },
+      { type: "text", key: "text", label: "Fill it with your words", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(phoenixPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "spirit", label: "Spirit", min: 0, max: 1, step: 0.05 },
+      { type: "switch", key: "pyre", label: "Pyre" },
+      { type: "switch", key: "rebirth", label: "Rebirth" },
+      { type: "switch", key: "intro", label: "Intro" },
+      { type: "range", key: "rows", label: "Character rows", min: 28, max: 110, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.5, max: 1.8, step: 0.05 },
+      ...sceneControls,
+    ],
+    hint: (s) => (s.rebirth ? "Press to burn it down to ash" : s.state === "idle" ? "Its eyes follow the pointer" : "Lead it with the pointer"),
+    // A new key plays the intro again when it's switched back on.
+    Stage: ({ settings: s, mode }) => (
+      <AsciiPhoenix key={String(s.intro)} {...sceneProps(s)} {...phoenixPalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
+        state={s.state as AsciiPhoenixProps["state"]} align={s.align as AsciiPhoenixProps["align"]} rows={mode === "tile" ? 72 : num(s.rows)} zoom={num(s.zoom)}
+        spirit={num(s.spirit)} pyre={Boolean(s.pyre)} rebirth={Boolean(s.rebirth)} intro={Boolean(s.intro)} />
     ),
   },
   "ascii-yin-yang": {
@@ -904,7 +938,7 @@ export interface ShaderInfo {
 
 /** Categories appear in this order, in the gallery's filter and the docs sidebar. Newest first within each. */
 const genre: Record<ShaderSlug, string> = {
-  "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
+  "ascii-phoenix": "ASCII", "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
   sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
   dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
   "neon-script": "Type", liquid: "Type", chromatic: "Type",
@@ -1028,7 +1062,7 @@ export function ShaderViewer({
 }) {
   const lab = labs[slug];
   const [settings, set, reset] = useSettings(lab);
-  const [panel, setPanel] = React.useState(!["dither", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const [panel, setPanel] = React.useState(!["dither", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
     // Keep the interactive foreground reachable on phones.
