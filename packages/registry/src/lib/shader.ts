@@ -48,6 +48,14 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
+/**
+ * Rounds a computed number before it goes into markup. `**`, `Math.sin` and the like may
+ * end in a different digit on the server than in the browser, and React reports the mismatch.
+ */
+export function round(value: number, digits = 4): number {
+  return Number(value.toFixed(digits));
+}
+
 /** An SVG string as a data URI, for `background-image` or `<feImage href>`. */
 export function svgDataUri(svg: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -62,8 +70,8 @@ export interface ShaderLoopOptions {
   /** Run continuously (ambient animation). Without it the loop only runs after `wake()` until `tick` returns false. */
   playing?: boolean;
   motion?: MotionProp;
-  /** Cap the frame rate, e.g. 12 for film grain. */
-  fps?: number;
+  /** Cap the frame rate, e.g. 12 for film grain. Pass a function to change the cap as it runs. */
+  fps?: number | (() => number);
 }
 
 /**
@@ -86,11 +94,12 @@ export function useShaderLoop(
   });
 
   const [loop] = React.useState(() => {
-    const state = { frame: 0, last: 0, time: 0, visible: true, allowed: false, playing: false, fps: 0 };
+    const state = { frame: 0, last: 0, time: 0, visible: true, allowed: false, playing: false, fps: 0 as number | (() => number) };
     const frame = (now: number) => {
       state.frame = 0;
       const delta = state.last ? Math.min((now - state.last) / 1000, 0.1) : 0;
-      if (state.fps && state.last && delta < 1 / state.fps - 0.002) {
+      const fps = typeof state.fps === "function" ? state.fps() : state.fps;
+      if (fps && state.last && delta < 1 / fps - 0.002) {
         state.frame = requestAnimationFrame(frame);
         return;
       }

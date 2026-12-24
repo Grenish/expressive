@@ -22,8 +22,9 @@ interface Frame {
   weight: number;
   /** Seconds since the last frame, whatever the speed. */
   delta: number;
-  /** A pointer is over the scene right now. */
+  /** A pointer is over the scene right now, and held down on it. */
   pointing: boolean;
+  pressing: boolean;
 }
 
 /**
@@ -33,16 +34,20 @@ interface Frame {
 export function useScenery(
   name: string, props: SceneryProps, draw: (frame: Frame) => boolean | void,
   fps: number | ((pixels: number) => number) = 30,
+  /** Frames per second while a pointer is over it, when that takes more. A function decides for every frame. */
+  followed?: number | ((pointing: boolean) => number),
 ) {
-  const { speed = 1, playing = true, motion, interactive, seed = 1, onPointerMove, onPointerDown, onPointerLeave, onPointerCancel, ...rest } = props;
+  const { speed = 1, playing = true, motion, interactive, seed = 1, onPointerMove, onPointerDown, onPointerUp, onPointerLeave, onPointerCancel, ...rest } = props;
   const id = useShaderId(name);
   const ref = React.useRef<HTMLDivElement>(null);
   const size = useElementSize(ref);
   const width = size ? Math.max(1, Math.round((size.width / size.height) * 600)) : 1000;
   const frameRate = typeof fps === "number" ? fps : fps(size ? size.width * size.height * (window.devicePixelRatio || 1) ** 2 : 0);
-  const frame = React.useRef<Frame>({ time: 0, x: 0, y: 0, weight: 0, delta: 0, pointing: false });
+  const frame = React.useRef<Frame>({ time: 0, x: 0, y: 0, weight: 0, delta: 0, pointing: false, pressing: false });
   const target = React.useRef<{ x: number; y: number } | null>(null);
   const release = React.useRef(0);
+  const pressed = React.useRef(false);
+  const pace = React.useCallback(() => (typeof followed === "function" ? followed(frame.current.pointing) : followed && frame.current.pointing ? followed : frameRate), [followed, frameRate]);
   const { wake, reducedMotion } = useShaderLoop(ref, (_, dt) => {
     if (!playing) return false;
     const f = frame.current;
@@ -61,9 +66,10 @@ export function useScenery(
     if (f.weight < 0.001) f.weight = 0;
     f.delta = dt;
     f.pointing = Boolean(point);
+    f.pressing = f.pointing && pressed.current;
     if (draw(f)) return true;
     return point ? release.current > 0 || f.weight < 0.999 || Math.abs(f.x - point.x) + Math.abs(f.y - point.y) > 0.1 : f.weight > 0;
-  }, { playing: playing && speed > 0, motion, fps: frameRate });
+  }, { playing: playing && speed > 0, motion, fps: pace });
 
   function track(event: React.PointerEvent<HTMLDivElement>) {
     if (!interactive || !playing) return;
@@ -75,6 +81,7 @@ export function useScenery(
   }
 
   function leave(tap = false) {
+    pressed.current = false;
     // A touch can end before the first animation frame. Hold its position briefly.
     if (tap && playing && interactive && target.current) release.current = 0.36;
     else target.current = null;
@@ -86,7 +93,8 @@ export function useScenery(
     root: {
       ...rest, ref, "data-slot": name,
       className: cn("relative isolate overflow-hidden", rest.className),
-      onPointerDown(event: React.PointerEvent<HTMLDivElement>) { onPointerDown?.(event); track(event); },
+      onPointerDown(event: React.PointerEvent<HTMLDivElement>) { onPointerDown?.(event); pressed.current = true; track(event); },
+      onPointerUp(event: React.PointerEvent<HTMLDivElement>) { onPointerUp?.(event); pressed.current = false; },
       onPointerMove(event: React.PointerEvent<HTMLDivElement>) { onPointerMove?.(event); track(event); },
       onPointerLeave(event: React.PointerEvent<HTMLDivElement>) { onPointerLeave?.(event); leave(event.pointerType === "touch"); },
       onPointerCancel(event: React.PointerEvent<HTMLDivElement>) { onPointerCancel?.(event); leave(); },

@@ -53,6 +53,7 @@ export const titles: Record<string, string> = {
   "file-tree": "File tree",
   calendar: "Calendar",
   "date-picker": "Date picker",
+  "time-picker": "Time picker",
   carousel: "Carousel",
   chart: "Chart",
   "code-block": "Code block",
@@ -88,7 +89,15 @@ export const titles: Record<string, string> = {
   sources: "Sources",
   plan: "Plan",
   artifact: "Artifact",
+  dither: "Dither",
+  nebula: "Nebula",
   "ascii-brain": "ASCII Brain",
+  "ascii-phoenix": "ASCII Phoenix",
+  "ascii-yin-yang": "ASCII Yin Yang",
+  "ascii-loong": "ASCII Loong",
+  "ascii-koi": "ASCII Koi",
+  "ascii-rose": "ASCII Rose",
+  "ascii-donut": "ASCII Donut",
   "ascii-hand": "ASCII Hand",
   "ascii-peaks": "ASCII Peaks",
   echo: "Echo",
@@ -112,9 +121,9 @@ export const titles: Record<string, string> = {
  * New, Updated and Fixed tags cover the latest changelog release only.
  * Replace all three lists with each release.
  */
-export const newComponents = new Set(["combobox", "gauge", "image-generation", "morphing", "number-field"]);
-export const updatedComponents = new Set(["button", "generative-diff", "select"]);
-const fixedComponents = new Set(["avatar", "navigation-rail", "slider"]);
+export const newComponents = new Set(["time-picker"]);
+export const updatedComponents = new Set(["calendar", "date-picker"]);
+const fixedComponents = new Set(["calendar", "gauge"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
@@ -146,7 +155,7 @@ export function componentStatuses(name: string): DocStatus[] {
 
 export const groups: Array<{ title: string; items: string[] }> = [
   { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip"] },
-  { title: "Selection & input", items: ["calendar", "checkbox", "combobox", "date-picker", "menu", "number-field", "radio-group", "select", "slider", "switch", "text-field"] },
+  { title: "Selection & input", items: ["calendar", "checkbox", "combobox", "date-picker", "menu", "number-field", "radio-group", "select", "slider", "switch", "text-field", "time-picker"] },
   { title: "Navigation", items: ["breadcrumb", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "tabs", "toolbar", "top-app-bar"] },
   { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "morphing", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "table"] },
   { title: "Communication", items: ["alert", "alert-dialog", "badge", "gauge", "loading", "progress", "skeleton", "snackbar", "toast", "tooltip"] },

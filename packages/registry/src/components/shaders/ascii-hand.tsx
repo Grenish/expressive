@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AsciiFigure, type AsciiFigureProps, clamp, type Figure, smooth, type Vec } from "@/registry/lib/ascii-figure";
+import { cross, type Hit, look, unit, unpack } from "@/registry/lib/ascii-mesh";
 import { HAND, HAND_DATA } from "@/registry/lib/hand-model";
 
 export interface AsciiHandProps extends AsciiFigureProps {
@@ -57,11 +58,6 @@ interface Finger {
   closed: Vec;
 }
 
-const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = ([x, y, z]: Vec): Vec => {
-  const n = 1 / (Math.hypot(x, y, z) || 1);
-  return [x * n, y * n, z * n];
-};
 const finger = (joints: readonly [Vec, Vec, Vec], reach: Vec, open: Vec, relaxed: Vec, closed: Vec, inward: Vec = [0, 0, 1]): Finger => {
   const [, middle, knuckle] = joints;
   return { joints, reach, open, relaxed, closed, axis: unit(cross([middle[0] - knuckle[0], middle[1] - knuckle[1], middle[2] - knuckle[2]], inward)) };
@@ -78,84 +74,24 @@ const fingers: Finger[] = [
 
 let unpacked: Mesh | undefined;
 
-/** Read the packed model and split its triangles. Done once, the first time a hand is drawn. */
-function unpack(): Mesh {
+/** Read the packed model and work out what each joint moves. Done once, the first time a hand is drawn. */
+function unpackHand(): Mesh {
   if (unpacked) return unpacked;
-  const { points: base, triangles, edges } = HAND;
-  const bytes = Uint8Array.from(atob(HAND_DATA), (char) => char.charCodeAt(0));
-  const view = new DataView(bytes.buffer);
-  const total = base + edges;
-  const points = new Float32Array(total * 3), normals = new Float32Array(total * 3), open = new Float32Array(total);
+  const base = HAND.points;
+  const { points, normals, corners, ends, own, every } = unpack(HAND_DATA, HAND, 2, 1);
+  const total = points.length / 3;
   const owner = new Uint8Array(total), along = new Float32Array(total), pull = new Float32Array(total * 3);
-  for (let i = 0; i < base * 3; i++) points[i] = view.getInt16(i * 2, true) / 16384;
-  let at = base * 6;
-  for (let i = 0; i < base; i++) { owner[i] = bytes[at++]!; along[i] = bytes[at++]! / 6; }
   for (let i = 0; i < total; i++) {
-    let x = view.getInt8(at++) / 127, y = view.getInt8(at++) / 127;
-    const z = 1 - Math.abs(x) - Math.abs(y);
-    if (z < 0) [x, y] = [(1 - Math.abs(y)) * (x < 0 ? -1 : 1), (1 - Math.abs(x)) * (y < 0 ? -1 : 1)];
-    normals.set(unit([x, y, z]), i * 3);
-  }
-  for (let i = 0; i < total; i++) open[i] = bytes[at++]! / 255;
-
-  const coarse = new Uint16Array(triangles * 3);
-  for (let i = 0, newest = 0; i < coarse.length; i++) {
-    let back = 0, shift = 0, byte: number;
-    do { byte = bytes[at++]!; back |= (byte & 127) << shift; shift += 7; } while (byte > 127);
-    coarse[i] = newest - back;
-    if (!back) newest++;
-  }
-
-  // The true surface normals, without the fine detail in the packed ones.
-  const smoothed = new Float32Array(base * 3);
-  const point = (i: number): Vec => [points[i * 3]!, points[i * 3 + 1]!, points[i * 3 + 2]!];
-  const uses = new Map<number, number>();
-  const key = (a: number, b: number) => Math.min(a, b) * base + Math.max(a, b);
-  for (let t = 0; t < coarse.length; t += 3) {
-    const [a, b, c] = [coarse[t]!, coarse[t + 1]!, coarse[t + 2]!];
-    const [p, q, r] = [point(a), point(b), point(c)];
-    const face = cross([q[0] - p[0], q[1] - p[1], q[2] - p[2]], [r[0] - p[0], r[1] - p[1], r[2] - p[2]]);
-    for (const i of [a, b, c]) for (let k = 0; k < 3; k++) smoothed[i * 3 + k]! += face[k]!;
-    for (const edge of [key(a, b), key(b, c), key(c, a)]) uses.set(edge, (uses.get(edge) ?? 0) + 1);
-  }
-  for (let i = 0; i < base; i++) smoothed.set(unit([smoothed[i * 3]!, smoothed[i * 3 + 1]!, smoothed[i * 3 + 2]!]), i * 3);
-
-  const middles = new Map<number, number>();
-  const middle = (a: number, b: number) => {
-    const edge = key(a, b);
-    let m = middles.get(edge);
-    if (m !== undefined) return m;
-    m = base + middles.size;
-    middles.set(edge, m);
-    for (let k = 0; k < 3; k++) points[m * 3 + k] = (points[a * 3 + k]! + points[b * 3 + k]!) / 2;
-    // Push the middle out to where the surface curves, except along an open edge.
-    if (uses.get(edge) === 2) {
-      const shift = [0, 0, 0];
-      for (const end of [a, b]) {
-        let off = 0;
-        for (let k = 0; k < 3; k++) off += (points[m * 3 + k]! - points[end * 3 + k]!) * smoothed[end * 3 + k]!;
-        for (let k = 0; k < 3; k++) shift[k]! -= 0.3 * off * smoothed[end * 3 + k]!;
-      }
-      for (let k = 0; k < 3; k++) points[m * 3 + k]! += shift[k]!;
-    }
-    owner[m] = owner[a]!;
-    along[m] = (along[a]! + along[b]!) / 2;
-    return m;
-  };
-  const corners = new Uint16Array(triangles * 12);
-  for (let t = 0; t < triangles; t++) {
-    const a = coarse[t * 3]!, b = coarse[t * 3 + 1]!, c = coarse[t * 3 + 2]!;
-    const ab = middle(a, b), bc = middle(b, c), ca = middle(c, a);
-    corners.set([a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca], t * 12);
-  }
-  for (let i = 0; i < total; i++) {
+    const m = (i - base) * 2;
+    owner[i] = i < base ? own[i * 2]! : owner[ends[m]!]!;
+    along[i] = i < base ? own[i * 2 + 1]! / 6 : (along[ends[m]!]! + along[ends[m + 1]!]!) / 2;
     const reach = fingers[owner[i]!]?.reach;
     if (reach) for (let j = 0; j < 3; j++) {
       const soft = j === 2 ? 6.5 : 2.2;
       pull[i * 3 + j] = 1 - smooth(reach[j]! - soft, reach[j]! + soft * (j === 2 ? 0.6 : 1), along[i]!);
     }
   }
-  return (unpacked = { points, normals, open, finger: owner, pull, corners });
+  return (unpacked = { points, normals, open: Float32Array.from(every, (sky) => sky / 255), finger: owner, pull, corners });
 }
 
 /** The curl at which the hand is relaxed. */
@@ -193,62 +129,13 @@ function bend(mesh: Mesh, points: Float32Array, normals: Float32Array, curl: num
   }
 }
 
-/** Side of the square that holds the hand from any direction, and how it is divided to find triangles fast. */
-const SPAN = 3, TILES = 60;
-
-/** What a point on a triangle is made of. */
-interface Hit { depth: number; a: number; b: number; c: number; u: number; v: number; w: number }
-
-/** Look at the hand along one direction. The result finds the nearest triangle at a point of that view. */
-function look(points: Float32Array, corners: Uint16Array, right: Vec, up: Vec, toward: Vec) {
-  const count = points.length / 3;
-  const seen = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const x = points[i * 3]!, y = points[i * 3 + 1]!, z = points[i * 3 + 2]!;
-    seen[i * 3] = x * right[0] + y * right[1] + z * right[2];
-    seen[i * 3 + 1] = x * up[0] + y * up[1] + z * up[2];
-    seen[i * 3 + 2] = x * toward[0] + y * toward[1] + z * toward[2];
-  }
-  // Every tile starts a chain of the triangles that touch it.
-  const first = new Int32Array(TILES * TILES).fill(-1);
-  const next: number[] = [], triangle: number[] = [];
-  const tile = (value: number) => clamp(Math.floor((value / SPAN + 0.5) * TILES), 0, TILES - 1);
-  for (let t = 0; t < corners.length; t += 3) {
-    const a = corners[t]! * 3, b = corners[t + 1]! * 3, c = corners[t + 2]! * 3;
-    const ax = seen[a]!, ay = seen[a + 1]!, bx = seen[b]!, by = seen[b + 1]!, cx = seen[c]!, cy = seen[c + 1]!;
-    if ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) <= 0) continue; // Facing away.
-    const right = tile(Math.max(ax, bx, cx)), bottom = tile(Math.max(ay, by, cy));
-    for (let row = tile(Math.min(ay, by, cy)); row <= bottom; row++) for (let col = tile(Math.min(ax, bx, cx)); col <= right; col++) {
-      next.push(first[row * TILES + col]!);
-      first[row * TILES + col] = triangle.push(t) - 1;
-    }
-  }
-  return (x: number, y: number, hit: Hit) => {
-    hit.depth = -9;
-    for (let i = first[tile(y) * TILES + tile(x)]!; i >= 0; i = next[i]!) {
-      const t = triangle[i]!;
-      const a = corners[t]! * 3, b = corners[t + 1]! * 3, c = corners[t + 2]! * 3;
-      const ax = seen[a]! - x, ay = seen[a + 1]! - y, bx = seen[b]! - x, by = seen[b + 1]! - y, cx = seen[c]! - x, cy = seen[c + 1]! - y;
-      const u = bx * cy - by * cx, v = cx * ay - cy * ax, w = ax * by - ay * bx;
-      if (u < 0 || v < 0 || w < 0) continue;
-      const scale = 1 / (u + v + w || 1);
-      const depth = (seen[a + 2]! * u + seen[b + 2]! * v + seen[c + 2]! * w) * scale;
-      if (depth <= hit.depth) continue;
-      hit.depth = depth;
-      hit.a = a; hit.b = b; hit.c = c;
-      hit.u = u * scale; hit.v = v * scale; hit.w = w * scale;
-    }
-    return hit.depth > -9;
-  };
-}
-
 const FLOOR = -1.62;
 /** Where to look for something in front, about a character away. */
 const EDGES = [[0.022, 0], [-0.022, 0], [0, 0.03], [0, -0.03]] as const;
 
 function createHand(curl: number, activity: number, shadow: boolean, roll: number): Figure {
   const lean = Math.abs(Math.sin(roll));
-  const mesh = unpack();
+  const mesh = unpackHand();
   const points = new Float32Array(mesh.points.length), normals = new Float32Array(mesh.normals.length);
   const hit: Hit = { depth: 0, a: 0, b: 0, c: 0, u: 0, v: 0, w: 0 }, blocker: Hit = { ...hit };
   return {
@@ -273,8 +160,9 @@ function createHand(curl: number, activity: number, shadow: boolean, roll: numbe
           const sky = mesh.open[hit.a / 3]! * hit.u + mesh.open[hit.b / 3]! * hit.v + mesh.open[hit.c / 3]! * hit.w;
           const facing = clamp(n[0] * toward[0] + n[1] * toward[1] + n[2] * toward[2], 0, 1);
           let diffuse = Math.max(0, n[0] * light[0] + n[1] * light[1] + n[2] * light[2]);
-          if (diffuse > 0 && lamp(x * across[0] + y * across[1] + z * across[2], x * above[0] + y * above[1] + z * above[2], blocker)) {
-            const gap = blocker.depth - (x * light[0] + y * light[1] + z * light[2]);
+          const near = x * light[0] + y * light[1] + z * light[2];
+          if (diffuse > 0 && lamp(x * across[0] + y * across[1] + z * across[2], x * above[0] + y * above[1] + z * above[2], blocker, near + 0.02)) {
+            const gap = blocker.depth - near;
             diffuse *= 1 - 0.8 * smooth(0.02, 0.16, gap);
           }
           // Light from the floor fills the shaded side. Its creases stay dark.
@@ -283,7 +171,7 @@ function createHand(curl: number, activity: number, shadow: boolean, roll: numbe
           let behind = 0;
           const depth = hit.depth;
           for (const [side, rise] of EDGES) {
-            if (eye(X + side, screenY - lift + rise, blocker)) behind = Math.max(behind, smooth(0.04, 0.12, blocker.depth - depth));
+            if (eye(X + side, screenY - lift + rise, blocker, depth + 0.04)) behind = Math.max(behind, smooth(0.04, 0.12, blocker.depth - depth));
           }
           sample.light = (fill + 0.84 * diffuse ** 1.5) * (0.3 + 0.7 * sky * sky) * (0.72 + 0.28 * smooth(0, 0.4, facing)) * (1 - 0.6 * behind);
           return true;

@@ -219,8 +219,8 @@ to edit `mcp_config.json` and merge the same entry.
   Motion or GSAP (`fluid` needs one of those two).
 - **Typography, shape, elevation and interaction tokens**, exposed as Tailwind utilities such as `bg-primary`,
   `text-title-large`, `rounded-shape-large` and `shape-flower`.
-- **78 components and counting**, on [Base UI](https://base-ui.com): button, icon button, button group, split button,
-  FAB, FAB menu, chips, calendar, checkbox, combobox, date picker, menu, number field, radio group, select, slider, switch, text field,
+- **79 components and counting**, on [Base UI](https://base-ui.com): button, icon button, button group, split button,
+  FAB, FAB menu, chips, calendar, checkbox, combobox, date picker, menu, number field, radio group, select, slider, switch, text field, time picker,
   breadcrumb, file tree, navigation bar, drawer and rail, pagination, sidebar, tabs, toolbar, top app bar, accordion, avatar, bottom sheet,
   card, carousel, chart, code block, collapsible, dialog, divider, list, popover, preview card, scroll area, side sheet, table,
   shape, morphing, alert, alert dialog, badge, gauge, loading, progress, skeleton, snackbar, toast and tooltip, plus AI components:

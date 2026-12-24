@@ -295,7 +295,7 @@ export function Gauge({
   // Crop below whichever hangs lower, the hub or the ends of the scale, and lift the
   // label into the opening between those ends. Past 270° there's no room for one.
   const hubBottom = CENTER + HUB + 5;
-  const height = Math.max(hubBottom, CENTER - NEEDLE.to * Math.cos((sweep / 2) * RAD) + NEEDLE.width);
+  const height = n(Math.max(hubBottom, CENTER - NEEDLE.to * Math.cos((sweep / 2) * RAD) + NEEDLE.width));
   const opening = sweep > 270 ? 0 : height - hubBottom;
 
   return (

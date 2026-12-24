@@ -284,20 +284,36 @@ export function CalendarDemo() {
 
 export function DatePickerDemo() {
   const [date, setDate] = React.useState<Date | undefined>();
+  const [today] = React.useState(() => new Date());
+  const behind = "var(--ex-color-surface-container-low)";
   return (
     <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
-      <DatePicker label="Departure" value={date ?? null} onValueChange={setDate} supportingText="MM/DD/YYYY" />
+      <DatePicker label="Departure" value={date ?? null} onValueChange={setDate} supportingText="Pick a day, or drag it around" />
+      <DatePicker label="Birthday" calendarProps={{ disabled: { after: today } }} supportingText="Just type it, like 10 31 1987" />
       <DatePicker
         label="Appointment"
         variant="outlined"
-        labelBackground="var(--ex-color-surface-container-low)"
-        calendarProps={{ disabled: [{ dayOfWeek: [0, 6] }, { before: new Date() }] }}
+        labelBackground={behind}
+        calendarProps={{ disabled: [{ dayOfWeek: [0, 6] }, { before: today }] }}
         supportingText="Weekdays only"
       />
-      <DateRangePicker label="Stay" className="sm:col-span-2" />
+      <DatePicker label="Abgabe" variant="outlined" labelBackground={behind} locale="de-DE" labels={german} defaultValue={new Date(2027, 2, 12)} supportingText="In German, from Monday" />
+      <DateRangePicker label="Stay" calendarProps={{ numberOfMonths: 2 }} supportingText="Drag across the days" className="sm:col-span-2" />
     </div>
   );
 }
+
+const german = {
+  day: "Tag",
+  month: "Monat",
+  year: "Jahr",
+  previous: "Zurück",
+  next: "Weiter",
+  today: "Heute",
+  keyboard: "Datum eingeben",
+  calendar: "Kalender verwenden",
+  cancel: "Abbrechen",
+};
 
 const places: Array<{ name: string; shape: MaterialShapeName; tone: string }> = [
   { name: "Lisbon", shape: "sunny", tone: "from-primary to-tertiary" },

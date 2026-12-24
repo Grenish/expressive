@@ -154,6 +154,11 @@ describe("Gauge", () => {
     expect(frames.pending()).toBe(0);
   });
 
+  it("rounds its height, so the server and the browser agree on it", () => {
+    const { container } = render(<Gauge label="Load" value={50} />);
+    expect(container.querySelector("svg")!.getAttribute("viewBox")).toMatch(/^0 0 240 \d+(\.\d{1,2})?$/);
+  });
+
   it("hides the tick marks with no divisions", () => {
     const { container, rerender } = render(<Gauge label="Load" value={50} />);
     const paths = container.querySelectorAll("svg g path").length;

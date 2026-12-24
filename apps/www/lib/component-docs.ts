@@ -1779,7 +1779,7 @@ import { Breadcrumb, BreadcrumbItem } from "@/components/expressive/breadcrumb";
   },
   calendar: {
     overview:
-      "The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style: circular days, today outlined, and ranges joined by a tonal band. The band wraps from row to row as a rounded capsule, and once the first end is picked, pointing at (or arrowing to) another day previews the range in a lighter tone before you commit it. It moves like the rest of Expressive: months slide in on the spatial spring as you page, and the selected day's circle springs open. The caption opens M3's year picker, a grid of years to jump straight to. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.",
+      "The calendar is a month grid for choosing a date, several dates or a range, in the M3 date picker style. The picked day sits on a soft shape with as many sides as its month, ten in October and twelve in December, and rolls to the next day you pick while the days around it jump aside. Today is outlined in the same shape, and ranges are joined by a tonal band. The band wraps from row to row as a rounded capsule, and once the first end is picked, pointing at (or arrowing to) another day previews the range in a lighter tone before you commit it. Months slide in on the spatial spring as you page. The caption opens M3's year picker, a grid of years to jump straight to. It's built on react-day-picker, which supplies the date logic, keyboard grid, localization and time zones, so every react-day-picker prop works.",
     usage: `import { Calendar } from "@/components/expressive/calendar";
 
 const [date, setDate] = useState<Date>();
@@ -1807,7 +1807,7 @@ const [date, setDate] = useState<Date>();
         { name: "animate", type: "boolean", default: "true", description: "Slide months in on the spatial spring when paging. Instant under reduced motion." },
         { name: "captionLayout", type: '"label" | "dropdown" | …', default: '"label"', description: "`dropdown` swaps the year picker for month and year menus in the caption (Expressive menus, not the browser's select list), spanning 100 years back to 25 ahead unless you set `startMonth` / `endMonth`." },
         { name: "locale / weekStartsOn / timeZone", type: "", description: "Localization, from react-day-picker." },
-        { name: "showOutsideDays", type: "boolean", default: "true", description: "Show days from the neighbouring months." },
+        { name: "showOutsideDays", type: "boolean", default: "true", description: "Show days from the neighbouring months, in smaller numbers." },
         { name: "classNames", type: "Partial<ClassNames>", description: "Override any part's classes." },
       ],
     },
@@ -1817,6 +1817,7 @@ const [date, setDate] = useState<Date>();
       "In a range, the ends are announced as selected; the preview band is visual only, so nothing is announced until you pick the second day.",
       "Month names, weekdays and the first day of the week follow `locale`.",
       "The caption is a button with `aria-expanded`. In the year grid, arrow keys move by year and row, Enter picks, Escape goes back to the days; focus returns to the caption either way.",
+      "Under reduced motion the shape appears on the new day without rolling there.",
     ],
     notes: [
       "Adds `react-day-picker` (and `date-fns`) to your dependencies. Don't import react-day-picker's stylesheet: the classes here replace it.",
@@ -1825,10 +1826,12 @@ const [date, setDate] = useState<Date>();
   },
   "date-picker": {
     overview:
-      "Date pickers are fields that open a calendar, M3's \"docked\" picker: `DatePicker` for one date, `DateRangePicker` for a start and end. They close when the choice is complete, return focus to the field, and submit with forms through a hidden input.",
+      "Date pickers are fields that open a calendar in a dialog: `DatePicker` for one date, `DateRangePicker` for a start and end. They're the siblings of `TimePicker`. The day, month and year on top roll as they change, and take typing at any moment. The months stand in a ring around the sun, so winding past December takes you into the next year, and the ring unfolds into a rippling page of days. The picked day has as many sides as its month and rolls to the next one, or follows your finger. Nothing reaches the field until OK.",
     usage: `import { DatePicker, DateRangePicker } from "@/components/expressive/date-picker";
 
 <DatePicker label="Departure" name="departure" value={date ?? null} onValueChange={setDate} />
+
+<DatePicker label="Birthday" calendarProps={{ disabled: { after: new Date() } }} />
 
 <DateRangePicker
   label="Stay"
@@ -1837,31 +1840,92 @@ const [date, setDate] = useState<Date>();
 />`,
     props: {
       DatePicker: [
-        { name: "label", type: "string", description: "Required visible label." },
+        { name: "label", type: "string", description: "Required visible label. It names the dialog too." },
         { name: "value / defaultValue", type: "Date | null", description: "The date (controlled / uncontrolled). `null` means nothing picked." },
-        { name: "onValueChange", type: "(date: Date | undefined) => void", description: "Called when a date is picked." },
-        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style, matching TextField." },
+        { name: "onValueChange", type: "(date: Date | undefined) => void", description: "Called with the new date on OK, or with `undefined` when it was cleared." },
+        { name: "calendarProps", type: "Partial<CalendarProps>", description: "What can be picked, and how the days are laid out: `disabled`, `startMonth`, `endMonth`, `defaultMonth`, `weekStartsOn`, `numberOfMonths`, `timeZone`…" },
+        { name: "locale", type: "string", description: "Locale for the field and the dialog: the order of day, month and year, their names, and the first day of the week. Defaults to the browser's." },
+        { name: "labels", type: "Partial<DatePickerLabels>", description: "Text and accessible names, for translation: `day`, `month`, `year`, `start`, `end`, `previous`, `next`, `today`, `keyboard`, `calendar`, `cancel`, `done`." },
         { name: "name", type: "string", description: "Submits the date as `YYYY-MM-DD` with forms." },
+        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style, matching TextField." },
         { name: "format", type: "(date: Date) => string", description: "Field text. Defaults to the locale's medium date (\"Oct 20, 2026\")." },
-        { name: "locale", type: "string", description: "Locale for the field text." },
-        { name: "calendarProps", type: "CalendarProps", description: "Passed to the calendar: `disabled`, `startMonth`, `captionLayout`, `locale`…" },
         { name: "supportingText / errorText / invalid", type: "", description: "Helper and error text, as on TextField." },
-        { name: "open / onOpenChange", type: "boolean", description: "Control the popover." },
+        { name: "open / onOpenChange", type: "boolean", description: "Control the dialog." },
         motionProp,
       ],
       DateRangePicker: [
         { name: "value / defaultValue", type: "DateRange | null", description: "`{ from, to }`." },
-        { name: "onValueChange", type: "(range) => void", description: "Called as each end is picked." },
+        { name: "onValueChange", type: "(range: DateRange | undefined) => void", description: "Called once, with both ends, on OK. One day on its own is a range that starts and ends on it." },
+        { name: "calendarProps", type: "Partial<CalendarProps>", description: "As on DatePicker, plus `min` and `max` for the shortest and longest range, and `excludeDisabled`." },
         { name: "name", type: "string", description: "Submits `YYYY-MM-DD/YYYY-MM-DD` with forms." },
         { name: "…", type: "", description: "Every other DatePicker prop." },
       ],
     },
     accessibility: [
       "The field is a button named by its label and current value, with the supporting or error text as its description.",
-      "The calendar takes focus on the selected day (or today); Escape closes it and returns focus to the field.",
-      "The calendar's keyboard grid is described on the Calendar page.",
+      "In the dialog, Enter on a date you typed is OK, and so is pressing the picked day again. Escape or a press outside is Cancel, which leaves the field as it was. Focus goes back to the field.",
+      "Focus starts on the picked day, or today. Type digits from there and they fill in the date from its first part: `10311987` is October 31, 1987. Months also take names, so `jul` works.",
+      "The day, month and year are spinbuttons. Up and Down step, Home and End go to the first and last, Left and Right switch parts, and Backspace on the day clears the date.",
+      "The month's name opens the ring, a slider: arrow keys go month by month, Page Up and Page Down by year, Enter picks and Escape goes back to the days.",
+      "Everything dragging does, a press or a key does too. The calendar's own keys are described on the [Calendar](/docs/components/calendar) page.",
+      "Tapping a number on a phone keeps the on-screen keyboard away; the keyboard button brings it up.",
+      "Under reduced motion the numbers, ring and picked day change without animating.",
     ],
-    notes: ["Typing a date isn't supported yet; for keyboard-heavy forms, a `TextField` with `type=\"date\"` is the fallback."],
+    notes: [
+      "In `calendarProps.disabled`, `{ before }` and `{ after }` also set the first and last month you can go to.",
+      "A typed date that can't be picked moves to the closest one that can. Two digits make a year close by: `26` is 2026 and `87` is 1987.",
+      "Drag across the days to paint a range, or drag one of its ends to move it. On phones, `numberOfMonths` shows one month at a time.",
+    ],
+  },
+  "time-picker": {
+    overview:
+      "Time pickers set an hour and a minute. `TimePicker` is a field that opens a clock in a dialog, and sits beside `DatePicker` in a form; `TimeDial` is the same clock on its own, for an alarm or a booking page. It follows M3's dial with softer parts: the face has one lobe per choice, both hands bend as they swing, and the handle has as many sides as the number it points at. The middle is a sun by day and a moon by night, so 7 AM and 7 PM never look alike.",
+    usage: `import { TimeDial, TimePicker } from "@/components/expressive/time-picker";
+
+<TimePicker label="Start" name="start" value={time ?? null} onValueChange={setTime} />
+
+<TimePicker label="Appointment" min="09:00" max="17:30" minuteStep={15} />
+
+<TimeDial aria-label="Alarm" defaultValue="06:45" />`,
+    props: {
+      TimePicker: [
+        { name: "label", type: "string", description: "Required visible label." },
+        { name: "value / defaultValue", type: "string | null", description: "The time as 24-hour `\"HH:MM\"`, like `<input type=\"time\">` (controlled / uncontrolled). `null` means nothing picked." },
+        { name: "onValueChange", type: "(time: string | undefined) => void", description: "Called with the new time on OK, or with `undefined` when it was cleared. TimeDial calls it as the time changes, also while dragging." },
+        { name: "min / max", type: "string", description: "Earliest and latest time. When `min` is later than `max`, the window runs past midnight." },
+        { name: "minuteStep", type: "number", default: "1", description: "Minutes between choices, e.g. `5` or `15`." },
+        { name: "hourCycle", type: "12 | 24", description: "AM and PM, or 24 hours. Defaults to the locale's own." },
+        { name: "locale", type: "string", description: "Locale for the numbers, AM/PM and field text. Defaults to the browser's." },
+        { name: "defaultMode", type: '"dial" | "input"', default: '"dial"', description: "Open on the clock, or on the hour and minute alone. People can switch with the button at the bottom." },
+        { name: "sky", type: "boolean", default: "true", description: "Color the clock by time of day, with the sun or moon in the middle. `false` gives M3's plain dial colors." },
+        { name: "name", type: "string", description: "Submits the time as `HH:MM` with forms." },
+        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style, matching DatePicker." },
+        { name: "format", type: "(time: string) => string", description: "Field text. Defaults to the locale's short time (\"9:30 AM\")." },
+        { name: "supportingText / errorText / invalid", type: "", description: "Helper and error text, as on TextField." },
+        { name: "labels", type: "Partial<TimePickerLabels>", description: "Text and accessible names, for translation: `hour`, `minute`, `period`, `keyboard`, `dial`, `cancel`, `done`." },
+        { name: "open / onOpenChange", type: "boolean", description: "Control the dialog." },
+        motionProp,
+      ],
+      TimeDial: [
+        { name: "aria-label", type: "string", description: "What the time is for, e.g. \"Alarm\". Or use `aria-labelledby`." },
+        { name: "autoFocus", type: "boolean", default: "false", description: "Focus the hour on mount and swing the hands in from twelve, for a dial that opens in a dialog." },
+        { name: "onDone", type: "() => void", description: "Called on Enter." },
+        { name: "actions", type: "ReactNode", description: "Buttons for a row under the clock, such as Cancel and OK in a dialog of your own." },
+        { name: "…", type: "", description: "The time, limit, locale, `sky`, `name`, `labels` and `motion` props of TimePicker." },
+      ],
+    },
+    accessibility: [
+      "The hour and minute are spinbuttons, so everything the dial does also works from the keyboard and with a screen reader. The dial itself is hidden from assistive tech.",
+      "Type digits to set a part. The hour moves on to the minute by itself, so `0930` sets half past nine, and `13` on a 12-hour clock means 1 PM.",
+      "Up and Down step to the next time that's allowed, Home and End go to the first and last, Left and Right switch between hour and minute, and A or P picks the half of the day.",
+      "Backspace clears the time. In the dialog, Enter is OK, and Escape or a press outside is Cancel, which leaves the field as it was.",
+      "Tapping a number on a phone keeps the on-screen keyboard away; the keyboard button brings it up.",
+      "Under reduced motion the hands, numbers and colors change without animating.",
+    ],
+    notes: [
+      "Values have no date or time zone. To get a moment in time, join one to a date: `2026-10-20T09:30`.",
+      "A typed time outside `min` and `max`, or between steps, moves to the closest one that's allowed.",
+    ],
   },
   carousel: {
     overview:
@@ -3807,6 +3871,237 @@ const toolStateMap: Record<string, ToolCallState> = {
       ...landscapeAccessibility,
     ],
   },
+  "ascii-phoenix": {
+    overview:
+      "ASCII Phoenix sets a phoenix in your text, with every feather shaded in its own letters. Change `state` and it acts out the way there: on `idle` it circles behind the page, spreads its wings to brake and settles on its pyre, where it preens, stretches, ruffles its feathers and cries fire. On `flying` it crouches, opens its wings and leaps off. With `interactive`, it hovers at the pointer, and a press burns it to a heap of ash that it bursts out of again. That rebirth is also the intro. Leave out the colors to draw it in ink alone.",
+    usage: `import { useState } from "react";
+import { Button } from "@/components/expressive/button";
+import { AsciiPhoenix } from "@/components/expressive/shaders/ascii-phoenix";
+
+export function Hero() {
+  const [state, setState] = useState<"flying" | "idle">("flying");
+  return (
+    <AsciiPhoenix
+      interactive
+      state={state}
+      color="#1c0709"
+      background="#150a14"
+      body="#8f1626"
+      feathers={["#d8322c", "#f47a2a", "#ffbe46", "#ffedb8"]}
+      fire={["#fff0b0", "#ff8a2b"]}
+      ash="#6f5f68"
+      align="right"
+      className="grid min-h-[80vh] content-center justify-items-start gap-6 p-[6%]"
+    >
+      <h1 className="max-w-[8ch] text-display-large text-[#ffedb8]">Rise first, explain later</h1>
+      <Button onClick={() => setState(state === "idle" ? "flying" : "idle")}>
+        {state === "idle" ? "Take off" : "Land"}
+      </Button>
+    </AsciiPhoenix>
+  );
+}`,
+    props: {
+      AsciiPhoenix: [
+        { name: "state", type: '"flying" | "idle"', default: '"flying"', description: "Let it fly, or sit on its pyre. When this changes, it lands or takes off, and it can change its mind halfway." },
+        ...figureProps("phoenix", "104"),
+        { name: "feathers", type: "readonly ShaderColor[]", description: "Up to four colors for its feathers over `body`, from dark to bright. Leave them out to show the feathers in shade alone." },
+        { name: "fire", type: "readonly ShaderColor[]", description: "Two colors for the fire, from its heart out: flame and fire. One color paints all of it." },
+        { name: "ash", type: "ShaderColor", description: "Color of the ashes and the logs." },
+        { name: "pyre", type: "boolean", default: "true", description: "Show the logs it burns and sits on, at the bottom of the page. Without them it sits on the ground." },
+        { name: "spirit", type: "number", default: "0.5", description: "How lively it is, from 0 to 1: its speed, its wingbeats, and how much it does while it sits." },
+        { name: "rebirth", type: "boolean", default: "true", description: "Let it burn and rise again now and then, and on a press if `interactive` is on." },
+        { name: "intro", type: "boolean", default: "true", description: "Open with a rebirth when it first comes into view. Give the component a new `key` to play it again. Reduced motion skips it." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The text inside the phoenix is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      "It bursts out of the fire with a bright ring that crosses the page once. Set `intro={false}` and `rebirth={false}` for a calm page.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-yin-yang": {
+    overview:
+      "ASCII Yin Yang sets fire and water chasing each other's tails, each half made of its own words. It opens with a six-second intro that follows the old creation story: the void bursts into two comets, the two spiral into the wheel, and the wheel gives rise to the eight trigrams. After that, the trigrams read the wheel as it turns, so each one shows how much yin and yang is passing below it. With `interactive`, the wheel leans toward the pointer, and a press makes the dot in each half flood it until fire and water have traded places. Leave out the colors for the classic symbol in ink alone.",
+    usage: `import { AsciiYinYang } from "@/components/expressive/shaders/ascii-yin-yang";
+
+<AsciiYinYang
+  interactive
+  yangText="Sun, noon, summer, drums. Say it louder.  "
+  yinText="Moon, midnight, winter, rain. Listen.  "
+  color="#0a0914"
+  background="#0b0a15"
+  yang={["#ffe9a0", "#ff8432", "#cf2f27"]}
+  yin={["#f2f9ff", "#4a9ce0", "#1c4a96"]}
+  ring="#d6b06a"
+  align="right"
+  className="grid min-h-[80vh] items-center p-[6%]"
+>
+  <h1 className="max-w-[8ch] text-display-large text-[#f2f9ff]">Balance is a moving thing</h1>
+</AsciiYinYang>`,
+    props: {
+      AsciiYinYang: [
+        { name: "yangText", type: "string", description: "The words of the fire. Falls back to `text`, then to sample notes." },
+        { name: "yinText", type: "string", description: "The words of the water. Falls back to `text`, then to sample notes." },
+        { name: "text", type: "string", description: "The words of both halves, when they share them." },
+        { name: "yang", type: "readonly ShaderColor[]", description: "Up to three colors for the fire, from its heart out: flame, fire and ember. One color paints all of it. Leave it out for ink alone." },
+        { name: "yin", type: "readonly ShaderColor[]", description: "Up to three colors for the water: foam, water and deep. Leave it out for ink alone." },
+        { name: "ring", type: "ShaderColor", description: "Color of the trigrams. Without it they are solid ink." },
+        { name: "trigrams", type: "boolean", default: "true", description: "Surround the wheel with the eight trigrams." },
+        { name: "wild", type: "number", default: "0.7", description: "How far flames and waves reach out of the wheel, from 0 for the plain symbol to 1." },
+        { name: "trade", type: "boolean", default: "true", description: "Let fire and water trade places now and then, and on a press if `interactive` is on." },
+        { name: "intro", type: "boolean", default: "true", description: "Play the intro when the wheel first comes into view. Give the component a new `key` to play it again. Reduced motion skips it." },
+        ...figureProps("wheel", "104").filter((prop) => prop.name !== "text" && prop.name !== "glow" && prop.name !== "body"),
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "The text inside the wheel is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      "The intro has two bright rings that cross the page once each. Set `intro={false}` where people see it often, such as on a page they return to all day.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-loong": {
+    overview:
+      "ASCII Loong flies a Chinese dragon made of your text around the page. It weaves through clouds and passes over and under its own coils, with its mane, whiskers and tail trailing behind. With `interactive`, it races to the pointer and coils around it, and pressing makes it breathe fire. Leave out the colors to draw it in ink alone, or set `body` and the rest to paint it.",
+    usage: `import { AsciiLoong } from "@/components/expressive/shaders/ascii-loong";
+
+<AsciiLoong
+  interactive
+  color="#1b0d14"
+  background="#12203a"
+  body="#fbf3e2"
+  belly="#e8cfa0"
+  scales="#d9bd8c"
+  mane="#d8282c"
+  horns="#ecb93f"
+  pearl="#ffe07a"
+  fire="#ff6a2b"
+  cloud="#2b4270"
+  className="grid min-h-[80vh] items-end p-[6%]"
+>
+  <h1 className="max-w-[10ch] text-display-large text-[#fbf3e2]">Year of the loong</h1>
+</AsciiLoong>`,
+    props: {
+      AsciiLoong: [
+        ...figureProps("loong", "104"),
+        { name: "belly", type: "ShaderColor", description: "Color of the belly plates. Leave out any of these colors to let the body color or the paper show through." },
+        { name: "scales", type: "ShaderColor", description: "Color of the lines between the scales." },
+        { name: "mane", type: "ShaderColor", description: "Color of the mane, whiskers, crest and tail." },
+        { name: "horns", type: "ShaderColor", description: "Color of the antlers, claws and fangs." },
+        { name: "pearl", type: "ShaderColor", description: "Color of the pearl, the eyes and the heart of the fire." },
+        { name: "fire", type: "ShaderColor", description: "Color of the flames and the mouth." },
+        { name: "cloud", type: "ShaderColor", description: "Color of the clouds. Leave it out for faint letters on the paper." },
+        { name: "activity", type: "number", default: "0.5", description: "How restless it is, from 0 to 1: its speed, its waves and its stride." },
+        { name: "clouds", type: "number", default: "0.7", description: "How many clouds it flies through, from 0 for a clear sky to 1." },
+        { name: "breath", type: "boolean", default: "true", description: "Breathe fire now and then, and while the pointer is pressed if `interactive` is on." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The text inside the loong is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-koi": {
+    overview:
+      "ASCII Koi sets a sculpted 3D koi in your text, seen from above as it swims. Its whole body bends into slow turns, the tail sweeps behind it and its shadow follows along the bottom. With `interactive`, it takes a moment to turn and head for the pointer. Add `body` and `patches` for a white koi with red markings, or leave them out to draw it in ink alone. The koi is based on [IkanKoi3D_032](https://sketchfab.com/3d-models/ikankoi3d-032-721a743e2a7d49eaa59e07a67a23a7e8) by nurulaini, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the author wherever you use this shader.",
+    usage: `import { AsciiKoi } from "@/components/expressive/shaders/ascii-koi";
+
+<AsciiKoi
+  interactive
+  align="right"
+  color="#06262e"
+  background="#2c8c86"
+  body="#fff6ea"
+  patches="#f2502b"
+  className="grid min-h-[70vh] items-center px-[6%]"
+>
+  <h1 className="max-w-[9ch] text-display-large text-[#fff6ea]">Take the slow way</h1>
+</AsciiKoi>`,
+    props: {
+      AsciiKoi: [
+        ...figureProps("koi", "100"),
+        { name: "patches", type: "ShaderColor", description: "Color of the markings on its back: a theme color role or any CSS color. Leave it out to set them apart by shade alone." },
+        { name: "fins", type: "ShaderColor", description: "Color of the fins and tail. Leave it out to give them the color of the body." },
+        { name: "angle", type: "number", default: "28", description: "Which way the koi starts out, in degrees. 0 swims to the right and 90 up the page. With `speed={0}` it stays on this heading." },
+        { name: "activity", type: "number", default: "0.6", description: "How hard it swims, from 0 to 1. At 0 it glides, with only a trace of movement in the tail." },
+        { name: "shadow", type: "boolean", default: "true", description: "Show its shadow on the bottom of the pond." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The text inside the koi is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-rose": {
+    overview:
+      "ASCII Rose grows a 3D rose out of your text. Every petal is cupped and curls over at its rim, and the outer ones open first. The words stay on a fixed character grid while the flower turns, closes a little and opens again. With `interactive`, it takes a moment to lean toward the pointer. Set `bloom` anywhere from a bud to a full flower, for example from scroll progress. Leave out the colors for a rose in ink alone.",
+    usage: `import { AsciiRose } from "@/components/expressive/shaders/ascii-rose";
+
+<AsciiRose
+  interactive
+  align="right"
+  color="#1a0710"
+  background="#1a0710"
+  body="#e2374f"
+  rim="#ff9a9a"
+  leaves="#5c9a62"
+  className="grid min-h-[70vh] items-center px-[6%]"
+>
+  <h1 className="max-w-[9ch] text-display-large text-[#ffe3df]">Say it with words</h1>
+</AsciiRose>`,
+    props: {
+      AsciiRose: [
+        ...figureProps("rose", "92"),
+        { name: "rim", type: "ShaderColor", description: "Color where the petals curl over: a theme color role or any CSS color. Leave it out to set the rims apart by shade alone." },
+        { name: "leaves", type: "ShaderColor", description: "Color of the stem and leaves. Leave it out to give them the color of the petals." },
+        { name: "bloom", type: "number", default: "0.85", description: "How far the flower is open, from 0 for a bud to 1." },
+        { name: "activity", type: "number", default: "0.5", description: "How far the flower closes and opens again on its own, from 0 to 1. At 0 it holds still at `bloom`." },
+        { name: "angle", type: "number", default: "-20", description: "Where the turn starts, in degrees. At 0 the flower leans toward you and at 180 away. With `speed={0}` the rose rests here." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "The text inside the rose is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
+  "ascii-donut": {
+    overview:
+      "ASCII Donut tumbles a frosted 3D donut made of your text, a nod to Andy Sloane’s [donut.c](https://www.a1k0n.net/2011/07/20/donut-math.html). The words stay on a fixed character grid while the light, the dripping icing and the sprinkles change how each letter is set. With `interactive`, it stops tumbling and turns its icing toward the pointer. Leave out the colors for a donut in ink alone, or add `body`, `icing` and `sprinkleColors` to decorate it.",
+    usage: `import { AsciiDonut } from "@/components/expressive/shaders/ascii-donut";
+
+<AsciiDonut
+  interactive
+  align="right"
+  color="#4a1230"
+  background="#ffd9e4"
+  body="#f0b97a"
+  icing="#ff8fb8"
+  sprinkleColors={["#fff6d8", "#ffd84d", "#7fe0d0"]}
+  className="grid min-h-[70vh] items-center px-[6%]"
+>
+  <h1 className="max-w-[9ch] text-display-large text-[#4a1230]">Fresh at five</h1>
+</AsciiDonut>`,
+    props: {
+      AsciiDonut: [
+        ...figureProps("donut", "84"),
+        { name: "icing", type: "ShaderColor", description: "Color of the icing: a theme color role or any CSS color. Leave it out to set the icing apart by shade alone." },
+        { name: "sprinkles", type: "number", default: "0.7", description: "How many sprinkles, from 0 for none to 1. `seed` moves them and the drips around." },
+        { name: "sprinkleColors", type: "ShaderColor[]", description: "Colors the sprinkles take turns with. Leave it out for sprinkles that are only shaded." },
+        { name: "bite", type: "boolean", default: "false", description: "Take a bite out of the donut." },
+        { name: "tumble", type: "number", default: "0.6", description: "How fast the donut rolls over, from 0 to 1. At 0 it spins in place with the icing toward you." },
+        { name: "angle", type: "number", default: "-24", description: "Where the turn starts, in degrees. 0 shows the icing and 180 the plain back. With `speed={0}` the donut rests here." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "The text inside the donut is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
   "ascii-hand": {
     overview:
       "ASCII Hand floats a sculpted 3D hand over its own shadow and sets it in your text. It turns slowly while the fingers drift one after another. With `interactive`, the palm takes a moment to turn toward the pointer. Add `body` to give the hand its own color against the background. The hand is based on [giants' hand](https://sketchfab.com/3d-models/giants-hand-9c334165a98e423c952961821f9d3a82) by DJMaesen, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the author wherever you use this shader.",
@@ -3847,6 +4142,70 @@ const toolStateMap: Record<string, ToolCallState> = {
       ],
     },
     accessibility: landscapeAccessibility,
+  },
+  nebula: {
+    overview:
+      "Nebula is soft light in deep space, in one of four shapes: a glowing ring, the edge of a planet, hills in the mist, or a river running to the horizon. Change `shape` and the light travels from one to the other instead of fading. It is white light drawn once in red, once in green and once in blue, so wherever the three drift apart you see a rainbow. With `interactive`, it leans toward the pointer with each color at its own pace, and a press breaks it wide open.",
+    usage: `import { Nebula } from "@/components/expressive/shaders/nebula";
+
+<Nebula
+  interactive
+  shape="horizon"
+  className="grid min-h-[80vh] place-items-center p-8 text-center"
+>
+  <h1 className="max-w-[12ch] text-display-large text-white">
+    Beyond the edge
+  </h1>
+</Nebula>`,
+    props: {
+      Nebula: [
+        { name: "shape", type: '"halo" | "horizon" | "dunes" | "river"', default: '"halo"', description: "What the light forms: a ring, the edge of a planet, hills in the mist, or a river to the horizon. When this changes, one flows into the other." },
+        { name: "colors", type: "readonly ShaderColor[]", description: "Up to three colors: the light, the haze around it, and a second glow. Every shape has its own to begin with. A near-white light shows the most rainbow." },
+        { name: "background", type: "ShaderColor", description: "The sky behind the light. Keep it dark, because the light is added on top. Every shape has its own to begin with." },
+        { name: "split", type: "number", default: "0.5", description: "How far white light splits into its colors, from 0 (none) to 1 (a full rainbow)." },
+        { name: "stars", type: "number", default: "0.6", description: "How many small stars there are, from 0 (none) to 1." },
+        { name: "grain", type: "number", default: "0.5", description: "Film grain, from 0 to 1. It also hides the bands that soft gradients can show on dark backgrounds." },
+        { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: "Where the shape sits, to leave room for a headline. It glides to the new place when this changes." },
+        { name: "seed", type: "number", default: "1", description: "Choose a repeatable arrangement of the small stars." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The brightest light is nearly white. Place white text over the dark parts of the sky, use `align` to move the light away from it, or lower contrast behind it with your own scrim.",
+      ...landscapeAccessibility,
+    ],
+  },
+  dither: {
+    overview:
+      "Dither draws moving light with only the colors you give it. Between two colors it mixes pixels in an ordered pattern, the way old screens and printers faked the shades they didn't have. Choose rolling dunes, folding clouds or a ringed planet. With `interactive`, the pointer raises a ridge, lights the clouds or becomes the planet's sun, and a press sends a ring through the pixels.",
+    usage: `import { Dither } from "@/components/expressive/shaders/dither";
+
+<Dither
+  interactive
+  pattern="dunes"
+  colors={["#1a0f2e", "#6b2d7b", "#f2545b", "#ffb56b", "#fff1c9"]}
+  className="grid min-h-[30rem] place-items-center rounded-3xl"
+>
+  <h1 className="rounded-2xl bg-[#1a0f2e] px-6 py-3 text-5xl font-bold text-white">
+    Every pixel counts
+  </h1>
+</Dither>`,
+    props: {
+      Dither: [
+        { name: "pattern", type: '"dunes" | "clouds" | "planet"', default: '"dunes"', description: "What the pixels draw: ridges of light, drifting clouds, or a ringed planet among stars." },
+        { name: "colors", type: "ShaderColor[]", default: '["surface-container-low", "primary-container", "primary"]', description: "The only colors used, from the background to the brightest light: theme color roles or CSS colors. Two make a 1-bit picture. Three to five look best." },
+        { name: "pixel", type: "number", default: "6", description: "Width of one pixel, from 2 to 24 CSS pixels. Pixels grow on very large screens to keep the animation light." },
+        { name: "matrix", type: "2 | 4 | 8", default: "4", description: "Side of the dither matrix. 2 makes bold checks, 4 the classic crosshatch, 8 the smoothest blends." },
+        { name: "scale", type: "number", default: "1", description: "Size of the shapes, from 0.5 (small and busy) to 2 (broad and calm)." },
+        { name: "intensity", type: "number", default: "1", description: "How far the light reaches up the colors, from 0 to 2. Lower values leave more plain background for text." },
+        { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: "Where the planet sits, to leave room for text beside it. The other patterns fill the whole surface." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "Pixels of every color can pass behind your text. Put text on a solid backdrop, or lower `intensity` and check contrast against the brightest color it can meet.",
+      ...landscapeAccessibility,
+    ],
   },
   echo: {
     overview:

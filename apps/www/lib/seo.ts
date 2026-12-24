@@ -247,7 +247,11 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   },
   "date-picker": {
     title: "React date picker and date range picker",
-    description: "Choose a single date or a range from a calendar anchored to a React field. Configure locales, disabled dates and form values with Material 3 styles.",
+    description: "Pick a date or a range by typing, dragging or winding through the months. A Material 3 React date picker with locales, disabled dates and form values.",
+  },
+  "time-picker": {
+    title: "React time picker with a springy clock dial",
+    description: "Pick a time by dragging soft clock hands or typing it. A Material 3 React time picker with 12 or 24 hours, minute steps, opening hours and form values.",
   },
   "menu": {
     title: "React dropdown menu with nested submenus",
@@ -513,9 +517,41 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "Audio-reactive React voice orb",
     description: "Connect audio levels to a React voice assistant orb. Compare ribbon and fog effects and preview five voice states with Material 3 colors.",
   },
+  nebula: {
+    title: "Nebula gradient background animation in SVG for React",
+    description: "Add a glowing space background to React: a ring, a planet's edge, misty dunes or a river of light. Shapes flow into each other, in pure SVG.",
+  },
+  dither: {
+    title: "Dither background animation in SVG for React",
+    description: "Add a dithered pixel background to React. Pick dunes, clouds or a ringed planet, choose your colors, and light it with the pointer in pure SVG.",
+  },
   "ascii-brain": {
     title: "ASCII brain animation in SVG for React",
     description: "Turn any text into a rotating 3D brain in React. Change the words, colors and angle, then move the pointer to light the folds in pure SVG.",
+  },
+  "ascii-phoenix": {
+    title: "ASCII phoenix animation in SVG for React",
+    description: "Fly a phoenix made of your own text in React. It lands and takes off on cue, burns to ash when pressed and rises again, in pure SVG.",
+  },
+  "ascii-yin-yang": {
+    title: "ASCII yin yang animation in SVG for React",
+    description: "Spin a 3D yin yang of fire and water made of your own words in React, with a cinematic intro and halves that trade places on press, in pure SVG.",
+  },
+  "ascii-loong": {
+    title: "ASCII Chinese dragon animation in SVG for React",
+    description: "Fly a Chinese dragon made of your own text in React. It weaves through clouds, chases the pointer and breathes fire when pressed, in pure SVG.",
+  },
+  "ascii-koi": {
+    title: "ASCII koi fish animation in SVG for React",
+    description: "Fill a swimming 3D koi with your own text in React. Color the body, markings and fins, and let it turn to follow the pointer in pure SVG.",
+  },
+  "ascii-rose": {
+    title: "ASCII rose animation in SVG for React",
+    description: "Grow a 3D rose from your own text in React. Open it from bud to full bloom, color the petals and leaves, and turn it with the pointer in pure SVG.",
+  },
+  "ascii-donut": {
+    title: "ASCII donut animation in SVG for React",
+    description: "Tumble a frosted 3D donut made of your own text in React. Pick the icing and sprinkles, take a bite, and turn it with the pointer in pure SVG.",
   },
   "ascii-hand": {
     title: "ASCII hand animation in SVG for React",
@@ -650,7 +686,8 @@ const componentTaglines: Record<string, string> = {
   "file-tree": "Browse nested folders and select a file.",
   breadcrumb: "Where this page sits in the hierarchy.",
   calendar: "Single, multiple and range selection, keyboard first.",
-  "date-picker": "A field that opens a calendar, for dates and ranges.",
+  "date-picker": "Type a date, drag a range, or wind through the year.",
+  "time-picker": "Drag soft clock hands from day into night, or just type.",
   carousel: "Snapping items with masked edges and parallax.",
   chart: "Area, line, bar, donut and sparkline charts from your seed color.",
   "code-block": "Copyable snippets and synced tabs, with icons.",
@@ -675,7 +712,15 @@ const componentTaglines: Record<string, string> = {
   sources: "Inline citation pills with hover previews and sources tray.",
   plan: "Multi-step agent progress with tertiary active states.",
   artifact: "Preview / Code side panel that becomes a sheet on phones.",
+  dither: "Moving light in chunky pixels and a few colors.",
+  nebula: "Soft light in deep space that splits into a rainbow.",
   "ascii-brain": "A turning brain, written in your own words.",
+  "ascii-phoenix": "Your words, risen from the ashes.",
+  "ascii-yin-yang": "Fire and water, trading places in your words.",
+  "ascii-loong": "A dragon of your own words, chasing its pearl.",
+  "ascii-koi": "Your words, swimming after your pointer.",
+  "ascii-rose": "Your words, opening petal by petal.",
+  "ascii-donut": "The spinning terminal donut, now with icing.",
   "ascii-hand": "A floating hand with your words for skin.",
   "ascii-peaks": "Drift past mountains drawn in ASCII under an arch of light.",
   echo: "Grainy arches of light rise like heat waves.",

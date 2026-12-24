@@ -19,6 +19,7 @@ import {
 } from "@/registry/components/card";
 import { Shape } from "@/registry/components/shape";
 import { GaugeDemo } from "@/components/demos-gauge";
+import { TimePickerDemo } from "@/components/demos-time-picker";
 import { MorphingDemo } from "@/components/demos-morphing";
 import {
   Dialog,
@@ -518,6 +519,7 @@ export const demos = {
   "file-tree": FileTreeDemo,
   calendar: CalendarDemo,
   "date-picker": DatePickerDemo,
+  "time-picker": TimePickerDemo,
   carousel: CarouselDemo,
   chart: ChartDemo,
   "code-block": CodeBlockDemo,
