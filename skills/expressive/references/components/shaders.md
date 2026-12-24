@@ -86,7 +86,7 @@ import { Nebula } from "@/components/expressive/shaders/nebula";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -169,7 +169,7 @@ export function Hero() {
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -243,7 +243,7 @@ import { AsciiYinYang } from "@/components/expressive/shaders/ascii-yin-yang";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -305,7 +305,7 @@ import { Dither } from "@/components/expressive/shaders/dither";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -382,7 +382,7 @@ import { AsciiLoong } from "@/components/expressive/shaders/ascii-loong";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -449,7 +449,7 @@ import { AsciiKoi } from "@/components/expressive/shaders/ascii-koi";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -518,7 +518,7 @@ import { AsciiRose } from "@/components/expressive/shaders/ascii-rose";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -588,7 +588,7 @@ import { AsciiDonut } from "@/components/expressive/shaders/ascii-donut";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -645,7 +645,7 @@ import { AsciiBrain } from "@/components/expressive/shaders/ascii-brain";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -704,7 +704,7 @@ import { AsciiHand } from "@/components/expressive/shaders/ascii-hand";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -753,7 +753,7 @@ import { AsciiPeaks } from "@/components/expressive/shaders/ascii-peaks";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -801,7 +801,7 @@ import { Echo } from "@/components/expressive/shaders/echo";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -851,7 +851,7 @@ import { NeonScript } from "@/components/expressive/shaders/neon-script";
 | `write` | `boolean` | `false` | Reveal the lettering on mount. Change the React key to replay it. |
 | `speed` | `number` | `1` | Playback rate for writing and reflections. |
 | `playing` | `boolean` | `true` | Pause or resume the animation. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -905,7 +905,7 @@ import { Silk } from "@/components/expressive/shaders/silk";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -953,7 +953,7 @@ import { Sunset } from "@/components/expressive/shaders/sunset";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1004,7 +1004,7 @@ import { Aurora } from "@/components/expressive/shaders/aurora";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1055,7 +1055,7 @@ import { Meadow } from "@/components/expressive/shaders/meadow";
 | `interactive` | `boolean` | `false` | Respond to a pointer or touch. The scene eases back when the pointer leaves. |
 | `speed` | `number` | `1` | Rate of ambient movement. Set to 0 for pointer interaction alone. |
 | `playing` | `boolean` | `true` | Set to false to pause both ambient and pointer motion. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1132,7 +1132,7 @@ Mix a few saturated roles (`primary`, `tertiary`) with containers for depth, and
 | `seed` | `number` | `1` | Rearranges the blobs. |
 | `interactive` | `boolean` | `false` | The top blob springs toward the pointer and back into its orbit when the pointer leaves. |
 | `playing` | `boolean` | `true` | Pause the drift without unmounting. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1200,7 +1200,7 @@ export function Section() {
 | `seed` | `number` | `1` | Deterministic terrain seed. |
 | `interactive` | `boolean` | `false` | Raises a hill under the pointer that settles back when it leaves. |
 | `playing` | `boolean` | `true` | Pause playback without unmounting. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1268,7 +1268,7 @@ export function Banner() {
 | `speed` | `number` | `1` | Wave speed. 0 holds still. |
 | `interactive` | `boolean` | `false` | Swells, pushes and illuminates nodes around the pointer. |
 | `playing` | `boolean` | `true` | Pause playback without unmounting. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1335,7 +1335,7 @@ export function Stage() {
 | `speed` | `number` | `1` | Flight speed. 0 holds still. |
 | `interactive` | `boolean` | `false` | Steers the camera with the pointer. |
 | `playing` | `boolean` | `true` | Pause playback without unmounting. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1388,7 +1388,7 @@ import { Grain } from "@/components/expressive/shaders/grain";
 | `blend` | `"overlay" \| "soft-light" \| "multiply" \| "screen" \| "normal"` | `"overlay"` | How the grain mixes with what's under it. |
 | `animated` | `boolean` | `false` | Flicker like film. |
 | `fps` | `number` | `12` | Flicker rate in frames per second; film is 12 to 24. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1460,7 +1460,7 @@ Ambient distortion makes text harder to read, so keep it for display type, logos
 | `radius` | `number` | `140` | With `trigger="pointer"`: lens radius, in CSS pixels. |
 | `seed` | `number` | `3` | A different ripple pattern. |
 | `playing` | `boolean` | `true` | Pause the ambient flow. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1544,7 +1544,7 @@ Wrap the FAB and its items in `Goo` and animate the items out with the spring ut
 | `interactive` | `boolean` | `false` | A blob grows under the pointer and melts away when it leaves. |
 | `seed` | `number` | `1` | Rearranges the blobs. |
 | `playing` | `boolean` | `true` | Pause without unmounting. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **Goo**
@@ -1683,7 +1683,7 @@ import { Chromatic } from "@/components/expressive/shaders/chromatic";
 | `colors` | `[ShaderColor, ShaderColor]` | `["primary", "tertiary"]` | With `variant="tint"`: the two fringe colors. |
 | `speed` | `number` | `1` | With `trigger="ambient"`: wobble speed. |
 | `playing` | `boolean` | `true` | Pause the ambient wobble. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility

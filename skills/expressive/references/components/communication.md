@@ -67,7 +67,7 @@ import { Alert } from "@/components/expressive/alert";
 | `onDismiss` | `() => void` |  | Shows a close button. The alert folds away, then this runs: unmount the alert here. |
 | `dismissible` | `boolean` | `false` | Shows a close button and hides the alert itself once it has folded away. `onDismiss` still runs. |
 | `dismissLabel` | `string` | `"Dismiss"` | Accessible name of the close button. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -128,7 +128,7 @@ import {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **AlertDialogTitle, AlertDialogDescription, AlertDialogIcon, AlertDialogActions, AlertDialogTrigger, AlertDialogClose**
@@ -287,7 +287,7 @@ export function ServerLoad() {
 | `active` | `boolean` | `false` | The reading isn't final yet: run a wave along the arc. |
 | `format` | `Intl.NumberFormatOptions` | `whole numbers` | How to write the number, for example with one decimal or in compact notation. |
 | `locale` | `Intl.LocalesArgument` | `runtime locale` | Language for the number. Set it when you render on a server whose locale differs from the reader's. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -439,7 +439,7 @@ import { ShimmerText, Skeleton } from "@/components/expressive/skeleton";
 | `variant` | `"rect" \| "text" \| "circle"` | `"rect"` | Placeholder silhouette. |
 | `lines` | `number` |  | With `variant="text"`, renders stacked lines with a 75% final line. |
 | `aria-label` | `string` |  | Optional status announcement; without it the skeleton is `aria-hidden`. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **ShimmerText**
@@ -449,7 +449,7 @@ import { ShimmerText, Skeleton } from "@/components/expressive/skeleton";
 | `as` | `"span" \| "p" \| "div"` | `"span"` | Rendered HTML tag. |
 | `tone` | `"tertiary" \| "primary" \| "neutral"` | `"tertiary"` | Token role for the sweeping highlight. |
 | `active` | `boolean` | `true` | Turn off once work finishes to leave plain text. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -555,7 +555,7 @@ toast.promise(upload(file), {
 | `position` | `"bottom-left" \| "bottom-center" \| "bottom-right"` | `"bottom-right"` | Where the stack sits. |
 | `limit` | `number` | `3` | How many toasts show at once; older ones fade out. |
 | `timeout` | `number` | `5000` | Default ms before a toast dismisses itself. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **useToast()**
 
@@ -611,7 +611,7 @@ import { RichTooltip, Tooltip, TooltipProvider } from "@/components/expressive/t
 | `children` | `ReactElement` |  | The trigger. A single element that accepts a ref. |
 | `side / align` | `"top" \| "bottom" \| "left" \| "right" / "start" \| "center" \| "end"` | `"top" / "center"` | Placement. |
 | `open / defaultOpen / onOpenChange` |  |  | Control the open state. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **RichTooltip**
 

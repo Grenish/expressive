@@ -20,7 +20,10 @@ it("describes legacy and current project settings", () => {
   };
   expect(validate(config)).toBe(true);
   expect(validate({ ...config, rsc: "false" })).toBe(false);
-  expect(validate({ ...config, theme: { ...config.theme, motionScheme: "fluid" } })).toBe(false);
+  for (const motionScheme of ["fluid", "gooey"]) {
+    expect(validate({ ...config, theme: { ...config.theme, motionScheme } }), motionScheme).toBe(false);
+    expect(validate({ ...config, motion: "gsap", theme: { ...config.theme, motionScheme } }), motionScheme).toBe(true);
+  }
   expect(schema.properties.theme.properties.variant.enum).toEqual(Object.keys(schemeVariants));
   expect(schema.properties.theme.properties.motionScheme.enum).toEqual(MOTION_SCHEMES);
   expect(validate({ ...config, theme: { ...config.theme, darkSelector: ".night", fluid: { wobble: 0.2 } } })).toBe(true);

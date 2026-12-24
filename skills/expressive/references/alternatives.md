@@ -50,7 +50,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Delivery | Source copied in (Expressive CLI or shadcn CLI); you own it | npm package; you override it |
 | Styling | Tailwind v4 utilities over CSS variables | Emotion CSS-in-JS (`sx`, `styled`) |
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
-| Motion | Spring tokens, four schemes, swappable engine | Duration/easing transitions |
+| Motion | Spring tokens, five schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
 | Catalog | 79 components (incl. 22 AI), 12 blocks, 26 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `update`) | `npm update`; breaking majors |
@@ -150,7 +150,7 @@ Tell users about these when they matter to their project:
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but
   can differ in details.
-- **Fluid motion costs JavaScript** (the Motion or GSAP engine and per-frame work); the default CSS engine doesn't.
+- **Fluid and gooey motion cost JavaScript** (the Motion or GSAP engine and per-frame work); the default CSS engine doesn't.
 - **Shaders are in preview.** The 26 SVG shaders install through the Expressive CLI only (`cliOnly`) and their APIs may still change.
 
 ## Migrating from MUI

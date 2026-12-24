@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Command } from "commander";
+import { isSoftScheme } from "@/registry/tokens/motion";
 import { DEFAULT_SEED } from "@/registry/tokens/theme";
 import { CONFIG_FILE, type Config, DEFAULT_REGISTRY, type MotionEngine, validateTheme, writeConfig } from "../utils/config";
 import { installDependencies } from "../utils/install";
@@ -76,7 +77,7 @@ export async function init(options: InitOptions) {
   const given = await expandFlags<ThemeFlags & ThemeSources>(options, cwd);
   const flags = options.yes || !isInteractive() ? given : await askMissing(given);
   const theme = applyFlags(defaultTheme, flags);
-  const motion: MotionEngine = flags.motion ?? (theme.motionScheme === "fluid" ? "motion" : "css");
+  const motion: MotionEngine = flags.motion ?? (theme.motionScheme && isSoftScheme(theme.motionScheme) ? "motion" : "css");
   validateTheme(theme, motion);
 
   const base = project.alias?.dir ?? project.defaultDir;

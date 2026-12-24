@@ -14,8 +14,8 @@ const STAGGER = 0.036;
 const RELEASE = 0.055;
 /** Items rise close behind each other, so their necks have to pinch sooner than one stretched across a page. */
 const PINCH = 0.4;
-/** How far past its place an item may bounce, in px. Items are 4px apart. */
-const BUMP = 1.5;
+/** How far past its place an item may swell once it's free, in px a side. Items are 4px apart. */
+const BUMP = 1.4;
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -37,8 +37,16 @@ interface Bud {
   grip: number;
   wait: number;
   spring?: FluidSpring;
+  /** What its item's inline styles say now. */
+  wrote: Record<string, string>;
   sent: boolean;
   swallowed: boolean;
+}
+
+/** Drops that are joined, and what joins them. */
+interface Run {
+  bodies: GooBody[];
+  strands: GooStrand[];
 }
 
 let ids = 0;
@@ -64,13 +72,14 @@ export class GooBud {
   private readonly from: GooBody = { x: 0, y: 0, w: 0, h: 0, r: 0, k: 0 };
   private buds: Bud[] = [];
   private size = 56;
+  /** The source's color right now: it changes while it's hovered, pressed or open. */
+  private color = "";
   private opening = true;
   private running = false;
   private request = 0;
   private last = 0;
   private done?: () => void;
-  private readonly bodies: GooBody[] = [];
-  private readonly strands: GooStrand[] = [];
+  private readonly runs: Run[] = [];
 
   constructor(popup: HTMLElement, source: HTMLElement, soft: SoftMotion, onSwallow: () => void) {
     this.popup = popup;
@@ -100,6 +109,7 @@ export class GooBud {
         stretch: { value: 1, velocity: 0 },
         grip: 1,
         wait: 0,
+        wrote: {},
         sent: false,
         swallowed: false,
       }));
@@ -149,24 +159,30 @@ export class GooBud {
       style.boxShadow = "none";
       if (this.opening) style.opacity = "0";
     }
+    this.gradient.replaceChildren();
+  }
+
+  /** The source's color, then a flat band of its own for each item, nearest first. */
+  private tint() {
     const stop = (color: string) => {
       const element = document.createElementNS(SVG, "stop");
       element.style.stopColor = color;
       return element;
     };
-    // The source's color, then a flat band of its own for each item.
-    this.gradient.replaceChildren(stop(this.buds[0]?.color ?? ""), ...this.buds.flatMap((bud) => [stop(bud.color), stop(bud.color)]));
+    this.gradient.replaceChildren(stop(this.color), ...this.buds.flatMap((bud) => [stop(bud.color), stop(bud.color)]));
   }
 
   /** Give the items back their own look, without animating to it. */
   private release() {
-    for (const { item } of this.buds) {
+    for (const { item, wrote } of this.buds) {
+      for (const property in wrote) delete wrote[property];
       for (const property of owned) if (property !== "transition") item.style.removeProperty(property);
     }
     void this.popup.offsetWidth;
     for (const { item } of this.buds) item.style.removeProperty("transition");
   }
 
+  /** Every read of the page, at the top of the frame: one after a write would make the browser lay out twice. */
   private measure() {
     const outer = this.popup.getBoundingClientRect();
     const source = this.source.getBoundingClientRect();
@@ -175,7 +191,9 @@ export class GooBud {
     from.h = source.height;
     from.x = source.left + source.width / 2 - outer.left;
     from.y = source.top + source.height / 2 - outer.top;
-    from.r = Math.min(Number.parseFloat(getComputedStyle(this.source).borderTopLeftRadius) || 0, from.w / 2, from.h / 2);
+    const { borderTopLeftRadius, backgroundColor } = getComputedStyle(this.source);
+    from.r = Math.min(Number.parseFloat(borderTopLeftRadius) || 0, from.w / 2, from.h / 2);
+    this.color = backgroundColor;
     if (this.buds[0]?.box.w) return;
     for (const bud of this.buds) {
       const box = bud.item.getBoundingClientRect();
@@ -259,9 +277,14 @@ export class GooBud {
     body.w = mix(ball / pull, box.w, width) + jiggle * 0.7;
     body.h = ball + size * (pull - 1) * (1 - width * 0.95);
     body.x = mix(mix(from.x, ballX, smooth(rise.value)), box.x + box.w / 2, width);
-    // Past the mark is the next item, so it only bumps against it.
-    const over = Math.max(0, (rise.value - 1) * Math.abs(distance));
-    body.y = over > 0 ? cy + Math.sign(distance) * BUMP * Math.tanh(over / BUMP) : mix(from.y, cy, rise.value);
+    body.y = mix(from.y, cy, rise.value);
+    // Past the mark is the next item, so its front flattens there; its back does too once it has let go.
+    const way = Math.sign(distance);
+    const hold = (over: number, by: number) => (over > 0 ? (over - BUMP * Math.tanh(over / BUMP)) * by : 0);
+    const front = hold((body.y - cy) * way + (body.h - box.h) / 2, 1);
+    const back = hold((cy - body.y) * way + (body.h - box.h) / 2, arrived ? 1 - bud.grip : 0);
+    body.h -= front + back;
+    body.y += (way * (back - front)) / 2;
     body.r = mix(Math.min(body.w, body.h) / 2, box.r, width);
     body.k = tokens.stick * size * 0.7 * bud.grip * smooth(Math.abs(body.y - below.y) / (size * 0.7));
 
@@ -271,7 +294,7 @@ export class GooBud {
     // On the way back everything ends up in the source, so nothing is left hanging in the air.
     if (!opening) neck.bead.w = neck.bead.h = 0;
 
-    if (!opening && !bud.swallowed && bud.sent && Math.abs(rise.value * distance) < from.h * 0.3) {
+    if (!opening && !bud.swallowed && bud.sent && Math.abs(rise.value * distance) <= from.h * 0.3) {
       bud.swallowed = true;
       bud.spring?.stop();
       bud.spring = undefined;
@@ -280,12 +303,23 @@ export class GooBud {
     }
 
     // The label rides on the goo, and shows as far as it has spread.
-    const { style } = bud.item;
-    style.opacity = String(smooth((width - 0.3) / 0.45));
+    const shown = smooth((width - 0.3) / 0.45);
+    this.write(bud, "opacity", shown.toFixed(3));
+    // Nothing to see, so nothing to lay out or paint.
+    if (shown === 0) return;
     const left = body.x - body.w / 2 - box.x;
     const right = box.x + box.w - body.x - body.w / 2;
-    style.translate = opening ? `0 ${(body.y - cy).toFixed(2)}px` : "none";
-    style.clipPath = width < 0.995 ? `inset(-8px ${right.toFixed(1)}px -8px ${left.toFixed(1)}px round ${body.r.toFixed(1)}px)` : "none";
+    this.write(bud, "translate", opening ? `0 ${(body.y - cy).toFixed(2)}px` : "none");
+    // Cut to the goo's own outline, or the corners of its hover color would stick out.
+    const edge = (box.h - body.h) / 2;
+    this.write(bud, "clip-path", `inset(${[edge, right, edge, left].map((side) => `${side.toFixed(1)}px`).join(" ")} round ${body.r.toFixed(1)}px)`);
+  }
+
+  /** Set a style only when it's news, so an item that's done costs nothing. */
+  private write(bud: Bud, property: string, value: string) {
+    if (bud.wrote[property] === value) return;
+    bud.wrote[property] = value;
+    bud.item.style.setProperty(property, value);
   }
 
   private get cell() {
@@ -293,14 +327,26 @@ export class GooBud {
   }
 
   private draw() {
-    const { bodies, strands, from, buds, layer } = this;
-    bodies.length = strands.length = 0;
-    bodies.push(from);
+    const { runs, from, buds, layer } = this;
+    // Drops that have let go are traced apart: the gap between two items is thinner than the grid can show.
+    let count = 0;
+    const start = () => {
+      const run = (runs[count++] ??= { bodies: [], strands: [] });
+      run.bodies.length = run.strands.length = 0;
+      return run;
+    };
+    let run = start();
+    let below = from;
+    run.bodies.push(from);
     for (const { body, neck, swallowed } of buds) {
       if (swallowed) continue;
-      bodies.push(body);
-      if (neck.bead.w > 0) bodies.push(neck.bead);
-      strands.push(...neck.strands);
+      const last = run;
+      const gap = Math.abs(body.y - below.y) - (body.h + below.h) / 2;
+      if (neck.broken && gap > body.k) run = start();
+      neck.collect(run.strands, last.strands);
+      if (neck.bead.w > 0) last.bodies.push(neck.bead);
+      run.bodies.push(body);
+      below = body;
     }
     let left = from.x - from.w / 2;
     let top = from.y - from.h / 2;
@@ -320,7 +366,7 @@ export class GooBud {
     layer.frame(vx, vy, vw, vh);
 
     // The source draws itself, icon and all, so the goo leaves a hole for it (less a hair, to hide the seam).
-    const inset = 0.75;
+    const inset = 1.5;
     const x = from.x - from.w / 2 + inset - vx;
     const y = from.y - from.h / 2 + inset - vy;
     const w = Math.max(0, from.w - inset * 2);
@@ -332,7 +378,9 @@ export class GooBud {
       `M${x + r} ${y}h${w - 2 * r}${arc(r, r)}v${h - 2 * r}${arc(-r, r)}h${2 * r - w}${arc(-r, -r)}v${2 * r - h}${arc(r, -r)}Z")`;
 
     this.blend();
-    layer.draw(traceGoo(bodies, strands, this.cell));
+    let outline = "";
+    for (let i = 0; i < count; i++) outline += traceGoo(runs[i]!.bodies, runs[i]!.strands, this.cell);
+    layer.draw(outline);
     if (!layer.svg.isConnected) this.popup.append(layer.svg);
   }
 
@@ -345,19 +393,22 @@ export class GooBud {
     const edge = from.y + (up * from.h) / 2;
     const end = up < 0 ? Math.min(...buds.map((bud) => bud.box.y)) : Math.max(...buds.map((bud) => bud.box.y + bud.box.h));
     const length = Math.abs(end - edge) || 1;
-    const set = (name: string, value: number) => gradient.setAttribute(name, value.toFixed(2));
+    const set = (name: string, value: number, on: Element = gradient) => {
+      const text = value.toFixed(3);
+      if (on.getAttribute(name) !== text) on.setAttribute(name, text);
+    };
     set("x1", 0);
     set("x2", 0);
     set("y1", edge);
     set("y2", end);
+    if (!gradient.firstChild) this.tint();
     const stops = gradient.children as unknown as SVGStopElement[];
-    stops[0]!.style.stopColor = getComputedStyle(this.source).backgroundColor;
+    if (stops[0]!.style.stopColor !== this.color) stops[0]!.style.stopColor = this.color;
     buds.forEach((bud, index) => {
       const close = Math.abs((up < 0 ? bud.box.y + bud.box.h : bud.box.y) - edge);
       const start = index === 0 ? close + near.grip * this.size * 0.9 : close;
-      stops[index * 2 + 1]!.setAttribute("offset", (start / length).toFixed(4));
-      stops[index * 2 + 2]!.setAttribute("offset", ((close + bud.box.h) / length).toFixed(4));
-      stops[index * 2 + 1]!.style.stopColor = stops[index * 2 + 2]!.style.stopColor = bud.color;
+      set("offset", start / length, stops[index * 2 + 1]!);
+      set("offset", (close + bud.box.h) / length, stops[index * 2 + 2]!);
     });
   }
 }

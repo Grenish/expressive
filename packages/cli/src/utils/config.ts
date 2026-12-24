@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { schemeVariants, type SchemeVariant } from "@/registry/tokens/colors";
-import type { FluidTokens, MotionScheme } from "@/registry/tokens/motion";
+import { type FluidTokens, type MotionScheme, isSoftScheme } from "@/registry/tokens/motion";
 import { patchConfig, readJsonc } from "./jsonc";
 import { checkedPath, namespacePattern } from "./safety";
 import { CliError } from "./logger";
@@ -10,12 +10,12 @@ export const CONFIG_FILE = "expressive.json";
 export const DEFAULT_REGISTRY = "https://expressive.grenishrai.pro/r";
 
 export type MotionEngine = "css" | "motion" | "gsap";
-export const MOTION_SCHEMES: MotionScheme[] = ["expressive", "standard", "tactile", "fluid"];
+export const MOTION_SCHEMES: MotionScheme[] = ["expressive", "standard", "tactile", "fluid", "gooey"];
 
-/** `fluid` reads velocity every frame, which only the Motion and GSAP engines can do. */
+/** `fluid` and `gooey` read velocity every frame, which only the Motion and GSAP engines can do. */
 export function assertSchemeEngine(scheme: MotionScheme, engine: MotionEngine) {
-  if (scheme === "fluid" && engine === "css") {
-    throw new CliError('The "fluid" motion scheme needs the Motion or GSAP engine. Add --motion motion (or --motion gsap).');
+  if (isSoftScheme(scheme) && engine === "css") {
+    throw new CliError(`The "${scheme}" motion scheme needs the Motion or GSAP engine. Add --motion motion (or --motion gsap).`);
   }
 }
 export type ShapeScale = "expressive" | "soft" | "sharp";

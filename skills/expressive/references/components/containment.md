@@ -71,7 +71,7 @@ import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/co
 | `onValueChange` | `(value) => void` |  | Called when sections open or close. |
 | `multiple` | `boolean` | `false` | Allow several sections open at once. |
 | `hiddenUntilFound` | `boolean` | `false` | Let the browser's find-in-page search closed panels and open them. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **AccordionItem**
 
@@ -201,7 +201,7 @@ import {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `handle` | `boolean` | `true` | Show the drag handle. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -268,7 +268,7 @@ import {
 | `selected` | `boolean` | `false` | Highlights the card with a primary ring and tonal container fill. |
 | `disabled` | `boolean` | `false` | Dims and disables an interactive card. |
 | `render` | `ReactElement` |  | Element to render as, e.g. `<a href>` or `<button type="button">`. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **CardMedia**
 
@@ -433,7 +433,7 @@ import { BarChart, Chart, ChartLegend, DonutChart, Sparkline } from "@/component
 | `variant` | `"plain" \| "outlined" \| "filled"` | `"plain"` | `plain` sits cleanly inside a Card; `outlined` and `filled` frame standalone charts. |
 | `hiddenSeries / defaultHiddenSeries / onHiddenSeriesChange` | `string[]` |  | Control which series keys are toggled off via `ChartLegend`. |
 | `valueFormatter / labelFormatter` | `(v, key?) => string` |  | Format tooltip and screen-reader table numbers and category labels. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **ChartLegend**
@@ -634,7 +634,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/
 | `open / defaultOpen` | `boolean` | `false` | Whether the panel is expanded (controlled / uncontrolled). |
 | `onOpenChange` | `(open: boolean, details) => void` |  | Called when the disclosure toggles. |
 | `disabled` | `boolean` | `false` | Prevents toggling. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **CollapsibleTrigger**
@@ -713,7 +713,7 @@ import {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **DialogTitle, DialogDescription, DialogIcon, DialogActions, DialogTrigger, DialogClose**
@@ -922,7 +922,7 @@ export function Wordmark() {
 | `paused` | `boolean` | `false` | Freeze playback in place. Resume from the same frame. |
 | `progress` | `number` |  | Set an exact frame from 0 (icon) to 1 (word). Takes precedence over playback. |
 | `onProgressChange` | `(progress: number) => void` |  | Read playback position, for example to sync a scrubber. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -990,7 +990,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 | `side` | `"top" \| "bottom" \| "left" \| "right" \| "inline-start" \| "inline-end"` | `"bottom"` | Preferred side; it flips when there's no room. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment along the trigger. |
 | `sideOffset` | `number` | `8` | Gap to the trigger in px. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **PopoverTitle / PopoverDescription / PopoverClose**
@@ -1059,7 +1059,7 @@ import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from "@/component
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | Preferred side relative to the trigger. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment along the trigger. |
 | `sideOffset` | `number` | `8` | Gap in px between the trigger and popup. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1161,7 +1161,7 @@ import { Shape } from "@/components/expressive/shape";
 | `name` | `MaterialShapeName` |  | One of 35 shapes, e.g. `flower`, `cookie-9`, `clover-4`, `soft-burst`, `heart`. |
 | `label` | `string` |  | Accessible name. Without it the shape is decorative (`aria-hidden`). |
 | `speed` | `"fast" \| "default" \| "slow"` | `"default"` | Spring speed of the morph. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Size it with `size-*`; it fills with the text color (`text-*`). |
 
 **shape-* utilities**
@@ -1247,7 +1247,7 @@ import {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility

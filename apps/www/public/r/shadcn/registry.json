@@ -305,6 +305,7 @@
       ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/goo-motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -325,6 +326,7 @@
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/navigation-bar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/goo-motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -550,6 +552,7 @@
         "https://expressive.grenishrai.pro/r/shadcn/fab.json",
         "https://expressive.grenishrai.pro/r/shadcn/ripple.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/goo-motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -611,6 +614,7 @@
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/goo-motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -726,6 +730,7 @@
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/goo-motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -1081,6 +1086,7 @@
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/goo-motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/button.json",
         "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"

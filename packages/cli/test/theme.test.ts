@@ -38,10 +38,10 @@ describe("flags", () => {
     }
   });
 
-  it("runs every scheme but fluid without a motion library", () => {
+  it("runs every scheme but fluid and gooey without a motion library", () => {
     for (const scheme of MOTION_SCHEMES) {
       const next = applyFlags(theme, { scheme });
-      if (scheme === "fluid") expect(() => validateTheme(next, "css")).toThrow("needs the Motion or GSAP engine");
+      if (scheme === "fluid" || scheme === "gooey") expect(() => validateTheme(next, "css")).toThrow(`The "${scheme}" motion scheme needs the Motion or GSAP engine`);
       else expect(() => validateTheme(next, "css"), scheme).not.toThrow();
       expect(buildThemeCss(next)).toContain(`--ex-spring-spatial-fast-easing: var(--ex-motion-${scheme}-spatial-fast-easing)`);
     }

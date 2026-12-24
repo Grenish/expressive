@@ -50,7 +50,7 @@
   {
     "name": "motion",
     "type": "token",
-    "description": "Motion tokens (expressive, standard, tactile, fluid), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
+    "description": "Motion tokens (expressive, standard, tactile, fluid, gooey), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
     "internal": true,
     "group": "Libraries",
     "dependencies": [],
@@ -90,6 +90,35 @@
       },
       {
         "path": "use-fluid.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "goo-motion",
+    "type": "lib",
+    "description": "Shapes that melt into each other: the outline, the physics and the hooks behind the gooey motion scheme.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [],
+    "registryDependencies": [
+      "motion"
+    ],
+    "files": [
+      {
+        "path": "goo.ts",
+        "target": "lib"
+      },
+      {
+        "path": "goo-travel.ts",
+        "target": "lib"
+      },
+      {
+        "path": "goo-bud.ts",
+        "target": "lib"
+      },
+      {
+        "path": "use-goo.ts",
         "target": "lib"
       }
     ]
@@ -508,6 +537,7 @@
     ],
     "registryDependencies": [
       "utils",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -529,6 +559,7 @@
     "registryDependencies": [
       "utils",
       "navigation-bar",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -764,6 +795,7 @@
       "fab",
       "ripple",
       "motion",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -828,6 +860,7 @@
       "utils",
       "material-shapes",
       "motion",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -949,6 +982,7 @@
     "registryDependencies": [
       "utils",
       "motion",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -1363,6 +1397,7 @@
     "registryDependencies": [
       "utils",
       "motion",
+      "goo-motion",
       "button",
       "tooltip",
       "styles"

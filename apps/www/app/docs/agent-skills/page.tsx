@@ -94,7 +94,7 @@ export default function AgentSkills() {
         <li>
           <strong>Setup and CLI, theming and tokens, motion:</strong> Expressive CLI flags, shadcn registry setup (including{" "}
           <C>MotionAdapterContext</C> engine switching), framework setup (Next.js, Vite, TanStack Start, Laravel, React Router, Astro),
-          color and type roles, corner scale, motion schemes and fluid motion.
+          color and type roles, corner scale, motion schemes, and fluid and gooey motion.
         </li>
         <li>
           <strong>Patterns:</strong> starting from blocks, adaptive app shells (<C>Sidebar</C>, rail, bar), 5-variant forms, settings,

@@ -110,7 +110,7 @@ export default function Why() {
           ["Delivery", "Source copied in (Expressive CLI or shadcn CLI)", "npm package", "npm package (web components)", "Source copied in by a CLI"],
           ["Styling", "Tailwind v4 utilities over CSS variables", "Emotion CSS-in-JS (sx, styled)", "CSS custom properties, shadow DOM", "Tailwind"],
           ["Theme", "One seed color → full light/dark scheme", "Palette object you define", "Set --md-sys-* CSS variables", "A few CSS variables you choose"],
-          ["Motion", "Spring tokens, four schemes, swappable engine", "Duration and easing transitions", "Material motion (baseline)", "Per-component CSS animations"],
+          ["Motion", "Spring tokens, five schemes, swappable engine", "Duration and easing transitions", "Material motion (baseline)", "Per-component CSS animations"],
           ["Behavior", "Base UI", "MUI's own", "Lit components", "Radix / Base UI"],
           ["Frameworks", "React 19", "React", "Any (web components)", "React"],
           ["Maturity", `${components.length} components, ${BLOCKS.length} blocks`, "Very large; MUI X add-ons", "Maintenance mode since 2024", "Large ecosystem"],

@@ -4,6 +4,7 @@ import * as React from "react";
 import { engines, usePlayground } from "@/lib/playground";
 import { MotionAdapterContext } from "@/registry/lib/use-motion";
 import { useFluidLayout } from "@/registry/lib/use-fluid";
+import { useGooLayout } from "@/registry/lib/use-goo";
 import { cn } from "@/registry/lib/utils";
 
 const schemes = ["expressive", "standard", "tactile"] as const;
@@ -32,6 +33,13 @@ function FluidDot({ on }: { on: boolean }) {
   return <span ref={ref} data-on={on ? "" : undefined} className={cn(dot(on), "fluid:transition-[border-radius,background-color]")} />;
 }
 
+/** Gooey: a drop pulls off the dot and drags the rest after it on a neck. */
+function GooDot({ on }: { on: boolean }) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  useGooLayout(ref, { attributes: ["data-on"], motion: "gooey" });
+  return <span ref={ref} data-on={on ? "" : undefined} className={cn(dot(on), "fluid:transition-none")} />;
+}
+
 /** The same move under every motion scheme, side by side. */
 export function MotionShowcase() {
   const { state } = usePlayground();
@@ -40,8 +48,8 @@ export function MotionShowcase() {
     const id = setInterval(() => setOn((v) => !v), 1800);
     return () => clearInterval(id);
   }, []);
-  // Fluid needs a velocity-aware engine; use Motion here if CSS is selected.
-  const fluidEngine = state.engine === "css" ? engines.motion : engines[state.engine];
+  // Fluid and gooey need a velocity-aware engine; use Motion here if CSS is selected.
+  const softEngine = state.engine === "css" ? engines.motion : engines[state.engine];
   return (
     <div className="flex flex-col gap-4">
       {schemes.map((scheme) => (
@@ -51,13 +59,18 @@ export function MotionShowcase() {
           </Track>
         </div>
       ))}
-      <div data-motion="fluid">
-        <MotionAdapterContext value={fluidEngine}>
-          <Track label={`fluid · ${fluidEngine.name}`}>
+      <MotionAdapterContext value={softEngine}>
+        <div data-motion="fluid">
+          <Track label={`fluid · ${softEngine.name}`}>
             <FluidDot on={on} />
           </Track>
-        </MotionAdapterContext>
-      </div>
+        </div>
+        <div data-motion="gooey">
+          <Track label={`gooey · ${softEngine.name}`}>
+            <GooDot on={on} />
+          </Track>
+        </div>
+      </MotionAdapterContext>
     </div>
   );
 }

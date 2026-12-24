@@ -313,6 +313,7 @@ export class GooNeck {
   readonly bead: GooBody = { x: 0, y: 0, w: 0, h: 0, r: 0, k: 0 };
   readonly strands: GooStrand[] = [];
   private readonly whole = strand();
+  /** The stub left on `b` by a snap; `whole` becomes the one on `a`. */
   private readonly half = strand();
   private recoil = 0;
   private breakX = 0;
@@ -404,6 +405,11 @@ export class GooNeck {
       if (bodyDistance(b, bead.x, bead.y) < -bead.w * 0.6 || this.beadAge > 0.6) bead.w = bead.h = 0;
     }
     return snapped;
+  }
+
+  /** Its strands, sorted by the shape each hangs from. A whole neck joins both, so it goes with `a`. */
+  collect(a: GooStrand[], b: GooStrand[]) {
+    for (const s of this.strands) (s === this.half ? b : a).push(s);
   }
 
   /** Nothing left to draw or finish. */

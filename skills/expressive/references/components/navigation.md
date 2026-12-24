@@ -128,7 +128,7 @@ const items: FileTreeNode[] = [
 | `onExpandedIdsChange` | `(ids: string[]) => void` |  | Receives the next list of open folders, including nested folders hidden under closed parents. |
 | `onFileOpen` | `(file: FileTreeNode) => void` |  | Called when a file is clicked or activated with Enter, even if already selected. |
 | `empty` | `ReactNode` | `"No files"` | Content shown when the root has no items. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **FileTreeNode**
@@ -157,7 +157,7 @@ Bottom navigation bar with a springy active indicator and badges.
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/navigation-bar`
 - Group: Navigation
 - Files: `components/navigation-bar.tsx`
-- Expressive dependencies: `utils`, `styles`
+- Expressive dependencies: `utils`, `goo-motion`, `styles`
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/navigation-bar
 
@@ -222,7 +222,7 @@ Standard and modal navigation drawers with section headlines and a springy activ
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/navigation-drawer`
 - Group: Navigation
 - Files: `components/navigation-drawer.tsx`
-- Expressive dependencies: `utils`, `motion`, `styles`
+- Expressive dependencies: `utils`, `motion`, `goo-motion`, `styles`
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/navigation-drawer
 
@@ -260,7 +260,7 @@ import {
 | `trigger` | `ReactElement` |  | The element that opens it, usually a menu icon button. |
 | `open / defaultOpen / onOpenChange` | `boolean` |  | Control the drawer; close it when a destination is chosen. |
 | `aria-label` | `string` | `"Main"` | Name for the dialog and its navigation landmark. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **NavigationDrawerItem**
 
@@ -288,7 +288,7 @@ Collapsed or expanded navigation rail for larger screens.
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/navigation-rail`
 - Group: Navigation
 - Files: `components/navigation-rail.tsx`
-- Expressive dependencies: `utils`, `navigation-bar`, `styles`
+- Expressive dependencies: `utils`, `navigation-bar`, `goo-motion`, `styles`
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/navigation-rail
 
@@ -389,7 +389,7 @@ App sidebar that collapses to an icon rail or off-canvas, becomes a drawer on ph
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/sidebar`
 - Group: Navigation
 - Files: `components/sidebar.tsx`
-- Expressive dependencies: `utils`, `motion`, `button`, `tooltip`, `styles`
+- Expressive dependencies: `utils`, `motion`, `goo-motion`, `button`, `tooltip`, `styles`
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/sidebar
 
@@ -514,7 +514,7 @@ Tabs in nine expressive designs — underline, pill, segmented, floating dock, m
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/tabs`
 - Group: Navigation
 - Files: `components/tabs.tsx`
-- Expressive dependencies: `utils`, `material-shapes`, `motion`, `styles`
+- Expressive dependencies: `utils`, `material-shapes`, `motion`, `goo-motion`, `styles`
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/tabs
 
@@ -562,7 +562,7 @@ import { Tab, Tabs, TabsList, TabsPanel } from "@/components/expressive/tabs";
 | `shape` | `MaterialShapeName` | `"clover-4"` | Which of the 35 Material shapes to glide and roll in `variant="shape"`. |
 | `scrollable` | `boolean` | `false` | Scroll along the tab axis, with tabs sized to their labels. |
 | `activateOnFocus` | `boolean` | `false` | Switch tabs as arrow keys move focus, rather than on Enter or Space. |
-| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **Tab**
 

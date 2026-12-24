@@ -40,7 +40,7 @@ export function GooDemo() {
             </TabsList>
           </Tabs>
         ))}
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <NavigationBar variant="floating" labels="none" aria-label="Gooey navigation" className="mx-0">
             {places.map(({ icon, label }) => (
               <NavigationBarItem
@@ -52,7 +52,7 @@ export function GooDemo() {
               />
             ))}
           </NavigationBar>
-          <FabMenu icon={<Icon name="add" />} aria-label="Create">
+          <FabMenu icon={<Icon name="add" />} aria-label="Create" className="ms-auto">
             <FabMenuItem icon={<Icon name="chat" />}>Message</FabMenuItem>
             <FabMenuItem icon={<Icon name="event" />}>Event</FabMenuItem>
             <FabMenuItem icon={<Icon name="image" />}>Photo</FabMenuItem>

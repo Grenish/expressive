@@ -1,7 +1,7 @@
 import type { FluidSpring } from "@/registry/lib/adapters/types";
 import { clampStretch, readSoftTokens, shapeSpring, targetStretch } from "@/registry/lib/fluid";
 import { type GooBody, GooNeck, type GooStrand, anchor, bodyDistance, traceGoo } from "@/registry/lib/goo";
-import { type SpringState, stepSpring } from "@/registry/lib/spring";
+import { type SpringState, springDuration, springToLinear, stepSpring } from "@/registry/lib/spring";
 import type { SoftMotion } from "@/registry/lib/use-fluid";
 import { type GooeyTokens, type SpringSpeed, getSpring } from "@/registry/tokens/motion";
 
@@ -43,7 +43,7 @@ export class GooLayer {
 
   constructor(zIndex: string) {
     this.svg.setAttribute("aria-hidden", "true");
-    this.svg.dataset.slot = "goo";
+    this.svg.dataset.slot = "goo-motion";
     this.svg.style.cssText = `position:absolute;overflow:hidden;pointer-events:none;max-width:none;z-index:${zIndex}`;
     this.svg.append(this.path);
   }
@@ -58,11 +58,14 @@ export class GooLayer {
     Object.assign(this.svg.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
   }
 
-  /** Take an element's color and shadow. */
-  paint(from: HTMLElement) {
+  /** Take an element's color and shadow, blending from the color it had before. */
+  paint(from: HTMLElement, before?: string) {
     const { backgroundColor, boxShadow } = getComputedStyle(from);
     this.path.style.fill = backgroundColor;
     this.svg.style.filter = dropShadow(boxShadow);
+    if (!before || before === backgroundColor) return;
+    const spring = getSpring("gooey", "effects", "default", from);
+    this.path.animate?.({ fill: [before, backgroundColor] }, { duration: springDuration(spring), easing: springToLinear(spring) });
   }
 
   draw(d: string) {
@@ -101,6 +104,8 @@ const CLING = 0.09;
 const DRAIN = 0.075;
 const MAX_TAILS = 3;
 const TAIL_SPRING = { dampingRatio: 0.84, stiffness: 560 };
+/** Keeps the lead on a place that moves while it's on its way. */
+const FOLLOW_SPRING = { dampingRatio: 1, stiffness: 1600 };
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -109,14 +114,25 @@ export interface GooPlace {
   box: GooBox;
   /** The element that shows this place at rest. */
   mark: HTMLElement;
+  /** Its color, when that can differ from one place to the next. */
+  color?: string;
   /** The area goo may cover, in the same coordinates. */
   bounds: { x: number; y: number; w: number; h: number };
   /** Thickness to travel at when the resting shape is thinner, as a tab underline is. */
   bead?: number;
+  /** Where the box is now, asked every frame, for a place that moves meanwhile: a label growing in pushes it along. */
+  follow?: () => GooBox;
 }
 
 type Channel = "x" | "y" | "w" | "h";
 const channels: Channel[] = ["x", "y", "w", "h"];
+const still = (): Record<Channel, SpringState> => ({
+  x: { value: 0, velocity: 0 },
+  y: { value: 0, velocity: 0 },
+  w: { value: 0, velocity: 0 },
+  h: { value: 0, velocity: 0 },
+});
+const centred = ({ x, y, w, h }: GooBox): Record<Channel, number> => ({ x: x + w / 2, y: y + h / 2, w, h });
 
 /**
  * One piece of goo that rests in one place at a time. Sent somewhere else, a
@@ -146,6 +162,13 @@ export class GooTravel {
   private readonly at: Record<Channel, number> = { x: 0, y: 0, w: 0, h: 0 };
   private readonly velocity: Record<Channel, number> = { x: 0, y: 0, w: 0, h: 0 };
   private springs: Partial<Record<Channel, FluidSpring>> = {};
+  /**
+   * The engine's springs run to where the place was when they started. What it has moved since is added on top,
+   * because restarting them every frame would stall them.
+   */
+  private readonly sprung = still();
+  private readonly drift = still();
+  private aimed: Record<Channel, number> = { x: 0, y: 0, w: 0, h: 0 };
   private readonly lead: GooBody = { x: 0, y: 0, w: 0, h: 0, r: 0, k: 0 };
   /** How much of the goo has reached the lead. */
   private readonly fill: SpringState = { value: 1, velocity: 0 };
@@ -172,19 +195,16 @@ export class GooTravel {
 
   /** The same place changed size or moved, e.g. the window resized. Follow it without leaving anything behind. */
   adjust(place: GooPlace) {
-    const from = this.place?.box;
     this.place = place;
-    const same = from && (["x", "y", "w", "h"] as const).every((side) => Math.abs(from[side] - place.box[side]) < 0.1);
-    if (!this.running || same) return;
-    this.layer.frame(place.bounds.x, place.bounds.y, place.bounds.w, place.bounds.h);
-    this.aim();
+    if (this.running) this.layer.frame(place.bounds.x, place.bounds.y, place.bounds.w, place.bounds.h);
   }
 
   /** Travel to `place` from wherever it is now. */
   to(place: GooPlace, soft: SoftMotion, speed: SpringSpeed = "fast") {
     const from = this.place;
+    // Nothing to draw in a hidden part of the page, where everything measures zero.
+    if (!from || !(place.box.w > 0 && place.box.h > 0) || !(from.box.w > 0 && from.box.h > 0)) return this.rest(place);
     this.place = place;
-    if (!from) return;
     this.soft = soft;
     this.tokens = readSoftTokens(place.mark, "gooey");
     const { lead, at, velocity } = this;
@@ -231,7 +251,7 @@ export class GooTravel {
     this.heading.y = Math.sign(goalY - at.y);
     this.hide(place.mark);
     this.layer.frame(place.bounds.x, place.bounds.y, place.bounds.w, place.bounds.h);
-    this.layer.paint(place.mark);
+    this.layer.paint(place.mark, from.color);
     this.aim(speed);
     if (!this.running) {
       this.running = true;
@@ -260,18 +280,19 @@ export class GooTravel {
     this.hidden.add(mark);
   }
 
-  private aim(speed: SpringSpeed = "fast") {
-    const { x, y, w, h } = this.place!.box;
-    const target: Record<Channel, number> = { x: x + w / 2, y: y + h / 2, w, h };
+  private aim(speed: SpringSpeed) {
+    const target = (this.aimed = centred(this.place!.box));
     const spring = getSpring("gooey", "spatial", speed, this.place!.mark);
     for (const channel of channels) {
       this.springs[channel]?.stop();
       delete this.springs[channel];
+      const sprung = this.sprung[channel];
+      Object.assign(this.drift[channel], { value: 0, velocity: 0 });
       if (Math.abs(target[channel] - this.at[channel]) < 0.05 && Math.abs(this.velocity[channel]) < 1) {
-        this.at[channel] = target[channel];
-        this.velocity[channel] = 0;
+        Object.assign(sprung, { value: target[channel], velocity: 0 });
         continue;
       }
+      Object.assign(sprung, { value: this.at[channel], velocity: this.velocity[channel] });
       let done = false;
       const running = this.soft.driver.spring({
         from: this.at[channel],
@@ -279,12 +300,12 @@ export class GooTravel {
         velocity: this.velocity[channel],
         spring,
         onUpdate: (value, velocity) => {
-          this.at[channel] = value;
-          this.velocity[channel] = velocity;
+          sprung.value = value;
+          sprung.velocity = velocity;
         },
         onComplete: () => {
           done = true;
-          this.velocity[channel] = 0;
+          sprung.velocity = 0;
           delete this.springs[channel];
         },
       });
@@ -306,6 +327,16 @@ export class GooTravel {
   private step(dt: number) {
     const { velocity, tokens, size, fill, stretch } = this;
     this.age += dt;
+    const place = this.place!;
+    if (place.follow) place.box = place.follow();
+    const target = centred(place.box);
+    for (const channel of channels) {
+      const sprung = this.sprung[channel];
+      const drift = this.drift[channel];
+      stepSpring(drift, target[channel] - this.aimed[channel], FOLLOW_SPRING, dt);
+      this.at[channel] = sprung.value + drift.value;
+      velocity[channel] = sprung.velocity + drift.velocity;
+    }
     const speed = Math.hypot(velocity.x, velocity.y);
     if (speed > size) this.angle = Math.atan2(velocity.y, velocity.x);
     stepSpring(stretch, targetStretch(velocity.x, velocity.y, size * 2, tokens), { ...shapeSpring(tokens), stiffness: 560 }, dt);
@@ -351,7 +382,7 @@ export class GooTravel {
       h = longer;
     }
     // Whatever is past the mark is a wall, or another tab, so its front flattens there and the rest piles up behind.
-    const give = size * 0.12;
+    const give = size * 0.08;
     const hold = (value: number, half: number, goal: number, way: number) => {
       const over = (value - goal) * way + half;
       return over > 0 ? value + way * (give * Math.tanh(over / give) - over) : value;
@@ -430,6 +461,8 @@ export class GooTravel {
   private settled() {
     const { fill, stretch, size } = this;
     if (this.tails.length > 0 || channels.some((channel) => this.springs[channel])) return false;
+    const target = centred(this.place!.box);
+    if (channels.some((channel) => Math.abs(target[channel] - this.at[channel]) > 0.35 || Math.abs(this.velocity[channel]) > 8)) return false;
     // A third of a pixel from rest, and not on its way through.
     const near = (state: SpringState) => Math.abs(state.value - 1) * size < 0.35 && Math.abs(state.velocity) * size < 8;
     return near(fill) && near(stretch);

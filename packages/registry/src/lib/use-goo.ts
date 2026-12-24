@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { GooBud } from "@/registry/lib/goo-bud";
-import { type GooPlace, GooTravel } from "@/registry/lib/goo-travel";
+import { type GooBox, type GooPlace, GooTravel } from "@/registry/lib/goo-travel";
 import { type FluidPopOptions, type SoftMotion, useFluidPop, useSoftMotion } from "@/registry/lib/use-fluid";
 import type { MotionProp } from "@/registry/lib/use-motion";
 
@@ -13,15 +13,20 @@ import type { MotionProp } from "@/registry/lib/use-motion";
  * goo-travel.ts the physics.
  */
 
-/** Where `element` rests inside `holder`, from its layout box, so transforms on it don't count. */
+/** Where `element` rests inside `holder`, from its layout box, so scaling it doesn't count. */
 export function placeIn(holder: HTMLElement, element: HTMLElement): GooPlace {
+  const r = cornerOf(element, element.offsetWidth, element.offsetHeight);
+  return { box: boxIn(holder, element, r), mark: element, bounds: boundsOf(holder) };
+}
+
+function boxIn(holder: HTMLElement, element: HTMLElement, r: number): GooBox {
   const outer = holder.getBoundingClientRect();
   const inner = element.getBoundingClientRect();
   const w = element.offsetWidth;
   const h = element.offsetHeight;
   const x = inner.left + inner.width / 2 - w / 2 - outer.left - holder.clientLeft + holder.scrollLeft;
   const y = inner.top + inner.height / 2 - h / 2 - outer.top - holder.clientTop + holder.scrollTop;
-  return { box: { x, y, w, h, r: cornerOf(element, w, h) }, mark: element, bounds: boundsOf(holder) };
+  return { x, y, w, h, r };
 }
 
 /** An element's corner radius as drawn: CSS shrinks one that's more than half the box. */
@@ -41,7 +46,7 @@ export function boundsOf(holder: HTMLElement): GooPlace["bounds"] {
 }
 
 /** The indicator goo of each navigation, shared by its items. */
-const groups = new WeakMap<Element, { travel: GooTravel; mark?: HTMLElement; resize?: ResizeObserver }>();
+const groups = new WeakMap<Element, { travel: GooTravel; mark?: HTMLElement }>();
 
 /**
  * `useFluidPop` for one of several items that take turns being active, like
@@ -76,17 +81,9 @@ export function useGooPop(ref: React.RefObject<HTMLElement | null>, options: Omi
       group.mark = mark;
       if (!from?.isConnected || from === mark || !holder.contains(from)) return false;
       if (!group.travel.running) group.travel.rest(placeIn(holder, from));
-      group.travel.to(placeIn(holder, mark), soft);
+      const place = placeIn(holder, mark);
       // Its label may still be growing in, which moves and widens the place it's going to.
-      group.resize?.disconnect();
-      if (typeof ResizeObserver !== "undefined") {
-        const resize = new ResizeObserver(() => {
-          if (group.travel.running) group.travel.adjust(placeIn(holder, mark));
-          else resize.disconnect();
-        });
-        resize.observe(mark);
-        group.resize = resize;
-      }
+      group.travel.to({ ...place, follow: () => boxIn(holder, mark, place.box.r) }, soft);
       return true;
     },
   });
@@ -99,7 +96,6 @@ export function useGooPop(ref: React.RefObject<HTMLElement | null>, options: Omi
     return () => {
       if (found?.group.mark !== mark) return;
       found.group.travel.stop();
-      found.group.resize?.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -119,17 +115,21 @@ export function useGooLayout(ref: React.RefObject<HTMLElement | null>, { attribu
     if (!element || typeof MutationObserver === "undefined") return;
     const holder = () => (element.offsetParent as HTMLElement | null) ?? element.parentElement!;
     const travel = new GooTravel((svg) => element.after(svg), getComputedStyle(element).zIndex);
-    travel.rest(placeIn(holder(), element));
+    const here = (): GooPlace => ({ ...placeIn(holder(), element), color: getComputedStyle(element).backgroundColor });
+    travel.rest(here());
     latest.current(element);
     const observer = new MutationObserver(() => {
       const soft = latest.current(element);
-      const place = placeIn(holder(), element);
-      if (soft?.scheme === "gooey") travel.to(place, soft, "default");
-      else travel.rest(place);
+      if (soft?.scheme === "gooey") travel.to(here(), soft, "default");
+      else travel.rest(here());
     });
     observer.observe(element, { attributes: true, attributeFilter: key.split(" ") });
+    // The next trip starts from where it is by then, which the page may have moved.
+    const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => travel.adjust(here()));
+    resize?.observe(holder());
     return () => {
       observer.disconnect();
+      resize?.disconnect();
       travel.stop();
     };
   }, [ref, key]);

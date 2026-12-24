@@ -211,8 +211,8 @@ describe("audit", () => {
     expect(await audit(source)).toEqual([]);
   });
 
-  it("reports fluid motion only on the CSS engine", async () => {
-    const source = '<Button motion="fluid" />\n<div data-motion="fluid" />';
+  it("reports fluid and gooey motion only on the CSS engine", async () => {
+    const source = '<Button motion="fluid" />\n<div data-motion="gooey" />';
     expect(await rules(source)).toEqual([]);
     editConfig((config) => (config.motion = "css"));
     expect(await rules(source)).toEqual(["fluid-engine", "fluid-engine"]);

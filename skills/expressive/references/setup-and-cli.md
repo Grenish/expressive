@@ -44,8 +44,8 @@ Interactive by default. It asks six things (all changeable later with `theme`):
 | Seed color | `--seed <hex>` | `#6750A4` | The one color the whole scheme is generated from. |
 | Color scheme | `--variant <scheme>` | `expressive` | `expressive`, `tonal-spot`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow`, `fruit-salad`. |
 | Font | `--font <family>` | `Roboto Flex` | A family name or a CSS variable such as `var(--font-geist)`. Loading the font is up to the app. |
-| Motion scheme | `--scheme <scheme>` | `expressive` | `expressive`, `standard`, `tactile` or `fluid`. |
-| Motion engine | `--motion <engine>` | `css` (`motion` when the scheme is fluid) | `css`, `motion` or `gsap`. |
+| Motion scheme | `--scheme <scheme>` | `expressive` | `expressive`, `standard`, `tactile`, `fluid` or `gooey`. |
+| Motion engine | `--motion <engine>` | `css` (`motion` when the scheme is fluid or gooey) | `css`, `motion` or `gsap`. |
 | Corner scale | `--shape <scale>` | `expressive` | `expressive`, `soft` (×1.25) or `sharp` (×0.5). |
 
 Other flags: `-y/--yes` (no prompts, defaults for anything not passed), `--contrast <-1..1>`, `--css <file>`,
@@ -59,7 +59,7 @@ What it does:
 
 1. Writes `expressive.json` (choices, folders, import aliases).
 2. Copies tokens and helpers into the lib folder (`lib/expressive/`): `utils.ts` (`cn`), `tokens/*`, the motion layer
-   (`spring.ts`, `use-motion.ts`, `use-fluid.ts`, adapters).
+   (`spring.ts`, `use-motion.ts`, `use-fluid.ts`, `use-goo.ts`, adapters).
 3. Adds `expressive.css` next to the global CSS and imports it after Tailwind.
 4. Writes the theme's CSS variables into the global CSS between `/* expressive:theme:start */` and
    `/* expressive:theme:end */`.
@@ -127,7 +127,7 @@ in the global CSS, the generated theme, aliases, the motion engine and npm packa
 order, the theme block, the engine wiring and missing packages.
 
 Run `audit` after building UI with Expressive. It flags palette and raw colors, `rounded-lg`-style corners, fixed durations,
-text on the wrong container and fluid motion on the CSS engine, and names the token to use. Fix the findings; only for a
+text on the wrong container and fluid or gooey motion on the CSS engine, and names the token to use. Fix the findings; only for a
 deliberate exception (a brand logo, artwork) add `expressive-audit-ignore` in a comment on or above the line, or
 `expressive-audit-ignore-file` for the whole file. Both exit with code 1 when they find problems.
 

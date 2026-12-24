@@ -689,8 +689,8 @@ import { Button } from "@/components/expressive/button";
           },
         ],
         bullets: [
-          "Optional for the `motion` engine / `fluid` scheme: `npm install motion`",
-          "Optional for the `gsap` engine / `fluid` scheme: `npm install gsap`",
+          "Optional for the `motion` engine / `fluid` and `gooey` schemes: `npm install motion`",
+          "Optional for the `gsap` engine / `fluid` and `gooey` schemes: `npm install gsap`",
           "Optional for `Calendar` and `DatePicker` only: `npm install react-day-picker`",
         ],
       },

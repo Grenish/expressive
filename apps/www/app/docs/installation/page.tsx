@@ -48,7 +48,8 @@ export default function Installation() {
         </li>
         <li>
           <strong>Motion scheme</strong>: <C>expressive</C>, <C>standard</C>, <C>tactile</C> (quick
-          and crisp) or <C>fluid</C> (soft and gooey; needs Motion or GSAP).
+          and crisp), <C>fluid</C> (soft, stretches and wobbles) or <C>gooey</C> (shapes melt together). The last two need Motion or
+          GSAP.
         </li>
         <li>
           <strong>Motion engine</strong>: CSS (no dependency), Motion or GSAP.
