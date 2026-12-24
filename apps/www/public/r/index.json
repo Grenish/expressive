@@ -693,7 +693,7 @@
   {
     "name": "morphing",
     "type": "component",
-    "description": "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+    "description": "Melt an SVG icon or a Material shape into drops that pop into a word, and back again.",
     "internal": false,
     "group": "Containment",
     "dependencies": [],
@@ -707,6 +707,10 @@
       {
         "path": "morphing.tsx",
         "target": "components"
+      },
+      {
+        "path": "contour.ts",
+        "target": "lib"
       },
       {
         "path": "word-morph.ts",

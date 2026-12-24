@@ -122,7 +122,7 @@ export const titles: Record<string, string> = {
  * Replace all three lists with each release.
  */
 export const newComponents = new Set(["time-picker"]);
-export const updatedComponents = new Set(["calendar", "date-picker"]);
+export const updatedComponents = new Set(["calendar", "date-picker", "morphing"]);
 const fixedComponents = new Set(["calendar", "gauge"]);
 
 /**

@@ -455,7 +455,7 @@
     {
       "name": "morphing",
       "type": "registry:ui",
-      "description": "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+      "description": "Melt an SVG icon or a Material shape into drops that pop into a word, and back again.",
       "dependencies": [],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
@@ -468,6 +468,11 @@
           "path": "registry/expressive/components/morphing.tsx",
           "type": "registry:component",
           "target": "@components/expressive/morphing.tsx"
+        },
+        {
+          "path": "registry/expressive/lib/contour.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/contour.ts"
         },
         {
           "path": "registry/expressive/lib/word-morph.ts",

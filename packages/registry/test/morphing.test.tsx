@@ -2,7 +2,8 @@ import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { Morphing } from "@/registry/components/morphing";
-import { wordMorph } from "@/registry/lib/word-morph";
+import { contours } from "@/registry/lib/contour";
+import { type Mask, type WordMorph, distances, wordMorph } from "@/registry/lib/word-morph";
 import { shapePaths } from "@/registry/tokens/material-shapes";
 
 const Heart = React.forwardRef<SVGSVGElement, React.ComponentPropsWithoutRef<"svg">>((props, ref) => (
@@ -63,70 +64,125 @@ describe("Morphing", () => {
 });
 
 // Small synthetic masks let us inspect real intermediate frames in jsdom.
-const width = 120, height = 64;
-function mask(inside: (x: number, y: number) => boolean, red = 0) {
-  const data = new Uint8ClampedArray(width * height * 4);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (inside(x, y)) data.set([red, 64, 128, 255], (y * width + x) * 4);
-    }
-  }
-  return { width, height, data, colorSpace: "srgb" } as ImageData;
-}
-const icon = mask((x, y) => x >= 40 && x < 80 && y >= 12 && y < 52, 255);
+const width = 160, height = 90;
+const mask = (inside: (x: number, y: number) => boolean): Mask => ({
+  width, height, data: Float32Array.from({ length: width * height }, (_, i) => inside(i % width, Math.floor(i / width)) ? 1 : 0),
+});
+const total = ({ data }: Mask) => data.reduce((sum, ink) => sum + ink, 0);
+const icon = mask((x, y) => x >= 60 && x < 100 && y >= 25 && y < 65);
 // Two identical square O's on either side of the icon.
 const word = mask((x, y) => {
-  const d = Math.abs((x < 60 ? 24.5 : 94.5) - x);
-  return d < 10 && y >= 12 && y < 52 && (d > 5 || y < 20 || y >= 44);
+  const d = Math.abs((x < 80 ? 44.5 : 114.5) - x);
+  return d < 12 && y >= 25 && y < 65 && (d > 5 || y < 33 || y >= 57);
 });
-const blank = () => mask(() => false);
-const alpha = (frame: ImageData) => frame.data.filter((_, i) => i % 4 === 3);
+const options = { icon, word, breaks: [80], rtl: false, em: 50 };
 
-describe("word morph paths", () => {
-  it("reconstructs both masks exactly and retraces the same frame after reversing", () => {
-    const paint = wordMorph(icon, word, [60], false)!;
-    const output = blank();
-    paint(output, 0);
-    expect(alpha(output)).toEqual(alpha(icon));
-    paint(output, 0.36);
-    const halfway = output.data.slice();
-    paint(output, 1);
-    expect(alpha(output)).toEqual(alpha(word));
-    paint(output, 0.36);
-    expect(output.data).toEqual(halfway);
+/** Every loop of a frame: its box, and its area, negative for a hole. */
+function trace(morph: WordMorph, progress: number) {
+  const loops: { area: number; left: number; right: number; top: number; bottom: number }[] = [];
+  const letters = morph.outline(progress, (x, y, length) => {
+    let area = 0;
+    for (let i = 0, j = length - 1; i < length; j = i++) area += (x[j]! * y[i]! - x[i]! * y[j]!) / 2;
+    const [xs, ys] = [x.slice(0, length), y.slice(0, length)];
+    loops.push({ area, left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) });
+  }).map((letter) => ({ ...letter, now: { ...letter.now } }));
+  const shapes = loops.filter(({ area }) => area > 0), holes = loops.filter(({ area }) => area < 0);
+  return { shapes, holes, letters, area: loops.reduce((sum, loop) => sum + loop.area, 0) };
+}
+
+describe("contours", () => {
+  it("follows an edge between grid points and turns the other way around a hole", () => {
+    const size = 40;
+    const ring = Float32Array.from({ length: size * size }, (_, i) => Math.abs(Math.hypot((i % size) - 19.3, Math.floor(i / size) - 20.6) - 10) - 3);
+    const areas: number[] = [];
+    contours(ring, size, size, (x, y, length) => {
+      let area = 0;
+      for (let i = 0, j = length - 1; i < length; j = i++) {
+        area += (x[j]! * y[i]! - x[i]! * y[j]!) / 2;
+        const r = Math.hypot(x[i]! - 19.3, y[i]! - 20.6);
+        expect(Math.min(Math.abs(r - 13), Math.abs(r - 7))).toBeLessThan(0.05);
+      }
+      areas.push(area);
+    });
+    areas.sort((a, b) => a - b);
+    expect(areas).toHaveLength(2);
+    expect(areas[0]).toBeCloseTo(-Math.PI * 49, -1);
+    expect(areas[1]).toBeCloseTo(Math.PI * 169, -1);
+  });
+});
+
+describe("word morph", () => {
+  it("measures to the edge inside a partly covered pixel", () => {
+    // A bar from 2.25 to 5.
+    const bar = distances({ width: 8, height: 1, data: Float32Array.of(0, 0, 0.75, 1, 1, 0, 0, 0) });
+    expect(bar[2]).toBeCloseTo(-0.25);
+    expect(bar[0]).toBeCloseTo(1.75);
+    expect(bar[6]).toBeCloseTo(1.5);
   });
 
-  it.each([false, true])("opens the first counter while the rest keeps the icon's ink and color (rtl=%s)", (rtl) => {
-    const output = blank();
-    wordMorph(icon, word, [60], rtl)!(output, 0.5);
-    const row = (y: number) => output.data.slice(y * width * 4, (y + 1) * width * 4);
-    const visible = row(15).filter((_, i) => i % 4 === 3);
-    const left = visible.findIndex((v) => v > 128) + 10;
-    const right = width - 1 - visible.reverse().findIndex((v) => v > 128) - 10;
-    const [first, last] = rtl ? [right, left] : [left, right];
-    expect(row(32)[first * 4 + 3]).toBe(0);
-    expect(row(32)[last * 4 + 3]).toBe(255);
-    expect(row(15)[first * 4]).toBe(0);
-    expect(row(15)[last * 4]).toBe(255);
+  it("starts exactly on the icon and ends exactly on the word", () => {
+    const morph = wordMorph(options)!;
+    const start = trace(morph, 0), end = trace(morph, 1);
+    expect(start.shapes).toHaveLength(1);
+    expect(start.holes).toHaveLength(0);
+    // Outline points are at pixel centers, half a pixel from pixel edges.
+    expect(start.shapes[0]!.left).toBeCloseTo(59.5, 1);
+    expect(start.shapes[0]!.right).toBeCloseTo(99.5, 1);
+    expect(start.shapes[0]!.bottom).toBeCloseTo(64.5, 1);
+    expect(Math.abs(start.area - total(icon))).toBeLessThan(4);
+    expect(end.shapes).toHaveLength(2);
+    expect(end.holes).toHaveLength(2);
+    expect(Math.abs(end.area - total(word))).toBeLessThan(12);
+    expect(end.letters.every(({ done }) => done === 1)).toBe(true);
+  });
+
+  it("retraces the same frames backwards", () => {
+    const morph = wordMorph(options)!;
+    const steps = [0.1, 0.3, 0.5, 0.7, 0.9];
+    const there = steps.map((t) => trace(morph, t));
+    const back = [...steps].reverse().map((t) => trace(morph, t));
+    expect(back.reverse()).toEqual(there);
+  });
+
+  it("melts in one piece, then parts into letters without a jump", () => {
+    const morph = wordMorph(options)!;
+    for (let t = 0; t <= 0.36; t += 0.02) expect(trace(morph, t).shapes).toHaveLength(1);
+    expect(trace(morph, 0.6).shapes).toHaveLength(2);
+    let last = trace(morph, 0).area;
+    for (let t = 0.01; t <= 1; t += 0.01) {
+      const { area } = trace(morph, t);
+      expect(Math.abs(area - last) / last).toBeLessThan(0.12);
+      last = area;
+    }
+  });
+
+  it.each([false, true])("opens the first letter's counter first (rtl=%s)", (rtl) => {
+    const morph = wordMorph({ ...options, rtl })!;
+    let t = 0.3;
+    while (!trace(morph, t).holes.length) t += 0.01;
+    const { holes, letters } = trace(morph, t);
+    expect(holes.every(({ left }) => left > 80 === rtl)).toBe(true);
+    expect(letters[rtl ? 1 : 0]!.done).toBeGreaterThan(letters[rtl ? 0 : 1]!.done);
+  });
+
+  it("only hops as far as the motion scheme is springy", () => {
+    const top = (bounce: number) => {
+      const morph = wordMorph({ ...options, bounce })!;
+      return Math.min(...[0.55, 0.6, 0.65].flatMap((t) => trace(morph, t).shapes.map((shape) => shape.top)));
+    };
+    expect(top(0)).toBeGreaterThan(top(1) + 3);
+  });
+
+  it("keeps letters whole when they lean over each other", () => {
+    // The first bar reaches 6 pixels past the break, under the second.
+    const kerned = mask((x, y) => (y >= 30 && y < 38 && x >= 86 && x < 120) || (y >= 50 && y < 58 && x >= 40 && x < 86));
+    const { letters } = trace(wordMorph({ ...options, word: kerned })!, 1);
+    expect(letters.map(({ word: { x, w } }) => [x, x + w])).toEqual([[40, 86], [86, 120]]);
   });
 
   it("falls back when either side has no ink", () => {
-    expect(wordMorph(blank(), word, [], false)).toBeNull();
-    expect(wordMorph(icon, blank(), [], false)).toBeNull();
-  });
-
-  it("carries translucent fills into the letters along with the outline", () => {
-    const duotone = mask((x, y) => x >= 40 && x < 80 && y >= 12 && y < 52);
-    for (let y = 20; y < 44; y++) {
-      for (let x = 48; x < 72; x++) duotone.data[(y * width + x) * 4 + 3] = 51;
-    }
-    const paint = wordMorph(duotone, word, [60], false)!;
-    const output = blank();
-    paint(output, 0);
-    expect(alpha(output)).toEqual(alpha(duotone));
-    paint(output, 0.5);
-    expect(alpha(output)).toContain(51);
-    paint(output, 1);
-    expect(alpha(output)).toEqual(alpha(word));
+    const blank = mask(() => false);
+    expect(wordMorph({ ...options, icon: blank })).toBeNull();
+    expect(wordMorph({ ...options, word: blank })).toBeNull();
   });
 });

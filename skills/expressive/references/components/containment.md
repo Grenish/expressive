@@ -19,7 +19,7 @@ Back to the full catalog index: [`references/components.md`](../components.md).
 - [Dialog](#dialog) (`dialog`) — Modal dialog with focus trapping and spring enter/exit transitions.
 - [Divider](#divider) (`divider`) — Horizontal and vertical dividers, full width or inset.
 - [List](#list) (`list`) — One-, two- and three-line lists with leading and trailing slots, standard or segmented.
-- [Morphing](#morphing) (`morphing`) — Turn an SVG icon or a Material shape into a word, letter by letter, and back again.
+- [Morphing](#morphing) (`morphing`) — Melt an SVG icon or a Material shape into drops that pop into a word, and back again.
 - [Popover](#popover) (`popover`) — A small anchored surface for content that's more than a tooltip and less than a dialog.
 - [Preview card](#preview-card) (`preview-card`) — Hover destination preview card for links and citations without disrupting keyboard focus, built on Base UI.
 - [Scroll area](#scroll-area) (`scroll-area`) — Native scrolling with slim overlay scrollbars that appear on scroll or hover, and optional faded edges.
@@ -833,17 +833,17 @@ import { List, ListItem } from "@/components/expressive/list";
 
 ## Morphing
 
-Turn an SVG icon or a Material shape into a word, letter by letter, and back again.
+Melt an SVG icon or a Material shape into drops that pop into a word, and back again.
 
 - Install (Expressive CLI): `npx @grenishrai/expressive add morphing`
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/morphing`
 - Group: Containment
-- Files: `components/morphing.tsx`, `lib/word-morph.ts`
+- Files: `components/morphing.tsx`, `lib/contour.ts`, `lib/word-morph.ts`
 - Expressive dependencies: `material-shapes`, `motion`, `utils`, `styles`
 - npm dependencies: none
 - Docs: https://expressive.grenishrai.pro/docs/components/morphing
 
-Morphing unfolds an icon into a word, one letter at a time. Each letter takes its strokes from part of the icon. Reverse the animation and those strokes retrace their paths. Use it for a wordmark, a reveal or a compact action that expands into a label.
+Morphing melts an icon into a word. The icon crouches, leaps and turns liquid, then beads into drops that pop into letters one after another. In reverse, the letters run back together into the icon. Use it for a wordmark, a reveal or a compact action that expands into a label.
 
 ### Usage
 
@@ -917,7 +917,7 @@ export function Wordmark() {
 | `shape` | `MaterialShapeName` |  | Use one of the 35 [Material shapes](/docs/components/shape) in place of an icon. |
 | `show` | `"icon" \| "word"` |  | Animate to this side and stay there. Omit to loop back and forth. |
 | `start` | `"icon" \| "word"` | `"icon"` | Which side the automatic loop starts on. |
-| `duration` | `number` | `950` | Milliseconds for the full trip in one direction. |
+| `duration` | `number` | `1150` | Milliseconds for the full trip in one direction. |
 | `hold` | `number` | `1400` | Milliseconds to stay at each end of the loop. |
 | `paused` | `boolean` | `false` | Freeze playback in place. Resume from the same frame. |
 | `progress` | `number` |  | Set an exact frame from 0 (icon) to 1 (word). Takes precedence over playback. |
@@ -933,7 +933,9 @@ export function Wordmark() {
 ### Notes
 
 - The icon is one em square. The component reserves room for both ends, so nearby content stays in place.
-- A canvas draws intermediate frames from the SVG silhouette and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.
+- The icon and letters leap up to about a third of an em on the way. Leave that much room above if a parent hides its overflow.
+- How far they hop and bounce follows the motion scheme: `standard` stays low and calm, `expressive` and `tactile` spring the most.
+- A canvas draws the frames in between from the SVG and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.
 
 <a id="popover"></a>
 
