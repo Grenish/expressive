@@ -15,6 +15,7 @@ import { AsciiKoi, type AsciiKoiProps } from "@/registry/components/shaders/asci
 import { AsciiLoong, type AsciiLoongProps } from "@/registry/components/shaders/ascii-loong";
 import { AsciiPeaks, type AsciiPeaksProps } from "@/registry/components/shaders/ascii-peaks";
 import { AsciiRose, type AsciiRoseProps } from "@/registry/components/shaders/ascii-rose";
+import { AsciiYinYang, type AsciiYinYangProps } from "@/registry/components/shaders/ascii-yin-yang";
 import { Echo, type EchoProps } from "@/registry/components/shaders/echo";
 import { NeonScript, type NeonScriptProps } from "@/registry/components/shaders/neon-script";
 import { Silk, type SilkProps } from "@/registry/components/shaders/silk";
@@ -53,6 +54,7 @@ import { usePlayground } from "@/lib/playground";
 
 export type ShaderSlug =
   | "dither"
+  | "ascii-yin-yang"
   | "ascii-loong"
   | "ascii-koi"
   | "ascii-rose"
@@ -370,6 +372,14 @@ const ditherPalettes: Record<string, DitherProps["colors"]> = {
   theme: undefined,
 };
 
+const yinYangPalettes: Record<string, Pick<AsciiYinYangProps, "color" | "background" | "yang" | "yin" | "ring">> = {
+  elements: { color: "#0a0914", background: "#0b0a15", yang: ["#ffe9a0", "#ff8432", "#cf2f27"], yin: ["#f2f9ff", "#4a9ce0", "#1c4a96"], ring: "#d6b06a" },
+  theme: {},
+  ink: { color: "#17130f", background: "#f3ecdf" },
+  dusk: { color: "#170d33", background: "#251a4a", yang: ["#fff4c9", "#ffbe55", "#f0823a"], yin: ["#f1edff", "#9d8bf0", "#5a45bd"], ring: "#f2a7c3" },
+  jade: { color: "#06231c", background: "#f2ead6", yang: ["#fff3da", "#f28a52", "#cc4230"], yin: ["#f4fff9", "#52b896", "#1f7a65"], ring: "#c9a24f" },
+};
+
 const loongPalettes: Record<string, Omit<AsciiLoongProps, "text">> = {
   ivory: { color: "#1b0d14", background: "#12203a", body: "#fbf3e2", belly: "#e8cfa0", scales: "#d9bd8c", mane: "#d8282c", horns: "#ecb93f", pearl: "#ffe07a", fire: "#ff6a2b", cloud: "#2b4270" },
   theme: {},
@@ -456,6 +466,30 @@ export const labs: Record<ShaderSlug, Lab> = {
       <AsciiBrain {...sceneProps(s)} {...brainPalettes[str(s.palette)]} text={str(s.text).trim() || undefined}
         align={s.align as AsciiBrainProps["align"]} rows={mode === "tile" ? 44 : num(s.rows)} zoom={num(s.zoom)}
         angle={num(s.angle)} activity={num(s.activity)} seed={num(s.seed)} />
+    ),
+  },
+  "ascii-yin-yang": {
+    landscape: true,
+    defaults: { ...sceneDefaults, yangText: "", yinText: "", palette: "elements", align: "center", wild: 0.7, trigrams: true, trade: true, intro: true, rows: 104, zoom: 1 },
+    controls: [
+      { type: "text", key: "yangText", label: "Fill the fire with your words", maxLength: 280 },
+      { type: "text", key: "yinText", label: "And the water", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(yinYangPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "wild", label: "Flames and waves", min: 0, max: 1, step: 0.05 },
+      { type: "switch", key: "trigrams", label: "Trigrams" },
+      { type: "switch", key: "trade", label: "Trade places" },
+      { type: "switch", key: "intro", label: "Intro" },
+      { type: "range", key: "rows", label: "Character rows", min: 28, max: 110, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.5, max: 1.8, step: 0.05 },
+      ...sceneControls,
+    ],
+    hint: (s) => (s.trade ? "Press to trade fire and water" : "Lean it with the pointer"),
+    // A new key plays the intro again when it's switched back on.
+    Stage: ({ settings: s, mode }) => (
+      <AsciiYinYang key={String(s.intro)} {...sceneProps(s)} {...yinYangPalettes[str(s.palette)]} yangText={str(s.yangText).trim() || undefined} yinText={str(s.yinText).trim() || undefined}
+        align={s.align as AsciiYinYangProps["align"]} rows={mode === "tile" ? 72 : num(s.rows)} zoom={num(s.zoom)}
+        wild={num(s.wild)} trigrams={Boolean(s.trigrams)} trade={Boolean(s.trade)} intro={Boolean(s.intro)} />
     ),
   },
   "ascii-loong": {
@@ -870,7 +904,7 @@ export interface ShaderInfo {
 
 /** Categories appear in this order, in the gallery's filter and the docs sidebar. Newest first within each. */
 const genre: Record<ShaderSlug, string> = {
-  "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
+  "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
   sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
   dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
   "neon-script": "Type", liquid: "Type", chromatic: "Type",
@@ -994,7 +1028,7 @@ export function ShaderViewer({
 }) {
   const lab = labs[slug];
   const [settings, set, reset] = useSettings(lab);
-  const [panel, setPanel] = React.useState(!["dither", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const [panel, setPanel] = React.useState(!["dither", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
     // Keep the interactive foreground reachable on phones.

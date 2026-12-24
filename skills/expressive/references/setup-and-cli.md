@@ -3,7 +3,7 @@
 Expressive distributes source code in two ways:
 
 1. **The Expressive CLI (`@grenishrai/expressive`)** — full setup (`init`, `add`, `theme`, `list`, `info`, `search`, `diff`, `doctor`, `audit`), static seed
-   theme generation, all 79 components, all 12 blocks, and all 23 preview SVG shaders.
+   theme generation, all 79 components, all 12 blocks, and all 24 preview SVG shaders.
 2. **The shadcn CLI (`@expressive` registry)** — drop Expressive components and blocks directly into an existing
    shadcn/ui project without running `expressive init`.
 
@@ -91,7 +91,7 @@ npx @grenishrai/expressive add theme-provider motion-adapter-motion motion-adapt
 - Existing files with local changes: asks before replacing. `--yes` keeps them (and lists them); `--overwrite`
   replaces them. Other flags: `--no-install`, `-c/--cwd`, `-r/--registry`.
 - Item names are kebab-case. Don't memorize slugs:
-  - **79 components & 23 preview shaders:** see `references/components.md` (or run `npx @grenishrai/expressive list`).
+  - **79 components & 24 preview shaders:** see `references/components.md` (or run `npx @grenishrai/expressive list`).
   - **12 blocks:** see `references/blocks.md`.
   - **Extras:** `theme-provider`, `motion-adapter-motion`, `motion-adapter-gsap`.
 
@@ -331,7 +331,7 @@ Important differences from the Expressive CLI:
 - **Automatic CSS bridging:** the first component merges the default seed theme (`#6750A4`), Expressive's utilities, and points shadcn's `--primary`, `--secondary` and `--background` (and their `-foreground` pairs) at `--ex-color-*`, so shadcn and Expressive components share one Material palette. Typography inherits `--font-sans` (falling back to `"Roboto Flex"`).
 - **Custom seed color:** add `@expressive/theme-provider` and pass `<ThemeProvider theme={createTheme({ colors: { seed: "#…" } })}>` (or override `--ex-*` variables in CSS).
 - **Switching motion engines:** add `@expressive/motion-adapter-motion` (or `motion-adapter-gsap`) and pass `adapter` through `<MotionAdapterContext value={adapter}>` in your client `providers.tsx`. **Do not** edit `lib/expressive/tokens/motion.ts` in a shadcn project — shadcn reinstalls `motion.ts` with each component that depends on `motion`, which would trigger overwrite prompts on every later `shadcn add`.
-- **Preview shaders are CLI-only:** the 23 SVG shaders (`cliOnly: true`) are not published in `/r/shadcn/`; install them with the Expressive CLI or copy their source from https://expressive.grenishrai.pro/shaders.
+- **Preview shaders are CLI-only:** the 24 SVG shaders (`cliOnly: true`) are not published in `/r/shadcn/`; install them with the Expressive CLI or copy their source from https://expressive.grenishrai.pro/shaders.
 
 ## expressive.json
 

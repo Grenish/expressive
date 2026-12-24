@@ -817,6 +817,14 @@ export const manifest: ManifestItem[] = [
   },
   // The gallery at /shaders shows them in this order. Add new ones at the top.
   {
+    name: "ascii-yin-yang",
+    type: "component",
+    description: "Yin and yang as water and fire, each written in its own words and chasing the other inside a ring of trigrams.",
+    files: [{ path: "components/shaders/ascii-yin-yang.tsx", target: "components" }],
+    registryDependencies: ["ascii-figure", "ascii-mesh", "shader", "styles"],
+    cliOnly: true,
+  },
+  {
     name: "dither",
     type: "component",
     description: "Dunes, clouds or a ringed planet in chunky pixels and a handful of colors, lit by your pointer.",

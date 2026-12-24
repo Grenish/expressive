@@ -3871,6 +3871,47 @@ const toolStateMap: Record<string, ToolCallState> = {
       ...landscapeAccessibility,
     ],
   },
+  "ascii-yin-yang": {
+    overview:
+      "ASCII Yin Yang sets fire and water chasing each other's tails, each half made of its own words. It opens with a six-second intro that follows the old creation story: the void bursts into two comets, the two spiral into the wheel, and the wheel gives rise to the eight trigrams. After that, the trigrams read the wheel as it turns, so each one shows how much yin and yang is passing below it. With `interactive`, the wheel leans toward the pointer, and a press makes the dot in each half flood it until fire and water have traded places. Leave out the colors for the classic symbol in ink alone.",
+    usage: `import { AsciiYinYang } from "@/components/expressive/shaders/ascii-yin-yang";
+
+<AsciiYinYang
+  interactive
+  yangText="Sun, noon, summer, drums. Say it louder.  "
+  yinText="Moon, midnight, winter, rain. Listen.  "
+  color="#0a0914"
+  background="#0b0a15"
+  yang={["#ffe9a0", "#ff8432", "#cf2f27"]}
+  yin={["#f2f9ff", "#4a9ce0", "#1c4a96"]}
+  ring="#d6b06a"
+  align="right"
+  className="grid min-h-[80vh] items-center p-[6%]"
+>
+  <h1 className="max-w-[8ch] text-display-large text-[#f2f9ff]">Balance is a moving thing</h1>
+</AsciiYinYang>`,
+    props: {
+      AsciiYinYang: [
+        { name: "yangText", type: "string", description: "The words of the fire. Falls back to `text`, then to sample notes." },
+        { name: "yinText", type: "string", description: "The words of the water. Falls back to `text`, then to sample notes." },
+        { name: "text", type: "string", description: "The words of both halves, when they share them." },
+        { name: "yang", type: "readonly ShaderColor[]", description: "Up to three colors for the fire, from its heart out: flame, fire and ember. One color paints all of it. Leave it out for ink alone." },
+        { name: "yin", type: "readonly ShaderColor[]", description: "Up to three colors for the water: foam, water and deep. Leave it out for ink alone." },
+        { name: "ring", type: "ShaderColor", description: "Color of the trigrams. Without it they are solid ink." },
+        { name: "trigrams", type: "boolean", default: "true", description: "Surround the wheel with the eight trigrams." },
+        { name: "wild", type: "number", default: "0.7", description: "How far flames and waves reach out of the wheel, from 0 for the plain symbol to 1." },
+        { name: "trade", type: "boolean", default: "true", description: "Let fire and water trade places now and then, and on a press if `interactive` is on." },
+        { name: "intro", type: "boolean", default: "true", description: "Play the intro when the wheel first comes into view. Give the component a new `key` to play it again. Reduced motion skips it." },
+        ...figureProps("wheel", "104").filter((prop) => prop.name !== "text" && prop.name !== "glow" && prop.name !== "body"),
+        ...landscapeProps,
+      ],
+    },
+    accessibility: [
+      "The text inside the wheel is decorative and hidden from assistive technology. Put anything people need to read in `children`.",
+      "The intro has two bright rings that cross the page once each. Set `intro={false}` where people see it often, such as on a page they return to all day.",
+      ...landscapeAccessibility,
+    ],
+  },
   "ascii-loong": {
     overview:
       "ASCII Loong flies a Chinese dragon made of your text around the page. It weaves through clouds and passes over and under its own coils, with its mane, whiskers and tail trailing behind. With `interactive`, it races to the pointer and coils around it, and pressing makes it breathe fire. Leave out the colors to draw it in ink alone, or set `body` and the rest to paint it.",

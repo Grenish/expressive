@@ -34,8 +34,8 @@ interface Frame {
 export function useScenery(
   name: string, props: SceneryProps, draw: (frame: Frame) => boolean | void,
   fps: number | ((pixels: number) => number) = 30,
-  /** Frames per second while a pointer is over it, when that takes more. */
-  followed?: number,
+  /** Frames per second while a pointer is over it, when that takes more. A function decides for every frame. */
+  followed?: number | ((pointing: boolean) => number),
 ) {
   const { speed = 1, playing = true, motion, interactive, seed = 1, onPointerMove, onPointerDown, onPointerUp, onPointerLeave, onPointerCancel, ...rest } = props;
   const id = useShaderId(name);
@@ -47,7 +47,7 @@ export function useScenery(
   const target = React.useRef<{ x: number; y: number } | null>(null);
   const release = React.useRef(0);
   const pressed = React.useRef(false);
-  const pace = React.useCallback(() => (followed && frame.current.pointing ? followed : frameRate), [followed, frameRate]);
+  const pace = React.useCallback(() => (typeof followed === "function" ? followed(frame.current.pointing) : followed && frame.current.pointing ? followed : frameRate), [followed, frameRate]);
   const { wake, reducedMotion } = useShaderLoop(ref, (_, dt) => {
     if (!playing) return false;
     const f = frame.current;

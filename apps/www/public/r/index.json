@@ -2072,6 +2072,27 @@
     ]
   },
   {
+    "name": "ascii-yin-yang",
+    "type": "component",
+    "description": "Yin and yang as water and fire, each written in its own words and chasing the other inside a ring of trigrams.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-figure",
+      "ascii-mesh",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-yin-yang.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "dither",
     "type": "component",
     "description": "Dunes, clouds or a ringed planet in chunky pixels and a handful of colors, lit by your pointer.",

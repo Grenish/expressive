@@ -45,11 +45,12 @@ export const changelog: ChangelogRelease[] = [
     tag: "Latest",
     shape: "cookie-12",
     summary:
-      "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK. Five new shaders join them, led by a dragon written in your own words.",
+      "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK. Six new shaders join them, led by a yin yang of fire and water written in your own words.",
     highlights: [
       { label: "Time picker", href: "/docs/components/time-picker" },
       { label: "Date picker", href: "/docs/components/date-picker" },
       { label: "Calendar", href: "/docs/components/calendar" },
+      { label: "ASCII Yin Yang", href: "/shaders/ascii-yin-yang" },
       { label: "ASCII Loong", href: "/shaders/ascii-loong" },
       { label: "Dither", href: "/shaders/dither" },
     ],
@@ -71,7 +72,14 @@ export const changelog: ChangelogRelease[] = [
       {
         kind: "added",
         category: "components",
-        title: "Four ASCII shaders",
+        title: "ASCII Yin Yang",
+        description:
+          "[ASCII Yin Yang](/shaders/ascii-yin-yang) opens with a burst that throws fire and water across the page as two comets, until they spiral into one wheel and the eight trigrams land around it. Each half has its own words, and a press makes them trade places.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Four more ASCII shaders",
         description:
           "Fill them with your own words. [ASCII Loong](/shaders/ascii-loong) is a Chinese dragon that weaves through clouds, chases the pointer and breathes fire when you press. [ASCII Koi](/shaders/ascii-koi) swims after you above its own shadow, [ASCII Rose](/shaders/ascii-rose) opens petal by petal, and [ASCII Donut](/shaders/ascii-donut) tumbles in icing and sprinkles.",
       },
@@ -85,7 +93,7 @@ export const changelog: ChangelogRelease[] = [
       {
         kind: "added",
         category: "registry",
-        title: "79 components and 23 shaders",
+        title: "79 components and 24 shaders",
         description:
           "Run `npx @grenishrai/expressive add time-picker` to install one with its dependencies. Shaders are still in preview and install with the Expressive CLI only. ASCII Koi uses a CC BY 4.0 model by nurulaini, so [credit the author](/shaders/ascii-koi#docs) wherever you use it.",
       },

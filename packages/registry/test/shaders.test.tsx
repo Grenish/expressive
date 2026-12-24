@@ -11,6 +11,7 @@ import { AsciiKoi } from "@/registry/components/shaders/ascii-koi";
 import { AsciiLoong } from "@/registry/components/shaders/ascii-loong";
 import { AsciiPeaks } from "@/registry/components/shaders/ascii-peaks";
 import { AsciiRose } from "@/registry/components/shaders/ascii-rose";
+import { AsciiYinYang } from "@/registry/components/shaders/ascii-yin-yang";
 import { Aurora } from "@/registry/components/shaders/aurora";
 import { Meadow } from "@/registry/components/shaders/meadow";
 import { Dither } from "@/registry/components/shaders/dither";
@@ -249,7 +250,7 @@ describe("shader backdrops", () => {
 });
 
 describe("interactive landscapes", () => {
-  for (const Scene of [Dither, Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiDonut, AsciiHand, AsciiRose, AsciiKoi, AsciiLoong]) {
+  for (const Scene of [Dither, Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiDonut, AsciiHand, AsciiRose, AsciiKoi, AsciiLoong, AsciiYinYang]) {
     it(`${Scene.name} isolates SVG ids and keeps its foreground accessible`, async () => {
       const { container } = render(
         <>
@@ -392,7 +393,7 @@ describe("background shaders", () => {
     Array.from(container.querySelectorAll("svg g[font-weight]"), (tone) => tone.textContent!.replace(/ /g, "").length);
 
   it("shades the ASCII figures with every tone, at rest and in motion", () => {
-    for (const element of [<AsciiBrain key="b" />, <AsciiBrain key="g" glow />, <AsciiHand key="h" />, <AsciiHand key="s" shadow={false} glow />, <AsciiDonut key="d" />, <AsciiDonut key="t" icing="#ff8fb8" />, <AsciiDonut key="l" glow bite />, <AsciiRose key="r" />, <AsciiRose key="p" rim="#f99" />, <AsciiKoi key="k" />, <AsciiKoi key="q" body="#fff" patches="#f52" shadow={false} />, <AsciiLoong key="n" />, <AsciiLoong key="i" body="#fff" scales="#dcb" mane="#d22" />]) {
+    for (const element of [<AsciiBrain key="b" />, <AsciiBrain key="g" glow />, <AsciiHand key="h" />, <AsciiHand key="s" shadow={false} glow />, <AsciiDonut key="d" />, <AsciiDonut key="t" icing="#ff8fb8" />, <AsciiDonut key="l" glow bite />, <AsciiRose key="r" />, <AsciiRose key="p" rim="#f99" />, <AsciiKoi key="k" />, <AsciiKoi key="q" body="#fff" patches="#f52" shadow={false} />, <AsciiYinYang key="y" />, <AsciiLoong key="n" />, <AsciiLoong key="i" body="#fff" scales="#dcb" mane="#d22" />]) {
       const { container, unmount } = render(element);
       const balanced = () => {
         const tones = tally(container);
@@ -611,7 +612,7 @@ describe("background shaders", () => {
       }
       expect(letters).toBeGreaterThan(100);
     };
-    for (const element of [<AsciiKoi key="k" text={TEXT} rows={40} body="#fff" patches="#f52" />, <AsciiLoong key="l" text={TEXT} rows={40} body="#fff" clouds={0} />, <AsciiDonut key="d" text={TEXT} rows={40} body="#fc9" />]) {
+    for (const element of [<AsciiKoi key="k" text={TEXT} rows={40} body="#fff" patches="#f52" />, <AsciiLoong key="l" text={TEXT} rows={40} body="#fff" clouds={0} />, <AsciiDonut key="d" text={TEXT} rows={40} body="#fc9" />, <AsciiYinYang key="y" text={TEXT} rows={40} body="#fc9" intro={false} />]) {
       const { container, unmount } = render(element);
       check(container);
       for (let ms = 1000; ms <= 3000; ms += 100) {
@@ -678,6 +679,100 @@ describe("background shaders", () => {
     };
     expect(flames(true)).toBeGreaterThan(1.8);
     expect(flames(false)).toBeLessThan(1.6);
+  });
+
+  describe("ASCII Yin Yang", () => {
+    const colors = { yang: ["#fe9", "#f83", "#c22"], yin: ["#eff", "#49e", "#149"], ring: "#db6" };
+    /** Everything drawn in some of the colors: its middle, and its size in characters. */
+    const middle = (container: HTMLElement, fills: string[]) => {
+      let x = 0, y = 0, size = 0;
+      for (const path of container.querySelectorAll<SVGPathElement>("svg path")) {
+        if (!fills.includes(path.style.fill) || !area(path)) continue;
+        const at = placed(path), cells = area(path);
+        x += at.x * cells; y += at.y * cells; size += cells;
+      }
+      return { x: x / size, y: y / size, size };
+    };
+    const show = (props: React.ComponentProps<typeof AsciiYinYang>) => {
+      const view = render(<AsciiYinYang rows={48} wild={0} {...colors} {...props} />);
+      let clock = 1000;
+      return {
+        ...view,
+        fire: () => middle(view.container, colors.yang), water: () => middle(view.container, colors.yin), ring: () => middle(view.container, [colors.ring]),
+        run(seconds: number, each?: () => void) {
+          for (let i = 0; i < Math.round(seconds * 10); i++) { frame((clock += 100)); each?.(); }
+        },
+      };
+    };
+
+    it("splits the wheel in two equal halves, each with its own words", () => {
+      const { container, fire, water, ring } = show({ yangText: "SUN", yinText: "moon" });
+      expect(fire().size / water().size).toBeGreaterThan(0.85);
+      expect(fire().size / water().size).toBeLessThan(1.18);
+      expect(ring().size).toBeGreaterThan(100);
+      const words = Array.from(container.querySelectorAll("text"), (line) => line.textContent).join("");
+      const loud = words.match(/[A-Z]/g)!.length, quiet = words.match(/[a-z]/g)!.length;
+      expect(words.replace(/[SUNmoon ]/g, "")).toBe("");
+      expect(loud / quiet).toBeGreaterThan(0.6);
+      expect(loud / quiet).toBeLessThan(1.6);
+    });
+
+    it("opens with an intro: into the void, out as two comets, and back into the wheel", () => {
+      const { container, fire, water, ring, run } = show({});
+      const [size, apart] = [fire().size + water().size, () => Math.hypot(fire().x - water().x, fire().y - water().y)];
+      const near = apart(), art = container.querySelector("svg")!.innerHTML;
+      const wide = () => {
+        const all = Array.from(container.querySelectorAll<SVGPathElement>("svg path")).filter((path) => area(path)).map(placed);
+        return Math.max(...all.map(({ right }) => right)) - Math.min(...all.map(({ left }) => left));
+      };
+      const before = wide();
+      run(1.6);
+      expect(wide()).toBeLessThan(before * 0.45);
+      expect(ring().size || 0).toBe(0);
+      let far = 0;
+      run(2, () => (far = Math.max(far, apart() || 0)));
+      expect(far).toBeGreaterThan(near * 2);
+      run(3.4);
+      expect((fire().size + water().size) / size).toBeGreaterThan(0.85);
+      expect((fire().size + water().size) / size).toBeLessThan(1.15);
+      expect(ring().size).toBeGreaterThan(100);
+      expect(container.querySelector("svg")!.innerHTML).not.toBe(art);
+    });
+
+    it("starts at the wheel without the intro", () => {
+      const { fire, water, run } = show({ intro: false });
+      const size = fire().size + water().size;
+      run(3, () => expect((fire().size + water().size) / size).toBeGreaterThan(0.85));
+    });
+
+    it("trades fire and water when pressed, unless trade is off", () => {
+      /** How far the fire goes around in three seconds, in radians. */
+      const travel = (trade: boolean) => {
+        const { container, fire, water, run, unmount } = show({ intro: false, trigrams: false, interactive: true, trade });
+        const root = container.querySelector<HTMLElement>('[data-slot="ascii-yin-yang"]')!;
+        vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+        // The page is 80 rows wide and 48 high.
+        const angle = () => Math.atan2(fire().y - 24, fire().x - 40);
+        run(1);
+        fireEvent.pointerDown(root, { clientX: 500, clientY: 300 });
+        fireEvent.pointerUp(root, { clientX: 500, clientY: 300 });
+        let last = angle(), total = 0;
+        run(3, () => {
+          const now = angle(), step = now - last;
+          total += step - Math.round(step / (Math.PI * 2)) * Math.PI * 2;
+          last = now;
+          expect(fire().size / water().size).toBeGreaterThan(0.6);
+          expect(fire().size / water().size).toBeLessThan(1.7);
+        });
+        unmount();
+        return total;
+      };
+      const calm = travel(false);
+      expect(calm).toBeGreaterThan(0.6);
+      expect(calm).toBeLessThan(1.6);
+      // The wheel spins faster during a trade, and still the fire falls behind: it moves to the other half.
+      expect(travel(true)).toBeLessThan(calm - 0.8);
+    });
   });
 
   it("tumbles the ASCII Donut, and turns its icing to the pointer however far it has rolled", () => {
@@ -1017,6 +1112,7 @@ describe("shader distribution", () => {
     "ascii-mesh",
     "ascii-peaks",
     "ascii-rose",
+    "ascii-yin-yang",
     "hand-model",
     "koi-model",
     "loong",

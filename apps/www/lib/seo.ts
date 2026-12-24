@@ -525,6 +525,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "ASCII brain animation in SVG for React",
     description: "Turn any text into a rotating 3D brain in React. Change the words, colors and angle, then move the pointer to light the folds in pure SVG.",
   },
+  "ascii-yin-yang": {
+    title: "ASCII yin yang animation in SVG for React",
+    description: "Spin a 3D yin yang of fire and water made of your own words in React, with a cinematic intro and halves that trade places on press, in pure SVG.",
+  },
   "ascii-loong": {
     title: "ASCII Chinese dragon animation in SVG for React",
     description: "Fly a Chinese dragon made of your own text in React. It weaves through clouds, chases the pointer and breathes fire when pressed, in pure SVG.",
@@ -702,6 +706,7 @@ const componentTaglines: Record<string, string> = {
   artifact: "Preview / Code side panel that becomes a sheet on phones.",
   dither: "Moving light in chunky pixels and a few colors.",
   "ascii-brain": "A turning brain, written in your own words.",
+  "ascii-yin-yang": "Fire and water, trading places in your words.",
   "ascii-loong": "A dragon of your own words, chasing its pearl.",
   "ascii-koi": "Your words, swimming after your pointer.",
   "ascii-rose": "Your words, opening petal by petal.",

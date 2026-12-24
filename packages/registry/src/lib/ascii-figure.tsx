@@ -61,6 +61,8 @@ export interface Sample {
   ground: boolean;
   /** Which part of the figure this is: 0 for the body, or 1 and up for a color from `parts`. */
   part: number;
+  /** Say it in the figure's other words. */
+  aside: boolean;
 }
 
 export interface Figure {
@@ -87,8 +89,8 @@ export interface Figure {
   heads?: boolean;
   /** It moves around the page by itself: the view stays put, and the pointer only tells it where to go. */
   roams?: boolean;
-  /** Pictures per second while it follows a pointer. By itself, and when left out, it's 12. */
-  fps?: number;
+  /** Pictures per second while it follows a pointer. By itself, and when left out, it's 12. A function is asked before every picture. */
+  fps?: number | ((following: boolean) => number);
   /** Prepare a frame. The result fills in the sample at a point, or returns false for empty paper. */
   trace: (camera: Camera) => (x: number, y: number, sample: Sample, cell: number) => boolean;
 }
@@ -172,11 +174,13 @@ function look(view: View, pose: Pose): Camera {
 
 /** Tone of a cell with nothing in it. */
 const BLANK = TONES.length;
+/** Added to the tone of a cell that uses the figure's other words. */
+const ASIDE = 8;
 
 /** What every character cell shows, row by row. */
 interface Cells {
   cols: number;
-  /** Its tone, or BLANK. */
+  /** Its tone, with ASIDE for the other words, or BLANK. */
   tones: Uint8Array;
   /** 0 off the figure, 1 on its body, and from 2 on the parts. */
   parts: Uint8Array;
@@ -204,7 +208,7 @@ function shade(view: View, pose: Pose, spare?: Cells): Cells {
   const [reachX, top, bottom] = figure.bounds;
   const trace = figure.trace(look(view, pose));
 
-  const sample: Sample = { light: 0, ripples: [], ground: false, part: 0 };
+  const sample: Sample = { light: 0, ripples: [], ground: false, part: 0, aside: false };
   const { tones, parts } = spare?.cols === cols && spare.tones.length === cols * rows ? spare : { tones: new Uint8Array(cols * rows), parts: new Uint8Array(cols * rows) };
   tones.fill(BLANK);
   parts.fill(0);
@@ -218,16 +222,19 @@ function shade(view: View, pose: Pose, spare?: Cells): Cells {
       sample.ripples.length = 0;
       sample.ground = false;
       sample.part = 0;
+      sample.aside = false;
       if (!trace(X, Y, sample, at)) continue;
       let ink = sample.ground ? sample.light : view.glow ? sample.light * 1.02 : 1 - sample.light;
       for (const ripple of sample.ripples) ink += (ink < 0.58 ? 1 : -1) * ripple;
       ink += press[at]!;
-      tones[at] = ink < 0.35 ? 0 : ink < 0.53 ? 1 : ink < 0.69 ? 2 : 3;
+      tones[at] = (ink < 0.35 ? 0 : ink < 0.53 ? 1 : ink < 0.69 ? 2 : 3) + (sample.aside ? ASIDE : 0);
       if (!sample.ground) parts[at] = sample.part <= view.parts ? sample.part + 1 : 1;
     }
   }
   return { cols, tones, parts };
 }
+
+const letters = (text: string) => Array.from(text.trim().replace(/\s*\n\s*/g, "  ").replace(/\t/g, " ") + "  ");
 
 /** The words as they run along each row. They never move: only the tone of a character changes. */
 const manuscript = (words: string[], cols: number, rows: number) => Array.from({ length: rows }, (_, row) => {
@@ -235,26 +242,29 @@ const manuscript = (words: string[], cols: number, rows: number) => Array.from({
   return Array.from({ length: cols }, (_, col) => words[(offset + col) % words.length]!);
 });
 
+/** The figure's words, and its other words, on every row. */
+type Scripts = readonly [string[][], string[][]];
+
 /** The end of a path over `width` cells, back to where it started. */
 const spans: string[] = [];
 const span = (width: number) => (spans[width] ??= `h${width}v1.02h${-width}z`);
 
 /** What one row looks like: the lines of each tone, then the filled cells behind the knocked-out characters, the figure, and each of its parts. */
-function set(script: string[], { cols, tones, parts }: Cells, row: number, count: number, gap: number) {
+function set(script: string[], other: string[], { cols, tones, parts }: Cells, row: number, count: number, gap: number) {
   const lines: Line[][] = [[], [], [], []], ends = [0, 0, 0, 0], paths = new Array<string>(count + 2).fill("");
   const start = row * cols;
   for (let from = 0, to; from < cols; from = to) {
-    const tone = tones[start + from]!;
-    for (to = from + 1; to < cols && tones[start + to] === tone; ) to++;
+    const cell = tones[start + from]!, tone = cell % ASIDE, words = cell < ASIDE ? script : other;
+    for (to = from + 1; to < cols && tones[start + to] === cell; ) to++;
     if (tone === BLANK) continue;
     if (tone === 3) paths[0] += `M${from} ${row}${span(to - from)}`;
     let first = from, last = to;
-    while (first < last && script[first] === " ") first++;
-    while (last > first && script[last - 1] === " ") last--;
+    while (first < last && words[first] === " ") first++;
+    while (last > first && words[last - 1] === " ") last--;
     if (first === last) continue;
     const found = lines[tone]!, line = found[found.length - 1], empty = first - ends[tone]!;
     let text = "";
-    for (let col = first; col < last; col++) text += script[col]!;
+    for (let col = first; col < last; col++) text += words[col]!;
     if (line && empty < gap) line.text += empty ? " ".repeat(empty) + text : text;
     else found.push({ x: first, text });
     ends[tone] = last;
@@ -270,8 +280,8 @@ function set(script: string[], { cols, tones, parts }: Cells, row: number, count
 }
 
 /** The picture as a whole. */
-function typeset(script: string[][], view: View, pose: Pose): Picture {
-  const cells = shade(view, pose), rows = script.map((words, row) => set(words, cells, row, view.parts, Infinity));
+function typeset([script, other]: Scripts, view: View, pose: Pose): Picture {
+  const cells = shade(view, pose), rows = script.map((words, row) => set(words, other[row]!, cells, row, view.parts, Infinity));
   const [fill, body, ...parts] = Array.from({ length: view.parts + 2 }, (_, i) => rows.map(({ paths }) => paths[i]).join(""));
   return { lines: TONES.map((_, tone) => rows.map(({ lines }) => lines[tone]![0] ?? { x: 0, text: "" })), fill: fill!, body: body!, parts };
 }
@@ -308,6 +318,8 @@ export interface AsciiFigureOptions extends AsciiFigureProps {
   name: string;
   /** Words to fall back to. */
   notes: string;
+  /** Other words, for the cells that ask for them. */
+  asides?: string;
   /** Resting direction in degrees. */
   angle: number;
   /** Keep the reference stable between renders: a new one is drawn again. */
@@ -320,7 +332,7 @@ const NO_PARTS: ReadonlyArray<ShaderColor | undefined> = [];
 
 /** The scene, its text and its motion: a slow idle turn, and an unhurried follow with `interactive`. */
 export function AsciiFigure({
-  name, notes, angle, figure, text = notes, color = "on-primary-fixed", background = "primary-fixed", body, glow = false,
+  name, notes, asides, angle, figure, text = notes, color = "on-primary-fixed", background = "primary-fixed", body, glow = false,
   rows: density = 72, zoom = 1, align = "center", parts = NO_PARTS, children, ...props
 }: AsciiFigureOptions) {
   const art = React.useRef<SVGGElement>(null);
@@ -384,13 +396,16 @@ export function AsciiFigure({
 
   const rows = Math.round(clamp(density, 28, 110));
   const cell = (600 / rows) * 0.6;
-  const words = React.useMemo(
-    () => Array.from((text.trim() || notes).replace(/\s*\n\s*/g, "  ").replace(/\t/g, " ") + "  "), [text, notes]);
+  const words = React.useMemo(() => letters(text.trim() || notes), [text, notes]);
+  const others = React.useMemo(() => (asides?.trim() ? letters(asides) : words), [asides, words]);
   const view = React.useMemo(
     () => ({ width, rows, zoom: clamp(zoom, 0.5, 1.8), align, angle, glow, figure, parts: parts.length }),
     [width, rows, zoom, align, angle, glow, figure, parts.length]);
   // What the server sends and what stays on the page when motion is off.
-  const script = React.useMemo(() => manuscript(words, Math.ceil(width / cell), rows), [words, width, cell, rows]);
+  const script = React.useMemo((): Scripts => {
+    const cols = Math.ceil(width / cell), own = manuscript(words, cols, rows);
+    return [own, others === words ? own : manuscript(others, cols, rows)];
+  }, [words, others, width, cell, rows]);
   const still = React.useMemo(() => typeset(script, view, resting(view.figure)), [script, view]);
 
   /** Take over from the picture React rendered. */
@@ -398,7 +413,7 @@ export function AsciiFigure({
     for (const group of groups) group.lastElementChild!.replaceChildren();
     const own = groups[0]!.children[0] as SVGTextElement, now: Drawn = { cells: { cols: 0, tones: new Uint8Array(), parts: new Uint8Array() }, advance: 0, paths: [], nodes: [], lines: [] };
     // Stretching every line to its length is slow. With plain letters, stretch them all at once.
-    if (PLAIN.test(words.join("")) && typeof own.getComputedTextLength === "function") {
+    if (PLAIN.test(words.join("") + others.join("")) && typeof own.getComputedTextLength === "function") {
       const ruler = own.cloneNode(false) as SVGTextElement;
       ruler.removeAttribute("textLength");
       ruler.setAttribute("visibility", "hidden");
@@ -429,7 +444,7 @@ export function AsciiFigure({
       const start = row * cols, end = start + cols;
       const moved = !before || differs(before.cells.tones, tones, start, end);
       if (!moved && !differs(before!.cells.parts, cells.parts, start, end)) continue;
-      const { lines: all, paths } = set(script[row]!, cells, row, view.parts, GAP), was = now.paths[row];
+      const { lines: all, paths } = set(script[0][row]!, script[1][row]!, cells, row, view.parts, GAP), was = now.paths[row];
       for (let i = 0; i < paths.length; i++) if (paths[i] !== was?.[i]) stale[i] = true;
       now.paths[row] = paths;
       if (moved) for (let tone = 0; tone < BLANK; tone++) {
