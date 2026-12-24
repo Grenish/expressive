@@ -2095,6 +2095,26 @@
     ]
   },
   {
+    "name": "nebula",
+    "type": "component",
+    "description": "Soft light in deep space that flows between a glowing ring, the edge of a planet, misty hills and a river, and splits into a rainbow.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "grain",
+      "scenery",
+      "shader"
+    ],
+    "files": [
+      {
+        "path": "shaders/nebula.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "ascii-phoenix",
     "type": "component",
     "description": "A phoenix written in your own words that soars, lands on its pyre, burns to ash and bursts back out of the flames.",

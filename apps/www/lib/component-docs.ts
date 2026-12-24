@@ -4143,6 +4143,38 @@ export function Hero() {
     },
     accessibility: landscapeAccessibility,
   },
+  nebula: {
+    overview:
+      "Nebula is soft light in deep space, in one of four shapes: a glowing ring, the edge of a planet, hills in the mist, or a river running to the horizon. Change `shape` and the light travels from one to the other instead of fading. It is white light drawn once in red, once in green and once in blue, so wherever the three drift apart you see a rainbow. With `interactive`, it leans toward the pointer with each color at its own pace, and a press breaks it wide open.",
+    usage: `import { Nebula } from "@/components/expressive/shaders/nebula";
+
+<Nebula
+  interactive
+  shape="horizon"
+  className="grid min-h-[80vh] place-items-center p-8 text-center"
+>
+  <h1 className="max-w-[12ch] text-display-large text-white">
+    Beyond the edge
+  </h1>
+</Nebula>`,
+    props: {
+      Nebula: [
+        { name: "shape", type: '"halo" | "horizon" | "dunes" | "river"', default: '"halo"', description: "What the light forms: a ring, the edge of a planet, hills in the mist, or a river to the horizon. When this changes, one flows into the other." },
+        { name: "colors", type: "readonly ShaderColor[]", description: "Up to three colors: the light, the haze around it, and a second glow. Every shape has its own to begin with. A near-white light shows the most rainbow." },
+        { name: "background", type: "ShaderColor", description: "The sky behind the light. Keep it dark, because the light is added on top. Every shape has its own to begin with." },
+        { name: "split", type: "number", default: "0.5", description: "How far white light splits into its colors, from 0 (none) to 1 (a full rainbow)." },
+        { name: "stars", type: "number", default: "0.6", description: "How many small stars there are, from 0 (none) to 1." },
+        { name: "grain", type: "number", default: "0.5", description: "Film grain, from 0 to 1. It also hides the bands that soft gradients can show on dark backgrounds." },
+        { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: "Where the shape sits, to leave room for a headline. It glides to the new place when this changes." },
+        { name: "seed", type: "number", default: "1", description: "Choose a repeatable arrangement of the small stars." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The brightest light is nearly white. Place white text over the dark parts of the sky, use `align` to move the light away from it, or lower contrast behind it with your own scrim.",
+      ...landscapeAccessibility,
+    ],
+  },
   dither: {
     overview:
       "Dither draws moving light with only the colors you give it. Between two colors it mixes pixels in an ordered pattern, the way old screens and printers faked the shades they didn't have. Choose rolling dunes, folding clouds or a ringed planet. With `interactive`, the pointer raises a ridge, lights the clouds or becomes the planet's sun, and a press sends a ring through the pixels.",

@@ -32,6 +32,7 @@ import { Grain } from "@/registry/components/shaders/grain";
 import { Halftone } from "@/registry/components/shaders/halftone";
 import { Liquid } from "@/registry/components/shaders/liquid";
 import { MeshGradient, type MeshGradientProps } from "@/registry/components/shaders/mesh-gradient";
+import { Nebula, type NebulaProps } from "@/registry/components/shaders/nebula";
 import { TopoWaves, type TopoWavesProps } from "@/registry/components/shaders/topo-waves";
 import { WarpGrid, type WarpGridProps } from "@/registry/components/shaders/warp-grid";
 import { Shape } from "@/registry/components/shape";
@@ -54,6 +55,7 @@ import { usePlayground } from "@/lib/playground";
  */
 
 export type ShaderSlug =
+  | "nebula"
   | "dither"
   | "ascii-phoenix"
   | "ascii-yin-yang"
@@ -374,6 +376,14 @@ const ditherPalettes: Record<string, DitherProps["colors"]> = {
   theme: undefined,
 };
 
+const nebulaPalettes: Record<string, Pick<NebulaProps, "colors" | "background">> = {
+  natural: {},
+  theme: { colors: ["primary-fixed", "on-primary-fixed-variant", "on-tertiary-fixed-variant"], background: "scrim" },
+  rose: { colors: ["#fff0f6", "#ff4f9e", "#7a4bff"], background: "#170d18" },
+  aqua: { colors: ["#eafff6", "#18b8a6", "#2f5bd8"], background: "#071619" },
+  ember: { colors: ["#ffd9a0", "#ff6a4a", "#a8324a"], background: "#1d100f" },
+};
+
 const phoenixPalettes: Record<string, Pick<AsciiPhoenixProps, "color" | "background" | "body" | "feathers" | "fire" | "ash">> = {
   ember: { color: "#1c0709", background: "#150a14", body: "#8f1626", feathers: ["#d8322c", "#f47a2a", "#ffbe46", "#ffedb8"], fire: ["#fff0b0", "#ff8a2b"], ash: "#6f5f68" },
   theme: { color: "scrim", background: "scrim", body: "on-primary-fixed", feathers: ["on-tertiary-fixed-variant", "tertiary-fixed-dim", "primary-fixed-dim", "primary-fixed"], fire: ["tertiary-fixed", "tertiary-fixed-dim"], ash: "outline" },
@@ -434,6 +444,24 @@ const lights = {
 } satisfies Record<string, [string, string, string] | undefined>;
 
 export const labs: Record<ShaderSlug, Lab> = {
+  nebula: {
+    landscape: true,
+    defaults: { ...sceneDefaults, shape: "halo", palette: "natural", align: "center", split: 0.5, stars: 0.6, grain: 0.5 },
+    controls: [
+      { type: "choice", key: "shape", label: "Shape", options: ["halo", "horizon", "dunes", "river"] },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(nebulaPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "split", label: "Color split", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "stars", label: "Stars", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.05 },
+      ...sceneControls,
+    ],
+    hint: (s) => (s.playing && s.interactive ? "Pull the light around. Press to split it" : undefined),
+    Stage: ({ settings: s }) => (
+      <Nebula {...sceneProps(s)} {...nebulaPalettes[str(s.palette)]} shape={s.shape as NebulaProps["shape"]} align={s.align as NebulaProps["align"]}
+        split={num(s.split)} stars={num(s.stars)} grain={num(s.grain)} />
+    ),
+  },
   dither: {
     landscape: true,
     defaults: { ...sceneDefaults, pattern: "dunes", palette: "dusk", pixel: 6, matrix: "4", scale: 1, intensity: 1, seed: 1 },
@@ -940,7 +968,7 @@ export interface ShaderInfo {
 const genre: Record<ShaderSlug, string> = {
   "ascii-phoenix": "ASCII", "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
   sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
-  dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
+  nebula: "Backgrounds", dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
   "neon-script": "Type", liquid: "Type", chromatic: "Type",
   grain: "Effects", goo: "Effects", halftone: "Effects",
 };
@@ -1062,7 +1090,7 @@ export function ShaderViewer({
 }) {
   const lab = labs[slug];
   const [settings, set, reset] = useSettings(lab);
-  const [panel, setPanel] = React.useState(!["dither", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const [panel, setPanel] = React.useState(!["nebula", "dither", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
     // Keep the interactive foreground reachable on phones.

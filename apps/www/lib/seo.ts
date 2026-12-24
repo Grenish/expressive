@@ -517,6 +517,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "Audio-reactive React voice orb",
     description: "Connect audio levels to a React voice assistant orb. Compare ribbon and fog effects and preview five voice states with Material 3 colors.",
   },
+  nebula: {
+    title: "Nebula gradient background animation in SVG for React",
+    description: "Add a glowing space background to React: a ring, a planet's edge, misty dunes or a river of light. Shapes flow into each other, in pure SVG.",
+  },
   dither: {
     title: "Dither background animation in SVG for React",
     description: "Add a dithered pixel background to React. Pick dunes, clouds or a ringed planet, choose your colors, and light it with the pointer in pure SVG.",
@@ -709,6 +713,7 @@ const componentTaglines: Record<string, string> = {
   plan: "Multi-step agent progress with tertiary active states.",
   artifact: "Preview / Code side panel that becomes a sheet on phones.",
   dither: "Moving light in chunky pixels and a few colors.",
+  nebula: "Soft light in deep space that splits into a rainbow.",
   "ascii-brain": "A turning brain, written in your own words.",
   "ascii-phoenix": "Your words, risen from the ashes.",
   "ascii-yin-yang": "Fire and water, trading places in your words.",

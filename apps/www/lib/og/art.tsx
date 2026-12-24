@@ -1778,6 +1778,54 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
         </div>
       );
     }
+    case "nebula": {
+      // The component's halo in its first frame: white light drawn once in red, once in green and once in blue.
+      const glow = (t: number) => (1 - t * t) ** 3;
+      const ring = (t: number) => (1 - (1 - Math.exp(-(((t - 0.62) / (t < 0.62 ? 0.1 : 0.155)) ** 2))) ** 1.5) * (1 - t ** 8);
+      const tones = [[255, 255, 255], [47, 116, 232], [255, 122, 112]] as const;
+      const places = [
+        ["188.8 9.5 -11.9 237.4 516.7 276.7", "234 11.7 -15.6 311.9 516.7 316.7"],
+        ["189 0 0 237.7 493.8 279", "225.8 0 0 319.5 493.8 319"],
+        ["188.8 -9.5 11.9 237.4 483.3 258.5", "217.1 -10.9 16.3 326.3 483.3 298.5"],
+      ] as const;
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="187 0 626 600">
+            <defs>
+              {places.flatMap((_, i) => [...tones, "ring" as const].map((tone, kind) => (
+                <radialGradient key={`${i}${kind}`} id={`n${kind}${i}`}>
+                  {Array.from({ length: 21 }, (_, k) => k / 20).map((t) => (
+                    <stop key={t} offset={t} stopColor={["#f00", "#0f0", "#00f"][i]} stopOpacity={tone === "ring" ? ring(t) : (glow(t) * tone[i]!) / 255} />
+                  ))}
+                </radialGradient>
+              )))}
+              <radialGradient id="flare">
+                <stop offset="0" stopColor="#fff" />
+                <stop offset="0.16" stopColor="#fff" stopOpacity={0.9} />
+                <stop offset="0.4" stopColor="#ffe9d6" stopOpacity={0.28} />
+                <stop offset="1" stopColor="#ffd9b8" stopOpacity={0} />
+              </radialGradient>
+            </defs>
+            <rect x={187} width={626} height={600} fill="#101118" />
+            {places.map(([beam, edge], i) => (
+              <g key={i} style={{ mixBlendMode: "screen" }}>
+                <circle r="1" fill={`url(#n1${i})`} transform="matrix(780 0 0 330 500 307.6)" opacity={0.95} />
+                <circle r="1" fill={`url(#n1${i})`} transform={`matrix(${beam})`} opacity={0.9} />
+                <circle r="1" fill={`url(#n3${i})`} transform={`matrix(${edge})`} />
+                <circle r="1" fill={`url(#n2${i})`} transform="matrix(153.2 15.4 -13 130.1 500 398.7)" opacity={0.72} />
+                <circle r="1" fill={`url(#n0${i})`} transform="matrix(161 0 0 217.9 500 347.2)" opacity={0.42} />
+              </g>
+            ))}
+            <g fill="url(#flare)" transform="translate(500 300) rotate(5) scale(48)">
+              <circle r="0.5" opacity={0.6} />
+              <circle r="0.17" />
+              <ellipse rx="1" ry="0.03" />
+              <ellipse rx="0.03" ry="1.25" />
+            </g>
+          </svg>
+        </div>
+      );
+    }
     case "dither": {
       // The component's dunes, worked out once at a coarser size.
       const colors = ["#6b2d7b", "#f2545b", "#ffb56b", "#fff1c9"];

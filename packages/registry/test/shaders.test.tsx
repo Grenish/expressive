@@ -16,6 +16,7 @@ import { AsciiYinYang } from "@/registry/components/shaders/ascii-yin-yang";
 import { Aurora } from "@/registry/components/shaders/aurora";
 import { Meadow } from "@/registry/components/shaders/meadow";
 import { Dither } from "@/registry/components/shaders/dither";
+import { Nebula, type NebulaShape } from "@/registry/components/shaders/nebula";
 import { Echo } from "@/registry/components/shaders/echo";
 import { NeonScript } from "@/registry/components/shaders/neon-script";
 import { Silk } from "@/registry/components/shaders/silk";
@@ -251,7 +252,7 @@ describe("shader backdrops", () => {
 });
 
 describe("interactive landscapes", () => {
-  for (const Scene of [Dither, Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiDonut, AsciiHand, AsciiRose, AsciiKoi, AsciiLoong, AsciiYinYang, AsciiPhoenix]) {
+  for (const Scene of [Nebula, Dither, Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiDonut, AsciiHand, AsciiRose, AsciiKoi, AsciiLoong, AsciiYinYang, AsciiPhoenix]) {
     it(`${Scene.name} isolates SVG ids and keeps its foreground accessible`, async () => {
       const { container } = render(
         <>
@@ -1066,6 +1067,167 @@ describe("background shaders", () => {
   });
 });
 
+describe("Nebula", () => {
+  const all: NebulaShape[] = ["halo", "horizon", "dunes", "river"];
+  const root = (container: Element) => container.querySelector<HTMLElement>('[data-slot="nebula"]')!;
+  /** Its red, green and blue pictures: `[transform, opacity]` of every light. */
+  const lights = (container: Element) =>
+    Array.from(container.querySelectorAll('g[style*="mix-blend-mode"]'), (color) => Array.from(color.children, (light) => [light.getAttribute("transform")!, Number(light.getAttribute("opacity"))] as const));
+  /** The same for the lights that show. One that is out waits wherever it was. */
+  const lit = (container: Element) => lights(container).map((color) => color.map((light) => (light[1] > 0.004 ? light : null)));
+  const places = (container: Element) =>
+    lights(container).map((color) => color.map(([transform]) => (transform ? transform.match(/-?[\d.]+/g)!.map(Number) : null)));
+  /** How far apart red and blue are, over all lights that are lit. */
+  const spread = (container: Element) => {
+    const [red, , blue] = places(container), shown = lights(container)[0]!;
+    return red!.reduce((sum, at, i) => sum + (at && blue![i] && shown[i]![1] > 0.05 ? Math.hypot(at[4]! - blue![i]![4]!, at[5]! - blue![i]![5]!) + Math.abs(at[0]! - blue![i]![0]!) : 0), 0);
+  };
+  /** Play frames 1/60 s apart until nothing asks for another one, or for `seconds`. */
+  let clock = 0;
+  const run = (seconds: number, each?: () => void) => {
+    for (const end = clock + seconds * 1000; clock < end; ) {
+      const asked = raf.mock.calls.length;
+      frame((clock += 1000 / 60));
+      each?.();
+      if (raf.mock.calls.length === asked) return false;
+    }
+    return true;
+  };
+  beforeEach(() => {
+    clock = 1000;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+  });
+
+  it("draws every shape in light that adds up from red, green and blue", () => {
+    const seen = new Set<string>();
+    for (const shape of all) {
+      const { container, unmount } = render(<Nebula shape={shape} />);
+      const drawn = lights(container);
+      expect(drawn).toHaveLength(3);
+      for (const color of drawn) {
+        expect(color.filter(([, opacity]) => opacity > 0).length).toBeGreaterThan(2);
+        for (const [transform, opacity] of color) {
+          expect(transform ?? "").not.toMatch(/NaN|Infinity|e-/);
+          expect(opacity).toBeGreaterThanOrEqual(0);
+          expect(opacity).toBeLessThanOrEqual(1);
+        }
+      }
+      expect(root(container).innerHTML).not.toMatch(/NaN|undefined/);
+      // One picture only ever holds one channel, so nothing is counted twice when they are added up.
+      const stops = (color: number) => Array.from(container.querySelectorAll(`radialGradient[id$="${color}"] stop`), (stop) => stop.getAttribute("stop-color")!.match(/\d+(\.\d+)?/g)!.map(Number));
+      for (const color of [0, 1, 2]) {
+        expect(stops(color).length).toBeGreaterThan(30);
+        for (const stop of stops(color)) [0, 1, 2].forEach((channel) => channel !== color && expect(stop[channel]).toBe(0));
+      }
+      seen.add(JSON.stringify(drawn));
+      unmount();
+    }
+    expect(seen.size).toBe(4);
+  });
+
+  it("splits white light by the amount it is given", () => {
+    const { container, rerender } = render(<Nebula speed={0} split={0} stars={0} grain={0} />);
+    expect(places(container)[0]).toEqual(places(container)[2]);
+    const wide = [0.3, 0.6, 1].map((split) => {
+      rerender(<Nebula speed={0} split={split} stars={0} grain={0} />);
+      return spread(container);
+    });
+    expect(wide[0]).toBeGreaterThan(1);
+    expect(wide[1]).toBeGreaterThan(wide[0]!);
+    expect(wide[2]).toBeGreaterThan(wide[1]!);
+  });
+
+  it("flows from one shape into another without a jump, and can turn back halfway", () => {
+    const { container, rerender } = render(<Nebula shape="halo" />);
+    const hills = () => Array.from(container.querySelectorAll('circle[fill*="hill"], circle[fill*="slope"]')).filter((hill) => Number(hill.getAttribute("opacity")) > 0).length;
+    run(0.5);
+    expect(hills()).toBe(0);
+    let before = lights(container), dimmed = 0, moved = 0;
+    const steady = () => {
+      const now = lights(container);
+      now.forEach((color, c) => color.forEach(([transform, opacity], i) => {
+        const [last, was] = before[c]![i]!;
+        if (!transform) return;
+        const [a, b] = [last ?? transform, transform].map((place) => place.match(/-?[\d.]+/g)!.map(Number));
+        // Only a light at the very bottom of the page, on its way in or out, may switch at once.
+        if (b![5]! - Math.hypot(b![1]!, b![3]!) < 590) dimmed = Math.max(dimmed, Math.abs(opacity - was));
+        if (opacity > 0.05 && was > 0.05) moved = Math.max(moved, Math.hypot(a![4]! - b![4]!, a![5]! - b![5]!));
+      }));
+      before = now;
+    };
+    for (const [shape, seconds] of [["horizon", 0.6], ["dunes", 0.6], ["halo", 0.3], ["river", 5]] as const) {
+      rerender(<Nebula shape={shape} />);
+      steady();
+      run(seconds, steady);
+      if (shape === "dunes") expect(hills()).toBeGreaterThanOrEqual(3);
+    }
+    // Per frame, on a page 1000 wide.
+    expect(moved).toBeGreaterThan(1);
+    expect(moved).toBeLessThan(26);
+    expect(dimmed).toBeLessThan(0.05);
+    expect(hills()).toBe(0);
+  });
+
+  it("pulls the light toward the pointer with blue ahead of red, and lets it go again", () => {
+    const { container } = render(<Nebula interactive speed={0} split={0} stars={0} grain={0} />);
+    const x = (color: number) => places(container)[color]!.find((at, i) => at && lights(container)[color]![i]![1] > 0.3)![4]!;
+    const home = x(0);
+    fireEvent.pointerMove(root(container), { clientX: 950, clientY: 300 });
+    run(0.25);
+    expect(x(0)).toBeGreaterThan(home);
+    expect(x(2)).toBeGreaterThan(x(0));
+    fireEvent.pointerLeave(root(container));
+    expect(run(12)).toBe(false);
+    expect(x(0)).toBeCloseTo(home, 0);
+    expect(x(2)).toBeCloseTo(x(0), 0);
+  });
+
+  it("breaks into colors on a press, then comes back together", () => {
+    const { container } = render(<Nebula interactive speed={0} stars={0} grain={0} />);
+    const calm = spread(container);
+    let most = 0;
+    for (let i = 0; i < 12; i++) fireEvent.pointerDown(root(container), { clientX: 500, clientY: 300 });
+    fireEvent.pointerUp(root(container));
+    fireEvent.pointerLeave(root(container));
+    expect(run(12, () => { most = Math.max(most, spread(container)); })).toBe(false);
+    expect(most).toBeGreaterThan(calm * 1.5);
+    expect(most).toBeLessThan(calm * 8);
+    expect(spread(container)).toBeCloseTo(calm, 0);
+  });
+
+  it("keeps its place through a pause and shows a new shape at once without motion", () => {
+    const { container, rerender } = render(<Nebula shape="halo" />);
+    run(0.4);
+    rerender(<Nebula shape="dunes" />);
+    run(0.3);
+    const halfway = lights(container);
+    rerender(<Nebula shape="dunes" playing={false} />);
+    expect(lights(container)).toEqual(halfway);
+    mockReducedMotion(true);
+    const still = render(<Nebula shape="halo" />), direct = render(<Nebula shape="river" />);
+    raf.mockClear();
+    still.rerender(<Nebula shape="river" />);
+    expect(lit(still.container)).toEqual(lit(direct.container));
+    expect(raf).not.toHaveBeenCalled();
+    expect(still.container.innerHTML).not.toContain("transition: stop-color");
+  });
+
+  it("takes theme colors, scatters stars by seed and can do without stars and grain", () => {
+    const { container, rerender } = render(<Nebula colors={["primary-fixed", "rgb(120 90 255)"]} background="scrim" seed={2} />);
+    expect(container.querySelector('radialGradient[id$="glow00"] stop')).toHaveAttribute("stop-color", expect.stringMatching(/^rgb\(from var\(--ex-color-primary-fixed\) 255 0 0 \/ calc\(r /));
+    const stars = () => Array.from(container.querySelectorAll("path"), (path) => path.getAttribute("d")).join("");
+    const first = stars();
+    expect(first.length).toBeGreaterThan(500);
+    rerender(<Nebula seed={3} />);
+    expect(stars()).not.toBe(first);
+    rerender(<Nebula seed={2} />);
+    expect(stars()).toBe(first);
+    rerender(<Nebula stars={0} grain={0} />);
+    expect(stars()).toBe("");
+    expect(container.querySelector("filter")).toBeNull();
+  });
+});
+
 describe("Dither", () => {
   /** Pixels painted in each color above the background. */
   const painted = (container: Element) =>
@@ -1208,6 +1370,7 @@ describe("shader entrances", () => {
 
 describe("shader distribution", () => {
   const shaders = [
+    "nebula",
     "dither",
     "ascii-brain",
     "ascii-donut",

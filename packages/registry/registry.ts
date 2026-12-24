@@ -826,6 +826,14 @@ export const manifest: ManifestItem[] = [
   },
   // The gallery at /shaders shows them in this order. Add new ones at the top.
   {
+    name: "nebula",
+    type: "component",
+    description: "Soft light in deep space that flows between a glowing ring, the edge of a planet, misty hills and a river, and splits into a rainbow.",
+    files: [{ path: "components/shaders/nebula.tsx", target: "components" }],
+    registryDependencies: ["grain", "scenery", "shader"],
+    cliOnly: true,
+  },
+  {
     name: "ascii-phoenix",
     type: "component",
     description: "A phoenix written in your own words that soars, lands on its pyre, burns to ash and bursts back out of the flames.",

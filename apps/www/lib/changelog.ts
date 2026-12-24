@@ -45,12 +45,13 @@ export const changelog: ChangelogRelease[] = [
     tag: "Latest",
     shape: "cookie-12",
     summary:
-      "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK. Seven new shaders join them, led by a phoenix written in your own words that burns to ash and rises again.",
+      "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK. Eight new shaders join them, among them a phoenix written in your own words that burns to ash and rises again, and a nebula whose light flows from a ring into a planet, hills and a river.",
     highlights: [
       { label: "Time picker", href: "/docs/components/time-picker" },
       { label: "Date picker", href: "/docs/components/date-picker" },
       { label: "Calendar", href: "/docs/components/calendar" },
       { label: "ASCII Phoenix", href: "/shaders/ascii-phoenix" },
+      { label: "Nebula", href: "/shaders/nebula" },
       { label: "ASCII Yin Yang", href: "/shaders/ascii-yin-yang" },
       { label: "ASCII Loong", href: "/shaders/ascii-loong" },
       { label: "Dither", href: "/shaders/dither" },
@@ -69,6 +70,13 @@ export const changelog: ChangelogRelease[] = [
         title: "Type a time without leaving the clock",
         description:
           "The hour and minute above the dial take typing at any moment: `0930` sets half past nine, `A` and `P` pick the half of the day, and the arrow keys step. Set `min`, `max` and `minuteStep` for opening hours, `hourCycle` for 12 or 24 hours, and use `TimeDial` for a clock that stays open.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Nebula shader",
+        description:
+          "[Nebula](/shaders/nebula) is a background of soft light in deep space: a glowing ring, the edge of a planet, misty dunes or a river to the horizon. Change `shape` and one flows into the next. The light leans toward the pointer, and a press splits it into a rainbow.",
       },
       {
         kind: "added",
@@ -101,7 +109,7 @@ export const changelog: ChangelogRelease[] = [
       {
         kind: "added",
         category: "registry",
-        title: "79 components and 25 shaders",
+        title: "79 components and 26 shaders",
         description:
           "Run `npx @grenishrai/expressive add time-picker` to install one with its dependencies. Shaders are still in preview and install with the Expressive CLI only. ASCII Koi uses a CC BY 4.0 model by nurulaini, so [credit the author](/shaders/ascii-koi#docs) wherever you use it.",
       },

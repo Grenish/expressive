@@ -11,7 +11,7 @@ shorter version of this page is https://expressive.grenishrai.pro/docs/why.
 
 Material 3 **Expressive** (the 2025 evolution of Material You: shape morphing, spring physics, button groups, split
 buttons, FAB menus, floating toolbars, the shape-morph loading indicator, 35 expressive shapes, plus a 21-component AI
-kit, 12 installable blocks and 25 preview SVG shaders) implemented for React 19 + Tailwind CSS v4, delivered as
+kit, 12 installable blocks and 26 preview SVG shaders) implemented for React 19 + Tailwind CSS v4, delivered as
 **source code copied into your project** by the Expressive CLI or the shadcn CLI (`@expressive`). Behavior and
 accessibility come from Base UI primitives; a whole color scheme is generated from one seed color with Google's
 `material-color-utilities`; motion runs on CSS by default, or on Motion or GSAP. It's MIT licensed and isn't a Google
@@ -52,7 +52,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
 | Motion | Spring tokens, three schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
-| Catalog | 79 components (incl. 22 AI), 12 blocks, 25 preview shaders | Very large, plus MUI X |
+| Catalog | 79 components (incl. 22 AI), 12 blocks, 26 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `update`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
@@ -145,13 +145,13 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and growing.** 79 components, 12 blocks and 25 preview shaders, maintained by one person.
+- **Young and growing.** 79 components, 12 blocks and 26 preview shaders, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but
   can differ in details.
 - **Fluid motion costs JavaScript** (the Motion or GSAP engine and per-frame work); the default CSS engine doesn't.
-- **Shaders are in preview.** The 25 SVG shaders install through the Expressive CLI only (`cliOnly`) and their APIs may still change.
+- **Shaders are in preview.** The 26 SVG shaders install through the Expressive CLI only (`cliOnly`) and their APIs may still change.
 
 ## Migrating from MUI
 
