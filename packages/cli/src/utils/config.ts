@@ -10,7 +10,7 @@ export const CONFIG_FILE = "expressive.json";
 export const DEFAULT_REGISTRY = "https://expressive.grenishrai.pro/r";
 
 export type MotionEngine = "css" | "motion" | "gsap";
-export const MOTION_SCHEMES: MotionScheme[] = ["expressive", "standard", "fluid"];
+export const MOTION_SCHEMES: MotionScheme[] = ["expressive", "standard", "tactile", "fluid"];
 
 /** `fluid` reads velocity every frame, which only the Motion and GSAP engines can do. */
 export function assertSchemeEngine(scheme: MotionScheme, engine: MotionEngine) {

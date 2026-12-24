@@ -43,6 +43,7 @@ scheme or reduced motion.
 | --- | --- | --- |
 | `expressive` (default) | Lively, with visible overshoot | damping 0.6 / 0.8 / 0.8 |
 | `standard` | Calm, damped, utilitarian | damping 0.9 throughout |
+| `tactile` | Quick and crisp, like a mechanical key | damping 0.6 / 0.8 / 0.9, high stiffness; settles almost twice as fast as `expressive` |
 | `fluid` | Soft and liquid: elements stretch, squash and wobble | low stiffness; needs the Motion or GSAP engine |
 
 Set the default for the app with `npx @grenishrai/expressive theme --scheme standard` or
@@ -58,8 +59,9 @@ animated component accepts:
 Change single springs with `createTheme({ motion: { springs: { expressive: { spatial: { fast: { stiffness: 600 } } } } } })`.
 CSS transitions and script-driven motion both follow it.
 
-Choosing: `expressive` for consumer, playful or brand-forward products; `standard` for dense productivity and data
-tools; `fluid` for a signature, tactile feel where performance budgets allow (it runs per-frame JavaScript).
+Choosing: `expressive` for consumer, playful or brand-forward products; `standard` for calm, utilitarian
+tools; `tactile` for dashboards, editors and other tools people click all day, where `expressive` feels slow (works on
+every engine); `fluid` for a signature, liquid feel where performance budgets allow (it runs per-frame JavaScript).
 
 ## Fluid motion
 

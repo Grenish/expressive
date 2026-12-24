@@ -4,6 +4,7 @@ import { Code } from "@/components/code";
 import { PackageCommand } from "@/components/package-command";
 import { C, Callout, DocsPage, H2, H3, List, P } from "@/components/docs/prose";
 import { SpringPlot } from "@/components/docs/foundations";
+import { SchemeCompare } from "@/components/docs/scheme-compare";
 import { MotionShowcase } from "@/components/landing/sections";
 
 export const metadata: Metadata = pageMetadata("/docs/motion");
@@ -33,10 +34,16 @@ export default function Motion() {
           <strong>standard</strong>: more damped, for calmer, utilitarian products.
         </li>
         <li>
+          <strong>tactile</strong>: quick and crisp, like a good mechanical key. For dashboards, editors and other tools people click
+          all day.
+        </li>
+        <li>
           <strong>fluid</strong>: soft and alive. Shapes drift, stretch and wobble like liquid. Needs the Motion or GSAP engine;
           see <a href="#fluid" className="text-primary underline underline-offset-4">Fluid</a> below.
         </li>
       </List>
+      <P>The same controls in all four. Press, toggle and switch tabs to feel the difference:</P>
+      <SchemeCompare />
       <P>
         Set the default in your theme (<C>{`createTheme({ motion: { scheme: "standard" } })`}</C>), or per component with the{" "}
         <C>motion</C> prop:

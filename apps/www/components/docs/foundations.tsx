@@ -169,7 +169,8 @@ export function SpringPlot() {
                 const spring = scheme[type][speed];
                 const points = Array.from({ length: 81 }, (_, k) => {
                   const t = (k / 80) * T;
-                  return `${(k / 80) * W},${H - springAt(spring, t) * H}`;
+                  // Rounded, so server and browser print the same points.
+                  return `${(k / 80) * W},${(H - springAt(spring, t) * H).toFixed(2)}`;
                 }).join(" ");
                 return (
                   <polyline

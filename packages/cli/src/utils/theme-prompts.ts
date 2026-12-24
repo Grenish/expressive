@@ -34,6 +34,7 @@ export const askScheme = (initial: MotionScheme) =>
     options: [
       { value: "expressive", label: "Expressive", hint: "springy, Material default" },
       { value: "standard", label: "Standard", hint: "calmer" },
+      { value: "tactile", label: "Tactile", hint: "quick and crisp, like a good key" },
       { value: "fluid", label: "Fluid", hint: "soft and gooey; needs Motion or GSAP" },
     ],
     initial,

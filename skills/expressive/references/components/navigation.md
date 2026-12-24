@@ -128,7 +128,7 @@ const items: FileTreeNode[] = [
 | `onExpandedIdsChange` | `(ids: string[]) => void` |  | Receives the next list of open folders, including nested folders hidden under closed parents. |
 | `onFileOpen` | `(file: FileTreeNode) => void` |  | Called when a file is clicked or activated with Enter, even if already selected. |
 | `empty` | `ReactNode` | `"No files"` | Content shown when the root has no items. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **FileTreeNode**
@@ -260,7 +260,7 @@ import {
 | `trigger` | `ReactElement` |  | The element that opens it, usually a menu icon button. |
 | `open / defaultOpen / onOpenChange` | `boolean` |  | Control the drawer; close it when a destination is chosen. |
 | `aria-label` | `string` | `"Main"` | Name for the dialog and its navigation landmark. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **NavigationDrawerItem**
 
@@ -562,7 +562,7 @@ import { Tab, Tabs, TabsList, TabsPanel } from "@/components/expressive/tabs";
 | `shape` | `MaterialShapeName` | `"clover-4"` | Which of the 35 Material shapes to glide and roll in `variant="shape"`. |
 | `scrollable` | `boolean` | `false` | Scroll along the tab axis, with tabs sized to their labels. |
 | `activateOnFocus` | `boolean` | `false` | Switch tabs as arrow keys move focus, rather than on Enter or Space. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **Tab**
 

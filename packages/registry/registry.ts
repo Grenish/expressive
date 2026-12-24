@@ -54,7 +54,7 @@ export const manifest: ManifestItem[] = [
   {
     name: "motion",
     type: "token",
-    description: "Motion tokens (expressive, standard, fluid), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
+    description: "Motion tokens (expressive, standard, tactile, fluid), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
     files: [
       { path: "tokens/motion.ts", target: "tokens" },
       { path: "lib/spring.ts", target: "lib" },

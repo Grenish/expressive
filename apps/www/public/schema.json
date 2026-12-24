@@ -45,7 +45,7 @@
           }
         },
         "shape": { "enum": ["expressive", "soft", "sharp"] },
-        "motionScheme": { "enum": ["expressive", "standard", "fluid"], "default": "expressive" },
+        "motionScheme": { "enum": ["expressive", "standard", "tactile", "fluid"], "default": "expressive" },
         "fluid": {
           "type": "object",
           "description": "Overrides for the fluid motion scheme. Settings left out keep their default.",

@@ -74,7 +74,7 @@ const block = (selector: string, vars: Array<[string, string]>) =>
 
 const springTypes: SpringType[] = ["spatial", "effects"];
 const springSpeeds: SpringSpeed[] = ["fast", "default", "slow"];
-const motionSchemes: MotionScheme[] = ["expressive", "standard", "fluid"];
+const motionSchemes: MotionScheme[] = ["expressive", "standard", "tactile", "fluid"];
 
 /**
  * Springs for one scheme, plus `--ex-motion-scheme` so script-driven motion

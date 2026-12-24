@@ -44,7 +44,7 @@ Interactive by default. It asks six things (all changeable later with `theme`):
 | Seed color | `--seed <hex>` | `#6750A4` | The one color the whole scheme is generated from. |
 | Color scheme | `--variant <scheme>` | `expressive` | `expressive`, `tonal-spot`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow`, `fruit-salad`. |
 | Font | `--font <family>` | `Roboto Flex` | A family name or a CSS variable such as `var(--font-geist)`. Loading the font is up to the app. |
-| Motion scheme | `--scheme <scheme>` | `expressive` | `expressive`, `standard` or `fluid`. |
+| Motion scheme | `--scheme <scheme>` | `expressive` | `expressive`, `standard`, `tactile` or `fluid`. |
 | Motion engine | `--motion <engine>` | `css` (`motion` when the scheme is fluid) | `css`, `motion` or `gsap`. |
 | Corner scale | `--shape <scale>` | `expressive` | `expressive`, `soft` (×1.25) or `sharp` (×0.5). |
 

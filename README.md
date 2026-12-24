@@ -57,8 +57,8 @@ node packages/cli/dist/index.js init --registry ./apps/www/public/r --cwd ../my-
 ## Motion
 
 `tokens/motion.ts` is the single source of truth: Material's spring tokens
-(spatial/effects × fast/default/slow) for the `expressive` and `standard`
-schemes. State transitions (shape morph, switch handle, dialog enter/exit) are
+(spatial/effects × fast/default/slow) for the `expressive`, `standard`, `tactile`
+and `fluid` schemes. State transitions (shape morph, switch handle, dialog enter/exit) are
 CSS transitions whose `linear()` easing is sampled from those springs, so they
 work without JavaScript. Imperative animation (ripple, `useMotion`) goes
 through the adapter exported by `motion.ts`. To change engines, change that

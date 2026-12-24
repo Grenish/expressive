@@ -178,8 +178,8 @@ const docs: Array<Omit<PageSeo, "section">> = [
     name: "Motion",
     title: "Material 3 Expressive motion: spring tokens",
     description:
-      "Spring motion tokens from Material 3 Expressive for React and CSS: expressive, standard and fluid springs, with Motion or GSAP, and reduced motion built in.",
-    og: { seed: "blue", art: "motion", eyebrow: "Foundations", headline: "Spring motion", subtitle: "Expressive, standard and fluid springs for React and CSS." },
+      "Spring motion tokens from Material 3 Expressive for React and CSS: expressive, standard, tactile and fluid springs, with Motion or GSAP, and reduced motion built in.",
+    og: { seed: "blue", art: "motion", eyebrow: "Foundations", headline: "Spring motion", subtitle: "Expressive, standard, tactile and fluid springs for React and CSS." },
   },
   {
     path: "/docs/elevation",

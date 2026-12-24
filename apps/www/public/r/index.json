@@ -50,7 +50,7 @@
   {
     "name": "motion",
     "type": "token",
-    "description": "Motion tokens (expressive, standard, fluid), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
+    "description": "Motion tokens (expressive, standard, tactile, fluid), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
     "internal": true,
     "group": "Libraries",
     "dependencies": [],

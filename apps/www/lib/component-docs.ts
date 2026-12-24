@@ -15,7 +15,7 @@ export interface ComponentDoc {
 
 const motionProp: PropRow = {
   name: "motion",
-  type: '"expressive" | "standard" | "fluid" | "none"',
+  type: '"expressive" | "standard" | "tactile" | "fluid" | "none"',
   default: "theme default",
   description: "Motion scheme for this component's transitions. `none` turns animation off.",
 };

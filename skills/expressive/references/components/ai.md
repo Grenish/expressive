@@ -77,7 +77,7 @@ export function Review({ jobs, retry, cancel }: {
 | `onRetry` | `(agent: SwarmAgent) => void` |  | Enable retry for failed and cancelled jobs. |
 | `onCancel` | `(agent: SwarmAgent) => void` |  | Allow cancellation of running jobs. |
 | `onInspect` | `(agent: SwarmAgent) => void` |  | Called when details open. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -183,7 +183,7 @@ import { Artifact, ArtifactCard } from "@/components/expressive/artifact";
 | `width` | `string` | `"28rem"` | Docked desktop width (CSS length). |
 | `filename / onDownload` | `string / () => void` |  | File name or custom download handler. |
 | `streaming` | `boolean` | `false` | Shows the tertiary morphing loader and shimmer title while generating. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **ArtifactCard**
@@ -192,7 +192,7 @@ import { Artifact, ArtifactCard } from "@/components/expressive/artifact";
 | --- | --- | --- | --- |
 | `title / subtitle / language / icon` | `ReactNode` |  | Card metadata. |
 | `active / streaming` | `boolean` |  | Highlights the open artifact (`aria-pressed`) or shows generation progress. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 ### Accessibility
 
@@ -262,7 +262,7 @@ export function Research({ status, retry }: {
 | `open / defaultOpen` | `boolean` | `true (defaultOpen)` | Control visibility or set the initial state. |
 | `onOpenChange` | `(open: boolean) => void` |  | Called when the reader toggles the timeline. |
 | `onRetry` | `(step: ChainOfThoughtStep) => void` |  | Adds a Retry button to failed rows. Set that step to running while the request is in flight. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **ChainOfThoughtStep**
@@ -447,7 +447,7 @@ import { Message, MessageContent } from "@/components/expressive/message";
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `string` | `"Scroll to latest message"` | Accessible name. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **ConversationEmptyState**
 
@@ -1189,7 +1189,7 @@ export function ChatModel() {
 | `capabilityLabels` | `Partial<Record<ModelCapability, string>>` |  | Rename capabilities in the rows, filters and search index. |
 | `portalContainer` | `HTMLElement \| ShadowRoot \| ref` | `document.body` | Mount the popup inside a scoped theme or dialog. |
 | `name` | `string` |  | Submit the chosen ID with a form. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **ModelOption**
@@ -1256,7 +1256,7 @@ import { Plan, PlanList, PlanStep, PlanTrigger } from "@/components/expressive/p
 | `streaming` | `boolean` | `false` | Shows the tertiary morphing loader and a shimmer on the title, and turns the progress rail tertiary. |
 | `completed / total` | `number` |  | Shows a `completed / total` counter and a hairline progress rail on the header. |
 | `defaultOpen / open / onOpenChange` | `boolean` | `true` | Collapsible state of the step list. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **PlanTrigger**
@@ -1403,7 +1403,7 @@ export function Chat() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `labels` | `{ send?, stop? }` |  | Accessible names, for translation. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **PromptInputAttachButton**
 
@@ -1483,7 +1483,7 @@ import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/expr
 | `duration` | `number` |  | Explicit elapsed duration in seconds; overrides the built-in timer. |
 | `autoCollapse` | `boolean` | `true` | Opens when streaming starts and collapses when it finishes (respects manual toggles). |
 | `open / defaultOpen / onOpenChange` | `boolean` |  | Controlled or uncontrolled disclosure state. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **ReasoningTrigger**
@@ -1553,7 +1553,7 @@ import { InlineCitation, SourceItem, Sources, SourcesList, SourcesTrigger } from
 | `index` | `number \| string` |  | Citation number shown inside the pill. |
 | `label` | `ReactNode` |  | Custom pill label; defaults to `index` or hostname. |
 | `domain / excerpt / meta / icon` | `ReactNode` |  | Metadata displayed inside the hover preview card. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **Sources**
 
@@ -1561,7 +1561,7 @@ import { InlineCitation, SourceItem, Sources, SourcesList, SourcesTrigger } from
 | --- | --- | --- | --- |
 | `count` | `number` |  | Number of cited sources for the default trigger label ("3 sources"). |
 | `open / defaultOpen / onOpenChange` | `boolean` |  | Disclosure state of the sources tray. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **SourceItem**
 
@@ -1633,7 +1633,7 @@ const toolStateMap: Record<string, ToolCallState> = {
 | --- | --- | --- | --- |
 | `state` | `"pending" \| "running" \| "awaiting-approval" \| "done" \| "error" \| "denied"` | `"done"` | Lifecycle state of the tool call. |
 | `open / defaultOpen / onOpenChange` | `boolean` |  | Disclosure state; auto-opens on `awaiting-approval` and `error` by default. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **ToolCallTrigger**
@@ -1742,7 +1742,7 @@ function stop() {
 | `onStart / onStop` | `() => void` |  | Called when pressed while idle, and while listening. Presses while processing are ignored. |
 | `label` | `string` | `"Voice input"` | Accessible name. |
 | `labels` | `{ listening?, processing? }` |  | Announcements, for translation. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **useMicrophoneLevel(active, options)**
@@ -1809,7 +1809,7 @@ export function MicCheck() {
 | `analyser` | `AnalyserNode` |  | Live Web Audio input. Takes precedence over spectrum and level. |
 | `spectrum` | `readonly number[]` |  | Low to high frequency bins from 0 to 1. Omit to use the overall level. |
 | `label` | `string` |  | Accessible name. Defaults to the current state. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility

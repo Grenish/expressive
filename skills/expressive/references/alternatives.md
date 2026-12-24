@@ -50,7 +50,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Delivery | Source copied in (Expressive CLI or shadcn CLI); you own it | npm package; you override it |
 | Styling | Tailwind v4 utilities over CSS variables | Emotion CSS-in-JS (`sx`, `styled`) |
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
-| Motion | Spring tokens, three schemes, swappable engine | Duration/easing transitions |
+| Motion | Spring tokens, four schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
 | Catalog | 79 components (incl. 22 AI), 12 blocks, 26 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `update`) | `npm update`; breaking majors |

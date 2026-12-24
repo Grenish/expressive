@@ -6,7 +6,7 @@ import { MotionAdapterContext } from "@/registry/lib/use-motion";
 import { useFluidLayout } from "@/registry/lib/use-fluid";
 import { cn } from "@/registry/lib/utils";
 
-const schemes = ["expressive", "standard"] as const;
+const schemes = ["expressive", "standard", "tactile"] as const;
 
 function Track({ label, children }: { label: string; children: React.ReactNode }) {
   return (

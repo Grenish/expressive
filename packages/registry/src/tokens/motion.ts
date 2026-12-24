@@ -19,7 +19,7 @@ import type { Spring } from "@/registry/lib/spring";
 
 export { adapter } from "@/registry/lib/adapters/css";
 
-export type MotionScheme = "standard" | "expressive" | "fluid";
+export type MotionScheme = "standard" | "expressive" | "tactile" | "fluid";
 export type SpringType = "spatial" | "effects";
 export type SpringSpeed = "fast" | "default" | "slow";
 
@@ -41,6 +41,24 @@ export const springs: Record<MotionScheme, SpringTokens> = {
       fast: { dampingRatio: 1, stiffness: 3800 },
       default: { dampingRatio: 1, stiffness: 1600 },
       slow: { dampingRatio: 1, stiffness: 800 },
+    },
+  },
+  /*
+   * Tactile: a good mechanical key. Everything arrives almost at once, with a
+   * short, sharp recoil on small things and a dead stop on large ones. The
+   * character is in the speed: it never overshoots further than `expressive`,
+   * because tab indicators and switch handles only have room for that much.
+   */
+  tactile: {
+    spatial: {
+      fast: { dampingRatio: 0.6, stiffness: 2200 },
+      default: { dampingRatio: 0.8, stiffness: 1300 },
+      slow: { dampingRatio: 0.9, stiffness: 800 },
+    },
+    effects: {
+      fast: { dampingRatio: 1, stiffness: 5600 },
+      default: { dampingRatio: 1, stiffness: 2600 },
+      slow: { dampingRatio: 1, stiffness: 1400 },
     },
   },
   /*

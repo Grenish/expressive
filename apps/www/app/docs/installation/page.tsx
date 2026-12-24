@@ -47,7 +47,8 @@ export default function Installation() {
           <strong>Font</strong>: any font family. Variable fonts work best.
         </li>
         <li>
-          <strong>Motion scheme</strong>: <C>expressive</C>, <C>standard</C> or <C>fluid</C> (soft and gooey; needs Motion or GSAP).
+          <strong>Motion scheme</strong>: <C>expressive</C>, <C>standard</C>, <C>tactile</C> (quick
+          and crisp) or <C>fluid</C> (soft and gooey; needs Motion or GSAP).
         </li>
         <li>
           <strong>Motion engine</strong>: CSS (no dependency), Motion or GSAP.

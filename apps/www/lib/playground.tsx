@@ -97,7 +97,7 @@ export function Playground({ children, season }: { children: React.ReactNode; se
       : readThemeLink(window.location.search, {
           variant: Object.keys(schemeVariants),
           font: Object.keys(fonts),
-          motion: ["expressive", "standard", "fluid"] satisfies MotionScheme[],
+          motion: ["expressive", "standard", "tactile", "fluid"] satisfies MotionScheme[],
           engine: Object.keys(engines),
         }),
   );

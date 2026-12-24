@@ -53,6 +53,14 @@ describe("fluid physics", () => {
   });
 });
 
+it("every scheme can be picked for one part of the page", () => {
+  const css = themeToCss(createTheme());
+  for (const scheme of Object.keys(springs)) {
+    expect(css).toContain(`[data-motion="${scheme}"] {\n  --ex-motion-scheme: ${scheme};`);
+    expect(css).toContain(`--ex-motion-${scheme}-spatial-fast-easing: linear(`);
+  }
+});
+
 describe("fluid theme variables", () => {
   it("emits the fluid scheme, its tokens and --ex-motion-scheme", () => {
     const css = themeToCss(createTheme({ motion: { scheme: "fluid" } }));

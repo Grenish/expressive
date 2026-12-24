@@ -141,6 +141,7 @@ export function ThemeControls() {
           >
             <option value="expressive">expressive</option>
             <option value="standard">standard</option>
+            <option value="tactile">tactile</option>
             <option value="fluid">fluid</option>
           </select>
         </label>
