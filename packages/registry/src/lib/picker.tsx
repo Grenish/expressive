@@ -151,7 +151,7 @@ export interface PickerFieldProps {
   disabled?: boolean;
   /** Form field name for the hidden input. */
   name?: string;
-  /** Outlined fields cut the label out of the border; set the color behind the field when it isn't `surface`. */
+  /** Retained for compatibility. The outline now has a transparent notch. */
   labelBackground?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -184,7 +184,7 @@ export function PickerField({
   invalid,
   disabled,
   name,
-  labelBackground,
+  labelBackground: _labelBackground,
   open: openProp,
   onOpenChange,
   motion,
@@ -225,56 +225,70 @@ export function PickerField({
       data-invalid={invalid ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={cn("group/picker flex w-full flex-col gap-1 data-disabled:opacity-(--ex-disabled-content)", className)}
-      style={labelBackground ? ({ "--ex-field-label-bg": labelBackground } as React.CSSProperties) : undefined}
     >
       <Dialog.Root
         open={open}
         onOpenChange={(next) => setOpen(next)}
         onOpenChangeComplete={(next) => !next && onClosed?.()}
       >
-        <Dialog.Trigger
-          ref={trigger}
-          disabled={disabled}
-          aria-labelledby={`${id}-label ${id}-value`}
-          aria-describedby={description ? `${id}-description` : undefined}
-          aria-invalid={invalid || undefined}
-          className={cn(
-            "group state-layer relative flex h-14 w-full cursor-pointer items-center gap-3 px-4 text-start text-on-surface outline-none transition-colors spring-effects-fast",
-            "disabled:cursor-default [&_svg]:size-6 [&_svg]:shrink-0",
-            filled
-              ? [
-                  "rounded-t-shape-extra-small bg-surface-container-highest",
-                  "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-on-surface-variant after:transition-[height,background-color] after:spring-effects-fast",
-                  "focus-visible:after:h-0.5 focus-visible:after:bg-primary data-popup-open:after:h-0.5 data-popup-open:after:bg-primary",
-                  "group-data-invalid/picker:after:bg-error",
-                ]
-              : [
-                  "rounded-shape-extra-small border border-outline hover:border-on-surface",
-                  "focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_1px_var(--ex-color-primary)] data-popup-open:border-primary data-popup-open:shadow-[inset_0_0_0_1px_var(--ex-color-primary)]",
-                  "group-data-invalid/picker:border-error group-data-invalid/picker:shadow-[inset_0_0_0_1px_var(--ex-color-error)]",
-                ],
-          )}
-        >
-          <span className="relative flex h-full min-w-0 flex-1 flex-col justify-center">
-            <span
-              id={`${id}-label`}
+        <div className="relative rounded-shape-extra-small">
+          <Dialog.Trigger
+            ref={trigger}
+            disabled={disabled}
+            aria-labelledby={`${id}-label ${id}-value`}
+            aria-describedby={description ? `${id}-description` : undefined}
+            aria-invalid={invalid || undefined}
+            className={cn(
+              "group peer state-layer relative flex h-14 w-full cursor-pointer items-center gap-3 px-4 text-start text-on-surface outline-none transition-colors spring-effects-fast",
+              "disabled:cursor-default [&_svg]:size-6 [&_svg]:shrink-0",
+              filled
+                ? [
+                    "rounded-t-shape-extra-small bg-surface-container-highest",
+                    "after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-on-surface-variant after:transition-[height,background-color] after:spring-effects-fast",
+                    "focus-visible:after:h-0.5 focus-visible:after:bg-primary data-popup-open:after:h-0.5 data-popup-open:after:bg-primary",
+                    "group-data-invalid/picker:after:bg-error",
+                  ]
+                : "rounded-shape-extra-small",
+            )}
+          >
+            <span className="relative flex h-full min-w-0 flex-1 flex-col justify-center">
+              <span
+                id={`${id}-label`}
+                className={cn(
+                  "pointer-events-none absolute start-0 origin-top-left truncate text-body-large text-on-surface-variant transition-[transform,translate,scale,rotate,top,color] spring-spatial-fast rtl:origin-top-right",
+                  "group-data-popup-open:text-primary group-data-invalid/picker:text-error",
+                  // Scaled down, the label has room for a third more text.
+                  floated ? cn("max-w-[calc(100%/0.75)] scale-75", filled ? "top-2" : "-top-[9px]") : "top-1/2 max-w-full -translate-y-1/2",
+                )}
+              >
+                {label}
+              </span>
+              <span
+                id={`${id}-value`}
+                className={cn("truncate text-body-large tabular-nums", filled && "pt-4", hasValue ? "text-on-surface" : "text-on-surface-variant", !floated && "opacity-0")}
+              >
+                {text ?? placeholder ?? ""}
+              </span>
+            </span>
+            {icon}
+          </Dialog.Trigger>
+          {!filled && (
+            // The border, with a gap for the label: a legend as wide as its text, so whatever is behind the field shows through.
+            <fieldset
+              aria-hidden="true"
+              data-slot="picker-outline"
               className={cn(
-                "pointer-events-none absolute start-0 origin-top-left truncate text-body-large text-on-surface-variant transition-[transform,translate,scale,rotate,top,color] spring-spatial-fast rtl:origin-top-right",
-                "group-data-popup-open:text-primary group-data-invalid/picker:text-error",
-                floated ? (filled ? "top-2 scale-75" : "-top-2 -ms-1 scale-75 bg-(--ex-field-label-bg,var(--ex-color-surface)) px-1") : "top-1/2 -translate-y-1/2",
+                "pointer-events-none absolute inset-x-0 -top-1.5 bottom-0 m-0 min-w-0 rounded-[inherit] border border-outline px-[11px] transition-colors spring-effects-fast peer-[:hover:enabled]:border-on-surface",
+                "peer-[:is(:focus-visible,[data-popup-open])]:border-2 peer-[:is(:focus-visible,[data-popup-open])]:border-primary peer-[:is(:focus-visible,[data-popup-open])]:px-2.5",
+                "group-data-invalid/picker:border-2 group-data-invalid/picker:border-error group-data-invalid/picker:px-2.5",
               )}
             >
-              {label}
-            </span>
-            <span
-              id={`${id}-value`}
-              className={cn("truncate text-body-large tabular-nums", filled && "pt-4", hasValue ? "text-on-surface" : "text-on-surface-variant", !floated && "opacity-0")}
-            >
-              {text ?? placeholder ?? ""}
-            </span>
-          </span>
-          {icon}
-        </Dialog.Trigger>
+              <legend className={cn("block h-3 overflow-hidden whitespace-nowrap p-0 text-body-large opacity-0 transition-[max-width] spring-spatial-fast", floated ? "max-w-[calc(100%-2.25rem)]" : "max-w-0")}>
+                <span className="px-1 text-[0.75em] tracking-[calc(var(--ex-type-body-large-tracking)*0.75)]">{label}</span>
+              </legend>
+            </fieldset>
+          )}
+        </div>
         <Dialog.Portal>
           <Dialog.Backdrop
             // Over another dialog too, where the field often is.

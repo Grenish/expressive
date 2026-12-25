@@ -24,14 +24,12 @@ function Reminder() {
       <TimePicker
         label="Quiet from"
         variant="outlined"
-        labelBackground="var(--ex-color-surface-container-low)"
         defaultValue="22:00"
         minuteStep={15}
       />
       <TimePicker
         label="Quiet until"
         variant="outlined"
-        labelBackground="var(--ex-color-surface-container-low)"
         defaultValue="07:00"
         minuteStep={15}
       />

@@ -285,7 +285,6 @@ export function CalendarDemo() {
 export function DatePickerDemo() {
   const [date, setDate] = React.useState<Date | undefined>();
   const [today] = React.useState(() => new Date());
-  const behind = "var(--ex-color-surface-container-low)";
   return (
     <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
       <DatePicker label="Departure" value={date ?? null} onValueChange={setDate} supportingText="Pick a day, or drag it around" />
@@ -293,11 +292,10 @@ export function DatePickerDemo() {
       <DatePicker
         label="Appointment"
         variant="outlined"
-        labelBackground={behind}
         calendarProps={{ disabled: [{ dayOfWeek: [0, 6] }, { before: today }] }}
         supportingText="Weekdays only"
       />
-      <DatePicker label="Abgabe" variant="outlined" labelBackground={behind} locale="de-DE" labels={german} defaultValue={new Date(2027, 2, 12)} supportingText="In German, from Monday" />
+      <DatePicker label="Abgabe" variant="outlined" locale="de-DE" labels={german} defaultValue={new Date(2027, 2, 12)} supportingText="In German, from Monday" />
       <DateRangePicker label="Stay" calendarProps={{ numberOfMonths: 2 }} supportingText="Drag across the days" className="sm:col-span-2" />
     </div>
   );
