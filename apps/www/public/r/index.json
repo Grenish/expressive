@@ -1252,7 +1252,6 @@
     "description": "A field that opens a soft, springy clock, and the clock on its own: drag the hands or type, with 12 or 24 hours, limits and minute steps.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],

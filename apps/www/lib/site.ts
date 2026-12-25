@@ -121,9 +121,9 @@ export const titles: Record<string, string> = {
  * New, Updated and Fixed tags cover the latest changelog release only.
  * Replace all three lists with each release.
  */
-export const newComponents = new Set(["time-picker"]);
-export const updatedComponents = new Set(["calendar", "date-picker", "morphing"]);
-const fixedComponents = new Set(["calendar", "gauge"]);
+export const newComponents = new Set<string>();
+export const updatedComponents = new Set(["morphing"]);
+const fixedComponents = new Set(["alert"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
