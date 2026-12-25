@@ -1,5 +1,16 @@
 # @grenishrai/expressive
 
+## 0.3.0
+
+### Minor Changes
+
+- 4c919b2: Add the `gooey` motion scheme: tabs, navigation and the FAB menu move like thick liquid that stretches, snaps and melts back together. Set it with `--scheme gooey`. Like `fluid`, it needs the Motion or GSAP engine, so `init` picks Motion for it.
+- 54fc744: Add the `tactile` motion scheme: quick and crisp like a good mechanical key, for tools people click all day. It settles almost twice as fast as `expressive` and runs on every engine. Set it with `--scheme tactile`.
+
+### Patch Changes
+
+- beb04e2: Make the `emphasized` easing Material's real curve instead of a copy of `standard`. `theme export` writes it as an alias of `standard`, because W3C design tokens only allow cubic Béziers.
+
 ## 0.2.0
 
 ### Minor Changes
