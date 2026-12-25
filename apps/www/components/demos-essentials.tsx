@@ -20,6 +20,7 @@ import { Breadcrumb, BreadcrumbItem } from "@/registry/components/breadcrumb";
 import { Calendar } from "@/registry/components/calendar";
 import { DatePicker, type DateRange, DateRangePicker } from "@/registry/components/date-picker";
 import { Carousel, CarouselItem } from "@/registry/components/carousel";
+import { FilterChip } from "@/registry/components/chip";
 import { CodeBlock, CodeTabs } from "@/registry/components/code-block";
 import { PackageManagerLogo } from "@/components/command-tabs";
 import { MANAGERS, cliCommand } from "@/lib/package-managers";
@@ -285,7 +286,6 @@ export function CalendarDemo() {
 export function DatePickerDemo() {
   const [date, setDate] = React.useState<Date | undefined>();
   const [today] = React.useState(() => new Date());
-  const behind = "var(--ex-color-surface-container-low)";
   return (
     <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
       <DatePicker label="Departure" value={date ?? null} onValueChange={setDate} supportingText="Pick a day, or drag it around" />
@@ -293,11 +293,10 @@ export function DatePickerDemo() {
       <DatePicker
         label="Appointment"
         variant="outlined"
-        labelBackground={behind}
         calendarProps={{ disabled: [{ dayOfWeek: [0, 6] }, { before: today }] }}
         supportingText="Weekdays only"
       />
-      <DatePicker label="Abgabe" variant="outlined" labelBackground={behind} locale="de-DE" labels={german} defaultValue={new Date(2027, 2, 12)} supportingText="In German, from Monday" />
+      <DatePicker label="Abgabe" variant="outlined" locale="de-DE" labels={german} defaultValue={new Date(2027, 2, 12)} supportingText="In German, from Monday" />
       <DateRangePicker label="Stay" calendarProps={{ numberOfMonths: 2 }} supportingText="Drag across the days" className="sm:col-span-2" />
     </div>
   );
@@ -324,10 +323,13 @@ const places: Array<{ name: string; shape: MaterialShapeName; tone: string }> = 
   { name: "Hobart", shape: "gem", tone: "from-secondary to-tertiary" },
 ];
 
+const highlights = places.slice(0, 4);
+
 export function CarouselDemo() {
+  const [highlight, setHighlight] = React.useState(0);
   return (
     <div className="flex w-full flex-col gap-8">
-      <Carousel aria-label="Destinations">
+      <Carousel aria-label="Destinations" indicators>
         {places.map((place) => (
           <CarouselItem key={place.name} label={place.name}>
             <div className={`flex size-full items-center justify-center bg-linear-to-br ${place.tone}`}>
@@ -336,15 +338,25 @@ export function CarouselDemo() {
           </CarouselItem>
         ))}
       </Carousel>
-      <Carousel aria-label="Highlights" layout="hero" height="12rem">
-        {places.slice(0, 4).map((place) => (
-          <CarouselItem key={place.name} label={place.name}>
-            <div className={`flex size-full items-center justify-center bg-linear-to-tr ${place.tone}`}>
-              <Shape name={place.shape} className="size-24 text-on-primary/40" />
-            </div>
-          </CarouselItem>
-        ))}
-      </Carousel>
+      {/* The chips and the row steer each other. */}
+      <div className="flex flex-col gap-4">
+        <div role="group" aria-label="Go to a highlight" className="flex flex-wrap gap-2">
+          {highlights.map((place, index) => (
+            <FilterChip key={place.name} pressed={index === highlight} onPressedChange={() => setHighlight(index)}>
+              {place.name}
+            </FilterChip>
+          ))}
+        </div>
+        <Carousel aria-label="Highlights" layout="hero" height="12rem" indicators="start" value={highlight} onValueChange={setHighlight}>
+          {highlights.map((place) => (
+            <CarouselItem key={place.name} label={place.name}>
+              <div className={`flex size-full items-center justify-center bg-linear-to-tr ${place.tone}`}>
+                <Shape name={place.shape} className="size-24 text-on-primary/40" />
+              </div>
+            </CarouselItem>
+          ))}
+        </Carousel>
+      </div>
     </div>
   );
 }

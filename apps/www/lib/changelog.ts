@@ -38,11 +38,70 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "carousel-dots-and-value",
+    date: "2026-12-26",
+    displayDate: "December 26, 2026",
+    title: "A Carousel you can follow and steer",
+    tag: "Latest",
+    shape: "pill",
+    summary:
+      "The Carousel can show dots, tell your app which item is in focus and move to any item you choose. Labels on outlined pickers no longer hide what’s behind them, and floating labels line up in right-to-left text fields. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting and reporting all of this in [issue #35](https://github.com/Grenish/expressive/issues/35).",
+    highlights: [
+      { label: "Carousel", href: "/docs/components/carousel" },
+      { label: "Menu", href: "/docs/components/menu" },
+      { label: "Date picker", href: "/docs/components/date-picker" },
+      { label: "Text field", href: "/docs/components/text-field" },
+    ],
+    changes: [
+      {
+        kind: "added",
+        category: "components",
+        title: "Carousel dots",
+        description:
+          "Add `indicators` to a [Carousel](/docs/components/carousel) to show where the row is and jump along it. The dots sit in the middle, or across from the buttons with `indicators=\"start\"`. There is one for each place the row comes to rest, so every dot goes somewhere.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Know and set the item in focus",
+        description:
+          "`onValueChange` tells you which item someone brought into focus, whether they swiped, dragged or used a button. Set `value` to glide the row to an item from anywhere on the page, or `defaultValue` to choose where it starts.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Carousel buttons keep up",
+        description:
+          "Press Next twice quickly and the [Carousel](/docs/components/carousel) moves two items. It also stays on the same item when its width changes, such as when a phone turns.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Rounder menus",
+        description:
+          "The first and last items in a [Menu](/docs/components/menu) now follow the menu’s curve, as they do in Select. [Split button](/docs/components/split-button) menus match.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Labels on outlined pickers",
+        description:
+          "The label of an outlined [Date picker](/docs/components/date-picker) or [Time picker](/docs/components/time-picker) had a patch of color behind it. The border now has a real gap, so any background shows through. You can drop `labelBackground`, which no longer does anything there.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Text field labels in right-to-left layouts",
+        description:
+          "A floating label in a [Text field](/docs/components/text-field) drifted away from the start of the field in right-to-left layouts. It now lines up with the text, and with the gap in the border, in every variant.",
+      },
+    ],
+  },
+  {
     id: "gooey-and-tactile-motion",
     date: "2026-12-25",
     displayDate: "December 25, 2026",
     title: "Icons that melt into words, and two new kinds of motion",
-    tag: "Latest",
     shape: "ghostish",
     summary:
       "Morphing never cuts an icon up anymore: it leaps, turns liquid and pops into letters. Two motion schemes join the other three. Gooey makes tabs, navigation and menus stretch, snap and run back together like thick liquid, and tactile is quick and crisp for tools people click all day.",

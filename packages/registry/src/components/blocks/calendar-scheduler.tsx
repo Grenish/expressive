@@ -1799,7 +1799,6 @@ export function CalendarSchedulerBlock({
                 <DatePicker
                   label="Date"
                   variant="outlined"
-                  labelBackground="var(--ex-color-surface-container-high)"
                   value={draft.date}
                   onValueChange={(picked) => setDraft((prev) => ({ ...prev, date: picked ?? prev.date }))}
                 />

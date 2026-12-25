@@ -25,7 +25,11 @@ import { getSpring } from "@/registry/tokens/motion";
  * swims. A mouse can drag the row and fling it; releases and the buttons
  * settle on the nearest item with the motion scheme's spatial spring.
  *
- *   <Carousel aria-label="Featured trips">
+ * The row rests at a few stops, each with one item in focus. The last few items
+ * share the stop at the end, so there can be fewer stops than items. `value`,
+ * the dots and the buttons all go by these stops.
+ *
+ *   <Carousel aria-label="Featured trips" indicators>
  *     <CarouselItem><img src="…" alt="Lisbon" /></CarouselItem>
  *   </Carousel>
  */
@@ -47,6 +51,18 @@ interface Keyline {
   size: number;
 }
 
+/** A resting scroll position, and the item in focus there. */
+interface Stop {
+  at: number;
+  item: number;
+}
+
+/** Index of the stop that brings an item into focus: its own, or the end of the row. */
+function stopOf(stops: Stop[], item: number): number {
+  const own = stops.findIndex((stop) => stop.item >= item);
+  return own < 0 ? stops.length - 1 : own;
+}
+
 interface Geometry {
   width: number;
   large: number;
@@ -56,8 +72,7 @@ interface Geometry {
   end: Keyline[];
   maxScroll: number;
   shiftFrom: number;
-  /** Resting scroll positions. */
-  snaps: number[];
+  stops: Stop[];
 }
 
 /** Keylines for one arrangement of masked sizes, with an off-screen anchor at each end. `ref` is the focal keyline whose `u` equals its `loc`. */
@@ -108,10 +123,10 @@ function arrange(layout: Exclude<Layout, "uncontained">, width: number, count: n
   // The end arrangement takes over once the last item leaves the small keyline: past that, nothing would fill the end.
   const smallKeyline = start.at(-2)!.u;
   const shiftFrom = Math.min(maxScroll, Math.max(0, (count - 1) * (large + GAP) + large / 2 - smallKeyline));
-  const snaps: number[] = [];
-  for (let i = 0; i < count && i * (large + GAP) <= shiftFrom + 0.5; i++) snaps.push(i * (large + GAP));
-  if (maxScroll - (snaps.at(-1) ?? 0) > 0.5) snaps.push(maxScroll);
-  return { width, large, small, start, end, maxScroll, shiftFrom, snaps };
+  const stops: Stop[] = [];
+  for (let i = 0; i < count && i * (large + GAP) <= shiftFrom + 0.5; i++) stops.push({ at: i * (large + GAP), item: i });
+  if (maxScroll - (stops.at(-1)?.at ?? 0) > 0.5) stops.push({ at: maxScroll, item: count - 1 });
+  return { width, large, small, start, end, maxScroll, shiftFrom, stops };
 }
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -130,23 +145,35 @@ function place(lines: Keyline[], u: number): { loc: number; size: number } {
   return { loc: mix(a.loc, b.loc, t), size: mix(a.size, b.size, t) };
 }
 
-export interface CarouselProps extends Omit<React.ComponentProps<"section">, "aria-label"> {
+export interface CarouselProps extends Omit<React.ComponentProps<"section">, "aria-label" | "defaultValue"> {
   /** Names the carousel (required: it's a landmark-like region). */
   "aria-label": string;
   layout?: Layout;
   /** Item height. */
   height?: string;
+  /** Index of the item in focus. The row can always be scrolled, so keep it up to date from `onValueChange`. */
+  value?: number;
+  /** Index of the item in focus at first. */
+  defaultValue?: number;
+  /** Called with the item's index when someone brings another one into focus: by scrolling, dragging, a button, a dot or Tab. */
+  onValueChange?: (value: number) => void;
   /** Show previous/next buttons. */
   controls?: boolean;
+  /** Show a dot for each place the row comes to rest: in the middle, or at the start, across from the buttons. `true` is `"center"`. */
+  indicators?: boolean | "center" | "start";
   /** Labels, for translation. */
-  labels?: { previous?: string; next?: string; slide?: (index: number, count: number) => string };
+  labels?: { previous?: string; next?: string; slide?: (index: number, count: number) => string; indicators?: string };
 }
 
 export function Carousel({
   className,
   layout = "multi-browse",
   height = "16rem",
+  value,
+  defaultValue = 0,
+  onValueChange,
   controls = true,
+  indicators = false,
   labels,
   children,
   style,
@@ -157,8 +184,13 @@ export function Carousel({
   const reduced = React.useRef(reducedMotion);
   reduced.current = reducedMotion;
   const [geometry, setGeometry] = React.useState<Geometry | null>(null);
-  const [edges, setEdges] = React.useState({ start: true, end: false });
-  const settle = React.useRef<(direction: 1 | -1) => void>(() => {});
+  const [stops, setStops] = React.useState<Stop[]>([]);
+  const [item, setItem] = React.useState(value ?? defaultValue);
+  /** The item in focus, ahead of the render that shows it. */
+  const focused = React.useRef(item);
+  const change = React.useRef(onValueChange);
+  change.current = onValueChange;
+  const row = React.useRef<{ hold: () => void; follow: () => void; go: (index: number) => void }>(null);
   const count = React.Children.count(children);
   const keyed = layout !== "uncontained";
   const slideName = labels?.slide ?? ((index: number, total: number) => `${index + 1} of ${total}`);
@@ -168,17 +200,20 @@ export function Carousel({
     if (!root) return;
     const rtl = getComputedStyle(root).direction === "rtl" ? -1 : 1;
     let geo: Geometry | null = null;
-    let snaps: number[] = [0];
+    let stops: Stop[] = [];
+    /** Whether the row stands where it should since it was last laid out. Until then its scroll position says nothing about the item in focus. */
+    let placed = false;
+    /** The row's width when it was last measured. */
+    let measured = 0;
     let maxScroll = 0;
     let items: { item: HTMLElement; label: HTMLElement | null; transform: string; clip: string; fade: string }[] = [];
     let radius = 28;
-    let atStart = true;
-    let atEnd = false;
 
     const scrollPos = () => Math.abs(root.scrollLeft);
 
     /* Layout: measured once, and again only when the row's width or the item count changes. */
     const measure = () => {
+      measured = root.clientWidth;
       radius = parseFloat(getComputedStyle(root).getPropertyValue("--ex-shape-corner-extra-large")) || 28;
       const found = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="carousel-item"]'));
       items = found.map((item) => ({ item, label: item.querySelector<HTMLElement>('[data-slot="carousel-label"]'), transform: "", clip: "", fade: "" }));
@@ -186,30 +221,43 @@ export function Carousel({
         // Not laid out yet (inside a hidden tab, say): the resize observer measures again once it is.
         if (root.clientWidth <= 0) {
           geo = null;
+          placed = false;
           return;
         }
         const next = arrange(layout, root.clientWidth, found.length);
+        if (geo?.width === next.width) return;
         geo = next;
-        snaps = next.snaps;
         maxScroll = next.maxScroll;
-        setGeometry((prev) =>
-          prev && prev.width === next.width && prev.large === next.large && prev.maxScroll === next.maxScroll ? prev : next,
-        );
+        setGeometry(next);
+        rest(next.stops);
       } else {
         maxScroll = root.scrollWidth - root.clientWidth;
         const box = root.getBoundingClientRect();
         const scrolled = scrollPos();
-        const starts = found.map((item) => {
+        const next: Stop[] = [];
+        found.forEach((item, index) => {
           const rect = item.getBoundingClientRect();
-          return Math.min(maxScroll, (rtl > 0 ? rect.left - box.left : box.right - rect.right) + scrolled);
+          const at = Math.round(Math.min(maxScroll, (rtl > 0 ? rect.left - box.left : box.right - rect.right) + scrolled));
+          const last = next.at(-1);
+          if (last?.at === at) last.item = index;
+          else next.push({ at, item: index });
         });
-        snaps = [...new Set(starts.map((s) => Math.round(s)))].sort((a, b) => a - b);
+        if (next.length !== stops.length || next.some((stop, i) => stop.at !== stops[i]!.at)) rest(next);
       }
     };
 
-    /* Per frame: one read (the scroll position), then arithmetic and style writes. */
+    /** New stops. Once they're rendered, and the row is as long as it should be, `hold` puts it back on its item. */
+    const rest = (next: Stop[]) => {
+      stops = next;
+      placed = false;
+      setStops(next);
+    };
+
+    /* Per frame: read the scroll position, then arithmetic and style writes. */
     const update = () => {
       const s = scrollPos();
+      // When the row's width changes, the browser scrolls it before it's measured again. Nobody did that, so it isn't reported.
+      const steady = root.clientWidth === measured;
       if (geo) {
         const { width, large, small, start, end, shiftFrom } = geo;
         const uOf = (index: number) => index * (large + GAP) + large / 2 - s;
@@ -250,14 +298,20 @@ export function Carousel({
           }
         });
       }
-      // Re-render only when an end is reached or left, not on every frame.
-      const start = s <= 1;
-      const finish = s >= maxScroll - 1;
-      if (start !== atStart || finish !== atEnd) {
-        atStart = start;
-        atEnd = finish;
-        setEdges({ start, end: finish });
-      }
+      // While the row glides, the item it's heading for is in focus already.
+      if (placed && !settling && steady) focus(nearest(s));
+    };
+
+    /** Index of the stop closest to a scroll position. */
+    const nearest = (position: number) =>
+      stops.reduce((best, stop, i) => (Math.abs(stop.at - position) < Math.abs(stops[best]!.at - position) ? i : best), 0);
+
+    /** Re-renders only when the row gets to another stop, not on every frame. */
+    const focus = (index: number) => {
+      if (index === stopOf(stops, focused.current)) return;
+      focused.current = stops[index]!.item;
+      setItem(focused.current);
+      change.current?.(focused.current);
     };
 
     let frame = 0;
@@ -312,11 +366,27 @@ export function Carousel({
       };
       settling = requestAnimationFrame(tick);
     };
-    const nearest = (position: number) => snaps.reduce((best, snap) => (Math.abs(snap - position) < Math.abs(best - position) ? snap : best), snaps[0] ?? 0);
-    settle.current = (direction) => {
-      const s = scrollPos();
-      const target = direction > 0 ? snaps.find((snap) => snap > s + 1) : [...snaps].reverse().find((snap) => snap < s - 1);
-      if (target !== undefined) glide(target);
+    const go = (index: number, velocity?: number) => {
+      const target = stops[index];
+      if (!target) return;
+      focus(index);
+      glide(target.at, velocity);
+    };
+    const current = () => stops[stopOf(stops, focused.current)];
+    row.current = {
+      go,
+      follow: () => {
+        const target = current();
+        if (placed && target) glide(target.at);
+      },
+      hold: () => {
+        const target = current();
+        if (!target) return;
+        stop();
+        if (Math.abs(target.at - scrollPos()) >= 1) root.scrollTo({ left: target.at * rtl, behavior: "instant" });
+        placed = true;
+        update();
+      },
     };
 
     /*
@@ -355,7 +425,7 @@ export function Carousel({
         const [first, last] = [drag.samples[0], drag.samples.at(-1)];
         const elapsed = first && last ? (last[0] - first[0]) / 1000 : 0;
         const velocity = first && last && elapsed > 0 && event.timeStamp - last[0] < 80 ? (last[1] - first[1]) / elapsed : 0;
-        glide(nearest(scrollPos() + velocity * 0.2), velocity);
+        go(nearest(scrollPos() + velocity * 0.2), velocity);
         const suppress = (click: MouseEvent) => {
           click.preventDefault();
           click.stopPropagation();
@@ -372,11 +442,10 @@ export function Carousel({
       if (!geo) return;
       const item = (event.target as HTMLElement).closest<HTMLElement>('[data-slot="carousel-item"]');
       const index = items.findIndex((slot) => slot.item === item);
-      if (index >= 0) glide(nearest(Math.min(geo.maxScroll, index * (geo.large + GAP))));
+      if (index >= 0) go(stopOf(stops, index));
     };
 
     remeasure();
-    setEdges({ start: atStart, end: atEnd });
     root.addEventListener("scroll", schedule, { passive: true });
     root.addEventListener("wheel", stop, { passive: true });
     root.addEventListener("touchstart", stop, { passive: true });
@@ -407,6 +476,16 @@ export function Carousel({
     };
   }, [layout, count, keyed]);
 
+  React.useLayoutEffect(() => row.current?.hold(), [stops]);
+
+  React.useLayoutEffect(() => {
+    // What the row just reported comes back as `value`; only a different one moves it.
+    if (value === undefined || value === focused.current) return;
+    focused.current = value;
+    setItem(value);
+    row.current?.follow();
+  }, [value]);
+
   const arrow = (d: string) => (
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-6 rtl:-scale-x-100">
       <path d={d} />
@@ -414,6 +493,10 @@ export function Carousel({
   );
   const button =
     "state-layer focus-ring inline-flex size-10 cursor-pointer items-center justify-center rounded-shape-full bg-secondary-container text-on-secondary-container disabled:cursor-default disabled:opacity-(--ex-disabled-content)";
+
+  /** The stop the row is at, or heading for; -1 before it's laid out. */
+  const active = stopOf(stops, item);
+  const centered = indicators === true || indicators === "center";
 
   const slides = React.Children.map(children, (child, index) => (
     <ItemContext value={{ index, count, layout, name: slideName }}>{child}</ItemContext>
@@ -451,22 +534,44 @@ export function Carousel({
             style={{ width: geometry ? geometry.maxScroll + geometry.width : `calc(${count} * (var(--ex-carousel-large, min(18rem, 72cqw)) + ${GAP}px) - ${GAP}px)` }}
           >
             <div className="sticky start-0 h-full w-[100cqw] overflow-clip">{slides}</div>
-            {geometry?.snaps.map((snap) => (
-              <span key={snap} aria-hidden="true" className="absolute top-0 size-px snap-start" style={{ insetInlineStart: snap }} />
+            {stops.map(({ at }) => (
+              <span key={at} aria-hidden="true" className="absolute top-0 size-px snap-start" style={{ insetInlineStart: at }} />
             ))}
           </div>
         ) : (
           slides
         )}
       </div>
-      {controls && count > 1 && (
-        <div className="flex justify-end gap-2">
-          <button type="button" aria-label={labels?.previous ?? "Previous"} disabled={edges.start} onClick={() => settle.current(-1)} className={button}>
-            {arrow("M14 18 8 12l6-6 1.4 1.4-4.6 4.6 4.6 4.6Z")}
-          </button>
-          <button type="button" aria-label={labels?.next ?? "Next"} disabled={edges.end} onClick={() => settle.current(1)} className={button}>
-            {arrow("M12.6 12 8 7.4 9.4 6l6 6-6 6L8 16.6Z")}
-          </button>
+      {(controls || indicators) && count > 1 && (
+        // Centered dots stay in the middle of the row: the space before them mirrors the buttons after.
+        <div className={cn("flex min-h-6 items-center gap-3", centered && "justify-center", centered && controls && "before:flex-1")}>
+          {indicators && stops.length > 1 && (
+            <div role="group" aria-label={labels?.indicators ?? "Choose a slide"} data-slot="carousel-indicators" className="flex min-w-0">
+              {stops.map((stop, index) => (
+                <button
+                  key={stop.item}
+                  type="button"
+                  aria-label={slideName(stop.item, count)}
+                  aria-current={index === active ? "true" : undefined}
+                  onClick={() => row.current?.go(index)}
+                  // As many dots as there are, they share the room: narrower rather than on a second line.
+                  className="group/dot focus-ring flex h-6 w-6 min-w-0 cursor-pointer items-center justify-center rounded-shape-full transition-[width] spring-spatial-fast aria-[current=true]:w-10"
+                >
+                  <span className="h-2 w-1/3 rounded-full bg-outline transition-[width,background-color] spring-spatial-fast group-hover/dot:bg-on-surface group-aria-[current=true]/dot:w-3/5 group-aria-[current=true]/dot:bg-primary" />
+                </button>
+              ))}
+            </div>
+          )}
+          {controls && (
+            <div className={cn("flex justify-end gap-2", centered ? "flex-1" : "ms-auto")}>
+              <button type="button" aria-label={labels?.previous ?? "Previous"} disabled={active <= 0} onClick={() => row.current?.go(active - 1)} className={button}>
+                {arrow("M14 18 8 12l6-6 1.4 1.4-4.6 4.6 4.6 4.6Z")}
+              </button>
+              <button type="button" aria-label={labels?.next ?? "Next"} disabled={active >= 0 && active === stops.length - 1} onClick={() => row.current?.go(active + 1)} className={button}>
+                {arrow("M12.6 12 8 7.4 9.4 6l6 6-6 6L8 16.6Z")}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </section>

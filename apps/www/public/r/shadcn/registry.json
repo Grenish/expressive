@@ -972,7 +972,7 @@
     {
       "name": "carousel",
       "type": "registry:ui",
-      "description": "M3 carousel with snapping, masked edge items and parallax, in multi-browse, hero and uncontained layouts.",
+      "description": "M3 carousel with snapping, masked edge items, parallax and optional dots, in multi-browse, hero and uncontained layouts.",
       "dependencies": [],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",

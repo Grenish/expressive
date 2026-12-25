@@ -152,6 +152,17 @@ describe("DatePicker", () => {
   });
 });
 
+describe("DatePicker outline", () => {
+  it("leaves a gap for the label instead of painting behind it", () => {
+    const { container } = render(<DatePicker label="Departure" variant="outlined" locale="en-US" defaultValue={at(2026, 10, 20)} />);
+    expect(container.querySelector("fieldset[aria-hidden] > legend")).toHaveTextContent("Departure");
+    expect(container.querySelector('[id$="-label"]')!.className).not.toMatch(/\bbg-/);
+    // The outline repeats the label for its width only.
+    expect(screen.getByRole("button", { name: "Departure Oct 20, 2026" })).toBeInTheDocument();
+    expect(screen.queryByRole("group")).toBeNull();
+  });
+});
+
 describe("DatePicker typing", () => {
   it("types straight through, starting from anywhere", async () => {
     const { user, saved } = await open();

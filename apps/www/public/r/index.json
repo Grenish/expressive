@@ -1273,7 +1273,7 @@
   {
     "name": "carousel",
     "type": "component",
-    "description": "M3 carousel with snapping, masked edge items and parallax, in multi-browse, hero and uncontained layouts.",
+    "description": "M3 carousel with snapping, masked edge items, parallax and optional dots, in multi-browse, hero and uncontained layouts.",
     "internal": false,
     "group": "Containment",
     "dependencies": [],
