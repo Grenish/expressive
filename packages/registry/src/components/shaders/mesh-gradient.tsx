@@ -171,7 +171,7 @@ export function MeshGradient({
       onPointerEnter={(event) => {
         onPointerEnter?.(event);
         const scheme = resolveScheme(ref.current, motion);
-        followSpring.current = getSpring(scheme === "none" ? "expressive" : scheme, "spatial", "slow");
+        followSpring.current = getSpring(scheme === "none" ? "expressive" : scheme, "spatial", "slow", ref.current);
       }}
       onPointerMove={(event) => {
         onPointerMove?.(event);

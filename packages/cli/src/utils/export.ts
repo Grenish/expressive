@@ -70,7 +70,10 @@ function toDtcg({ colors, typography, motion, shape, spacing, elevation }: Theme
     duration: { $type: "duration", ...mapValues(motion.durations, (ms) => ({ $value: { value: ms / 1000, unit: "s" } })) },
     easing: {
       $type: "cubicBezier",
-      ...mapValues(motion.easings, (css) => ({ $value: css.match(/-?[\d.]+/g)!.map(Number) })),
+      // The format only has cubic Béziers. For the emphasized curve, which isn't one, Material falls back to standard.
+      ...mapValues(motion.easings, (css) => ({
+        $value: css.startsWith("cubic-bezier(") ? css.match(/-?[\d.]+/g)!.map(Number) : "{easing.standard}",
+      })),
     },
     // The format has no type for springs, so their numbers are kept as they are.
     spring: {

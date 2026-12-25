@@ -178,8 +178,8 @@ const docs: Array<Omit<PageSeo, "section">> = [
     name: "Motion",
     title: "Material 3 Expressive motion: spring tokens",
     description:
-      "Spring motion tokens from Material 3 Expressive for React and CSS: expressive, standard and fluid springs, with Motion or GSAP, and reduced motion built in.",
-    og: { seed: "blue", art: "motion", eyebrow: "Foundations", headline: "Spring motion", subtitle: "Expressive, standard and fluid springs for React and CSS." },
+      "Spring motion tokens from Material 3 Expressive for React and CSS: expressive, standard, tactile, fluid and gooey springs, with Motion or GSAP, and reduced motion built in.",
+    og: { seed: "blue", art: "motion", eyebrow: "Foundations", headline: "Spring motion", subtitle: "Expressive, standard, tactile, fluid and gooey springs for React and CSS." },
   },
   {
     path: "/docs/elevation",
@@ -627,7 +627,7 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   },
   "morphing": {
     title: "Morph an SVG icon into text in React",
-    description: "Animate a React icon, inline SVG or Material shape into a word and back. Type your own word, slow down the animation and scrub through each letter.",
+    description: "Melt a React icon, inline SVG or Material shape into a word and back. Type your own word, slow down the animation and scrub through every drop.",
   },
 };
 
@@ -663,7 +663,7 @@ const componentTaglines: Record<string, string> = {
   snackbar: "One-at-a-time messages with an optional action.",
   tooltip: "Plain and rich tooltips with hover and keyboard triggers.",
   shape: "All 35 Material 3 Expressive shapes, morphing on springs.",
-  morphing: "From an icon to a word and back, letter by letter.",
+  morphing: "An icon melts into drops that pop into a word.",
   loading: "The shape-morphing loader, plus five more variants.",
   "button-group": "Buttons that react to each other, and connected toggles.",
   "split-button": "A main action plus a menu that morphs open.",

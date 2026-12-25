@@ -50,7 +50,7 @@
   {
     "name": "motion",
     "type": "token",
-    "description": "Motion tokens (expressive, standard, fluid), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
+    "description": "Motion tokens (expressive, standard, tactile, fluid, gooey), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
     "internal": true,
     "group": "Libraries",
     "dependencies": [],
@@ -66,6 +66,10 @@
       },
       {
         "path": "adapters/types.ts",
+        "target": "lib"
+      },
+      {
+        "path": "adapters/inline-styles.ts",
         "target": "lib"
       },
       {
@@ -86,6 +90,35 @@
       },
       {
         "path": "use-fluid.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "goo-motion",
+    "type": "lib",
+    "description": "Shapes that melt into each other: the outline, the physics and the hooks behind the gooey motion scheme.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [],
+    "registryDependencies": [
+      "motion"
+    ],
+    "files": [
+      {
+        "path": "goo.ts",
+        "target": "lib"
+      },
+      {
+        "path": "goo-travel.ts",
+        "target": "lib"
+      },
+      {
+        "path": "goo-bud.ts",
+        "target": "lib"
+      },
+      {
+        "path": "use-goo.ts",
         "target": "lib"
       }
     ]
@@ -504,6 +537,7 @@
     ],
     "registryDependencies": [
       "utils",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -525,6 +559,7 @@
     "registryDependencies": [
       "utils",
       "navigation-bar",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -658,7 +693,7 @@
   {
     "name": "morphing",
     "type": "component",
-    "description": "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+    "description": "Melt an SVG icon or a Material shape into drops that pop into a word, and back again.",
     "internal": false,
     "group": "Containment",
     "dependencies": [],
@@ -672,6 +707,10 @@
       {
         "path": "morphing.tsx",
         "target": "components"
+      },
+      {
+        "path": "contour.ts",
+        "target": "lib"
       },
       {
         "path": "word-morph.ts",
@@ -760,6 +799,7 @@
       "fab",
       "ripple",
       "motion",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -824,6 +864,7 @@
       "utils",
       "material-shapes",
       "motion",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -945,6 +986,7 @@
     "registryDependencies": [
       "utils",
       "motion",
+      "goo-motion",
       "styles"
     ],
     "files": [
@@ -1210,7 +1252,6 @@
     "description": "A field that opens a soft, springy clock, and the clock on its own: drag the hands or type, with 12 or 24 hours, limits and minute steps.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -1359,6 +1400,7 @@
     "registryDependencies": [
       "utils",
       "motion",
+      "goo-motion",
       "button",
       "tooltip",
       "styles"

@@ -45,7 +45,7 @@
           }
         },
         "shape": { "enum": ["expressive", "soft", "sharp"] },
-        "motionScheme": { "enum": ["expressive", "standard", "fluid"], "default": "expressive" },
+        "motionScheme": { "enum": ["expressive", "standard", "tactile", "fluid", "gooey"], "default": "expressive" },
         "fluid": {
           "type": "object",
           "description": "Overrides for the fluid motion scheme. Settings left out keep their default.",
@@ -82,7 +82,7 @@
   "not": {
     "properties": {
       "motion": { "const": "css" },
-      "theme": { "type": "object", "required": ["motionScheme"], "properties": { "motionScheme": { "const": "fluid" } } }
+      "theme": { "type": "object", "required": ["motionScheme"], "properties": { "motionScheme": { "enum": ["fluid", "gooey"] } } }
     }
   }
 }

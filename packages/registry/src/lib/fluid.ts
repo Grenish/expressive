@@ -9,7 +9,7 @@
  * deform alike.
  */
 
-import type { FluidTokens } from "@/registry/tokens/motion";
+import { type FluidTokens, type GooeyTokens, type SoftScheme, defaultMotion } from "@/registry/tokens/motion";
 import type { Spring } from "@/registry/lib/spring";
 
 export interface FluidPose {
@@ -72,17 +72,23 @@ export function poseTransform(pose: FluidPose, shape: FluidShape): string {
   return parts.join(" ");
 }
 
-/** Fluid tokens from the element's CSS variables (so themes can tune them). */
-export function readFluidTokens(element: Element, fallback: FluidTokens): FluidTokens {
+/** A scheme's shape tokens from the element's CSS variables (so themes can tune them). */
+export function readSoftTokens(element: Element, scheme: "gooey"): GooeyTokens;
+export function readSoftTokens(element: Element, scheme: SoftScheme): FluidTokens;
+export function readSoftTokens(element: Element, scheme: SoftScheme): FluidTokens {
   const style = getComputedStyle(element);
   const read = (name: string, value: number) => {
-    const parsed = Number.parseFloat(style.getPropertyValue(name));
+    const parsed = Number.parseFloat(style.getPropertyValue(`--ex-${scheme}-${name}`));
     return Number.isFinite(parsed) ? parsed : value;
   };
-  return {
-    viscosity: read("--ex-fluid-viscosity", fallback.viscosity),
-    maxStretch: read("--ex-fluid-max-stretch", fallback.maxStretch),
-    squash: read("--ex-fluid-squash", fallback.squash),
-    wobble: read("--ex-fluid-wobble", fallback.wobble),
+  const fallback = defaultMotion[scheme];
+  const tokens = {
+    viscosity: read("viscosity", fallback.viscosity),
+    maxStretch: read("max-stretch", fallback.maxStretch),
+    squash: read("squash", fallback.squash),
+    wobble: read("wobble", fallback.wobble),
   };
+  if (scheme === "fluid") return tokens;
+  const { stick, reach } = defaultMotion.gooey;
+  return { ...tokens, stick: read("stick", stick), reach: read("reach", reach) } as GooeyTokens;
 }

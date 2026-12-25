@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import { type MaterialShapeName, shapePaths } from "@/registry/tokens/material-shapes";
-import { durations } from "@/registry/tokens/motion";
+import { durations, getSpring } from "@/registry/tokens/motion";
 import { resolveScheme } from "@/registry/lib/use-fluid";
 import type { MotionProp } from "@/registry/lib/use-motion";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 import { cn } from "@/registry/lib/utils";
-import { wordMorph } from "@/registry/lib/word-morph";
+import { type Mask, nearest, wordMorph } from "@/registry/lib/word-morph";
 
 type Side = "icon" | "word";
 type Source =
@@ -35,17 +35,29 @@ const clamp = (t: number) => Math.max(0, Math.min(1, t || 0));
 const position = (side: Side) => side === "word" ? 1 : 0;
 type Draw = (progress: number) => void;
 
-// Read the actual rendered SVG. This also works with ref-forwarding icons,
-// components that wrap an SVG, and custom marks built from several paths.
-async function snapshot(svg: SVGSVGElement, width: number, height: number) {
+const paints = ["color", "fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-opacity", "stroke-dasharray", "opacity"];
+const unseen = new Set(["none", "transparent", "rgba(0, 0, 0, 0)"]);
+
+/**
+ * Read the actual rendered SVG. This also works with ref-forwarding icons,
+ * components that wrap an SVG, and custom marks built from several paths.
+ * A silhouette has everything visible in solid black.
+ */
+async function snapshot(svg: SVGSVGElement, width: number, height: number, silhouette: boolean) {
   const copy = svg.cloneNode(true) as SVGSVGElement;
   const nodes = [svg, ...svg.querySelectorAll("*")];
-  const clones = [copy, ...copy.querySelectorAll("*")];
+  const clones = [copy, ...copy.querySelectorAll<SVGElement>("*")];
   for (const [i, node] of nodes.entries()) {
     const style = getComputedStyle(node);
-    for (const key of ["color", "fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-opacity", "stroke-dasharray", "opacity"]) {
-      const value = style.getPropertyValue(key);
-      if (value && !value.includes("url(")) clones[i]!.setAttribute(key, value);
+    const solid = silhouette && !node.closest("mask");
+    for (const key of paints) {
+      let value = style.getPropertyValue(key);
+      if (solid && (key === "fill" || key === "stroke")) value = unseen.has(value) ? "none" : "#000";
+      if (solid && key.endsWith("opacity")) value = Number(value) ? "1" : "0";
+      if (!value || value.includes("url(")) continue;
+      clones[i]!.setAttribute(key, value);
+      // An inline style would win over the attribute.
+      clones[i]!.style?.removeProperty(key);
     }
   }
   if (!copy.hasAttribute("viewBox")) copy.setAttribute("viewBox", `0 0 ${svg.clientWidth} ${svg.clientHeight}`);
@@ -57,66 +69,222 @@ async function snapshot(svg: SVGSVGElement, width: number, height: number) {
   return image;
 }
 
-async function prepare(canvas: HTMLCanvasElement, svg: SVGSVGElement, text: HTMLSpanElement): Promise<Draw | null> {
-  const box = canvas.getBoundingClientRect();
-  if (!box.width || !box.height) return null;
-  // Supersample small icons, but bound the work for large display type.
-  const scale = Math.min(4, 1600 / box.width, Math.sqrt(240000 / (box.width * box.height)));
-  const width = Math.ceil(box.width * scale), height = Math.ceil(box.height * scale);
-  const buffer = document.createElement("canvas");
-  buffer.width = width;
-  buffer.height = height;
-  const ctx = buffer.getContext("2d", { willReadFrequently: true });
+type Paint = (ctx: CanvasRenderingContext2D) => void;
+
+/** Paint a box of the page, at `scale` pixels to one CSS pixel. */
+function raster({ x, y, width, height }: { x: number; y: number; width: number; height: number }, scale: number, paint: Paint) {
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  ctx.canvas.width = Math.max(1, Math.round(width * scale));
+  ctx.canvas.height = Math.max(1, Math.round(height * scale));
+  ctx.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
+  paint(ctx);
+  return ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
+}
+
+/** The alpha of an image, 0 to 1, with every 2×2 pixels made one. */
+function inkOf(image: ImageData): Mask {
+  const width = image.width >> 1, height = image.height >> 1;
+  const ink = new Float32Array(width * height);
+  const alpha = (x: number, y: number) => image.data[(y * image.width + x) * 4 + 3]!;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      ink[y * width + x] = (alpha(x * 2, y * 2) + alpha(x * 2 + 1, y * 2) + alpha(x * 2, y * 2 + 1) + alpha(x * 2 + 1, y * 2 + 1)) / 1020;
+    }
+  }
+  return { width, height, data: ink };
+}
+
+/**
+ * The colors in `ink`, carried outwards so they can be stretched past their own edge.
+ * Null when there's nothing but one opaque `color`.
+ */
+function dye(image: ImageData, ink: ImageData, [r, g, b]: Uint8ClampedArray): HTMLCanvasElement | null {
+  const { width, height, data } = image;
+  const seed = new Uint8Array(width * height);
+  let plain = true;
+  for (let i = 0; i < seed.length; i++) {
+    const cover = ink.data[i * 4 + 3]!;
+    if (cover < 160) continue;
+    seed[i] = 1;
+    data[i * 4 + 3] = (data[i * 4 + 3]! * 255) / cover;
+    const off = Math.abs(data[i * 4]! - r!) + Math.abs(data[i * 4 + 1]! - g!) + Math.abs(data[i * 4 + 2]! - b!) + 255 - data[i * 4 + 3]!;
+    if (off > 24) plain = false;
+  }
+  if (plain) return null;
+  const from = nearest(seed, width, height);
+  for (let i = 0; i < seed.length; i++) if (!seed[i] && from[i]! >= 0) data.copyWithin(i * 4, from[i]! * 4, from[i]! * 4 + 4);
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  ctx.canvas.width = width;
+  ctx.canvas.height = height;
+  ctx.putImageData(image, 0, 0);
+  return ctx.canvas;
+}
+
+async function prepare(root: HTMLElement, canvas: HTMLCanvasElement, svg: SVGSVGElement, text: HTMLElement, bounce: number): Promise<Draw | null> {
   const screen = canvas.getContext("2d");
-  if (!ctx || !screen) return null;
-
-  const rect = svg.getBoundingClientRect();
-  const image = await snapshot(svg, rect.width * scale, rect.height * scale);
-  const scaleX = width / box.width;
-  ctx.scale(scaleX, height / box.height);
-  ctx.drawImage(image, rect.left - box.left, rect.top - box.top, rect.width, rect.height);
-  const icon = ctx.getImageData(0, 0, width, height);
-  ctx.clearRect(0, 0, box.width, box.height);
-
+  const frame = root.getBoundingClientRect();
+  if (!screen || !frame.width || !frame.height) return null;
   const style = getComputedStyle(text);
+  // Everything is measured as it's seen, so take out the scale of an ancestor.
+  const ratio = frame.width / root.offsetWidth;
+  const zoom = Math.abs(ratio - 1) < 0.02 ? 1 : ratio;
+  const dpr = window.devicePixelRatio || 1;
+  const em = parseFloat(style.fontSize) * zoom;
+
+  // Browsers paint an SVG and a line of text on whole screen pixels, so the frames next to them have to as well.
+  const snap = (value: number) => Math.round(value * dpr) / dpr;
+  const seen = svg.getBoundingClientRect();
+  const mark = { left: snap(seen.left), top: snap(seen.top), width: seen.width, height: seen.height };
+  const bounds = text.getBoundingClientRect();
+  // Leave room to hop, but none past the side of the page, where it would add a scrollbar.
+  const page = document.documentElement.clientWidth;
+  const [first, last] = [Math.min(mark.left, bounds.left), Math.max(seen.right, bounds.right)];
+  const x = Math.floor(Math.max(first - em * 0.3, first < 0 ? -Infinity : 0) * dpr) / dpr;
+  const y = Math.floor((Math.min(mark.top, bounds.top) - em * 0.45) * dpr) / dpr;
+  const width = Math.floor((Math.min(last + em * 0.3, last > page ? Infinity : page) - x) * dpr);
+  const height = Math.ceil((Math.max(seen.bottom, bounds.bottom) + em * 0.35 - y) * dpr);
+  const area = { x, y, width: width / dpr, height: height / dpr };
+
+  const drawIcon = async (scale: number, silhouette: boolean): Promise<Paint> => {
+    const image = await snapshot(svg, mark.width * scale, mark.height * scale, silhouette);
+    return (ctx) => ctx.drawImage(image, mark.left, mark.top, mark.width, mark.height);
+  };
+
   // innerText includes the effect of CSS text-transform.
   const word = text.innerText;
-  const bounds = text.getBoundingClientRect();
-  const baseline = text.lastElementChild!.getBoundingClientRect().top - box.top;
+  const baseline = snap(text.lastElementChild!.getBoundingClientRect().top);
   const rtl = style.direction === "rtl";
-  ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
-  ctx.direction = rtl ? "rtl" : "ltr";
-  ctx.textAlign = "left";
-  ctx.fillStyle = style.color;
-  const advance = ctx.measureText(word).width;
+  const type: Paint = (ctx) => {
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
+    ctx.wordSpacing = style.wordSpacing;
+    ctx.fontKerning = style.fontKerning as CanvasFontKerning;
+    ctx.fontVariantCaps = style.fontVariantCaps as CanvasFontVariantCaps;
+    ctx.direction = rtl ? "rtl" : "ltr";
+    ctx.textAlign = "left";
+  };
+  const ruler = document.createElement("canvas").getContext("2d")!;
+  type(ruler);
+  const advance = ruler.measureText(word).width;
   if (!advance) return null;
   const stretch = bounds.width / advance;
-  ctx.translate(bounds.left - box.left, baseline);
-  ctx.scale(stretch, 1);
-  ctx.fillText(word, 0, 0);
+  const drawWord = (color: string): Paint => (ctx) => {
+    type(ctx);
+    ctx.fillStyle = color;
+    ctx.translate(bounds.left, baseline);
+    ctx.scale(stretch, zoom);
+    ctx.fillText(word, 0, 0);
+  };
 
+  // As fine a grid as the type needs, but bound the work for large display type.
+  const step = Math.max(em / 150, 0.5 / dpr, Math.sqrt((area.width * area.height) / 180000));
+  // Canvas text snaps to whole rows too, so put the baseline on one.
+  const grid = { ...area, y: baseline - Math.ceil((baseline - y) / step) * step };
+  grid.height += y - grid.y;
   // Measure prefixes of the shaped word, keeping combining marks together.
   const segments = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(word);
   const breaks = Array.from(segments).slice(1).map(({ index }) => {
-    const offset = ctx.measureText(word.slice(0, index)).width * stretch;
-    return Math.round(((rtl ? bounds.right - offset : bounds.left + offset) - box.left) * scaleX);
+    const offset = ruler.measureText(word.slice(0, index)).width * stretch;
+    return ((rtl ? bounds.right - offset : bounds.left + offset) - x) / step;
   });
-  const render = wordMorph(icon, ctx.getImageData(0, 0, width, height), rtl ? breaks.reverse() : breaks, rtl);
-  if (!render) return null;
+  const morph = wordMorph({
+    icon: inkOf(raster(grid, 2 / step, await drawIcon(2 / step, true))),
+    word: inkOf(raster(grid, 2 / step, drawWord("#000"))),
+    breaks: rtl ? breaks.reverse() : breaks,
+    rtl,
+    em: em / step,
+    bounce,
+  });
+  if (!morph) return null;
 
-  const frame = screen.createImageData(width, height);
+  // Colors only need work when there's more than the text's own.
+  const color = style.color;
+  const flat = raster({ x: 0, y: 0, width: 1, height: 1 }, 1, (ctx) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+  }).data;
+  const fine = Math.min(dpr, 640 / mark.width);
+  const around = { x: mark.left - mark.width / 2, y: mark.top - mark.height / 2, width: mark.width * 2, height: mark.height * 2 };
+  const iconDye = dye(raster(around, fine, await drawIcon(fine, false)), raster(around, fine, await drawIcon(fine, true)), flat);
+  const wordDye = dye(raster(area, dpr, drawWord(color)), raster(area, dpr, drawWord("#000")), flat);
+
+  const scale = step * dpr;
+  const lift = (y - grid.y) * dpr;
+  const trace = (px: Float32Array, py: Float32Array, length: number) => {
+    screen.moveTo((px[0]! + 0.5) * scale, (py[0]! + 0.5) * scale - lift);
+    for (let i = 1; i < length; i++) screen.lineTo((px[i]! + 0.5) * scale, (py[i]! + 0.5) * scale - lift);
+    screen.closePath();
+  };
   return (progress) => {
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
-    render(frame, progress);
-    screen.putImageData(frame, 0, 0);
+    canvas.style.left = `${(x - frame.left) / zoom - root.clientLeft}px`;
+    canvas.style.top = `${(y - frame.top) / zoom - root.clientTop}px`;
+    canvas.style.width = `${area.width / zoom}px`;
+    canvas.style.height = `${area.height / zoom}px`;
+    screen.clearRect(0, 0, width, height);
+    screen.beginPath();
+    const letters = morph.outline(progress, trace);
+    screen.fillStyle = color;
+    if (!iconDye && !wordDye) {
+      screen.fill();
+      return;
+    }
+    // Give each letter a strip of the canvas with its own mix of colors, then keep what's inside the outline.
+    screen.globalCompositeOperation = "lighter";
+    for (const [i, letter] of letters.entries()) {
+      const { now, icon, word: home } = letter;
+      const [before, after] = [letters[i - 1], letters[i + 1]];
+      const start = before ? (before.now.x + before.now.w / 2 + now.x - now.w / 2) / 2 : now.x - now.w / 2;
+      const end = after ? (after.now.x - after.now.w / 2 + now.x + now.w / 2) / 2 : now.x + now.w / 2;
+      const from = before ? Math.round(start * scale) : 0;
+      const to = after ? Math.round(end * scale) : width;
+      // In thin slices, so colors run on from one letter into the next.
+      const thin = iconDye ? Math.max(1, Math.ceil((end - start) * scale / 12)) : to - from;
+      for (let slice = from; slice < to; slice += thin) {
+        const size = Math.min(thin, to - slice);
+        const at = (slice + size / 2) / scale;
+        const side = at < now.x ? before : after;
+        const reach = at < now.x ? now.x - start : end - now.x;
+        const share = side ? clamp(Math.abs(at - now.x) / reach) / 2 : 0;
+        const blend = (own: number, other = own) => own + (other - own) * share;
+        const done = blend(letter.done, side?.done);
+        screen.globalAlpha = 1 - done;
+        if (!iconDye) screen.fillRect(slice, 0, size, height);
+        else if (done < 1) {
+          const tall = blend(now.h, side?.now.h);
+          const middle = blend(now.y, side?.now.y);
+          const u = icon.x + icon.w * (0.5 + (at - now.x) / reach / 2);
+          const w = (icon.w * size) / scale / reach / 2;
+          screen.drawImage(
+            iconDye,
+            (x + (u - w / 2) * step - around.x) * fine, (grid.y + (icon.y - icon.h / 2) * step - around.y) * fine, w * step * fine, icon.h * 2 * step * fine,
+            slice, (middle - tall) * scale - lift, size, tall * 2 * scale,
+          );
+        }
+        screen.globalAlpha = done;
+        if (!wordDye) screen.fillRect(slice, 0, size, height);
+        else {
+          const [px, py] = [home.w / now.w, home.h / now.h];
+          screen.drawImage(
+            wordDye,
+            (home.x + home.w / 2 + (slice / scale - now.x) * px) * scale, (home.y + home.h / 2 - now.h * py) * scale - lift, size * px, home.h * 2 * scale,
+            slice, (now.y - now.h) * scale - lift, size, now.h * 2 * scale,
+          );
+        }
+      }
+    }
+    screen.globalAlpha = 1;
+    screen.globalCompositeOperation = "destination-in";
+    screen.fillStyle = "#000";
+    screen.fill();
+    screen.globalCompositeOperation = "source-over";
   };
 }
 
-/** Morph an SVG or Material shape into live type and back. */
+/** Melt an SVG or Material shape into live type and back. */
 export function Morphing({
-  icon, shape, word, show, start = "icon", duration = durations["extra-long"] + durations.medium,
+  icon, shape, word, show, start = "icon", duration = durations["extra-long"] + durations.long,
   hold = durations["extra-long"] * 2, paused = false, progress, onProgressChange, motion, className, ...props
 }: MorphingProps) {
   const root = React.useRef<HTMLSpanElement>(null);
@@ -132,10 +300,13 @@ export function Morphing({
 
   React.useLayoutEffect(() => {
     const element = root.current!, source = mark.current!, label = text.current!;
-    if (reduced || resolveScheme(element, motion) === "none" || !word.trim()) {
+    const scheme = resolveScheme(element, motion);
+    if (reduced || scheme === "none" || !word.trim()) {
       setDraw(null);
       return;
     }
+    // Letters land as springily as the rest of the scheme.
+    const bounce = clamp((1 - getSpring(scheme, "spatial", "fast", element).dampingRatio) / 0.4);
     // Watch DOM changes instead of the JSX object's identity. Scrubbing in a
     // parent that passes icon={<Heart />} mustn't re-sample the icon every frame.
     let version = 0, lastStyle = "";
@@ -147,7 +318,7 @@ export function Morphing({
       const id = ++version;
       lastStyle = textStyle();
       const svg = source.querySelector("svg");
-      const paint = svg ? await prepare(canvas.current!, svg, label).catch(() => null) : null;
+      const paint = svg ? await prepare(element, canvas.current!, svg, label, bounce).catch(() => null) : null;
       if (id === version) setDraw(() => paint);
     };
     const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refresh) : null;
@@ -268,7 +439,7 @@ export function Morphing({
       <span ref={text} aria-hidden="true" className="whitespace-pre [grid-area:1/1]" style={{ opacity: initial < 0.5 ? 0 : 1 }}>
         {word}<span className="inline-block w-0 align-baseline" />
       </span>
-      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute -top-[12.5%] -left-[6.25%] h-[125%] w-[112.5%] max-w-none" style={{ opacity: 0 }} />
+      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 size-0 max-w-none" style={{ opacity: 0 }} />
     </span>
   );
 }

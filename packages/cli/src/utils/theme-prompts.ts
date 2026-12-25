@@ -1,5 +1,5 @@
 import { type SchemeVariant, schemeVariants } from "@/registry/tokens/colors";
-import type { MotionScheme } from "@/registry/tokens/motion";
+import { type MotionScheme, isSoftScheme } from "@/registry/tokens/motion";
 import { type Config, HEX, type MotionEngine, type ShapeScale } from "./config";
 import { select, text } from "./prompt";
 import type { ThemeFlags } from "./theme-flags";
@@ -34,7 +34,9 @@ export const askScheme = (initial: MotionScheme) =>
     options: [
       { value: "expressive", label: "Expressive", hint: "springy, Material default" },
       { value: "standard", label: "Standard", hint: "calmer" },
-      { value: "fluid", label: "Fluid", hint: "soft and gooey; needs Motion or GSAP" },
+      { value: "tactile", label: "Tactile", hint: "quick and crisp, like a good key" },
+      { value: "fluid", label: "Fluid", hint: "soft, stretches and wobbles; needs Motion or GSAP" },
+      { value: "gooey", label: "Gooey", hint: "shapes melt together and pull apart; needs Motion or GSAP" },
     ],
     initial,
   });
@@ -43,12 +45,12 @@ export const askEngine = (scheme: MotionScheme, initial: MotionEngine) =>
   select<MotionEngine>({
     message: "Motion engine",
     options: [
-      // Fluid needs per-frame velocity, so CSS isn't offered for it.
-      ...(scheme === "fluid" ? [] : [{ value: "css" as const, label: "CSS", hint: "no dependency" }]),
+      // Fluid and gooey need per-frame velocity, so CSS isn't offered for them.
+      ...(isSoftScheme(scheme) ? [] : [{ value: "css" as const, label: "CSS", hint: "no dependency" }]),
       { value: "motion", label: "Motion", hint: "formerly Framer Motion" },
       { value: "gsap", label: "GSAP" },
     ],
-    initial: scheme === "fluid" && initial === "css" ? "motion" : initial,
+    initial: isSoftScheme(scheme) && initial === "css" ? "motion" : initial,
   });
 
 export const askShape = (initial: ShapeScale) =>

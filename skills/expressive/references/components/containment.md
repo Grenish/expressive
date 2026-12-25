@@ -19,7 +19,7 @@ Back to the full catalog index: [`references/components.md`](../components.md).
 - [Dialog](#dialog) (`dialog`) — Modal dialog with focus trapping and spring enter/exit transitions.
 - [Divider](#divider) (`divider`) — Horizontal and vertical dividers, full width or inset.
 - [List](#list) (`list`) — One-, two- and three-line lists with leading and trailing slots, standard or segmented.
-- [Morphing](#morphing) (`morphing`) — Turn an SVG icon or a Material shape into a word, letter by letter, and back again.
+- [Morphing](#morphing) (`morphing`) — Melt an SVG icon or a Material shape into drops that pop into a word, and back again.
 - [Popover](#popover) (`popover`) — A small anchored surface for content that's more than a tooltip and less than a dialog.
 - [Preview card](#preview-card) (`preview-card`) — Hover destination preview card for links and citations without disrupting keyboard focus, built on Base UI.
 - [Scroll area](#scroll-area) (`scroll-area`) — Native scrolling with slim overlay scrollbars that appear on scroll or hover, and optional faded edges.
@@ -71,7 +71,7 @@ import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/co
 | `onValueChange` | `(value) => void` |  | Called when sections open or close. |
 | `multiple` | `boolean` | `false` | Allow several sections open at once. |
 | `hiddenUntilFound` | `boolean` | `false` | Let the browser's find-in-page search closed panels and open them. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **AccordionItem**
 
@@ -201,7 +201,7 @@ import {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `handle` | `boolean` | `true` | Show the drag handle. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -268,7 +268,7 @@ import {
 | `selected` | `boolean` | `false` | Highlights the card with a primary ring and tonal container fill. |
 | `disabled` | `boolean` | `false` | Dims and disables an interactive card. |
 | `render` | `ReactElement` |  | Element to render as, e.g. `<a href>` or `<button type="button">`. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **CardMedia**
 
@@ -433,7 +433,7 @@ import { BarChart, Chart, ChartLegend, DonutChart, Sparkline } from "@/component
 | `variant` | `"plain" \| "outlined" \| "filled"` | `"plain"` | `plain` sits cleanly inside a Card; `outlined` and `filled` frame standalone charts. |
 | `hiddenSeries / defaultHiddenSeries / onHiddenSeriesChange` | `string[]` |  | Control which series keys are toggled off via `ChartLegend`. |
 | `valueFormatter / labelFormatter` | `(v, key?) => string` |  | Format tooltip and screen-reader table numbers and category labels. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **ChartLegend**
@@ -634,7 +634,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/components/
 | `open / defaultOpen` | `boolean` | `false` | Whether the panel is expanded (controlled / uncontrolled). |
 | `onOpenChange` | `(open: boolean, details) => void` |  | Called when the disclosure toggles. |
 | `disabled` | `boolean` | `false` | Prevents toggling. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **CollapsibleTrigger**
@@ -713,7 +713,7 @@ import {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **DialogTitle, DialogDescription, DialogIcon, DialogActions, DialogTrigger, DialogClose**
@@ -833,17 +833,17 @@ import { List, ListItem } from "@/components/expressive/list";
 
 ## Morphing
 
-Turn an SVG icon or a Material shape into a word, letter by letter, and back again.
+Melt an SVG icon or a Material shape into drops that pop into a word, and back again.
 
 - Install (Expressive CLI): `npx @grenishrai/expressive add morphing`
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/morphing`
 - Group: Containment
-- Files: `components/morphing.tsx`, `lib/word-morph.ts`
+- Files: `components/morphing.tsx`, `lib/contour.ts`, `lib/word-morph.ts`
 - Expressive dependencies: `material-shapes`, `motion`, `utils`, `styles`
 - npm dependencies: none
 - Docs: https://expressive.grenishrai.pro/docs/components/morphing
 
-Morphing unfolds an icon into a word, one letter at a time. Each letter takes its strokes from part of the icon. Reverse the animation and those strokes retrace their paths. Use it for a wordmark, a reveal or a compact action that expands into a label.
+Morphing melts an icon into a word. The icon crouches, leaps and turns liquid, then beads into drops that pop into letters one after another. In reverse, the letters run back together into the icon. Use it for a wordmark, a reveal or a compact action that expands into a label.
 
 ### Usage
 
@@ -917,12 +917,12 @@ export function Wordmark() {
 | `shape` | `MaterialShapeName` |  | Use one of the 35 [Material shapes](/docs/components/shape) in place of an icon. |
 | `show` | `"icon" \| "word"` |  | Animate to this side and stay there. Omit to loop back and forth. |
 | `start` | `"icon" \| "word"` | `"icon"` | Which side the automatic loop starts on. |
-| `duration` | `number` | `950` | Milliseconds for the full trip in one direction. |
+| `duration` | `number` | `1150` | Milliseconds for the full trip in one direction. |
 | `hold` | `number` | `1400` | Milliseconds to stay at each end of the loop. |
 | `paused` | `boolean` | `false` | Freeze playback in place. Resume from the same frame. |
 | `progress` | `number` |  | Set an exact frame from 0 (icon) to 1 (word). Takes precedence over playback. |
 | `onProgressChange` | `(progress: number) => void` |  | Read playback position, for example to sync a scrubber. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -933,7 +933,9 @@ export function Wordmark() {
 ### Notes
 
 - The icon is one em square. The component reserves room for both ends, so nearby content stays in place.
-- A canvas draws intermediate frames from the SVG silhouette and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.
+- The icon and letters leap up to about a third of an em on the way. Leave that much room above if a parent hides its overflow.
+- How far they hop and bounce follows the motion scheme: `standard` stays low and calm, `expressive` and `tactile` spring the most.
+- A canvas draws the frames in between from the SVG and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.
 
 <a id="popover"></a>
 
@@ -990,7 +992,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 | `side` | `"top" \| "bottom" \| "left" \| "right" \| "inline-start" \| "inline-end"` | `"bottom"` | Preferred side; it flips when there's no room. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment along the trigger. |
 | `sideOffset` | `number` | `8` | Gap to the trigger in px. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **PopoverTitle / PopoverDescription / PopoverClose**
@@ -1059,7 +1061,7 @@ import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from "@/component
 | `side` | `"top" \| "bottom" \| "left" \| "right"` | `"top"` | Preferred side relative to the trigger. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment along the trigger. |
 | `sideOffset` | `number` | `8` | Gap in px between the trigger and popup. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -1161,7 +1163,7 @@ import { Shape } from "@/components/expressive/shape";
 | `name` | `MaterialShapeName` |  | One of 35 shapes, e.g. `flower`, `cookie-9`, `clover-4`, `soft-burst`, `heart`. |
 | `label` | `string` |  | Accessible name. Without it the shape is decorative (`aria-hidden`). |
 | `speed` | `"fast" \| "default" \| "slow"` | `"default"` | Spring speed of the morph. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Size it with `size-*`; it fills with the text color (`text-*`). |
 
 **shape-* utilities**
@@ -1247,7 +1249,7 @@ import {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility

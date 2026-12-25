@@ -59,7 +59,7 @@ export function Shape({ name, label, motion, speed = "default", spring: springOv
       return;
     }
     const to = align(from, target);
-    const spring = springOverride ?? getSpring(scheme, "spatial", speed);
+    const spring = springOverride ?? getSpring(scheme, "spatial", speed, svgRef.current);
     const state = { value: 0, velocity: 0 };
     let last = performance.now();
     shown.current = { name, points: from };

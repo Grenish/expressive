@@ -38,6 +38,15 @@ describe("flags", () => {
     }
   });
 
+  it("runs every scheme but fluid and gooey without a motion library", () => {
+    for (const scheme of MOTION_SCHEMES) {
+      const next = applyFlags(theme, { scheme });
+      if (scheme === "fluid" || scheme === "gooey") expect(() => validateTheme(next, "css")).toThrow(`The "${scheme}" motion scheme needs the Motion or GSAP engine`);
+      else expect(() => validateTheme(next, "css"), scheme).not.toThrow();
+      expect(buildThemeCss(next)).toContain(`--ex-spring-spatial-fast-easing: var(--ex-motion-${scheme}-spatial-fast-easing)`);
+    }
+  });
+
   it("reads the links the docs site writes", async () => {
     const site = { seed: "#0b57d0", variant: "vibrant", font: "Roboto Flex", motion: "fluid", engine: "gsap" };
     const link = themeLink(site);
@@ -168,6 +177,9 @@ describe("theme export", () => {
     expect(tokens.color.light.primary.$value).toMatchObject({ colorSpace: "srgb", hex: expect.stringMatching(/^#[0-9a-f]{6}$/) });
     expect(tokens.type["body-large"].$value).toMatchObject({ fontFamily: "{font.plain}", fontSize: { value: 16, unit: "px" }, lineHeight: 1.5 });
     expect((tokens.elevation["1"] as Token).$value).toHaveLength(2);
+    for (const [name, { $value }] of Object.entries<Token>(tokens.easing).filter(([name]) => name !== "$type")) {
+      expect($value, name).toEqual(name === "emphasized" ? "{easing.standard}" : [expect.any(Number), expect.any(Number), expect.any(Number), expect.any(Number)]);
+    }
     expect(JSON.stringify(tokens)).not.toMatch(/NaN|null|var\(/);
   });
 

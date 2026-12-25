@@ -6,7 +6,7 @@ import { createTheme } from "@/registry/tokens/theme";
 import { PREVIOUS_SITE_SEED, SITE_SEED } from "@/lib/brand";
 import { SEASON, seasonOver } from "@/lib/season";
 import { readThemeLink } from "@/lib/theme-link";
-import type { MotionScheme } from "@/registry/tokens/motion";
+import { type MotionScheme, isSoftScheme } from "@/registry/tokens/motion";
 import { ThemeProvider } from "@/registry/lib/theme-provider";
 import { SnackbarProvider } from "@/registry/components/snackbar";
 import { TooltipProvider } from "@/registry/components/tooltip";
@@ -43,9 +43,9 @@ const initial: PlaygroundState = {
   font: "Roboto Flex",
 };
 
-/** Fluid needs per-frame velocity, which CSS can't give it. */
+/** Fluid and gooey need per-frame velocity, which CSS can't give them. */
 const withEngine = (state: PlaygroundState): PlaygroundState =>
-  state.motion === "fluid" && state.engine === "css" ? { ...state, engine: "motion" } : state;
+  isSoftScheme(state.motion) && state.engine === "css" ? { ...state, engine: "motion" } : state;
 
 const STORAGE_KEY = "expressive-playground";
 const SEASON_KEY = `expressive-season-${SEASON.name}`;
@@ -97,7 +97,7 @@ export function Playground({ children, season }: { children: React.ReactNode; se
       : readThemeLink(window.location.search, {
           variant: Object.keys(schemeVariants),
           font: Object.keys(fonts),
-          motion: ["expressive", "standard", "fluid"] satisfies MotionScheme[],
+          motion: ["expressive", "standard", "tactile", "fluid", "gooey"] satisfies MotionScheme[],
           engine: Object.keys(engines),
         }),
   );

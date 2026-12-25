@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { type MotionScheme, defaultMotion, getSpring } from "@/registry/tokens/motion";
+import { type FluidTokens, type SoftScheme, type SpringSpeed, getSpring, isSoftScheme } from "@/registry/tokens/motion";
 import type { FluidDriver, FluidSpring } from "@/registry/lib/adapters/types";
 import { type Spring, springSettled, stepSpring } from "@/registry/lib/spring";
 import {
@@ -9,39 +9,44 @@ import {
   clampStretch,
   leanFor,
   poseTransform,
-  readFluidTokens,
+  readSoftTokens,
   restPose,
   restShape,
   shapeSpring,
   targetStretch,
 } from "@/registry/lib/fluid";
-import { MotionAdapterContext, type MotionProp } from "@/registry/lib/use-motion";
+import { MotionAdapterContext, type MotionProp, resolveScheme } from "@/registry/lib/use-motion";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 
 /*
  * Fluid motion hooks. Each one is inert unless the element's motion scheme
  * (its `motion` prop, else `--ex-motion-scheme` from the theme / data-motion)
- * is "fluid" AND the engine provides a fluid driver (Motion or GSAP).
- * While active, the element gets `data-fluid`, so its classes can hand
+ * is "fluid" or "gooey" AND the engine provides a fluid driver (Motion or
+ * GSAP). While active, the element gets `data-fluid`, so its classes can hand
  * transform animation over to script with the `fluid:` variant.
+ *
+ * These bend one shape at a time. Shapes that melt into each other, which only
+ * "gooey" does, are in use-goo.ts.
  */
+
+export { resolveScheme };
+
+/** What a soft scheme moves with: the engine's springs, and which scheme's numbers to use. */
+export interface SoftMotion {
+  driver: FluidDriver;
+  scheme: SoftScheme;
+}
 
 let warned = false;
 
-/** The motion scheme that applies to `element`. */
-export function resolveScheme(element: Element | null, motion?: MotionProp): MotionScheme | "none" {
-  if (motion) return motion;
-  if (!element || typeof getComputedStyle === "undefined") return defaultMotion.scheme;
-  const value = getComputedStyle(element).getPropertyValue("--ex-motion-scheme").trim();
-  return (value as MotionScheme | "none") || defaultMotion.scheme;
-}
-
-function useFluidDriver(motion?: MotionProp) {
+/** Returns a function giving `element` its soft motion, or undefined when its scheme or engine has none. */
+export function useSoftMotion(motion?: MotionProp) {
   const engine = React.useContext(MotionAdapterContext);
   const reducedMotion = useReducedMotion();
   return React.useCallback(
-    (element: Element | null): FluidDriver | undefined => {
-      if (!element || reducedMotion || resolveScheme(element, motion) !== "fluid") {
+    (element: Element | null): SoftMotion | undefined => {
+      const scheme = !element || reducedMotion ? "none" : resolveScheme(element, motion);
+      if (!element || !isSoftScheme(scheme)) {
         element?.removeAttribute("data-fluid");
         return undefined;
       }
@@ -49,14 +54,14 @@ function useFluidDriver(motion?: MotionProp) {
         if (!warned && typeof console !== "undefined") {
           warned = true;
           console.warn(
-            `[expressive] The "fluid" motion scheme needs the Motion or GSAP engine (current: ${engine.name}). Falling back to "expressive".`,
+            `[expressive] The "${scheme}" motion scheme needs the Motion or GSAP engine (current: ${engine.name}). Falling back to "expressive".`,
           );
         }
         element.removeAttribute("data-fluid");
         return undefined;
       }
       element.setAttribute("data-fluid", "");
-      return engine.fluid;
+      return { driver: engine.fluid, scheme };
     },
     [engine, reducedMotion, motion],
   );
@@ -79,21 +84,38 @@ class FluidBody {
   private frame = 0;
   private last = 0;
   private element: HTMLElement;
-  private driver: FluidDriver;
+  private soft: SoftMotion;
+  // Read when a motion starts, not every frame: reading either makes the browser redo its layout.
+  private tokens!: FluidTokens;
+  private size = 1;
 
-  constructor(element: HTMLElement, driver: FluidDriver) {
+  constructor(element: HTMLElement, soft: SoftMotion) {
     this.element = element;
-    this.driver = driver;
+    this.soft = soft;
   }
 
-  setDriver(driver: FluidDriver) {
-    this.driver = driver;
+  setMotion(soft: SoftMotion) {
+    this.soft = soft;
+  }
+
+  /** The scheme's own spring, as this element's theme has it. */
+  spring(speed: SpringSpeed): Spring {
+    return getSpring(this.soft.scheme, "spatial", speed, this.element);
+  }
+
+  /** The loose spring a squash wobbles back on. */
+  jelly(): Spring {
+    return { dampingRatio: this.read().wobble, stiffness: 420 };
+  }
+
+  read(): FluidTokens {
+    return readSoftTokens(this.element, this.soft.scheme);
   }
 
   to(channel: Channel, target: number, spring: Spring, { from, velocity }: { from?: number; velocity?: number } = {}) {
     this.springs[channel]?.stop();
     if (from !== undefined) this.pose[channel] = from;
-    this.springs[channel] = this.driver.spring({
+    this.springs[channel] = this.soft.driver.spring({
       from: this.pose[channel],
       to: target,
       velocity: velocity ?? this.velocity[channel],
@@ -126,6 +148,8 @@ class FluidBody {
 
   private wake() {
     if (this.frame) return;
+    this.tokens = this.read();
+    this.size = Math.max(this.element.offsetWidth, this.element.offsetHeight, 1);
     this.last = performance.now();
     this.frame = requestAnimationFrame(this.tick);
   }
@@ -133,8 +157,7 @@ class FluidBody {
   private tick = (now: number) => {
     const dt = Math.min(Math.max((now - this.last) / 1000, 0), 0.064);
     this.last = now;
-    const tokens = readFluidTokens(this.element, defaultMotion.fluid);
-    const size = Math.max(this.element.offsetWidth, this.element.offsetHeight, 1);
+    const { tokens, size } = this;
     const { x: vx, y: vy } = this.velocity;
 
     // The shape chases the speed through a jelly spring: stretched while moving,
@@ -163,10 +186,10 @@ function useBody(ref: React.RefObject<HTMLElement | null>) {
   const body = React.useRef<FluidBody | null>(null);
   React.useEffect(() => () => body.current?.stop(), []);
   return React.useCallback(
-    (driver: FluidDriver) => {
+    (soft: SoftMotion) => {
       const element = ref.current!;
-      if (!body.current) body.current = new FluidBody(element, driver);
-      else body.current.setDriver(driver);
+      if (!body.current) body.current = new FluidBody(element, soft);
+      else body.current.setMotion(soft);
       return body.current;
     },
     [ref],
@@ -187,14 +210,12 @@ function useAttributeChange(ref: React.RefObject<HTMLElement | null>, attributes
   }, [ref, key]);
 }
 
-const jelly = (wobble: number): Spring => ({ dampingRatio: wobble, stiffness: 420 });
-
 /**
  * Press jelly + touch response: squashes on press, wobbles back on release,
  * and gives a small squash impulse when the pointer crosses the element.
  */
 export function useFluidPress(ref: React.RefObject<HTMLElement | null>, motion?: MotionProp, enabled = true) {
-  const driverFor = useFluidDriver(motion);
+  const softFor = useSoftMotion(motion);
   const bodyFor = useBody(ref);
 
   React.useEffect(() => {
@@ -204,21 +225,21 @@ export function useFluidPress(ref: React.RefObject<HTMLElement | null>, motion?:
     let entered = false;
 
     const start = () => {
-      const driver = driverFor(element);
-      return driver ? bodyFor(driver) : undefined;
+      const soft = softFor(element);
+      return soft && bodyFor(soft);
     };
     const down = (event: PointerEvent) => {
       if (event.button !== 0) return;
       const body = start();
       if (!body) return;
       pressed = true;
-      body.to("squash", readFluidTokens(element, defaultMotion.fluid).squash, getSpring("fluid", "spatial", "fast"));
+      body.to("squash", body.read().squash, body.spring("fast"));
     };
     const release = () => {
       if (!pressed) return;
       pressed = false;
       const body = start();
-      body?.to("squash", 0, jelly(readFluidTokens(element, defaultMotion.fluid).wobble));
+      body?.to("squash", 0, body.jelly());
     };
     const move = (event: PointerEvent) => {
       if (entered || pressed || event.pointerType !== "mouse") return;
@@ -229,7 +250,7 @@ export function useFluidPress(ref: React.RefObject<HTMLElement | null>, motion?:
       const speed = Math.hypot(event.movementX, event.movementY) * 60;
       const size = Math.max(element.offsetWidth, element.offsetHeight, 1);
       const impulse = Math.min(1.6, (speed / size) * 0.08);
-      body.to("squash", 0, jelly(readFluidTokens(element, defaultMotion.fluid).wobble), { velocity: impulse });
+      body.to("squash", 0, body.jelly(), { velocity: impulse });
     };
     const leave = () => {
       entered = false;
@@ -248,7 +269,28 @@ export function useFluidPress(ref: React.RefObject<HTMLElement | null>, motion?:
       window.removeEventListener("pointerup", release);
       window.removeEventListener("pointercancel", release);
     };
-  }, [ref, enabled, driverFor, bodyFor]);
+  }, [ref, enabled, softFor, bodyFor]);
+
+  /** Give the element a squash of your own, e.g. when something lands on it. */
+  return React.useCallback(
+    (velocity: number) => {
+      const soft = softFor(ref.current);
+      if (!soft) return;
+      const body = bodyFor(soft);
+      body.to("squash", 0, body.jelly(), { velocity });
+    },
+    [ref, softFor, bodyFor],
+  );
+}
+
+export interface FluidPopOptions {
+  attributes: string[];
+  /** The element that pops, when it isn't the one with the attributes. */
+  target?: React.RefObject<HTMLElement | null>;
+  from?: number;
+  motion?: MotionProp;
+  /** Called first. Return true to move the element another way instead. */
+  takeOver?: (on: boolean, soft: SoftMotion) => boolean;
 }
 
 /**
@@ -257,10 +299,10 @@ export function useFluidPress(ref: React.RefObject<HTMLElement | null>, motion?:
  */
 export function useFluidPop(
   ref: React.RefObject<HTMLElement | null>,
-  { attributes, target, from = 0.7, motion }: { attributes: string[]; target?: React.RefObject<HTMLElement | null>; from?: number; motion?: MotionProp },
+  { attributes, target, from = 0.7, motion, takeOver }: FluidPopOptions,
 ) {
   const animated = target ?? ref;
-  const driverFor = useFluidDriver(motion);
+  const softFor = useSoftMotion(motion);
   const bodyFor = useBody(animated);
   const was = React.useRef<boolean | null>(null);
 
@@ -271,16 +313,16 @@ export function useFluidPop(
     const on = attributes.some((name) => element.hasAttribute(name));
     if (was.current === on) return;
     was.current = on;
-    const driver = driverFor(subject);
-    if (!driver) return;
-    const body = bodyFor(driver);
-    const { wobble } = readFluidTokens(subject, defaultMotion.fluid);
+    const soft = softFor(subject);
+    if (!soft || takeOver?.(on, soft)) return;
+    const body = bodyFor(soft);
     if (on) {
-      body.to("sx", 1, getSpring("fluid", "spatial", "fast"), { from });
-      body.to("sy", 1, getSpring("fluid", "spatial", "fast"), { from });
-      body.to("squash", 0, jelly(wobble), { velocity: 1.4 });
+      const spring = body.spring("fast");
+      body.to("sx", 1, spring, { from });
+      body.to("sy", 1, spring, { from });
+      body.to("squash", 0, body.jelly(), { velocity: 1.4 });
     } else {
-      body.to("squash", 0, jelly(wobble), { velocity: -0.8 });
+      body.to("squash", 0, body.jelly(), { velocity: -0.8 });
     }
   });
 
@@ -288,7 +330,7 @@ export function useFluidPop(
     const element = ref.current;
     if (element) was.current = attributes.some((name) => element.hasAttribute(name));
     // Mark the subject so `fluid:` classes apply from the start.
-    if (animated.current) driverFor(animated.current);
+    if (animated.current) softFor(animated.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }
@@ -302,7 +344,7 @@ export function useFluidLayout(
   ref: React.RefObject<HTMLElement | null>,
   { attributes, motion }: { attributes: string[]; motion?: MotionProp },
 ) {
-  const driverFor = useFluidDriver(motion);
+  const softFor = useSoftMotion(motion);
   const bodyFor = useBody(ref);
   const layout = React.useRef<{ cx: number; cy: number; w: number; h: number } | null>(null);
 
@@ -317,13 +359,13 @@ export function useFluidLayout(
     const element = ref.current;
     if (!element) return;
     const previous = layout.current;
-    const driver = driverFor(element); // also sets data-fluid, disabling CSS layout transitions
+    const soft = softFor(element); // also sets data-fluid, disabling CSS layout transitions
     const next = measure(element);
     layout.current = next;
-    if (!driver || !previous) return;
-    const body = bodyFor(driver);
+    if (!soft || !previous) return;
+    const body = bodyFor(soft);
     const { pose } = body;
-    const spring = getSpring("fluid", "spatial", "default");
+    const spring = body.spring("default");
     body.to("x", 0, spring, { from: previous.cx + pose.x - next.cx });
     body.to("y", 0, spring, { from: previous.cy + pose.y - next.cy });
     if (next.w > 0 && next.h > 0) {
@@ -336,7 +378,7 @@ export function useFluidLayout(
     const element = ref.current;
     if (!element) return;
     layout.current = measure(element);
-    driverFor(element);
+    softFor(element);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }
@@ -347,24 +389,24 @@ export function useFluidLayout(
  * jelly settle.
  */
 export function useFluidEnter({ from = 0.6, motion }: { from?: number; motion?: MotionProp } = {}) {
-  const driverFor = useFluidDriver(motion);
+  const softFor = useSoftMotion(motion);
   const body = React.useRef<FluidBody | null>(null);
   return React.useCallback(
     (element: HTMLElement | null) => {
       body.current?.stop();
       body.current = null;
       if (!element) return;
-      const driver = driverFor(element);
-      if (!driver) return;
-      const entering = new FluidBody(element, driver);
+      const soft = softFor(element);
+      if (!soft) return;
+      const entering = new FluidBody(element, soft);
       body.current = entering;
-      const spring = getSpring("fluid", "spatial", "default");
+      const spring = entering.spring("default");
       entering.to("sx", 1, spring, { from });
       entering.to("sy", 1, spring, { from: from * 0.85 });
       entering.to("y", 0, spring, { from: 24 });
-      entering.to("squash", 0, jelly(readFluidTokens(element, defaultMotion.fluid).wobble), { velocity: -1.2 });
+      entering.to("squash", 0, entering.jelly(), { velocity: -1.2 });
     },
-    [driverFor, from],
+    [softFor, from],
   );
 }
 

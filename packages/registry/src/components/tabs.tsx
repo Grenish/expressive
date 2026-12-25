@@ -5,7 +5,9 @@ import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { type MaterialShapeName, shapeMask } from "@/registry/tokens/material-shapes";
 import { cn } from "@/registry/lib/utils";
 import type { MotionProp } from "@/registry/lib/use-motion";
-import { resolveScheme, useComposedRef, useFluidPress } from "@/registry/lib/use-fluid";
+import { type SoftMotion, resolveScheme, useComposedRef, useFluidPress, useSoftMotion } from "@/registry/lib/use-fluid";
+import { type GooPlace, GooTravel } from "@/registry/lib/goo-travel";
+import { boundsOf, cornerOf } from "@/registry/lib/use-goo";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 
 /*
@@ -37,6 +39,10 @@ interface TabsContextValue {
 const TabsContext = React.createContext<TabsContextValue>({ variant: "primary" });
 
 const SURFACE_VARIANTS = new Set<TabsVariant>(["pill", "segmented", "floating", "folder"]);
+/** Indicators that are one solid shape, so gooey motion can pull them apart. */
+const GOO_VARIANTS = new Set<TabsVariant>(["primary", "secondary", "pill", "segmented", "floating"]);
+/** How fat a bead a thin underline gathers into while it travels. */
+const UNDERLINE_BEAD = 18;
 const HUG_VARIANTS = new Set<TabsVariant>(["pill", "floating", "folder"]);
 
 // M3 Expressive sine-wave masks for the `wavy` indicator (horizontal and vertical).
@@ -166,6 +172,7 @@ function useIndicator(
   motion?: MotionProp,
 ) {
   const reducedMotion = useReducedMotion();
+  const softFor = useSoftMotion(motion);
 
   React.useLayoutEffect(() => {
     if (variant === "morph") return;
@@ -178,8 +185,38 @@ function useIndicator(
     let lastCenter = 0;
     let angle = 0;
 
+    // Gooey: the bar is put in its new place at once, hidden, while goo travels there.
+    const travel = new GooTravel((svg) => bar.after(svg), getComputedStyle(bar).zIndex);
+    let resting: HTMLElement | null = null;
+    const offset = { x: 0, y: 0 };
+    const gooPlace = (vertical: boolean): GooPlace => {
+      const bounds = boundsOf(root);
+      const w = bar.offsetWidth;
+      const h = bar.offsetHeight;
+      const box = { x: offset.x + bar.offsetLeft, y: offset.y + bar.offsetTop, w, h, r: cornerOf(bar, w, h) };
+      if (SURFACE_VARIANTS.has(variant)) return { box, mark: bar, bounds };
+      // An underline is the top half of a shape that sits on the edge, so it travels as beads along it.
+      const corner = Number.parseFloat(getComputedStyle(bar).borderTopLeftRadius) || 0;
+      if (vertical) {
+        return { box: { ...box, w: w * 2, r: Math.min(corner, w) }, mark: bar, bounds: { ...bounds, w: box.x + w - bounds.x }, bead: UNDERLINE_BEAD };
+      }
+      return { box: { ...box, h: h * 2, r: Math.min(corner, h) }, mark: bar, bounds: { ...bounds, h: box.y + h - bounds.y }, bead: UNDERLINE_BEAD };
+    };
+    const goo = (tab: HTMLElement, vertical: boolean, soft: SoftMotion) => {
+      const next = gooPlace(vertical);
+      if (resting && resting !== tab) travel.to(next, soft);
+      else travel.adjust(next);
+      resting = tab;
+    };
+
     const place = () => {
       const tab = root.querySelector<HTMLElement>('[data-slot="tab"][data-active]');
+      const found = tab && GOO_VARIANTS.has(variant) ? softFor(bar) : undefined;
+      const soft = found?.scheme === "gooey" ? found : undefined;
+      if (!soft) {
+        travel.stop();
+        resting = null;
+      }
       if (!tab) {
         bar.style.opacity = "0";
         return;
@@ -195,7 +232,7 @@ function useIndicator(
       const y = box.top - rootBox.top - root.clientTop + root.scrollTop;
 
       // The first placement shouldn't animate in from the start of the row.
-      if (first) bar.style.transition = "none";
+      if (first || soft) bar.style.transition = "none";
       bar.style.opacity = "1";
 
       if (variant === "shape") {
@@ -215,6 +252,7 @@ function useIndicator(
         bar.style.width = `${box.width}px`;
         bar.style.height = `${box.height}px`;
         bar.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        Object.assign(offset, { x, y });
       } else {
         const min = variant === "primary" ? 24 : variant === "wavy" ? 36 : 0;
         if (variant === "wavy") {
@@ -236,20 +274,23 @@ function useIndicator(
           bar.style.width = "";
           bar.style.height = `${height}px`;
           bar.style.transform = `translate3d(0, ${top}px, 0)`;
+          Object.assign(offset, { x: 0, y: top });
         } else {
           const width = Math.max(box.width, min);
           const left = x - Math.max(0, min - box.width) / 2;
           bar.style.height = "";
           bar.style.width = `${width}px`;
           bar.style.transform = `translate3d(${left}px, 0, 0)`;
+          Object.assign(offset, { x: left, y: 0 });
         }
       }
 
-      if (first) {
+      if (soft) goo(tab, vertical, soft);
+      else if (first || bar.style.transition) {
         void bar.offsetWidth;
         bar.style.transition = "";
-        first = false;
       }
+      first = false;
     };
 
     place();
@@ -269,6 +310,8 @@ function useIndicator(
     return () => {
       mutations.disconnect();
       resize?.disconnect();
+      travel.stop();
+      bar.style.transition = "";
       bar.style.width = "";
       bar.style.height = "";
       bar.style.transform = "";
@@ -283,7 +326,7 @@ function useIndicator(
         bar.style.removeProperty("-webkit-mask-position");
       }
     };
-  }, [list, indicator, variant, motion, reducedMotion]);
+  }, [list, indicator, variant, motion, reducedMotion, softFor]);
 }
 
 export function TabsList({

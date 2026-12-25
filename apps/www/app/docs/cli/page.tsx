@@ -48,8 +48,8 @@ export default function Cli() {
           { name: "--seed <hex>", type: "string", default: "#6750A4", description: "Seed color." },
           { name: "--variant <scheme>", type: "string", default: "expressive", description: "`expressive`, `tonal-spot`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow` or `fruit-salad`." },
           { name: "--font <family>", type: "string", default: "Roboto Flex", description: "Font family, or a CSS variable like `var(--font-geist)`." },
-          { name: "--scheme <scheme>", type: "expressive | standard | fluid", default: "expressive", description: "Default motion scheme. `fluid` needs the Motion or GSAP engine." },
-          { name: "--motion <engine>", type: "css | motion | gsap", default: "css (motion for fluid)", description: "Motion engine." },
+          { name: "--scheme <scheme>", type: "expressive | standard | tactile | fluid | gooey", default: "expressive", description: "Default motion scheme. `fluid` and `gooey` need the Motion or GSAP engine." },
+          { name: "--motion <engine>", type: "css | motion | gsap", default: "css (motion for fluid and gooey)", description: "Motion engine." },
           { name: "--shape <scale>", type: "expressive | soft | sharp", default: "expressive", description: "Corner scale." },
           { name: "--contrast <level>", type: "number", default: "0", description: "From -1 (lower) through 0 (standard) to 1 (high contrast)." },
           ...starts,
@@ -99,7 +99,7 @@ export default function Cli() {
           { name: "--brand-font <family>", type: "string", description: "Override the brand font." },
           { name: "--plain-font <family>", type: "string", description: "Override the plain font." },
           { name: "--shape <scale>", type: "string", description: "New corner scale." },
-          { name: "--scheme <scheme>", type: "expressive | standard | fluid", description: "New default motion scheme." },
+          { name: "--scheme <scheme>", type: "expressive | standard | tactile | fluid | gooey", description: "New default motion scheme." },
           { name: "--motion <engine>", type: "css | motion | gsap", description: "Switch engine: installs its adapter and repoints `tokens/motion.ts`." },
           ...starts,
           ...special,
@@ -181,7 +181,7 @@ export default function Cli() {
           <C>color-pair</C>: text on the wrong container, such as <C>bg-primary text-on-secondary</C>.
         </li>
         <li>
-          <C>fluid-engine</C>: fluid motion in a project that runs on the CSS engine.
+          <C>fluid-engine</C>: fluid or gooey motion in a project that runs on the CSS engine.
         </li>
       </List>
       <P>

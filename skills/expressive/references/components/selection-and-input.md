@@ -129,7 +129,7 @@ import { Checkbox } from "@/components/expressive/checkbox";
 | `indeterminate` | `boolean` | `false` | Shows a dash for a partially selected group. |
 | `disabled` | `boolean` |  | Prevents interaction. |
 | `name / value` | `string` |  | Submitted with forms. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 ### Accessibility
 
@@ -243,7 +243,7 @@ export function PeopleField() {
 | `supportingText / errorText / invalid` | `ReactNode / ReactNode / boolean` |  | Show helper text or replace it with an error when invalid. |
 | `itemToStringLabel` | `(value) => string` |  | Label for a selected value that has not been in `items` yet, such as a saved choice in a server search. |
 | `portalContainer` | `HTMLElement \| ShadowRoot \| ref` | `document.body` | Mount the menu inside a scoped theme or dialog. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -307,7 +307,7 @@ import { DatePicker, DateRangePicker } from "@/components/expressive/date-picker
 | `format` | `(date: Date) => string` |  | Field text. Defaults to the locale's medium date ("Oct 20, 2026"). |
 | `supportingText / errorText / invalid` |  |  | Helper and error text, as on TextField. |
 | `open / onOpenChange` | `boolean` |  | Control the dialog. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **DateRangePicker**
 
@@ -383,7 +383,7 @@ import {
 | `color` | `"standard" \| "vibrant"` | `"standard"` | Surface or tertiary-container colors. Submenus inherit it. |
 | `side / align` | `string` | `"bottom" / "center"` | Placement against the trigger. |
 | `sideOffset` | `number` | `4` | Gap from the trigger, in px. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **MenuItem**
@@ -487,7 +487,7 @@ export function OrderFields() {
 | `name / required / disabled / readOnly` | `string / boolean` |  | Form field name and states. A read-only field hides its buttons. |
 | `allowWheelScrub` | `boolean` | `false` | Let the mouse wheel change the value while the field has focus. |
 | `decreaseLabel / increaseLabel` | `string` | `"Decrease …" / "Increase …"` | Accessible names of the buttons. They include the label by default; set them to translate. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -545,7 +545,7 @@ import { Radio, RadioGroup } from "@/components/expressive/radio-group";
 | --- | --- | --- | --- |
 | `value` | `unknown` |  | Value this option represents. |
 | `disabled` | `boolean` |  | Disables this option. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 ### Accessibility
 
@@ -627,7 +627,7 @@ export function TaskFields() {
 | `supportingText / errorText / invalid` | `ReactNode / ReactNode / boolean` |  | Show helper text or replace it with an error when invalid. |
 | `children` | `ReactNode` |  | Compose SelectItem, SelectGroup, SelectGroupLabel and SelectSeparator. Keep items for the labels shown in the field. |
 | `portalContainer` | `HTMLElement \| ShadowRoot \| ref` | `document.body` | Mount the menu inside a scoped theme or dialog. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **SelectItem**
@@ -695,7 +695,7 @@ import { Slider } from "@/components/expressive/slider";
 | `thumbLabels` | `string[]` |  | Accessible names for each thumb. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Layout direction. Vertical sliders take their height from `className` (default `h-48`). |
 | `disabled` | `boolean` |  | Prevents interaction. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 ### Accessibility
 
@@ -746,7 +746,7 @@ import { Switch } from "@/components/expressive/switch";
 | `onCheckedChange` | `(checked: boolean) => void` |  | Called when toggled. |
 | `icons` | `boolean` | `false` | Show check and close icons in the handle. |
 | `disabled` | `boolean` |  | Prevents interaction. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 ### Accessibility
 
@@ -804,7 +804,7 @@ import { TextField } from "@/components/expressive/text-field";
 | `multiline` | `boolean` | `false` | Render a textarea that grows with its text (M3's multi-line text field). |
 | `rows` | `number` | `3` | Multiline: the lines shown while empty. |
 | `maxRows` | `number` |  | Multiline: stop growing after this many lines and scroll instead. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `…` | `input props` |  | Everything else (`value`, `onChange`, `type`, `name`, `maxLength`, `readOnly`, `required`…) goes to the input. |
 
 ### Accessibility
@@ -869,7 +869,7 @@ import { TimeDial, TimePicker } from "@/components/expressive/time-picker";
 | `supportingText / errorText / invalid` |  |  | Helper and error text, as on TextField. |
 | `labels` | `Partial<TimePickerLabels>` |  | Text and accessible names, for translation: `hour`, `minute`, `period`, `keyboard`, `dial`, `cancel`, `done`. |
 | `open / onOpenChange` | `boolean` |  | Control the dialog. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **TimeDial**
 

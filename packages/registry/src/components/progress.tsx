@@ -53,7 +53,7 @@ export function LinearProgress({ value, wavy = false, className, max = 100, min 
         <span className="relative h-full w-full overflow-hidden rounded-shape-full">
           <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-shape-full bg-secondary-container" />
           <span
-            className="absolute inset-y-0 rounded-shape-full bg-primary motion-safe:[animation:ex-progress-linear_1.5s_var(--ex-easing-emphasized)_infinite] motion-reduce:inset-x-1/4 motion-reduce:animate-pulse"
+            className="absolute inset-y-0 rounded-shape-full bg-primary motion-safe:[animation:ex-progress-linear_1.5s_var(--ex-easing-standard)_infinite] motion-reduce:inset-x-1/4 motion-reduce:animate-pulse"
             style={activeStyle}
           />
         </span>
@@ -119,7 +119,7 @@ export function CircularProgress({ value, size = 48, className, max = 100, min =
             strokeLinecap="round"
             pathLength={200}
             strokeDasharray="140 200"
-            className="stroke-primary motion-safe:[animation:ex-progress-arc_1.4s_var(--ex-easing-emphasized)_infinite]"
+            className="stroke-primary motion-safe:[animation:ex-progress-arc_1.4s_var(--ex-easing-standard)_infinite]"
           />
         ) : (
           <>

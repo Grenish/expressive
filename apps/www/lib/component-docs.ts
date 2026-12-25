@@ -15,7 +15,7 @@ export interface ComponentDoc {
 
 const motionProp: PropRow = {
   name: "motion",
-  type: '"expressive" | "standard" | "fluid" | "none"',
+  type: '"expressive" | "standard" | "tactile" | "fluid" | "gooey" | "none"',
   default: "theme default",
   description: "Motion scheme for this component's transitions. `none` turns animation off.",
 };
@@ -770,7 +770,7 @@ snackbar.show({ message: "Photo deleted", action: { label: "Undo", onClick: rest
   },
   morphing: {
     overview:
-      "Morphing unfolds an icon into a word, one letter at a time. Each letter takes its strokes from part of the icon. Reverse the animation and those strokes retrace their paths. Use it for a wordmark, a reveal or a compact action that expands into a label.",
+      "Morphing melts an icon into a word. The icon crouches, leaps and turns liquid, then beads into drops that pop into letters one after another. In reverse, the letters run back together into the icon. Use it for a wordmark, a reveal or a compact action that expands into a label.",
     usage: `"use client";
 
 import { Heart } from "lucide-react";
@@ -792,7 +792,7 @@ export function Examples() {
         { name: "shape", type: "MaterialShapeName", description: "Use one of the 35 [Material shapes](/docs/components/shape) in place of an icon." },
         { name: "show", type: '"icon" | "word"', description: "Animate to this side and stay there. Omit to loop back and forth." },
         { name: "start", type: '"icon" | "word"', default: '"icon"', description: "Which side the automatic loop starts on." },
-        { name: "duration", type: "number", default: "950", description: "Milliseconds for the full trip in one direction." },
+        { name: "duration", type: "number", default: "1150", description: "Milliseconds for the full trip in one direction." },
         { name: "hold", type: "number", default: "1400", description: "Milliseconds to stay at each end of the loop." },
         { name: "paused", type: "boolean", default: "false", description: "Freeze playback in place. Resume from the same frame." },
         { name: "progress", type: "number", description: "Set an exact frame from 0 (icon) to 1 (word). Takes precedence over playback." },
@@ -848,7 +848,9 @@ export function Wordmark() {
     ],
     notes: [
       "The icon is one em square. The component reserves room for both ends, so nearby content stays in place.",
-      "A canvas draws intermediate frames from the SVG silhouette and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.",
+      "The icon and letters leap up to about a third of an em on the way. Leave that much room above if a parent hides its overflow.",
+      "How far they hop and bounce follows the motion scheme: `standard` stays low and calm, `expressive` and `tactile` spring the most.",
+      "A canvas draws the frames in between from the SVG and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.",
     ],
   },
   loading: {

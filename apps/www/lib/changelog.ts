@@ -38,11 +38,76 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "gooey-and-tactile-motion",
+    date: "2026-12-25",
+    displayDate: "December 25, 2026",
+    title: "Icons that melt into words, and two new kinds of motion",
+    tag: "Latest",
+    shape: "ghostish",
+    summary:
+      "Morphing never cuts an icon up anymore: it leaps, turns liquid and pops into letters. Two motion schemes join the other three. Gooey makes tabs, navigation and menus stretch, snap and run back together like thick liquid, and tactile is quick and crisp for tools people click all day.",
+    highlights: [
+      { label: "Morphing", href: "/docs/components/morphing" },
+      { label: "Gooey motion", href: "/docs/motion#gooey" },
+      { label: "Motion schemes", href: "/docs/motion" },
+    ],
+    changes: [
+      {
+        kind: "added",
+        category: "components",
+        title: "Gooey motion",
+        description:
+          "Set the [motion scheme](/docs/motion#gooey) to `gooey` and an indicator no longer slides. A drop pulls out of it, a neck stretches behind and snaps, and what was left is swallowed. Tabs, the navigation bar, rail and drawer, the sidebar and the [FAB menu](/docs/components/fab-menu) all stick this way. It needs the Motion or GSAP engine.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Tactile motion",
+        description:
+          "`tactile` moves like a good mechanical key, for dashboards, editors and other tools people click all day. It settles almost twice as fast as `expressive` and runs on every engine, plain CSS included. Compare all five schemes side by side on the [Motion](/docs/motion) page.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Morphing is liquid",
+        description:
+          "In [Morphing](/docs/components/morphing), the icon crouches, leaps and melts, then beads into drops that pop into letters in a wave. Going back, the letters run together into the icon. How far things leap and bounce follows the motion scheme, and icons with several colors keep them as they melt.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Updating Morphing",
+        description:
+          "The props are the same, but `duration` now defaults to 1150 ms instead of 950. The icon leaps up to about a third of the text's height, so leave that much room above it if a parent hides its overflow.",
+      },
+      {
+        kind: "added",
+        category: "registry",
+        title: "New schemes in the CLI",
+        description:
+          "Run `npx @grenishrai/expressive theme --scheme tactile`, or `--scheme gooey --motion motion`, to switch a project over. `init` offers both, and picks the Motion engine for gooey.",
+      },
+      {
+        kind: "improved",
+        category: "registry",
+        title: "Your springs, everywhere",
+        description:
+          "Springs changed with `createTheme` now reach the motion that runs in scripts too, such as the ripple, morphing shapes and the [Carousel](/docs/components/carousel). The `emphasized` easing is now Material's real curve, not a copy of `standard`.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Alerts on the Motion engine",
+        description:
+          "An [Alert](/docs/components/alert) that appeared after the page had loaded stayed invisible with the Motion engine. It now shows, and on every engine it grows with its content instead of keeping the height it opened with.",
+      },
+    ],
+  },
+  {
     id: "time-and-date-pickers",
     date: "2026-12-24",
     displayDate: "December 24, 2026",
     title: "Time and date pickers made of something softer",
-    tag: "Latest",
     shape: "cookie-12",
     summary:
       "Pick a time by dragging the hands of a clock that bends, bulges and turns from day to night. Pick a date by winding through the months, painting across the days, or just typing it. Both open in a dialog, and nothing reaches the field until you press OK. Eight new shaders join them, among them a phoenix written in your own words that burns to ash and rises again, and a nebula whose light flows from a ring into a planet, hills and a river.",

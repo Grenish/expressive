@@ -93,7 +93,7 @@ export function SendButton() {
 | `status` | `"idle" \| "loading" \| "success" \| "error"` | `"idle"` | Where the button's work has got to. `loading` shows a morphing shape in place of the icon and ignores presses. `success` settles it into a check mark and swaps round and square corners. `error` shakes it into an exclamation mark and uses the error colors. Both can be pressed again. A button without an icon shows the shape over its label. |
 | `statusText` | `{ loading?, success?, error? }` |  | Labels that replace the button's own, per status. The width springs to fit them; without them the size stays the same. Labeled sizes only. |
 | `loading` | `boolean` | `false` | Shorthand for `status="loading"`, for work that has no result to show. Wins over `status` while it's on. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `render` | `ReactElement` |  | Render as another element, e.g. `<a href>` (set `nativeButton={false}`). |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
@@ -168,7 +168,7 @@ import { Button, ToggleButton } from "@/components/expressive/button";
 | `variant` | `"standard" \| "filled" \| "tonal" \| "outlined"` | `"filled"` | Visual emphasis. Most icon buttons in app bars and toolbars are `standard`. |
 | `width` | `"narrow" \| "default" \| "wide"` | `"default"` | Container width relative to its height. |
 | `shape` | `"round" \| "square"` | `"round"` | Resting corner shape. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 **ToggleButton**
@@ -245,7 +245,7 @@ import { ButtonGroup, ConnectedButton, ConnectedButtonGroup } from "@/components
 | `variant` | `"filled" \| "tonal" \| "outlined"` | `"filled"` | Colors for the unselected and selected states. |
 | `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | `"sm"` | Height from 32px to 136px; corners scale with it. |
 | `fill` | `boolean` | `false` | Stretch to the container, sharing the width equally. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **ConnectedButton**
 
@@ -314,7 +314,7 @@ import { MenuItem } from "@/components/expressive/menu";
 | `icon` | `ReactNode` |  | Leading icon on the main action. |
 | `open / defaultOpen / onOpenChange` | `boolean / (open) => void` |  | Control the menu. |
 | `menuProps` | `MenuContentProps` |  | Passed to the menu popup, e.g. `{ color: "vibrant" }`. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -357,7 +357,7 @@ import { Fab } from "@/components/expressive/fab";
 | `label` | `ReactNode` |  | Visible label. Makes it an extended FAB. Without it, `aria-label` is required. |
 | `size` | `"default" \| "medium" \| "large"` | `"default"` | 56, 80 or 96px. |
 | `color` | `"primary-container" \| "secondary-container" \| "tertiary-container" \| "primary" \| "secondary" \| "tertiary" \| "surface"` | `"primary-container"` | Container color role. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
@@ -375,7 +375,7 @@ A FAB that opens related actions, morphing into a close button as the items spri
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/fab-menu`
 - Group: Actions
 - Files: `components/fab-menu.tsx`
-- Expressive dependencies: `utils`, `fab`, `ripple`, `motion`, `styles`
+- Expressive dependencies: `utils`, `fab`, `ripple`, `motion`, `goo-motion`, `styles`
 - npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/fab-menu
 
@@ -403,7 +403,7 @@ import { FabMenu, FabMenuItem } from "@/components/expressive/fab-menu";
 | `color` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | Color family for the FAB and the items. |
 | `size` | `"default" \| "medium" \| "large"` | `"default"` | Size of the closed FAB. Open, it's the 56px close button. |
 | `open / defaultOpen / onOpenChange` | `boolean / (open) => void` |  | Control the menu. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **FabMenuItem**
 
@@ -454,7 +454,7 @@ import { AssistChip, FilterChip, InputChip, SuggestionChip } from "@/components/
 | --- | --- | --- | --- |
 | `icon` | `ReactNode` |  | Leading icon. |
 | `appearance` | `"outlined" \| "elevated"` | `"outlined"` | Use elevated on images or busy backgrounds. |
-| `motion` | `"expressive" \| "standard" \| "fluid" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
+| `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 
 **FilterChip**
 

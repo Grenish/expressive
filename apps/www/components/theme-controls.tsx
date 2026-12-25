@@ -1,7 +1,7 @@
 "use client";
 
 import { schemeVariants, type SchemeVariant } from "@/registry/tokens/colors";
-import type { MotionScheme } from "@/registry/tokens/motion";
+import { type MotionScheme, isSoftScheme } from "@/registry/tokens/motion";
 import { Button } from "@/registry/components/button";
 import { Switch } from "@/registry/components/switch";
 import { useCopy } from "@/registry/lib/use-copy";
@@ -141,7 +141,9 @@ export function ThemeControls() {
           >
             <option value="expressive">expressive</option>
             <option value="standard">standard</option>
+            <option value="tactile">tactile</option>
             <option value="fluid">fluid</option>
+            <option value="gooey">gooey</option>
           </select>
         </label>
         <label className={field}>
@@ -154,7 +156,7 @@ export function ThemeControls() {
             }
           >
             {Object.keys(engines).map((name) => (
-              <option key={name} disabled={state.motion === "fluid" && name === "css"}>
+              <option key={name} disabled={isSoftScheme(state.motion) && name === "css"}>
                 {name}
               </option>
             ))}
@@ -162,8 +164,8 @@ export function ThemeControls() {
         </label>
       </div>
 
-      {state.motion === "fluid" && (
-        <p className="-mt-2 text-body-small text-on-surface-variant">Fluid runs on Motion or GSAP; CSS can&apos;t track velocity.</p>
+      {isSoftScheme(state.motion) && (
+        <p className="-mt-2 text-body-small text-on-surface-variant">{state.motion === "gooey" ? "Gooey" : "Fluid"} runs on Motion or GSAP; CSS can&apos;t track velocity.</p>
       )}
 
       <label className="flex items-center justify-between gap-4 text-body-large text-on-surface">

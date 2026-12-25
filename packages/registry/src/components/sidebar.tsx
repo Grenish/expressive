@@ -6,7 +6,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/registry/lib/utils";
-import { useFluidPop } from "@/registry/lib/use-fluid";
+import { useGooPop } from "@/registry/lib/use-goo";
 import { type ButtonProps, type IconButtonSize, Button } from "@/registry/components/button";
 import { Tooltip } from "@/registry/components/tooltip";
 
@@ -295,9 +295,10 @@ export function SidebarContent({ className, "aria-label": ariaLabel = "Main", ..
   return (
     <nav
       data-slot="sidebar-content"
+      data-goo=""
       aria-label={ariaLabel}
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden px-3 py-1",
+        "relative isolate flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden px-3 py-1",
         // Still scrolls by wheel, touch and keyboard; the bar itself is hidden.
         "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
@@ -390,8 +391,8 @@ export function SidebarMenuButton({ className, icon, activeIcon, active = false,
   const rail = useSidebarRail();
   const root = React.useRef<HTMLAnchorElement>(null);
   const indicator = React.useRef<HTMLSpanElement>(null);
-  // Fluid: the indicator swells open with a jelly wobble.
-  useFluidPop(root, { attributes: ["data-active"], target: indicator, from: 0.6 });
+  // Fluid: the indicator swells open with a jelly wobble. Gooey: it travels here from the old item.
+  useGooPop(root, { attributes: ["data-active"], target: indicator, from: 0.6 });
 
   const element = useRender({
     defaultTagName: "a",

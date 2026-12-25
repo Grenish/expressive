@@ -44,6 +44,17 @@ describe("springs", () => {
     expect(max(springs.expressive.effects.fast)).toBeLessThanOrEqual(1);
   });
 
+  it("tactile settles sooner than expressive, and never overshoots further", () => {
+    const peak = (s: (typeof springs)["expressive"]["spatial"]["fast"]) =>
+      Math.max(...Array.from({ length: 1000 }, (_, i) => springAt(s, i / 1000)));
+    for (const speed of ["fast", "default", "slow"] as const) {
+      const [tactile, expressive] = [springs.tactile.spatial[speed], springs.expressive.spatial[speed]];
+      expect(springDuration(tactile), speed).toBeLessThan(springDuration(expressive) * 0.7);
+      expect(peak(tactile), speed).toBeLessThan(peak(expressive) + 0.001);
+      expect(springDuration(springs.tactile.effects[speed]), speed).toBeLessThan(springDuration(springs.expressive.effects[speed]));
+    }
+  });
+
   it("serializes to a linear() easing ending at 1", () => {
     const easing = springToLinear(springs.expressive.spatial.default);
     expect(easing).toMatch(/^linear\(0, .*, 1\)$/);

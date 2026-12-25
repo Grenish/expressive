@@ -215,8 +215,8 @@ to edit `mcp_config.json` and merge the same entry.
 ## What you get
 
 - **Color from one seed**, generated with Google's Material color algorithm, as semantic roles in light and dark.
-- **Motion on springs**: `expressive`, `standard` and `fluid` schemes. It runs on plain CSS by default, or on
-  Motion or GSAP (`fluid` needs one of those two).
+- **Motion on springs**: `expressive`, `standard`, `tactile`, `fluid` and `gooey` schemes. It runs on plain CSS by
+  default, or on Motion or GSAP (`fluid` and `gooey` need one of those two).
 - **Typography, shape, elevation and interaction tokens**, exposed as Tailwind utilities such as `bg-primary`,
   `text-title-large`, `rounded-shape-large` and `shape-flower`.
 - **79 components and counting**, on [Base UI](https://base-ui.com): button, icon button, button group, split button,

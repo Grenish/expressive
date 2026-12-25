@@ -151,6 +151,8 @@ describe("fluid motion", () => {
     expect(() => assertSchemeEngine("fluid", "css")).toThrow(/needs the Motion or GSAP engine/);
     expect(() => assertSchemeEngine("fluid", "motion")).not.toThrow();
     expect(() => assertSchemeEngine("fluid", "gsap")).not.toThrow();
+    expect(() => assertSchemeEngine("gooey", "css")).toThrow(/"gooey" motion scheme needs/);
+    expect(() => assertSchemeEngine("gooey", "motion")).not.toThrow();
     expect(() => assertSchemeEngine("expressive", "css")).not.toThrow();
   });
 

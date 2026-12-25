@@ -74,7 +74,7 @@ const block = (selector: string, vars: Array<[string, string]>) =>
 
 const springTypes: SpringType[] = ["spatial", "effects"];
 const springSpeeds: SpringSpeed[] = ["fast", "default", "slow"];
-const motionSchemes: MotionScheme[] = ["expressive", "standard", "fluid"];
+const motionSchemes: MotionScheme[] = ["expressive", "standard", "tactile", "fluid", "gooey"];
 
 /**
  * Springs for one scheme, plus `--ex-motion-scheme` so script-driven motion
@@ -141,18 +141,23 @@ export function themeToCss(theme: Theme, { darkSelector = ".dark" } = {}): strin
           [`--ex-motion-${scheme}-${type}-${speed}-easing`, springToLinear(spring)],
           [`--ex-motion-${scheme}-${type}-${speed}-duration`, `${springDuration(spring)}ms`],
         );
+        // Script-driven motion has the default springs already (see `getSpring`), so it only needs the changed ones.
+        const { dampingRatio, stiffness } = defaultMotion.springs[scheme][type][speed];
+        if (spring.dampingRatio !== dampingRatio || spring.stiffness !== stiffness) {
+          root.push(
+            [`--ex-motion-${scheme}-${type}-${speed}-damping`, String(spring.dampingRatio)],
+            [`--ex-motion-${scheme}-${type}-${speed}-stiffness`, String(spring.stiffness)],
+          );
+        }
       }
     }
   }
   for (const [name, value] of Object.entries(theme.motion.durations)) root.push([`--ex-duration-${name}`, `${value}ms`]);
   for (const [name, value] of Object.entries(theme.motion.easings)) root.push([`--ex-easing-${name}`, value]);
-  const { viscosity, maxStretch, squash, wobble } = theme.motion.fluid;
-  root.push(
-    ["--ex-fluid-viscosity", String(viscosity)],
-    ["--ex-fluid-max-stretch", String(maxStretch)],
-    ["--ex-fluid-squash", String(squash)],
-    ["--ex-fluid-wobble", String(wobble)],
-  );
+  // `--ex-fluid-max-stretch`, `--ex-gooey-reach`, …
+  for (const scheme of ["fluid", "gooey"] as const) {
+    for (const [name, value] of Object.entries(theme.motion[scheme])) root.push([`--ex-${scheme}-${toKebab(name)}`, String(value)]);
+  }
   root.push(...motionAliases(theme.motion.scheme));
 
   const dark = colorRoles.map((role): [string, string] => [`--ex-color-${toKebab(role)}`, theme.colors.dark[role]]);

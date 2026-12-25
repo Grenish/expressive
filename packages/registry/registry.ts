@@ -54,17 +54,31 @@ export const manifest: ManifestItem[] = [
   {
     name: "motion",
     type: "token",
-    description: "Motion tokens (expressive, standard, fluid), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
+    description: "Motion tokens (expressive, standard, tactile, fluid, gooey), spring physics, fluid hooks, the adapter contract and the default CSS engine.",
     files: [
       { path: "tokens/motion.ts", target: "tokens" },
       { path: "lib/spring.ts", target: "lib" },
       { path: "lib/adapters/types.ts", target: "lib" },
+      { path: "lib/adapters/inline-styles.ts", target: "lib" },
       { path: "lib/adapters/css.ts", target: "lib" },
       { path: "lib/use-motion.ts", target: "lib" },
       { path: "lib/use-reduced-motion.ts", target: "lib" },
       { path: "lib/fluid.ts", target: "lib" },
       { path: "lib/use-fluid.ts", target: "lib" },
     ],
+    internal: true,
+  },
+  {
+    name: "goo-motion",
+    type: "lib",
+    description: "Shapes that melt into each other: the outline, the physics and the hooks behind the gooey motion scheme.",
+    files: [
+      { path: "lib/goo.ts", target: "lib" },
+      { path: "lib/goo-travel.ts", target: "lib" },
+      { path: "lib/goo-bud.ts", target: "lib" },
+      { path: "lib/use-goo.ts", target: "lib" },
+    ],
+    registryDependencies: ["motion"],
     internal: true,
   },
   {
@@ -234,7 +248,7 @@ export const manifest: ManifestItem[] = [
     description: "Bottom navigation bar with a springy active indicator and badges.",
     files: [{ path: "components/navigation-bar.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "styles"],
+    registryDependencies: ["utils", "goo-motion", "styles"],
   },
   {
     name: "navigation-rail",
@@ -242,7 +256,7 @@ export const manifest: ManifestItem[] = [
     description: "Collapsed or expanded navigation rail for larger screens.",
     files: [{ path: "components/navigation-rail.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "navigation-bar", "styles"],
+    registryDependencies: ["utils", "navigation-bar", "goo-motion", "styles"],
   },
   {
     name: "top-app-bar",
@@ -293,9 +307,10 @@ export const manifest: ManifestItem[] = [
   {
     name: "morphing",
     type: "component",
-    description: "Turn an SVG icon or a Material shape into a word, letter by letter, and back again.",
+    description: "Melt an SVG icon or a Material shape into drops that pop into a word, and back again.",
     files: [
       { path: "components/morphing.tsx", target: "components" },
+      { path: "lib/contour.ts", target: "lib" },
       { path: "lib/word-morph.ts", target: "lib" },
     ],
     registryDependencies: ["material-shapes", "motion", "utils", "styles"],
@@ -329,7 +344,7 @@ export const manifest: ManifestItem[] = [
     description: "A FAB that opens related actions, morphing into a close button as the items spring up.",
     files: [{ path: "components/fab-menu.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "fab", "ripple", "motion", "styles"],
+    registryDependencies: ["utils", "fab", "ripple", "motion", "goo-motion", "styles"],
   },
   {
     name: "toolbar",
@@ -353,7 +368,7 @@ export const manifest: ManifestItem[] = [
     description: "Tabs in nine expressive designs — underline, pill, segmented, floating dock, morphing tiles, concave folders, wavy and shape markers.",
     files: [{ path: "components/tabs.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "material-shapes", "motion", "styles"],
+    registryDependencies: ["utils", "material-shapes", "motion", "goo-motion", "styles"],
   },
   {
     name: "list",
@@ -400,7 +415,7 @@ export const manifest: ManifestItem[] = [
     description: "Standard and modal navigation drawers with section headlines and a springy active indicator.",
     files: [{ path: "components/navigation-drawer.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "motion", "styles"],
+    registryDependencies: ["utils", "motion", "goo-motion", "styles"],
   },
   {
     name: "table",
@@ -554,7 +569,7 @@ export const manifest: ManifestItem[] = [
     description: "App sidebar that collapses to an icon rail or off-canvas, becomes a drawer on phones, and toggles with ⌘B.",
     files: [{ path: "components/sidebar.tsx", target: "components" }],
     dependencies: [BASE_UI],
-    registryDependencies: ["utils", "motion", "button", "tooltip", "styles"],
+    registryDependencies: ["utils", "motion", "goo-motion", "button", "tooltip", "styles"],
   },
   {
     name: "scroll-area",

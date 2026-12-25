@@ -50,7 +50,8 @@ const RAW_COLOR_PROP = /\b(?!themeColor)(?:\w*[cC]olor|background|fill|stroke)\s
 const RAW_COLOR_CSS = /(?<![\w-])(?:color|background|border|outline|fill|stroke|caret|accent|column-rule|text-decoration|box-shadow|text-shadow)[\w-]*\s*:[^;{}]*?#[0-9a-fA-F]{3,8}\b/g;
 const RADIUS = new RegExp(`${BEFORE}rounded(-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?-(xs|sm|md|lg|xl|2xl|3xl|4xl|\\[[^\\]]+\\])${AFTER}`, "g");
 const TIMING = new RegExp(`${BEFORE}(?:duration-(?:\\d+|\\[[^\\]]+\\])|ease-(?:in-out|in|out|\\[[^\\]]+\\]))${AFTER}`, "g");
-const FLUID = /\b(?:data-motion|motion)\s*=\s*\{?\s*["'`]fluid["'`]/g;
+/** Schemes that need an engine reporting velocity. */
+const SOFT = /\b(?:data-motion|motion)\s*=\s*\{?\s*["'`](fluid|gooey)["'`]/g;
 
 /** Tailwind's radii next to the corner token of the closest size. */
 const CORNERS: Record<string, string> = {
@@ -137,8 +138,8 @@ function* findMatches(source: string, css: boolean, config: Config): Generator<M
     yield { index, rule: "raw-motion", message: `${name} doesn't follow the motion scheme`, suggestion: "spring-spatial-* for movement, spring-effects-* for color and opacity" };
   }
   if (config.motion === "css") {
-    for (const { index } of source.matchAll(FLUID)) {
-      yield { index, rule: "fluid-engine", message: "Fluid motion does nothing on the CSS engine", suggestion: "npx @grenishrai/expressive theme --motion motion" };
+    for (const { index, 1: scheme } of source.matchAll(SOFT)) {
+      yield { index, rule: "fluid-engine", message: `${scheme === "fluid" ? "Fluid" : "Gooey"} motion does nothing on the CSS engine`, suggestion: "npx @grenishrai/expressive theme --motion motion" };
     }
   }
   if (!css) yield* mismatchedPairs(source);

@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { cn } from "@/registry/lib/utils";
+import { resolveScheme } from "@/registry/lib/use-fluid";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 import { type SpringState, springSettled, stepSpring } from "@/registry/lib/spring";
-import { type MotionScheme, defaultMotion, getSpring } from "@/registry/tokens/motion";
+import { getSpring } from "@/registry/tokens/motion";
 
 /*
  * Carousel (M3): a row of visual items that scrolls sideways and snaps.
@@ -287,13 +288,13 @@ export function Carousel({
     };
     const glide = (target: number, velocity = 0) => {
       stop();
-      const scheme = (getComputedStyle(root).getPropertyValue("--ex-motion-scheme").trim() || defaultMotion.scheme) as MotionScheme | "none";
+      const scheme = resolveScheme(root);
       const from = scrollPos();
       if (reduced.current || scheme === "none" || Math.abs(target - from) < 0.5) {
         root.scrollTo({ left: target * rtl, behavior: "instant" });
         return;
       }
-      const spring = getSpring(scheme, "spatial", "default");
+      const spring = getSpring(scheme, "spatial", "default", root);
       const state: SpringState = { value: from, velocity };
       const travel = target - from;
       root.style.scrollSnapType = "none";

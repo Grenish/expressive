@@ -31,7 +31,7 @@ Read this file first. Load a reference only when the task needs it:
 | Installing a complete screen (auth, AI chat/copilot/voice, dashboard, settings, files, calendar, onboarding, media) | `references/blocks.md` |
 | Installing, Expressive CLI, shadcn CLI (`@expressive`), frameworks (incl. Laravel), `expressive.json`, updating | `references/setup-and-cli.md` |
 | Colors (incl. `tertiary` for active AI states), type, shape, elevation, spacing, state layers, `createTheme`, dark mode | `references/theming-and-tokens.md` |
-| Animation, springs, motion schemes, fluid motion, engines, `MotionAdapterContext`, reduced motion | `references/motion.md` |
+| Animation, springs, motion schemes, fluid and gooey motion, engines, `MotionAdapterContext`, reduced motion | `references/motion.md` |
 | Building screens: starting from blocks, app shells, forms, lists, tables, charts, overlays, notifications, AI & voice UI | `references/patterns.md` |
 | "Why Expressive and not X?", picking a library, coexisting with or migrating from MUI or shadcn/ui | `references/alternatives.md` |
 | Something looks or behaves wrong (setup, shadcn CLI, theme, motion, components, AI/voice, shaders) | `references/troubleshooting.md` |

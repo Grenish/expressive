@@ -39,7 +39,7 @@ export function addThemeFlags(command: Command) {
     .option("--brand-font <family>", "font for display, headline and title text")
     .option("--plain-font <family>", "font for body and label text")
     .option("--shape <scale>", "corner scale (expressive, soft, sharp)")
-    .option("--scheme <scheme>", "motion scheme (expressive, standard, fluid)")
+    .option("--scheme <scheme>", "motion scheme (expressive, standard, tactile, fluid, gooey)")
     .option("--motion <engine>", "motion engine (css, motion, gsap)")
     .option("--fluid <overrides>", 'fluid motion overrides, e.g. "wobble=0.2,squash=0.1", or "default"')
     .option("--dark-selector <selector>", 'selector for the dark theme (default ".dark")');

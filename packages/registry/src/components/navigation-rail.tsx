@@ -5,7 +5,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "@/registry/lib/utils";
 import { Badge, type NavigationItemProps } from "@/registry/components/navigation-bar";
-import { useFluidPop } from "@/registry/lib/use-fluid";
+import { useGooPop } from "@/registry/lib/use-goo";
 
 /*
  * Navigation rail for medium and larger screens. Collapsed (96px) it shows
@@ -43,7 +43,9 @@ export function NavigationRail({ className, expanded = false, header, children, 
       {...props}
     >
       {header && <div className="mb-6 grid grid-cols-[3.5rem] gap-4 [justify-items:safe_center]">{header}</div>}
-      <div className="flex flex-col gap-1">{children}</div>
+      <div data-goo="" className="relative isolate flex flex-col gap-1">
+        {children}
+      </div>
     </nav>
   );
 }
@@ -51,8 +53,8 @@ export function NavigationRail({ className, expanded = false, header, children, 
 export function NavigationRailItem({ className, icon, activeIcon, label, active = false, badge, render, ref, ...props }: NavigationItemProps) {
   const root = React.useRef<HTMLAnchorElement>(null);
   const indicator = React.useRef<HTMLSpanElement>(null);
-  // Fluid: the indicator swells open with a jelly wobble.
-  useFluidPop(root, { attributes: ["data-active"], target: indicator, from: 0.4 });
+  // Fluid: the indicator swells open with a jelly wobble. Gooey: it travels here from the old item.
+  useGooPop(root, { attributes: ["data-active"], target: indicator, from: 0.4 });
   return useRender({
     defaultTagName: "a",
     render,
