@@ -522,7 +522,7 @@ export const manifest: ManifestItem[] = [
   {
     name: "carousel",
     type: "component",
-    description: "M3 carousel with snapping, masked edge items and parallax, in multi-browse, hero and uncontained layouts.",
+    description: "M3 carousel with snapping, masked edge items, parallax and optional dots, in multi-browse, hero and uncontained layouts.",
     files: [{ path: "components/carousel.tsx", target: "components" }],
     registryDependencies: ["utils", "motion", "styles"],
   },

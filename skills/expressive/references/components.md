@@ -64,7 +64,7 @@ For the **12 installable multi-component screens**, see [`references/blocks.md`]
 - [Avatar](components/containment.md#avatar) (`avatar`) — Images with initials fallback, in five sizes, as circles or any Material shape, plus avatar groups.
 - [Bottom sheet](components/containment.md#bottom-sheet) (`bottom-sheet`) — Modal bottom sheet with a drag handle, swipe to dismiss and snap points.
 - [Card](components/containment.md#card) (`card`) — Elevated, filled, outlined and tonal cards with inset media, horizontal layout, selection and spring press morph.
-- [Carousel](components/containment.md#carousel) (`carousel`) — M3 carousel with snapping, masked edge items and parallax, in multi-browse, hero and uncontained layouts.
+- [Carousel](components/containment.md#carousel) (`carousel`) — M3 carousel with snapping, masked edge items, parallax and optional dots, in multi-browse, hero and uncontained layouts.
 - [Chart](components/containment.md#chart) (`chart`) — Zero-dependency Material 3 Expressive charts — area, line, bar (vertical, horizontal, grouped, stacked), gapped donut/pie and sparkline — with HCT color roles, Material shape markers, interactive legends and keyboard scrubbing.
 - [Code block](components/containment.md#code-block) (`code-block`) — Copyable code blocks and synced code tabs with icons, file names and line numbers; bring your own highlighter.
 - [Collapsible](components/containment.md#collapsible) (`collapsible`) — Expandable single disclosure in filled, outlined, tonal, pill, ghost and plain variants with spring height transitions.

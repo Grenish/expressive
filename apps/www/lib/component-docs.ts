@@ -1931,7 +1931,7 @@ const [date, setDate] = useState<Date>();
   },
   carousel: {
     overview:
-      "Carousels show a row of visual items that scroll sideways and snap. `multi-browse` and `hero` follow M3's keylines: the row rests as large items, then a medium and a small one (hero: one large and a small), and as you scroll each item swells into focus or shrinks away inside a rounded mask, with its content centered for M3's parallax. Items never get sliced into slivers, and at the end the row flips to small, medium, large so the last item lands large. Native scrolling does the work, so touch, trackpads and the keyboard all feel right; positions and masks come from the same scroll value each frame, so nothing swims. A mouse can drag and fling the row, and releases and the buttons settle on the nearest item with the motion scheme's spatial spring.",
+      "Carousels show a row of visual items that scroll sideways and snap. `multi-browse` and `hero` follow M3's keylines: the row rests as large items, then a medium and a small one (hero: one large and a small), and as you scroll each item swells into focus or shrinks away inside a rounded mask, with its content centered for M3's parallax. Items never get sliced into slivers, and at the end the row flips to small, medium, large so the last item lands large. Native scrolling does the work, so touch, trackpads and the keyboard all feel right; positions and masks come from the same scroll value each frame, so nothing swims. A mouse can drag and fling the row, and releases and the buttons settle on the nearest item with the motion scheme's spatial spring. Add `indicators` for dots, and `value` with `onValueChange` to follow the row or steer it from elsewhere on the page.",
     usage: `import { Carousel, CarouselItem } from "@/components/expressive/carousel";
 
 <Carousel aria-label="Destinations">
@@ -1940,14 +1940,24 @@ const [date, setDate] = useState<Date>();
       <img src={place.photo} alt={place.description} />
     </CarouselItem>
   ))}
+</Carousel>
+
+// Know which item is in focus, or move to one.
+const [current, setCurrent] = useState(0);
+
+<Carousel aria-label="Destinations" indicators value={current} onValueChange={setCurrent}>
+  …
 </Carousel>`,
     props: {
       Carousel: [
         { name: "aria-label", type: "string", description: "Required: names the carousel." },
         { name: "layout", type: '"multi-browse" | "hero" | "uncontained"', default: '"multi-browse"', description: "`multi-browse`: large, medium and small items. `hero`: one large item and a small one. `uncontained`: same-size items that run off the edge." },
         { name: "height", type: "string", default: '"16rem"', description: "Item height." },
+        { name: "value / defaultValue", type: "number", default: "0", description: "Index of the item in focus (controlled / uncontrolled). A new `value` glides the row there. People can always scroll the row, so update `value` in `onValueChange`." },
+        { name: "onValueChange", type: "(value: number) => void", description: "Called with the item's index when someone brings another one into focus, by scrolling, dragging, a button, a dot or Tab. Not called when `value` moves the row." },
         { name: "controls", type: "boolean", default: "true", description: "Previous and next buttons." },
-        { name: "labels", type: "{ previous?, next?, slide? }", description: "Button labels and the slide name (\"1 of 6\"), for translation." },
+        { name: "indicators", type: 'boolean | "center" | "start"', default: "false", description: "Dots under the row that show where it is and jump there. `true` or `\"center\"` puts them in the middle, `\"start\"` across from the buttons. There's one for each place the row comes to rest; the last few items can share one." },
+        { name: "labels", type: "{ previous?, next?, slide?, indicators? }", description: "Button labels, the slide name (\"1 of 6\") and the name of the dots, for translation." },
       ],
       CarouselItem: [
         { name: "label", type: "ReactNode", description: "Text over the bottom of the item." },
@@ -1957,6 +1967,7 @@ const [date, setDate] = useState<Date>();
     accessibility: [
       "A region with `aria-roledescription=\"carousel\"`; each item is a group announced as \"slide, 1 of 6\".",
       "The row is focusable, so arrow keys scroll it; the buttons scroll one item and disable at the ends.",
+      "The dots are buttons named after their slide (\"3 of 6\"), in a group. The one the row is at has `aria-current`.",
       "Mouse users can drag the row; a drag never activates a link or button inside an item, while a plain click still does.",
       "Tabbing into an item brings it to rest in view.",
       "No autoplay: content only moves when the user moves it. Under reduced motion, releases and the buttons jump instead of gliding.",
