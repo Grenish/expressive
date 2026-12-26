@@ -1,8 +1,9 @@
 import * as React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { Morphing } from "@/registry/components/morphing";
 import { contours } from "@/registry/lib/contour";
+import { type LetterMorph, glide, letterMorph, sharedLetters } from "@/registry/lib/letter-morph";
 import { type Mask, type WordMorph, distances, wordMorph } from "@/registry/lib/word-morph";
 import { shapePaths } from "@/registry/tokens/material-shapes";
 
@@ -14,6 +15,10 @@ const Heart = React.forwardRef<SVGSVGElement, React.ComponentPropsWithoutRef<"sv
 ));
 
 describe("Morphing", () => {
+  // jsdom has no canvas to melt on.
+  beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null); });
+  afterEach(() => { vi.restoreAllMocks(); });
+
   it("accepts an icon component, its configured element, and inline SVG under one stable accessible name", () => {
     const { rerender } = render(<Morphing icon={Heart} word="Love" motion="none" />);
     const mark = screen.getByRole("img", { name: "Love" });
@@ -60,6 +65,70 @@ describe("Morphing", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("is plain live text without an icon, so a button around it is named after the word", () => {
+    const { rerender } = render(<button><Morphing word="Save" /></button>);
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(screen.queryByRole("img")).toBeNull();
+    // Without a canvas there's nothing to melt with, and the new word is simply there.
+    rerender(<button><Morphing word="Saved" /></button>);
+    expect(screen.getByRole("button", { name: "Saved" })).toBeInTheDocument();
+    expect(document.querySelector("[data-slot=morphing]")).toHaveAttribute("data-state", "word");
+    rerender(<button><Morphing word="Saved" aria-label="Saved to your list" /></button>);
+    expect(screen.getByRole("img", { name: "Saved to your list" })).toBeInTheDocument();
+    expect(renderToString(<Morphing word="Save" />)).toContain("Save");
+  });
+
+  it("takes turns through a list, and reads all of it out just once", () => {
+    vi.useFakeTimers();
+    try {
+      const change = vi.fn();
+      const words = () => ["Design", " ", "Build", "Ship"];
+      const props = { hold: 1000, onProgressChange: change };
+      const { rerender } = render(<Morphing word={words()} {...props} />);
+      const root = document.querySelector("[data-slot=morphing]")!;
+      const shown = () => root.querySelector("[aria-hidden]:not(canvas)")!.textContent;
+      const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+      expect(root.querySelector(".sr-only")).toHaveTextContent("Design, Build, Ship");
+      expect(shown()).toBe("Design");
+      wait(999);
+      // The same words in a new array don't start over.
+      rerender(<Morphing word={words()} {...props} />);
+      expect(shown()).toBe("Design");
+      wait(1);
+      expect(shown()).toBe("Build");
+      expect(change).toHaveBeenLastCalledWith(1);
+      rerender(<Morphing word={words()} {...props} paused />);
+      wait(5000);
+      expect(shown()).toBe("Build");
+      rerender(<Morphing word={words()} {...props} />);
+      wait(1000);
+      expect(shown()).toBe("Ship");
+      wait(1000);
+      expect(shown()).toBe("Design");
+      expect(root.querySelector(".sr-only")).toHaveTextContent("Design, Build, Ship");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("seeks through a list, one step for each word, after the icon if there is one", () => {
+    const change = vi.fn();
+    const words = ["Design", "Build", "Ship"];
+    const { rerender } = render(<Morphing word={words} progress={0} onProgressChange={change} />);
+    const root = document.querySelector("[data-slot=morphing]")!;
+    const shown = () => [...root.querySelectorAll<HTMLElement>("[aria-hidden]:not(canvas)")].at(-1)!.textContent;
+    for (const [progress, word, clamped] of [[0, "Design", 0], [1, "Build", 1], [1.6, "Ship", 2], [9, "Ship", 2], [NaN, "Design", 0]] as const) {
+      rerender(<Morphing word={words} progress={progress} onProgressChange={change} />);
+      expect(shown()).toBe(word);
+      expect(change).toHaveBeenLastCalledWith(clamped);
+    }
+    rerender(<Morphing icon={Heart} word={words} progress={0} onProgressChange={change} motion="none" />);
+    expect(screen.getByRole("img", { name: "Design, Build, Ship" })).toHaveAttribute("data-state", "icon");
+    rerender(<Morphing icon={Heart} word={words} progress={3} onProgressChange={change} motion="none" />);
+    expect(shown()).toBe("Ship");
+    expect(change).toHaveBeenLastCalledWith(3);
   });
 });
 
@@ -180,9 +249,126 @@ describe("word morph", () => {
     expect(letters.map(({ word: { x, w } }) => [x, x + w])).toEqual([[40, 86], [86, 120]]);
   });
 
+  it("holds on to its left or right side when a neighbour stays there", () => {
+    const edges = (hold: number, t: number) => {
+      const [shape] = trace(wordMorph({ ...options, hold })!, t).shapes;
+      return [shape!.left, shape!.right];
+    };
+    // Crouched it's wider, on the side that's free.
+    const [left, right] = [edges(0, 0.11), edges(1, 0.11)];
+    expect(left[0]).toBeCloseTo(edges(0, 0)[0]!, 0);
+    expect(left[1]).toBeGreaterThan(edges(0, 0)[1]! + 3);
+    expect(right[1]).toBeCloseTo(edges(1, 0)[1]!, 0);
+    expect(right[0]).toBeLessThan(edges(1, 0)[0]! - 3);
+  });
+
+  it("leaves out crisp letters once they've landed, unless they run together", () => {
+    const landed = (morph: WordMorph, t: number) => trace(morph, t).letters.map((letter) => letter.landed);
+    const crisp = wordMorph({ ...options, crisp: true })!;
+    expect(landed(crisp, 0.6)).toEqual([false, false]);
+    expect(landed(crisp, 0.9)).toEqual([true, false]);
+    expect(trace(crisp, 0.9).shapes).toHaveLength(1);
+    expect(trace(crisp, 1).shapes).toHaveLength(0);
+    // One bar through both letters.
+    const joined = wordMorph({ ...options, crisp: true, word: mask((x, y) => x >= 30 && x < 130 && y >= 40 && y < 50) })!;
+    expect(landed(joined, 1)).toEqual([false, false]);
+    expect(trace(joined, 1).shapes).toHaveLength(1);
+  });
+
   it("falls back when either side has no ink", () => {
     const blank = mask(() => false);
     expect(wordMorph({ ...options, icon: blank })).toBeNull();
     expect(wordMorph({ ...options, word: blank })).toBeNull();
+  });
+});
+
+describe("letters that two words share", () => {
+  it.each([
+    ["Save", "Saved", "Save"],
+    ["Following", "Follow", "Follow"],
+    ["Monday", "Tuesday", "day"],
+    ["Follow", "Unfollow", "ollow"],
+    ["2 items", "1 item", "item"],
+    // The longest start they share, not a "d" from further on.
+    ["Add to cart", "Added", "Add"],
+    // One letter at the start is a start. One in the middle is a coincidence.
+    ["On", "Off", "O"],
+    ["Design", "Build", ""],
+  ])("%s and %s share \"%s\"", (a, b, shared) => {
+    const pairs = sharedLetters([...a], [...b]);
+    expect(pairs.map(([i]) => a[i]).join("")).toBe(shared);
+    expect(pairs.every(([i, j]) => a[i] === b[j])).toBe(true);
+    expect(sharedLetters([...b], [...a]).map(([i]) => b[i]).join("")).toBe(shared);
+  });
+});
+
+describe("letter morph", () => {
+  /** A word of bars, one for each letter, at the same distance from its start. */
+  const lettering = (letters: string, starts: number[]) => ({
+    ink: mask((x, y) => y >= 30 && y < 60 && starts.some((start) => x >= start + 2 && x < start + 11)), letters: [...letters], starts,
+  });
+  const frame = (morph: LetterMorph, progress: number, go = progress) => {
+    const loops: { left: number; right: number }[] = [];
+    const still = morph.flow(progress, go, (x, _, length) => loops.push({ left: Math.min(...x.slice(0, length)), right: Math.max(...x.slice(0, length)) }));
+    return { loops, still: still.map(({ text, x }) => [text, Math.round(x * 100) / 100]) };
+  };
+  const [ab, abc] = [lettering("ab", [40, 60]), lettering("abc", [30, 50, 70])];
+
+  it("moves the letters that stay as text, and squeezes the new one out of the last", () => {
+    const morph = letterMorph({ from: ab, to: abc, rtl: false, em: 50 })!;
+    expect(frame(morph, 0)).toEqual({ loops: [], still: [["ab", 40]] });
+    expect(frame(morph, 1)).toEqual({ loops: [], still: [["abc", 30]] });
+    // Halfway there "a" is still text, and only "b" and "c" are liquid.
+    const { loops, still } = frame(morph, 0.4, 0.5);
+    expect(still).toEqual([["a", 35]]);
+    expect(loops.length).toBeGreaterThan(0);
+    expect(loops.every(({ left }) => left > 50)).toBe(true);
+  });
+
+  it("draws an old letter back in", () => {
+    const morph = letterMorph({ from: abc, to: ab, rtl: false, em: 50 })!;
+    expect(frame(morph, 0)).toEqual({ loops: [], still: [["ab", 30], ["c", 70]] });
+    expect(frame(morph, 1)).toEqual({ loops: [], still: [["ab", 40]] });
+    const right = (t: number) => Math.max(...frame(morph, t, 0).loops.map((loop) => loop.right));
+    expect(right(0.3)).toBeGreaterThan(right(0.6));
+    expect(right(0.6)).toBeGreaterThan(right(0.8));
+  });
+
+  it("drips to the left when the word reads that way", () => {
+    // Letters go from left to right, so the new one is the first.
+    const morph = letterMorph({ from: lettering("ba", [50, 70]), to: lettering("cba", [30, 50, 70]), rtl: true, em: 50 })!;
+    expect(frame(morph, 0).still).toEqual([["ab", 50]]);
+    expect(frame(morph, 1).still).toEqual([["abc", 30]]);
+    const { loops, still } = frame(morph, 0.4);
+    expect(still).toEqual([["a", 70]]);
+    expect(loops.every(({ right }) => right < 70)).toBe(true);
+  });
+
+  it("melts all of it when there's too little in common, and writes each letter once it lands", () => {
+    const morph = letterMorph({ from: lettering("xy", [40, 60]), to: abc, rtl: false, em: 50 })!;
+    expect(frame(morph, 0)).toMatchObject({ loops: [{}, {}], still: [] });
+    expect(frame(morph, 0.9).still).toEqual([["ab", expect.closeTo(30, 0)]]);
+    expect(frame(morph, 1)).toEqual({ loops: [], still: [["abc", 30]] });
+  });
+
+  it("has nothing to do without ink", () => {
+    expect(letterMorph({ from: lettering("", []), to: abc, rtl: false, em: 50 })).toBeNull();
+  });
+});
+
+describe("glide", () => {
+  it("makes room before a longer word needs it, and waits for a shorter one", () => {
+    for (const grows of [true, false]) {
+      expect(glide(0, grows, 1)).toBe(0);
+      expect(glide(1, grows, 1)).toBeCloseTo(1, 10);
+    }
+    expect(glide(0.3, true, 1)).toBeGreaterThan(0.2);
+    expect(glide(0.3, false, 1)).toBe(0);
+  });
+
+  it("only goes too far when the motion scheme is springy", () => {
+    const furthest = (bounce: number) => Math.max(...Array.from({ length: 101 }, (_, i) => glide(i / 100, true, bounce)));
+    expect(furthest(0)).toBe(1);
+    expect(furthest(1)).toBeGreaterThan(1.03);
   });
 });

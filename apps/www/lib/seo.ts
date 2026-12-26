@@ -626,8 +626,8 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     description: "All 35 Material 3 Expressive shapes for React, from flower and cookies to clovers and bursts, as SVG components and masks that morph into each other.",
   },
   "morphing": {
-    title: "Morph an SVG icon into text in React",
-    description: "Melt a React icon, inline SVG or Material shape into a word and back. Type your own word, slow down the animation and scrub through every drop.",
+    title: "Text morphing in React: word to word, icon to word",
+    description: "Melt one word into another, or an SVG icon into a word. Letters they share stay in place, buttons resize along and you can scrub through every drop.",
   },
 };
 
@@ -663,7 +663,7 @@ const componentTaglines: Record<string, string> = {
   snackbar: "One-at-a-time messages with an optional action.",
   tooltip: "Plain and rich tooltips with hover and keyboard triggers.",
   shape: "All 35 Material 3 Expressive shapes, morphing on springs.",
-  morphing: "An icon melts into drops that pop into a word.",
+  morphing: "An icon melts into a word, or one word into another.",
   loading: "The shape-morphing loader, plus five more variants.",
   "button-group": "Buttons that react to each other, and connected toggles.",
   "split-button": "A main action plus a menu that morphs open.",
