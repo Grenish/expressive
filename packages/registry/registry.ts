@@ -27,6 +27,7 @@ const BASE_UI = "@base-ui/react@^1.9.0";
 const CVA = "class-variance-authority@^0.7.1";
 const DAY_PICKER = "react-day-picker@^10.0.2";
 const DIFF = "diff@^9.0.0";
+const SCREENSHOT = "modern-screenshot@^4.7.0";
 
 export const manifest: ManifestItem[] = [
   {
@@ -841,7 +842,32 @@ export const manifest: ManifestItem[] = [
     internal: true,
     cliOnly: true,
   },
+  {
+    name: "snapshot",
+    type: "lib",
+    description: "takePicture(): a picture of an element the way it looks right now, with its fonts and images.",
+    files: [{ path: "lib/snapshot.ts", target: "lib" }],
+    dependencies: [SCREENSHOT],
+    internal: true,
+    cliOnly: true,
+  },
+  {
+    name: "crane",
+    type: "lib",
+    description: "Folding paper in SVG, and the crane Paper Crane folds with it: its creases, how it sits, how it flies and how it lands.",
+    files: [{ path: "lib/paper.ts", target: "lib" }, { path: "lib/crane.ts", target: "lib" }, { path: "lib/crane-model.ts", target: "lib" }],
+    internal: true,
+    cliOnly: true,
+  },
   // The gallery at /shaders shows them in this order. Add new ones at the top.
+  {
+    name: "paper-crane",
+    type: "component",
+    description: "A card from your page folds itself into a paper crane, flies off and comes back to unfold.",
+    files: [{ path: "components/shaders/paper-crane.tsx", target: "components" }],
+    registryDependencies: ["crane", "shader", "snapshot", "motion", "utils", "styles"],
+    cliOnly: true,
+  },
   {
     name: "nebula",
     type: "component",

@@ -1370,6 +1370,9 @@ describe("shader entrances", () => {
 
 describe("shader distribution", () => {
   const shaders = [
+    "paper-crane",
+    "crane",
+    "snapshot",
     "nebula",
     "dither",
     "ascii-brain",

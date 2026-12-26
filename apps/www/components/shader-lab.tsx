@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
 import { collectionAction, collectionTitle } from "@/components/landing/tokens";
 import { GalleryFilter } from "@/components/gallery-filter";
+import { type PaperCardName, paperCards } from "@/components/paper-cards";
 import { useRouter } from "next/navigation";
 import { Button } from "@/registry/components/button";
 import { ConnectedButton, ConnectedButtonGroup } from "@/registry/components/button-group";
@@ -33,12 +34,14 @@ import { Halftone } from "@/registry/components/shaders/halftone";
 import { Liquid } from "@/registry/components/shaders/liquid";
 import { MeshGradient, type MeshGradientProps } from "@/registry/components/shaders/mesh-gradient";
 import { Nebula, type NebulaProps } from "@/registry/components/shaders/nebula";
+import { type CraneState, PaperCrane } from "@/registry/components/shaders/paper-crane";
 import { TopoWaves, type TopoWavesProps } from "@/registry/components/shaders/topo-waves";
 import { WarpGrid, type WarpGridProps } from "@/registry/components/shaders/warp-grid";
 import { Shape } from "@/registry/components/shape";
 import { Slider } from "@/registry/components/slider";
 import { Switch } from "@/registry/components/switch";
 import { TextField } from "@/registry/components/text-field";
+import { useElementSize } from "@/registry/lib/shader";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 import { cn } from "@/registry/lib/utils";
 import { StatusBadge } from "@/components/docs/status-badge";
@@ -55,6 +58,7 @@ import { usePlayground } from "@/lib/playground";
  */
 
 export type ShaderSlug =
+  | "paper-crane"
   | "nebula"
   | "dither"
   | "ascii-phoenix"
@@ -99,7 +103,8 @@ interface Lab {
   controls: Control[];
   /** What to try, shown on the stage. */
   hint?: (settings: Settings) => string | undefined;
-  Stage: (props: { settings: Settings; mode: Mode }) => React.ReactNode;
+  /** `set` is there in full screen, for a scene with its own buttons. */
+  Stage: (props: { settings: Settings; mode: Mode; set?: (key: string, value: Value) => void }) => React.ReactNode;
 }
 
 const str = (value: Value | undefined) => String(value ?? "");
@@ -360,6 +365,62 @@ export function Hero() {
   );
 }
 
+/** Folds, flies and unfolds by itself for a gallery tile, while that is on screen. */
+function useCraneShow(tile: React.RefObject<Element | null>, playing: boolean) {
+  const [state, setState] = React.useState<CraneState>("card"), [settled, setSettled] = React.useState<CraneState>("card");
+  const [seen, setSeen] = React.useState(false);
+  React.useEffect(() => {
+    if (!playing || !tile.current) return;
+    const observer = new IntersectionObserver(([entry]) => setSeen(Boolean(entry?.isIntersecting)));
+    observer.observe(tile.current);
+    return () => observer.disconnect();
+  }, [tile, playing]);
+  React.useEffect(() => {
+    if (!playing || !seen || state !== settled) return;
+    const timer = window.setTimeout(() => setState(state === "card" ? "flying" : "card"), state === "card" ? 1500 : 4500);
+    return () => window.clearTimeout(timer);
+  }, [playing, seen, state, settled]);
+  return [state, setSettled] as const;
+}
+
+function CraneStage({ settings: s, mode, set }: Parameters<Lab["Stage"]>[0]) {
+  const full = mode === "full", { Card, width, height } = paperCards[s.card as PaperCardName], side = Math.min(width, height);
+  const stage = React.useRef<HTMLDivElement>(null), place = React.useRef<HTMLDivElement>(null), reduced = useReducedMotion();
+  const area = useElementSize(stage), box = useElementSize(place);
+  const [shown, settle] = useCraneShow(stage, !full && !reduced), [flown, setFlown] = React.useState(false);
+  const state = full ? (s.state as CraneState) : reduced ? "crane" : shown, gone = state === "flying" || state === "away";
+  // The widest round that stays in sight.
+  const room = area && box ? (area.width / Math.min(box.width, box.height) / 2 - 0.35) / 0.93 : 1;
+  return (
+    <div
+      ref={stage} aria-hidden={!full || undefined}
+      className={cn("grid size-full place-items-center overflow-hidden bg-[#c9e4f4] dark:bg-[#14283b]", free(mode), full && "pt-8 pb-[var(--stage-bottom,0px)]")}
+    >
+      <div
+        ref={place} className="relative"
+        style={{
+          fontSize: full
+            ? `min(1.3rem, ${(Math.min(84 / width, 66 / side)).toFixed(2)}vw, calc((100dvh - var(--stage-bottom, 0px) - 6rem) * ${(0.72 / height).toFixed(4)}))`
+            : `${Math.min(62 / width, 44 / height, 37 / side).toFixed(2)}cqw`,
+        }}
+      >
+        <div aria-hidden className={cn("absolute inset-0 rounded-[1.75em] border-2 border-dashed border-[#12355b]/35 transition-opacity duration-300 dark:border-white/25", gone && !reduced ? "delay-1000" : "opacity-0")} />
+        <PaperCrane
+          state={state} speed={num(s.speed)} playing={Boolean(s.playing)} interactive={full && Boolean(s.interactive)}
+          reach={Math.min(full ? num(s.reach) : 0.85, room)}
+          onSettle={(now) => {
+            settle(now);
+            if (now === "flying" || now === "away") setFlown(true);
+          }}
+          onClick={state === "crane" ? () => set?.("state", "card") : undefined}
+        >
+          <Card text={str(s.text).trim()} sent={flown} onSend={full ? () => set?.("state", "flying") : undefined} />
+        </PaperCrane>
+      </div>
+    </div>
+  );
+}
+
 /** Paper and ink. The fixed roles stay light in dark mode, so the shadows stay dark. */
 const brainPalettes: Record<string, Pick<AsciiBrainProps, "color" | "background" | "glow">> = {
   blush: { color: "#3f0a1e", background: "#f6b3bd" },
@@ -444,6 +505,25 @@ const lights = {
 } satisfies Record<string, [string, string, string] | undefined>;
 
 export const labs: Record<ShaderSlug, Lab> = {
+  "paper-crane": {
+    landscape: true,
+    defaults: { ...sceneDefaults, state: "card", card: "letter", text: "", reach: 1.2 },
+    controls: [
+      { type: "choice", key: "state", label: "State", options: ["card", "crane", "flying", "away"] },
+      { type: "choice", key: "card", label: "Card", options: Object.keys(paperCards) },
+      { type: "text", key: "text", label: "Put your words on it", maxLength: 40 },
+      { type: "range", key: "reach", label: "Reach", min: 0.4, max: 2, step: 0.1 },
+      ...sceneControls,
+    ],
+    hint: (s) =>
+      ({
+        card: `Press ${paperCards[s.card as PaperCardName].verb}`,
+        crane: s.playing && s.interactive ? "Drag to turn it around. Press to unfold it" : "Press to unfold it",
+        flying: s.playing && s.interactive ? "Lead it with the pointer" : undefined,
+        away: undefined,
+      })[s.state as CraneState],
+    Stage: CraneStage,
+  },
   nebula: {
     landscape: true,
     defaults: { ...sceneDefaults, shape: "halo", palette: "natural", align: "center", split: 0.5, stars: 0.6, grain: 0.5 },
@@ -966,6 +1046,7 @@ export interface ShaderInfo {
 
 /** Categories appear in this order, in the gallery's filter and the docs sidebar. Newest first within each. */
 const genre: Record<ShaderSlug, string> = {
+  "paper-crane": "Paper",
   "ascii-phoenix": "ASCII", "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
   sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
   nebula: "Backgrounds", dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
@@ -999,7 +1080,7 @@ export function ShaderGallery({ items, install }: { items: ShaderInfo[]; install
           <div className="pointer-events-none absolute inset-0 -z-1 bg-linear-to-r from-[#0e092d]/85 via-[#0e092d]/40 to-transparent max-sm:bg-[#0e092d]/40" />
           <h1 className={collectionTitle}>Shaders</h1>
           <p className="mt-4 max-w-[28rem] text-base leading-snug text-pretty sm:w-[58%] sm:text-xl">
-            Interactive SVG ASCII art, scenes, backgrounds, type, and effects for React. Open a shader to tune it live.
+            Interactive SVG paper, ASCII art, scenes, backgrounds, type, and effects for React. Open a shader to tune it live.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link href="/shaders/silk" className={`${collectionAction} bg-white text-[#211337] hover:bg-white/90`}>
@@ -1090,7 +1171,7 @@ export function ShaderViewer({
 }) {
   const lab = labs[slug];
   const [settings, set, reset] = useSettings(lab);
-  const [panel, setPanel] = React.useState(!["nebula", "dither", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const [panel, setPanel] = React.useState(!["paper-crane", "nebula", "dither", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
     // Keep the interactive foreground reachable on phones.
@@ -1166,8 +1247,8 @@ export function ShaderViewer({
       </header>
 
       <section id="preview" ref={hero} aria-label={`${title} preview`} className="relative h-dvh w-full overflow-hidden bg-surface">
-        <div className={cn("absolute inset-0", panel && "sm:[--stage-inset:23.25rem]")}>
-          <lab.Stage settings={settings} mode="full" />
+        <div className={cn("absolute inset-0", panel && "sm:[--stage-inset:23.25rem] max-sm:[--stage-bottom:60dvh]")}>
+          <lab.Stage settings={settings} mode="full" set={set} />
         </div>
 
         <div
@@ -1187,6 +1268,15 @@ export function ShaderViewer({
                 className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
               >
                 <Icon name="redo" className="size-4" /> Replay
+              </button>
+            )}
+            {slug === "paper-crane" && settings.state !== "card" && (
+              <button
+                type="button"
+                onClick={() => set("state", "card")}
+                className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
+              >
+                <Icon name="undo" className="size-4" /> {settings.state === "crane" ? "Unfold it" : "Call it back"}
               </button>
             )}
             {slug === "silk" && !panel && (

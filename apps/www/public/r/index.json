@@ -2145,6 +2145,71 @@
     ]
   },
   {
+    "name": "snapshot",
+    "type": "lib",
+    "description": "takePicture(): a picture of an element the way it looks right now, with its fonts and images.",
+    "internal": true,
+    "group": "Libraries",
+    "status": "preview",
+    "dependencies": [
+      "modern-screenshot@^4.7.0"
+    ],
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "snapshot.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "crane",
+    "type": "lib",
+    "description": "Folding paper in SVG, and the crane Paper Crane folds with it: its creases, how it sits, how it flies and how it lands.",
+    "internal": true,
+    "group": "Libraries",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "paper.ts",
+        "target": "lib"
+      },
+      {
+        "path": "crane.ts",
+        "target": "lib"
+      },
+      {
+        "path": "crane-model.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "paper-crane",
+    "type": "component",
+    "description": "A card from your page folds itself into a paper crane, flies off and comes back to unfold.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "crane",
+      "shader",
+      "snapshot",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/paper-crane.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "nebula",
     "type": "component",
     "description": "Soft light in deep space that flows between a glowing ring, the edge of a planet, misty hills and a river, and splits into a rainbow.",

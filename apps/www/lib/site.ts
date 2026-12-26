@@ -90,6 +90,7 @@ export const titles: Record<string, string> = {
   plan: "Plan",
   artifact: "Artifact",
   dither: "Dither",
+  "paper-crane": "Paper Crane",
   nebula: "Nebula",
   "ascii-brain": "ASCII Brain",
   "ascii-phoenix": "ASCII Phoenix",

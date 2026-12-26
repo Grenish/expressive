@@ -4193,6 +4193,66 @@ export function Hero() {
     },
     accessibility: landscapeAccessibility,
   },
+  "paper-crane": {
+    overview:
+      "Paper Crane folds a card from your page into a paper crane. Wrap the card and change `state`: it folds itself up, takes off, circles the page, lands where it left and unfolds into the same card again. The creases are those of a real crane, worked out so the sheet folds flat, and your card is printed on it. If the card changes in the meantime, so does the print. Use it to send a message, archive a note, or turn a dialog into something people remember.",
+    usage: `import { useState } from "react";
+import { Button } from "@/components/expressive/button";
+import { Card } from "@/components/expressive/card";
+import { PaperCrane, type CraneState } from "@/components/expressive/shaders/paper-crane";
+
+export function Invite() {
+  const [state, setState] = useState<CraneState>("card");
+  return (
+    <PaperCrane state={state} className="w-72">
+      <Card variant="filled" className="aspect-square justify-between p-6">
+        <h2 className="text-display-small-emphasized">Dinner Friday?</h2>
+        <Button className="self-start" onClick={() => setState("away")}>Send</Button>
+      </Card>
+    </PaperCrane>
+  );
+}`,
+    guides: [
+      {
+        title: "Doing something once it is gone",
+        intro: [
+          "`onSettle` runs when the crane has finished what you asked for. Wait for it before you remove the card, or the crane disappears with it.",
+        ],
+        code: `<PaperCrane
+  state={sent ? "away" : "card"}
+  onSettle={(state) => {
+    if (state === "away") removeMessage(id);
+    if (state === "card") announce("Message is back in your drafts");
+  }}
+>
+  <MessageCard />
+</PaperCrane>`,
+        tips: [
+          "The crane flies outside its own box. Any ancestor with `overflow: hidden` cuts it off, so keep those out of its way or lower `reach`.",
+          "The sheet is the square in the middle of the card. On a wide or a tall card, the two sides fold behind it first.",
+          "The card is photographed the moment it folds. Images from another site only show up on the paper if that site allows it (CORS). A strict Content Security Policy needs `img-src blob: data:`.",
+        ],
+      },
+    ],
+    props: {
+      PaperCrane: [
+        { name: "state", type: '"card" | "crane" | "flying" | "away"', default: '"card"', description: "What the content is: the card itself, a crane sitting in its place, a crane flying around it, or gone. A change is acted out, also halfway through another." },
+        { name: "onSettle", type: "(state: CraneState) => void", description: "Called once it lies flat, sits, is on its way around, or has left." },
+        { name: "back", type: "ShaderColor", description: "The other side of the paper: a theme color role or any CSS color. Defaults to a pale tint of the card." },
+        { name: "reach", type: "number", default: "1", description: "How far around the card it flies. 1 is about the size of the card in every direction." },
+        { name: "speed", type: "number", default: "1", description: "Pace of everything it does. At 1 it folds in about a second and a half." },
+        { name: "interactive", type: "boolean", default: "false", description: "In the air it goes where the pointer is. While it sits, drag to turn it around." },
+        { name: "playing", type: "boolean", default: "true", description: "Set to false to freeze it, even mid-flight." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "While the card is folded, its content is `inert`: out of the tab order and hidden from assistive technology. The crane itself is decorative.",
+      "If focus was inside the card, it goes back there when the card unfolds. When the crane leaves for good, move focus yourself and say what happened in a live region.",
+      "With reduced motion or `motion=\"none\"` nothing folds or flies. The card fades to a crane sitting still, and `away` hides it.",
+    ],
+  },
   nebula: {
     overview:
       "Nebula is soft light in deep space, in one of four shapes: a glowing ring, the edge of a planet, hills in the mist, or a river running to the horizon. Change `shape` and the light travels from one to the other instead of fading. It is white light drawn once in red, once in green and once in blue, so wherever the three drift apart you see a rainbow. With `interactive`, it leans toward the pointer with each color at its own pace, and a press breaks it wide open.",
