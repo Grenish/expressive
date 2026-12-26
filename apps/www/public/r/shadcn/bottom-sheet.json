@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "bottom-sheet",
   "type": "registry:ui",
+  "title": "Bottom sheet",
   "description": "Modal bottom sheet with a drag handle, swipe to dismiss and snap points.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

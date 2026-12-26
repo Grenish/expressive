@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "alert-dialog",
   "type": "registry:ui",
+  "title": "Alert dialog",
   "description": "A dialog that asks to confirm a consequential action and can't be dismissed by clicking outside.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

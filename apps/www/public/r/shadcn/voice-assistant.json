@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "voice-assistant",
   "type": "registry:block",
+  "title": "Voice assistant",
   "description": "Voice assistant with browser speech recognition, live captions, spoken responses, transcript replay and a text fallback.",
   "dependencies": [],
   "registryDependencies": [

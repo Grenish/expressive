@@ -6,6 +6,7 @@
     {
       "name": "motion-adapter-motion",
       "type": "registry:lib",
+      "title": "Motion engine",
       "description": "Motion (formerly Framer Motion) engine for the motion layer.",
       "dependencies": [
         "motion@^12.23.0"
@@ -24,6 +25,7 @@
     {
       "name": "motion-adapter-gsap",
       "type": "registry:lib",
+      "title": "GSAP engine",
       "description": "GSAP engine for the motion layer.",
       "dependencies": [
         "gsap@^3.13.0"
@@ -42,6 +44,7 @@
     {
       "name": "theme-provider",
       "type": "registry:lib",
+      "title": "Theme provider",
       "description": "Apply a theme at runtime (e.g. a user-picked seed color).",
       "dependencies": [],
       "registryDependencies": [
@@ -58,6 +61,7 @@
     {
       "name": "button",
       "type": "registry:ui",
+      "title": "Button",
       "description": "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons, and `status` shows loading, success and error with a morphing shape.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
@@ -79,6 +83,7 @@
     {
       "name": "icon-button",
       "type": "registry:ui",
+      "title": "Icon button",
       "description": "Deprecated alias: IconButton and ToggleIconButton rendering Button with an icon size. Use `<Button size=\"icon\">`.",
       "dependencies": [],
       "registryDependencies": [
@@ -95,6 +100,7 @@
     {
       "name": "card",
       "type": "registry:ui",
+      "title": "Card",
       "description": "Elevated, filled, outlined and tonal cards with inset media, horizontal layout, selection and spring press morph.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
@@ -117,6 +123,7 @@
     {
       "name": "dialog",
       "type": "registry:ui",
+      "title": "Dialog",
       "description": "Modal dialog with focus trapping and spring enter/exit transitions.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -137,6 +144,7 @@
     {
       "name": "switch",
       "type": "registry:ui",
+      "title": "Switch",
       "description": "M3 switch with growing handle and optional icons.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -157,6 +165,7 @@
     {
       "name": "checkbox",
       "type": "registry:ui",
+      "title": "Checkbox",
       "description": "Checkbox with a springy check mark, indeterminate and error states.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -177,6 +186,7 @@
     {
       "name": "radio-group",
       "type": "registry:ui",
+      "title": "Radio group",
       "description": "Radio buttons with arrow-key navigation.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -197,6 +207,7 @@
     {
       "name": "slider",
       "type": "registry:ui",
+      "title": "Slider",
       "description": "Expressive slider with a bar handle; single value or range.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -217,6 +228,7 @@
     {
       "name": "number-field",
       "type": "registry:ui",
+      "title": "Number field",
       "description": "A field for numbers with − and + buttons: units, currencies, limits, and keys that step it.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -237,6 +249,7 @@
     {
       "name": "text-field",
       "type": "registry:ui",
+      "title": "Text field",
       "description": "Modern Material 3 Expressive text fields in five variants (filled, outlined, soft, pill, underlined) with inside or outside labels, sizes, prefix/suffix, clearable action, password toggle, character counter, and growing multiline mode.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -258,6 +271,7 @@
     {
       "name": "fab",
       "type": "registry:ui",
+      "title": "FAB",
       "description": "Floating action buttons in three sizes, plus the extended FAB.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
@@ -279,6 +293,7 @@
     {
       "name": "chip",
       "type": "registry:ui",
+      "title": "Chips",
       "description": "Assist, suggestion, filter and input chips.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -299,6 +314,7 @@
     {
       "name": "navigation-bar",
       "type": "registry:ui",
+      "title": "Navigation bar",
       "description": "Bottom navigation bar with a springy active indicator and badges.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -319,6 +335,7 @@
     {
       "name": "navigation-rail",
       "type": "registry:ui",
+      "title": "Navigation rail",
       "description": "Collapsed or expanded navigation rail for larger screens.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -340,6 +357,7 @@
     {
       "name": "top-app-bar",
       "type": "registry:ui",
+      "title": "Top app bar",
       "description": "Small, center-aligned, medium and large top app bars that tint on scroll.",
       "dependencies": [],
       "registryDependencies": [
@@ -357,6 +375,7 @@
     {
       "name": "snackbar",
       "type": "registry:ui",
+      "title": "Snackbar",
       "description": "One-at-a-time snackbars with an optional action, via useSnackbar().",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -376,6 +395,7 @@
     {
       "name": "progress",
       "type": "registry:ui",
+      "title": "Progress",
       "description": "Linear (including wavy) and circular progress, determinate or indeterminate.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -395,6 +415,7 @@
     {
       "name": "gauge",
       "type": "registry:ui",
+      "title": "Gauge",
       "description": "A dial for one reading on a known scale, with a springy needle, tick marks, colored zones and full or half sweeps.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -416,6 +437,7 @@
     {
       "name": "tooltip",
       "type": "registry:ui",
+      "title": "Tooltip",
       "description": "Plain and rich tooltips.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -436,6 +458,7 @@
     {
       "name": "shape",
       "type": "registry:ui",
+      "title": "Shape",
       "description": "All 35 Material 3 Expressive shapes (flower, cookies, bursts, clovers…) that morph into each other.",
       "dependencies": [],
       "registryDependencies": [
@@ -455,6 +478,7 @@
     {
       "name": "morphing",
       "type": "registry:ui",
+      "title": "Morphing",
       "description": "Melt an SVG icon or a Material shape into drops that pop into a word, or one word into another.",
       "dependencies": [],
       "registryDependencies": [
@@ -494,6 +518,7 @@
     {
       "name": "loading",
       "type": "registry:ui",
+      "title": "Loading",
       "description": "Loading indicators: circular, wavy, the M3 Expressive shape morph, a spinning shape, bouncing dots and a pulse.",
       "dependencies": [],
       "registryDependencies": [
@@ -513,6 +538,7 @@
     {
       "name": "button-group",
       "type": "registry:ui",
+      "title": "Button group",
       "description": "Standard button groups whose buttons react to each other, and connected (segmented) toggle groups.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
@@ -535,6 +561,7 @@
     {
       "name": "split-button",
       "type": "registry:ui",
+      "title": "Split button",
       "description": "A main action joined to a menu button that morphs into a circle while its menu is open.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
@@ -558,6 +585,7 @@
     {
       "name": "fab-menu",
       "type": "registry:ui",
+      "title": "FAB menu",
       "description": "A FAB that opens related actions, morphing into a close button as the items spring up.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -581,6 +609,7 @@
     {
       "name": "toolbar",
       "type": "registry:ui",
+      "title": "Toolbar",
       "description": "Floating and docked toolbars, standard or vibrant, with arrow-key navigation.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -601,6 +630,7 @@
     {
       "name": "menu",
       "type": "registry:ui",
+      "title": "Menu",
       "description": "Menus with icons, shortcuts, checkbox and radio items, groups and submenus.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -621,6 +651,7 @@
     {
       "name": "tabs",
       "type": "registry:ui",
+      "title": "Tabs",
       "description": "Tabs in nine expressive designs — underline, pill, segmented, floating dock, morphing tiles, concave folders, wavy and shape markers.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -643,6 +674,7 @@
     {
       "name": "list",
       "type": "registry:ui",
+      "title": "List",
       "description": "One-, two- and three-line lists with leading and trailing slots, standard or segmented.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -662,6 +694,7 @@
     {
       "name": "badge",
       "type": "registry:ui",
+      "title": "Badge",
       "description": "Small dot and numbered badges for icons, tabs and navigation.",
       "dependencies": [],
       "registryDependencies": [
@@ -679,6 +712,7 @@
     {
       "name": "divider",
       "type": "registry:ui",
+      "title": "Divider",
       "description": "Horizontal and vertical dividers, full width or inset.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -698,6 +732,7 @@
     {
       "name": "bottom-sheet",
       "type": "registry:ui",
+      "title": "Bottom sheet",
       "description": "Modal bottom sheet with a drag handle, swipe to dismiss and snap points.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -718,6 +753,7 @@
     {
       "name": "side-sheet",
       "type": "registry:ui",
+      "title": "Side sheet",
       "description": "Modal side sheet from either edge, with header, scrolling body and actions.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -738,6 +774,7 @@
     {
       "name": "navigation-drawer",
       "type": "registry:ui",
+      "title": "Navigation drawer",
       "description": "Standard and modal navigation drawers with section headlines and a springy active indicator.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -759,6 +796,7 @@
     {
       "name": "table",
       "type": "registry:ui",
+      "title": "Table",
       "description": "Data tables with sortable headers, selectable rows, numeric columns and a sticky header.",
       "dependencies": [],
       "registryDependencies": [
@@ -776,6 +814,7 @@
     {
       "name": "toast",
       "type": "registry:ui",
+      "title": "Toast",
       "description": "Stacked toasts with titles, type icons, actions and promise states, via useToast().",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -796,6 +835,7 @@
     {
       "name": "accordion",
       "type": "registry:ui",
+      "title": "Accordion",
       "description": "Expandable sections, segmented or divided, with springy panels.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -816,10 +856,12 @@
     {
       "name": "alert",
       "type": "registry:ui",
+      "title": "Alert",
       "description": "Inline info, success, warning and error messages with actions and dismissal.",
       "dependencies": [],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -833,6 +875,7 @@
     {
       "name": "alert-dialog",
       "type": "registry:ui",
+      "title": "Alert dialog",
       "description": "A dialog that asks to confirm a consequential action and can't be dismissed by clicking outside.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -853,6 +896,7 @@
     {
       "name": "avatar",
       "type": "registry:ui",
+      "title": "Avatar",
       "description": "Images with initials fallback, in five sizes, as circles or any Material shape, plus avatar groups.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -873,6 +917,7 @@
     {
       "name": "file-tree",
       "type": "registry:ui",
+      "title": "File tree",
       "description": "A keyboard-navigable tree of files and folders with typeahead, single selection and independently controlled expansion.",
       "dependencies": [],
       "registryDependencies": [
@@ -892,6 +937,7 @@
     {
       "name": "breadcrumb",
       "type": "registry:ui",
+      "title": "Breadcrumb",
       "description": "Hierarchy trail of links with chevron separators and the current page.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -911,6 +957,7 @@
     {
       "name": "calendar",
       "type": "registry:ui",
+      "title": "Calendar",
       "description": "Month grid for single, multiple or range selection, on react-day-picker.",
       "dependencies": [
         "react-day-picker@^10.0.2",
@@ -934,6 +981,7 @@
     {
       "name": "date-picker",
       "type": "registry:ui",
+      "title": "Date picker",
       "description": "Date and date-range fields that open a soft, springy calendar: roll the day around, wind the months around the sun, drag out a range, or type.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
@@ -959,6 +1007,7 @@
     {
       "name": "time-picker",
       "type": "registry:ui",
+      "title": "Time picker",
       "description": "A field that opens a soft, springy clock, and the clock on its own: drag the hands or type, with 12 or 24 hours, limits and minute steps.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -982,6 +1031,7 @@
     {
       "name": "carousel",
       "type": "registry:ui",
+      "title": "Carousel",
       "description": "M3 carousel with snapping, masked edge items, parallax and optional dots, in multi-browse, hero and uncontained layouts.",
       "dependencies": [],
       "registryDependencies": [
@@ -1000,6 +1050,7 @@
     {
       "name": "chart",
       "type": "registry:ui",
+      "title": "Chart",
       "description": "Zero-dependency Material 3 Expressive charts — area, line, bar (vertical, horizontal, grouped, stacked), gapped donut/pie and sparkline — with HCT color roles, Material shape markers, interactive legends and keyboard scrubbing.",
       "dependencies": [],
       "registryDependencies": [
@@ -1019,8 +1070,11 @@
     {
       "name": "code-block",
       "type": "registry:ui",
+      "title": "Code block",
       "description": "Copyable code blocks and synced code tabs with icons, file names and line numbers; bring your own highlighter.",
-      "dependencies": [],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/use-copy.json",
@@ -1037,6 +1091,7 @@
     {
       "name": "combobox",
       "type": "registry:ui",
+      "title": "Combobox",
       "description": "A searchable select: type to filter long or server-loaded lists, with groups, loading and removable chips.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1057,6 +1112,7 @@
     {
       "name": "select",
       "type": "registry:ui",
+      "title": "Select",
       "description": "Choose one or more options from a dropdown with icons, groups, and selection chips.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1077,6 +1133,7 @@
     {
       "name": "pagination",
       "type": "registry:ui",
+      "title": "Pagination",
       "description": "Page navigation with previous/next, collapsing ranges, and buttons or links.",
       "dependencies": [],
       "registryDependencies": [
@@ -1094,6 +1151,7 @@
     {
       "name": "sidebar",
       "type": "registry:ui",
+      "title": "Sidebar",
       "description": "App sidebar that collapses to an icon rail or off-canvas, becomes a drawer on phones, and toggles with ⌘B.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1117,6 +1175,7 @@
     {
       "name": "scroll-area",
       "type": "registry:ui",
+      "title": "Scroll area",
       "description": "Native scrolling with slim overlay scrollbars that appear on scroll or hover, and optional faded edges.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1136,6 +1195,7 @@
     {
       "name": "popover",
       "type": "registry:ui",
+      "title": "Popover",
       "description": "A small anchored surface for content that's more than a tooltip and less than a dialog.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1156,6 +1216,7 @@
     {
       "name": "voice-orb",
       "type": "registry:ui",
+      "title": "Voice orb",
       "description": "An audio-reactive ribbon or fog orb with custom colors and five voice states.",
       "dependencies": [],
       "registryDependencies": [
@@ -1174,6 +1235,7 @@
     {
       "name": "context-meter",
       "type": "registry:ui",
+      "title": "Context meter",
       "description": "Budget tokens for a prompt, reserve room for the reply and remove sources that push a request over its limit.",
       "dependencies": [],
       "registryDependencies": [
@@ -1191,6 +1253,7 @@
     {
       "name": "agent-swarm",
       "type": "registry:ui",
+      "title": "Agent swarm",
       "description": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently.",
       "dependencies": [],
       "registryDependencies": [
@@ -1210,6 +1273,7 @@
     {
       "name": "generative-diff",
       "type": "registry:ui",
+      "title": "Generative diff",
       "description": "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
       "dependencies": [
         "diff@^9.0.0"
@@ -1231,6 +1295,7 @@
     {
       "name": "conversation-branch",
       "type": "registry:ui",
+      "title": "Conversation branch",
       "description": "Explore alternate replies in a conversation tree and fork a new path from any message.",
       "dependencies": [],
       "registryDependencies": [
@@ -1249,6 +1314,7 @@
     {
       "name": "checkpoint",
       "type": "registry:ui",
+      "title": "Checkpoint",
       "description": "Preview saved versions, compare an earlier draft with the current one and restore a checkpoint.",
       "dependencies": [],
       "registryDependencies": [
@@ -1267,6 +1333,7 @@
     {
       "name": "model-arena",
       "type": "registry:ui",
+      "title": "Model arena",
       "description": "Send a shared prompt, compare streaming responses side by side and choose a winner.",
       "dependencies": [],
       "registryDependencies": [
@@ -1286,6 +1353,7 @@
     {
       "name": "image-generation",
       "type": "registry:ui",
+      "title": "Image generation",
       "description": "An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.",
       "dependencies": [],
       "registryDependencies": [
@@ -1306,6 +1374,7 @@
     {
       "name": "inline-assistant",
       "type": "registry:ui",
+      "title": "Inline assistant",
       "description": "Edit a draft, request a change to a selection, review the replacement in context and undo it.",
       "dependencies": [],
       "registryDependencies": [
@@ -1324,6 +1393,7 @@
     {
       "name": "ai-memory",
       "type": "registry:ui",
+      "title": "AI memory",
       "description": "Choose which preferences an assistant uses. Add, edit, temporarily exclude or forget individual memories.",
       "dependencies": [],
       "registryDependencies": [
@@ -1344,6 +1414,7 @@
     {
       "name": "live-transcript",
       "type": "registry:ui",
+      "title": "Live transcript",
       "description": "Follow a conversation with timed word highlights, speaker labels and a waveform you can scrub.",
       "dependencies": [],
       "registryDependencies": [
@@ -1361,6 +1432,7 @@
     {
       "name": "conversation",
       "type": "registry:ui",
+      "title": "Conversation",
       "description": "Chat log that sticks to the bottom while replies stream, with a scroll-to-latest button, empty state and starters.",
       "dependencies": [],
       "registryDependencies": [
@@ -1382,6 +1454,7 @@
     {
       "name": "message",
       "type": "registry:ui",
+      "title": "Message",
       "description": "Chat messages: user bubbles, flat assistant prose for your markdown, a streaming caret, avatars and actions.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1406,6 +1479,7 @@
     {
       "name": "prompt-input",
       "type": "registry:ui",
+      "title": "Prompt input",
       "description": "Growing chat input with attachments, a toolbar, suggestions and a send button that morphs into stop.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1430,6 +1504,7 @@
     {
       "name": "model-selector",
       "type": "registry:ui",
+      "title": "Model selector",
       "description": "Pick a model and set its reasoning effort in a compact chat toolbar.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1450,6 +1525,7 @@
     {
       "name": "voice-input",
       "type": "registry:ui",
+      "title": "Voice input",
       "description": "Mic toggle whose Material shape swells and morphs with the speaker's voice, plus a microphone level hook.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1473,6 +1549,7 @@
     {
       "name": "collapsible",
       "type": "registry:ui",
+      "title": "Collapsible",
       "description": "Expandable single disclosure in filled, outlined, tonal, pill, ghost and plain variants with spring height transitions.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1493,6 +1570,7 @@
     {
       "name": "preview-card",
       "type": "registry:ui",
+      "title": "Preview card",
       "description": "Hover destination preview card for links and citations without disrupting keyboard focus, built on Base UI.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1513,6 +1591,7 @@
     {
       "name": "skeleton",
       "type": "registry:ui",
+      "title": "Skeleton",
       "description": "Token-driven loading skeletons (rect, text lines, circle) and ShimmerText for active AI states.",
       "dependencies": [],
       "registryDependencies": [
@@ -1531,6 +1610,7 @@
     {
       "name": "chain-of-thought",
       "type": "registry:ui",
+      "title": "Chain of thought",
       "description": "Track searches and tool calls, inspect sources and retry failed steps in a compact timeline.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1553,6 +1633,7 @@
     {
       "name": "reasoning",
       "type": "registry:ui",
+      "title": "Reasoning",
       "description": "Collapsible \"Thinking…\" trace with a tertiary morphing loader, live elapsed timer and auto-collapse, in pill, ghost, card and peek variants.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1577,6 +1658,7 @@
     {
       "name": "tool-call",
       "type": "registry:ui",
+      "title": "Tool call",
       "description": "Quiet inline agent tool call card with six states, collapsible JSON payloads and Approve / Deny controls.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1603,6 +1685,7 @@
     {
       "name": "sources",
       "type": "registry:ui",
+      "title": "Sources",
       "description": "Inline citation pills with hover preview cards plus a collapsible sources list for grounded AI answers.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1625,6 +1708,7 @@
     {
       "name": "plan",
       "type": "registry:ui",
+      "title": "Plan",
       "description": "Quiet collapsible multi-step agent execution plan with step statuses, a tertiary active step and a hairline progress rail.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1648,6 +1732,7 @@
     {
       "name": "artifact",
       "type": "registry:ui",
+      "title": "Artifact",
       "description": "Side panel for generated code and live previews with Copy, Download, Preview/Code tabs and phone bottom sheet.",
       "dependencies": [
         "@base-ui/react@^1.9.0"
@@ -1676,6 +1761,7 @@
     {
       "name": "sign-in",
       "type": "registry:block",
+      "title": "Sign in",
       "description": "Split-canvas sign-in page with password and magic-link modes, social OAuth, passkey action, inline validation and an expressive brand panel.",
       "dependencies": [],
       "registryDependencies": [
@@ -1701,6 +1787,7 @@
     {
       "name": "sign-up",
       "type": "registry:block",
+      "title": "Sign up",
       "description": "Account creation screen with Personal/Team workspace setup, live password strength meter and checklist, OAuth, validation and inbox verification state.",
       "dependencies": [],
       "registryDependencies": [
@@ -1726,6 +1813,7 @@
     {
       "name": "ai-chatbox",
       "type": "registry:block",
+      "title": "AI chatbox",
       "description": "Full-featured conversational AI chatbox with frontier model switching, starters, reasoning traces, inline citations, file attachments and voice input.",
       "dependencies": [],
       "registryDependencies": [
@@ -1753,6 +1841,7 @@
     {
       "name": "ai-copilot",
       "type": "registry:block",
+      "title": "AI copilot panel",
       "description": "Compact agentic copilot side panel with removable file context chips, Ask/Agent mode toggle, multi-step Plan progress and interactive ToolCall approvals.",
       "dependencies": [],
       "registryDependencies": [
@@ -1782,6 +1871,7 @@
     {
       "name": "voice-assistant",
       "type": "registry:block",
+      "title": "Voice assistant",
       "description": "Voice assistant with browser speech recognition, live captions, spoken responses, transcript replay and a text fallback.",
       "dependencies": [],
       "registryDependencies": [
@@ -1811,6 +1901,7 @@
     {
       "name": "analytics-dashboard",
       "type": "registry:block",
+      "title": "Analytics dashboard",
       "description": "Adaptive analytics app shell: navigation rail or bar by width, KPI cards with sparklines, revenue, device and channel charts, a 7/30/90-day range, CSV export and a searchable, sortable orders table.",
       "dependencies": [],
       "registryDependencies": [
@@ -1841,6 +1932,7 @@
     {
       "name": "music-player",
       "type": "registry:block",
+      "title": "Music player",
       "description": "Studio-grade audio player with track-reactive ambient tinting, spinning morphing vinyl artwork, interactive waveform and split-track slider, ButtonGroup transport, live 5-band Web Audio equalizer, sleep timer, filterable Up Next queue, and cinema synced lyrics.",
       "dependencies": [],
       "registryDependencies": [
@@ -1869,6 +1961,7 @@
     {
       "name": "settings",
       "type": "registry:block",
+      "title": "Settings",
       "description": "Responsive account settings with live theme previews, profile editing, notification and privacy preferences, and connected accounts.",
       "dependencies": [],
       "registryDependencies": [
@@ -1892,6 +1985,7 @@
     {
       "name": "file-manager",
       "type": "registry:block",
+      "title": "File manager",
       "description": "Adaptive cloud file manager with nested folder breadcrumbs, grid and sortable list views, type filters, drag-and-drop uploads with retry, floating multi-select toolbar, and a details side sheet.",
       "dependencies": [],
       "registryDependencies": [
@@ -1929,6 +2023,7 @@
     {
       "name": "calendar-scheduler",
       "type": "registry:block",
+      "title": "Calendar & scheduler",
       "description": "Adaptive calendar and scheduler with month, week, day and agenda views, synced mini date picker, multi-calendar filters, overlapping event layout, inspector sheet, and create/edit event dialog.",
       "dependencies": [],
       "registryDependencies": [
@@ -1962,6 +2057,7 @@
     {
       "name": "onboarding",
       "type": "registry:block",
+      "title": "Onboarding",
       "description": "Three-step onboarding with role cards, searchable interest chips and custom topics, a live accent color preview, step progress, a profile preview that morphs as people answer, and a summary that reopens any step with every answer kept.",
       "dependencies": [],
       "registryDependencies": [
@@ -1989,6 +2085,7 @@
     {
       "name": "photo-gallery",
       "type": "registry:block",
+      "title": "Photo gallery",
       "description": "Adaptive photo gallery with a Memories carousel, asymmetric editorial bento and compact grids, multi-selection floating toolbar, cinematic fullscreen lightbox with ambient glow, slideshow, pan/zoom/rotate, filmstrip and editable EXIF/tags, albums, favorites, archive and photo uploads.",
       "dependencies": [],
       "registryDependencies": [

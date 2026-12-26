@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "voice-orb",
   "type": "registry:ui",
+  "title": "Voice orb",
   "description": "An audio-reactive ribbon or fog orb with custom colors and five voice states.",
   "dependencies": [],
   "registryDependencies": [

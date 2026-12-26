@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "checkpoint",
   "type": "registry:ui",
+  "title": "Checkpoint",
   "description": "Preview saved versions, compare an earlier draft with the current one and restore a checkpoint.",
   "dependencies": [],
   "registryDependencies": [

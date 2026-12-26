@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "conversation-branch",
   "type": "registry:ui",
+  "title": "Conversation branch",
   "description": "Explore alternate replies in a conversation tree and fork a new path from any message.",
   "dependencies": [],
   "registryDependencies": [

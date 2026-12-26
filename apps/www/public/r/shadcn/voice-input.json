@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "voice-input",
   "type": "registry:ui",
+  "title": "Voice input",
   "description": "Mic toggle whose Material shape swells and morphs with the speaker's voice, plus a microphone level hook.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

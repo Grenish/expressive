@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "button-group",
   "type": "registry:ui",
+  "title": "Button group",
   "description": "Standard button groups whose buttons react to each other, and connected (segmented) toggle groups.",
   "dependencies": [
     "@base-ui/react@^1.9.0",

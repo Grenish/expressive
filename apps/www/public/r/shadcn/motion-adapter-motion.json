@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "motion-adapter-motion",
   "type": "registry:lib",
+  "title": "Motion engine",
   "description": "Motion (formerly Framer Motion) engine for the motion layer.",
   "dependencies": [
     "motion@^12.23.0"

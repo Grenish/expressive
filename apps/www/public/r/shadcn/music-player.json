@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "music-player",
   "type": "registry:block",
+  "title": "Music player",
   "description": "Studio-grade audio player with track-reactive ambient tinting, spinning morphing vinyl artwork, interactive waveform and split-track slider, ButtonGroup transport, live 5-band Web Audio equalizer, sleep timer, filterable Up Next queue, and cinema synced lyrics.",
   "dependencies": [],
   "registryDependencies": [

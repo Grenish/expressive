@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "image-generation",
   "type": "registry:ui",
+  "title": "Image generation",
   "description": "An AI image from noise to finished: partial previews, progress or elapsed time, cancel, retry and download.",
   "dependencies": [],
   "registryDependencies": [

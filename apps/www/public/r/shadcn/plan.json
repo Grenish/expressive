@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "plan",
   "type": "registry:ui",
+  "title": "Plan",
   "description": "Quiet collapsible multi-step agent execution plan with step statuses, a tertiary active step and a hairline progress rail.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

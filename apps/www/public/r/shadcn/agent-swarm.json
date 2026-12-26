@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "agent-swarm",
   "type": "registry:ui",
+  "title": "Agent swarm",
   "description": "Track parallel jobs, inspect worker output, cancel a task or retry a failed agent independently.",
   "dependencies": [],
   "registryDependencies": [

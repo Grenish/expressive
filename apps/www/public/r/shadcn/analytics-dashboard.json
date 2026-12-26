@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "analytics-dashboard",
   "type": "registry:block",
+  "title": "Analytics dashboard",
   "description": "Adaptive analytics app shell: navigation rail or bar by width, KPI cards with sparklines, revenue, device and channel charts, a 7/30/90-day range, CSV export and a searchable, sortable orders table.",
   "dependencies": [],
   "registryDependencies": [

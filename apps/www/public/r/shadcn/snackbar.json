@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "snackbar",
   "type": "registry:ui",
+  "title": "Snackbar",
   "description": "One-at-a-time snackbars with an optional action, via useSnackbar().",
   "dependencies": [
     "@base-ui/react@^1.9.0"

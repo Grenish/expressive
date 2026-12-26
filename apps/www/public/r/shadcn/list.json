@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "list",
   "type": "registry:ui",
+  "title": "List",
   "description": "One-, two- and three-line lists with leading and trailing slots, standard or segmented.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

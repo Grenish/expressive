@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "navigation-rail",
   "type": "registry:ui",
+  "title": "Navigation rail",
   "description": "Collapsed or expanded navigation rail for larger screens.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

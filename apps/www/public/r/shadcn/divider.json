@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "divider",
   "type": "registry:ui",
+  "title": "Divider",
   "description": "Horizontal and vertical dividers, full width or inset.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "settings",
   "type": "registry:block",
+  "title": "Settings",
   "description": "Responsive account settings with live theme previews, profile editing, notification and privacy preferences, and connected accounts.",
   "dependencies": [],
   "registryDependencies": [

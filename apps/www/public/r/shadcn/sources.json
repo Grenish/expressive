@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sources",
   "type": "registry:ui",
+  "title": "Sources",
   "description": "Inline citation pills with hover preview cards plus a collapsible sources list for grounded AI answers.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

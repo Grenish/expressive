@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "time-picker",
   "type": "registry:ui",
+  "title": "Time picker",
   "description": "A field that opens a soft, springy clock, and the clock on its own: drag the hands or type, with 12 or 24 hours, limits and minute steps.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

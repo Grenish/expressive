@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "conversation",
   "type": "registry:ui",
+  "title": "Conversation",
   "description": "Chat log that sticks to the bottom while replies stream, with a scroll-to-latest button, empty state and starters.",
   "dependencies": [],
   "registryDependencies": [
