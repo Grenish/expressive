@@ -112,6 +112,21 @@ copy of every page, `llms.txt` and `llms-full.txt`. Before opening a PR for a UI
 
 Every pull request gets a Vercel preview deployment, so reviewers can try your change on a live site.
 
+### Analytics
+
+The live site counts visits with Vercel Analytics and sends a few events, such as a copied install command or a docs search, to
+PostHog. It uses no cookies, and never sends the text someone copied. `apps/www/lib/analytics.ts` lists every event: add new
+ones to its `Events` type and call `track`. Local, preview and forked sites send nothing to PostHog.
+
+To try events locally, set these in `apps/www/.env.local`, using a PostHog project with cookieless tracking turned on:
+
+```bash
+NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=phc_…
+NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com   # or https://us.i.posthog.com
+```
+
+Open the live site once with `?analytics=off` to leave your own visits out, or `?analytics=on` to count them again.
+
 ## Pull requests
 
 - Branch from `main` and keep each PR to one topic.

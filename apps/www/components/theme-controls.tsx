@@ -5,6 +5,7 @@ import { type MotionScheme, isSoftScheme } from "@/registry/tokens/motion";
 import { Button } from "@/registry/components/button";
 import { Switch } from "@/registry/components/switch";
 import { useCopy } from "@/registry/lib/use-copy";
+import { parseCommand, trackCopy } from "@/lib/analytics";
 import { usePackageManager } from "@/components/command-tabs";
 import { Icon, type IconName } from "@/components/icons";
 import { cliCommand } from "@/lib/package-managers";
@@ -28,8 +29,12 @@ const select =
 
 function CopyAction({ value, icon, children }: { value: string; icon: IconName; children: string }) {
   const { copied, copy } = useCopy();
+  const onClick = async () => {
+    // Links aren't code: only the command counts.
+    if ((await copy(value)) && parseCommand(value)) trackCopy(value);
+  };
   return (
-    <Button size="sm" variant="tonal" onClick={() => copy(value)}>
+    <Button size="sm" variant="tonal" onClick={onClick}>
       <Icon name={copied ? "check" : icon} />
       {/* Both labels share one cell, so the button doesn't change width. */}
       <span className="grid text-center *:[grid-area:1/1]">

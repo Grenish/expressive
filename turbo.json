@@ -20,7 +20,7 @@
     },
     "@expressive/www#build": {
       "dependsOn": ["^build"],
-      "env": ["SITE_SEASON"],
+      "env": ["SITE_SEASON", "NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN", "NEXT_PUBLIC_POSTHOG_HOST"],
       "cache": false
     },
     "dev": {

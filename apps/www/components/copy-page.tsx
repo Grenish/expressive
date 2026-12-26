@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Button } from "@/registry/components/button";
 import { Icon } from "@/components/icons";
+import { track } from "@/lib/analytics";
 
 /** Copies the page's Markdown copy (written at build time) for pasting into an AI chat or notes. */
 export function CopyPage({ href, className }: { href: string; className?: string }) {
@@ -13,6 +14,7 @@ export function CopyPage({ href, className }: { href: string; className?: string
       if (!response.ok) throw new Error(String(response.status));
       await navigator.clipboard.writeText(await response.text());
       setState("copied");
+      track("page_markdown_copied", { path: href });
     } catch {
       setState("failed");
     }

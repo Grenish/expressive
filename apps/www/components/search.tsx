@@ -6,6 +6,7 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Loading } from "@/registry/components/loading";
 import { Button } from "@/registry/components/button";
 import { Icon } from "@/components/icons";
+import { track } from "@/lib/analytics";
 import { cn } from "@/registry/lib/utils";
 
 /*
@@ -68,6 +69,14 @@ export function Search() {
   const [mac, setMac] = React.useState(false);
   const input = React.useRef<HTMLInputElement>(null);
   const list = React.useRef<HTMLUListElement>(null);
+  /** The last search that has results in but hasn't been recorded yet. */
+  const pending = React.useRef<{ query: string; results: number; best_match?: string } | null>(null);
+
+  // Record a search once, when typing stops or the dialog closes, not on every keystroke.
+  const record = React.useCallback(() => {
+    if (pending.current) track("docs_searched", pending.current);
+    pending.current = null;
+  }, []);
 
   React.useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform)), []);
 
@@ -99,6 +108,7 @@ export function Search() {
       return;
     }
     let cancelled = false;
+    let settled: ReturnType<typeof setTimeout> | undefined;
     const timer = setTimeout(async () => {
       const pagefind = await loadPagefind();
       const found = await pagefind?.search(term);
@@ -114,19 +124,26 @@ export function Search() {
         ]),
       );
       setActive(0);
+      pending.current = { query: term.slice(0, 100), results: found?.results.length ?? 0, best_match: hits[0]?.url };
+      settled = setTimeout(record, 1000);
     }, 120);
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      clearTimeout(settled);
+      pending.current = null;
     };
-  }, [query, status]);
+  }, [query, status, record]);
 
   React.useEffect(() => {
     list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
   const go = (url: string) => {
-    setOpen(false);
+    const term = query.trim();
+    record();
+    if (term) track("search_result_opened", { query: term.slice(0, 100), url, position: options.findIndex((option) => option.url === url) + 1 });
+    onOpenChange(false);
     router.push(url);
   };
 
@@ -145,6 +162,7 @@ export function Search() {
   const onOpenChange = (next: boolean) => {
     setOpen(next);
     if (!next) {
+      record();
       setQuery("");
       setOptions([]);
       setActive(0);

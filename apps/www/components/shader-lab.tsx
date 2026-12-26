@@ -46,6 +46,7 @@ import { DocsShell } from "@/components/docs/docs-shell";
 import { sectionArt } from "@/lib/docs-nav";
 import { titles } from "@/lib/site";
 import { Icon } from "@/components/icons";
+import { track, trackCopy } from "@/lib/analytics";
 import { usePlayground } from "@/lib/playground";
 
 /*
@@ -349,7 +350,11 @@ export function Hero() {
           <Button
             icon={<Icon name={copied ? "check" : "copy"} />}
             className={palette === "pearl" ? "bg-black text-white" : "bg-white text-black"}
-            onClick={async () => setFailed(!(await copy(snippet)))}
+            onClick={async () => {
+              const ok = await copy(snippet);
+              setFailed(!ok);
+              if (ok) trackCopy(snippet);
+            }}
           >
             <span aria-live="polite">{copied ? "Copied" : "Copy JSX"}</span>
           </Button>
@@ -1109,6 +1114,10 @@ export function ShaderViewer({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+
+  React.useEffect(() => {
+    if (docked) track("shader_docs_viewed", { shader: slug });
+  }, [docked, slug]);
 
   // On the stage, ← and → step through the shaders and Escape goes back to the gallery. Not from
   // the controls panel (its sliders, button groups and tabs use the arrow keys) nor in the docs.
