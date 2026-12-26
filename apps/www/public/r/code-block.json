@@ -11,7 +11,9 @@
       "client": true
     }
   ],
-  "dependencies": [],
+  "dependencies": [
+    "@base-ui/react@^1.9.0"
+  ],
   "registryDependencies": [
     "utils",
     "use-copy",

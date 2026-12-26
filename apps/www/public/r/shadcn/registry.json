@@ -820,6 +820,7 @@
       "dependencies": [],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
         "https://expressive.grenishrai.pro/r/shadcn/styles.json"
       ],
       "files": [
@@ -1020,7 +1021,9 @@
       "name": "code-block",
       "type": "registry:ui",
       "description": "Copyable code blocks and synced code tabs with icons, file names and line numbers; bring your own highlighter.",
-      "dependencies": [],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
       "registryDependencies": [
         "https://expressive.grenishrai.pro/r/shadcn/utils.json",
         "https://expressive.grenishrai.pro/r/shadcn/use-copy.json",

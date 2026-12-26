@@ -1073,6 +1073,7 @@
     "dependencies": [],
     "registryDependencies": [
       "utils",
+      "motion",
       "styles"
     ],
     "files": [
@@ -1323,7 +1324,9 @@
     "description": "Copyable code blocks and synced code tabs with icons, file names and line numbers; bring your own highlighter.",
     "internal": false,
     "group": "Containment",
-    "dependencies": [],
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
     "registryDependencies": [
       "utils",
       "use-copy",
