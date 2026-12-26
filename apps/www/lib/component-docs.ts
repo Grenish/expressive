@@ -4253,6 +4253,27 @@ export function Invite() {
       "With reduced motion or `motion=\"none\"` nothing folds or flies. The card fades to a crane sitting still, and `away` hides it.",
     ],
   },
+  guilloche: {
+    overview:
+      "Guilloché fills a word with fine curves like the engravings on a watch dial or a banknote. Each rosette turns in two directions at once. Move across the lettering to turn the pattern and up or down to change how far the petals open. Give the wrapper a height and use a short word to keep the detail visible.",
+    usage: `import { Guilloche } from "@/components/expressive/shaders/guilloche";
+
+<Guilloche text="MINT" palette="emerald" interactive className="h-96 rounded-3xl" />`,
+    props: {
+      Guilloche: [
+        { name: "text", type: "string", default: '"MINT"', description: "A word set in capitals. A–Z and 0–9 have hand-drawn outlines. Other characters switch the line to the browser’s serif font." },
+        { name: "palette", type: '"emerald" | "midnight" | "paper"', default: '"emerald"', description: "Antique gold on emerald, silver on midnight blue or black ink on aged paper." },
+        { name: "petals", type: "number", default: "9", description: "Petals on each rosette, from 4 to 18." },
+        { name: "density", type: "number", default: "12", description: "Curves in each bundle, from 5 to 20. Use fewer at small sizes." },
+        { name: "flourishes", type: "boolean", default: "true", description: "Draw matching scrolls above and below the word." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The SVG exposes the word as its accessible name. If a nearby heading repeats the word, set `aria-hidden` on Guilloche.",
+      "Reduced motion and `motion=\"none\"` keep the engraving still. Set `playing={false}` to pause it on demand.",
+    ],
+  },
   nebula: {
     overview:
       "Nebula is soft light in deep space, in one of four shapes: a glowing ring, the edge of a planet, hills in the mist, or a river running to the horizon. Change `shape` and the light travels from one to the other instead of fading. It is white light drawn once in red, once in green and once in blue, so wherever the three drift apart you see a rainbow. With `interactive`, it leans toward the pointer with each color at its own pace, and a press breaks it wide open.",

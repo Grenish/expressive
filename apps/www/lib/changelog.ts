@@ -90,6 +90,13 @@ export const changelog: ChangelogRelease[] = [
           "Press Next twice quickly and the [Carousel](/docs/components/carousel) moves two items. It also stays on the same item when its width changes, such as when a phone turns.",
       },
       {
+        kind: "added",
+        category: "components",
+        title: "Guilloché lettering",
+        description:
+          "[Guilloché](/shaders/guilloche) engraves a word with interwoven lines in pure SVG. Move the pointer to turn the rosettes inside each letter, then try gold on emerald, silver on midnight blue or ink on paper.",
+      },
+      {
         kind: "improved",
         category: "components",
         title: "Rounder menus",

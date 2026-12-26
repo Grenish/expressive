@@ -17,6 +17,7 @@ export const pageDates: Partial<Record<string, string>> = {
   "/blocks/photo-gallery": "2026-12-20",
   "/shaders/dither": "2026-12-24",
   "/shaders/paper-crane": "2026-12-26",
+  "/shaders/guilloche": "2026-12-26",
   "/shaders/nebula": "2026-12-24",
   "/shaders/ascii-brain": "2026-12-23",
   "/shaders/ascii-donut": "2026-12-24",

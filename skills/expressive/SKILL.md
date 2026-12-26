@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 79 components (22 AI), 12 installable blocks, 27 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 79 components (22 AI), 12 installable blocks, 28 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -167,7 +167,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | An agent's multi-step plan | `Plan` + `PlanStep` | a checklist by hand |
 | Generated code or a preview beside the chat (sheet on phones) | `Artifact` (+ `ArtifactCard` in the message) | a dialog |
 
-### Preview SVG Shaders (27, Expressive CLI only)
+### Preview SVG Shaders (28, Expressive CLI only)
 
 Pure-SVG paper, ASCII art, scenes, backgrounds, type and effects that pause off-screen and respect reduced motion. Full APIs are in `references/components/shaders.md` (install with `npx @grenishrai/expressive add <slug>`; not published to the shadcn registry yet):
 
@@ -175,7 +175,7 @@ Pure-SVG paper, ASCII art, scenes, backgrounds, type and effects that pause off-
 - **ASCII:** `ascii-phoenix`, `ascii-yin-yang`, `ascii-loong`, `ascii-koi`, `ascii-rose`, `ascii-donut`, `ascii-brain`, `ascii-hand`, `ascii-peaks`
 - **Scenes:** `sunset`, `aurora`, `meadow`
 - **Backgrounds:** `nebula`, `dither`, `echo`, `silk`, `mesh-gradient`, `topo-waves`, `dot-field`, `warp-grid`
-- **Type:** `neon-script`, `liquid`, `chromatic`
+- **Type:** `guilloche`, `neon-script`, `liquid`, `chromatic`
 - **Effects:** `grain`, `goo`, `halftone`
 
 `liquid`, `chromatic`, `goo` and `halftone` are wrappers: they filter whatever you put inside them. `paper-crane` wraps one card and acts out its `state`: `card`, `crane`, `flying` or `away`. `grain` is an overlay: put it inside a positioned parent.

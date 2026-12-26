@@ -25,6 +25,7 @@ import { Chromatic } from "@/registry/components/shaders/chromatic";
 import { DotField } from "@/registry/components/shaders/dot-field";
 import { Goo, GooBlobs } from "@/registry/components/shaders/goo";
 import { Grain } from "@/registry/components/shaders/grain";
+import { Guilloche } from "@/registry/components/shaders/guilloche";
 import { Halftone, screenCell } from "@/registry/components/shaders/halftone";
 import { Liquid } from "@/registry/components/shaders/liquid";
 import { MeshGradient } from "@/registry/components/shaders/mesh-gradient";
@@ -1302,6 +1303,58 @@ describe("Dither", () => {
   });
 });
 
+describe("Guilloché", () => {
+  it("renders complete, independent SVG engravings on the server", () => {
+    const pair = <><Guilloche /><Guilloche text="Gold 24" palette="paper" /></>;
+    const html = renderToString(pair);
+    expect(html).toBe(renderToString(pair));
+    const root = document.createElement("div");
+    root.innerHTML = html;
+    expect(root.querySelector("canvas, text")).toBeNull();
+    expect(root.querySelectorAll("mask")).toHaveLength(2);
+    const ids = Array.from(root.querySelectorAll("[id]"), (el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const use of root.querySelectorAll("use")) {
+      expect(ids).toContain(use.getAttribute("href")?.slice(1));
+    }
+  });
+
+  it("turns the engraving and opens its petals without changing the lettering", () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+    const { container, rerender } = render(<Guilloche interactive speed={0} />);
+    const root = container.firstElementChild!;
+    const word = screen.getByRole("img", { name: "MINT" }).querySelector('g[id$="word"]')!;
+    const rose = root.querySelector('path[id$="outer"]')!;
+    const mesh = root.querySelector('pattern[id$="mesh"]')!;
+    const outline = word.innerHTML, shape = rose.getAttribute("d");
+    expect(raf).not.toHaveBeenCalled();
+    fireEvent.pointerMove(root, { clientX: 930, clientY: 30 });
+    frame(1000);
+    frame(1100);
+    expect(rose.getAttribute("d")).not.toBe(shape);
+    expect(mesh.getAttribute("patternTransform")).not.toBe("rotate(32)");
+    expect(word.innerHTML).toBe(outline);
+    rerender(<Guilloche text="MINT" interactive playing={false} />);
+    const frozen = rose.getAttribute("d");
+    fireEvent.pointerMove(root, { clientX: 80, clientY: 590 });
+    frame(1200);
+    expect(rose.getAttribute("d")).toBe(frozen);
+  });
+
+  it("keeps a still, named word with reduced motion, including non-Latin text", async () => {
+    mockReducedMotion(true);
+    const { container, rerender } = render(<Guilloche interactive text="星" flourishes={false} />);
+    expect(screen.getByRole("img", { name: "星" }).querySelector("text")).toHaveTextContent("星");
+    expect(container.querySelector('[id$="flourish"]')).toBeNull();
+    fireEvent.pointerDown(container.firstElementChild!);
+    expect(raf).not.toHaveBeenCalled();
+    rerender(<Guilloche text="  " petals={18} density={20} />);
+    expect(screen.getByRole("img", { name: "MINT" }).querySelector("text")).toBeNull();
+    expect(container.querySelector('[id$="flourish"]')).not.toBeNull();
+    await expectNoAxeViolations(container);
+  });
+});
+
 describe("server rendering", () => {
   // `**`, Math.sin and the like may end in a different digit in Node than in the browser.
   it.each([
@@ -1373,6 +1426,7 @@ describe("shader distribution", () => {
     "paper-crane",
     "crane",
     "snapshot",
+    "guilloche",
     "nebula",
     "dither",
     "ascii-brain",

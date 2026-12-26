@@ -869,6 +869,14 @@ export const manifest: ManifestItem[] = [
     cliOnly: true,
   },
   {
+    name: "guilloche",
+    type: "component",
+    description: "Engraved capitals filled with interwoven lines and rosettes that open and close as you turn them.",
+    files: [{ path: "components/shaders/guilloche.tsx", target: "components" }],
+    registryDependencies: ["grain", "scenery", "shader", "styles"],
+    cliOnly: true,
+  },
+  {
     name: "nebula",
     type: "component",
     description: "Soft light in deep space that flows between a glowing ring, the edge of a planet, misty hills and a river, and splits into a rainbow.",

@@ -521,6 +521,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "Origami animation for React: fold a card into a paper crane",
     description: "Turn any React card into a paper crane that folds itself, flies around the page and unfolds again. Follows real creases, drawn in SVG.",
   },
+  guilloche: {
+    title: "Guilloché engraved SVG lettering for React",
+    description: "Fill a word with interwoven curves and spinning rosettes in SVG. Turn the pattern with your pointer and try antique gold, silver or ink on paper.",
+  },
   nebula: {
     title: "Nebula gradient background animation in SVG for React",
     description: "Add a glowing space background to React: a ring, a planet's edge, misty dunes or a river of light. Shapes flow into each other, in pure SVG.",
@@ -718,6 +722,7 @@ const componentTaglines: Record<string, string> = {
   artifact: "Preview / Code side panel that becomes a sheet on phones.",
   dither: "Moving light in chunky pixels and a few colors.",
   "paper-crane": "Your card folds itself into a crane and flies off.",
+  guilloche: "Turn the rosettes engraved in each letter.",
   nebula: "Soft light in deep space that splits into a rainbow.",
   "ascii-brain": "A turning brain, written in your own words.",
   "ascii-phoenix": "Your words, risen from the ashes.",

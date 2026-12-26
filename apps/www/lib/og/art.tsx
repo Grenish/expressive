@@ -1815,6 +1815,30 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
         </div>
       );
     }
+    case "guilloche": {
+      const rings = Array.from({ length: 24 }, (_, i) => {
+        const d = Array.from({ length: 361 }, (_, j) => {
+          const a = j * Math.PI / 180;
+          const r = 137 + i * 1.65 + 42 * Math.cos(12 * a + i * .24);
+          return `${j ? "L" : "M"}${(240 + r * Math.cos(a)).toFixed(1)} ${(230 + r * Math.sin(a)).toFixed(1)}`;
+        }).join("");
+        return <path key={i} d={d} stroke={i % 4 ? "#e5b461" : "#fff2b4"} strokeWidth="1.2" fill="none" />;
+      });
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            <rect width={480} height={460} fill="#003328" />
+            {rings}
+            <circle cx="240" cy="230" r="108" fill="#00251e" stroke="#ebb967" strokeWidth="3" />
+            <circle cx="240" cy="230" r="101" fill="none" stroke="#ebb967" strokeDasharray="2 4" strokeWidth="2" />
+            {[8, 5, 1.5].map((size) => (
+              <path key={size} transform="translate(178 166)" fill="none" stroke={size === 5 ? "#00251e" : "#fff3b6"} strokeWidth={size}
+                d="M112 1V46H98Q89 15 68 15Q43 15 43 64Q43 114 65 114Q77 114 77 102V83Q77 73 63 73V61H124V73Q114 73 114 83V117Q91 130 62 130Q0 130 0 64Q0 -2 62 -2Q79 -2 95 6L102 1Z" />
+            ))}
+          </svg>
+        </div>
+      );
+    }
     case "nebula": {
       // The component's halo in its first frame: white light drawn once in red, once in green and once in blue.
       const glow = (t: number) => (1 - t * t) ** 3;

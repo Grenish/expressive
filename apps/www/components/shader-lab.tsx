@@ -30,6 +30,7 @@ import { Dither, type DitherProps } from "@/registry/components/shaders/dither";
 import { DotField } from "@/registry/components/shaders/dot-field";
 import { GooBlobs } from "@/registry/components/shaders/goo";
 import { Grain } from "@/registry/components/shaders/grain";
+import { Guilloche, type GuillocheProps } from "@/registry/components/shaders/guilloche";
 import { Halftone } from "@/registry/components/shaders/halftone";
 import { Liquid } from "@/registry/components/shaders/liquid";
 import { MeshGradient, type MeshGradientProps } from "@/registry/components/shaders/mesh-gradient";
@@ -59,6 +60,7 @@ import { usePlayground } from "@/lib/playground";
 
 export type ShaderSlug =
   | "paper-crane"
+  | "guilloche"
   | "nebula"
   | "dither"
   | "ascii-phoenix"
@@ -523,6 +525,25 @@ export const labs: Record<ShaderSlug, Lab> = {
         away: undefined,
       })[s.state as CraneState],
     Stage: CraneStage,
+  },
+  guilloche: {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "MINT", palette: "emerald", petals: 9, density: 12, flourishes: true },
+    controls: [
+      { type: "text", key: "text", label: "Lettering", maxLength: 16 },
+      { type: "choice", key: "palette", label: "Finish", options: ["emerald", "midnight", "paper"] },
+      { type: "range", key: "petals", label: "Petals", min: 4, max: 18, step: 1 },
+      { type: "range", key: "density", label: "Lines per bundle", min: 5, max: 20, step: 1 },
+      { type: "switch", key: "flourishes", label: "Flourishes" },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive ? "Move sideways to turn the rosettes or up to open them" : undefined,
+    Stage: ({ settings: s, mode }) => (
+      <Guilloche {...sceneProps(s)} text={str(s.text)} palette={s.palette as GuillocheProps["palette"]}
+        petals={num(s.petals)} density={num(s.density)} flourishes={Boolean(s.flourishes)}
+        className={cn("size-full touch-pan-y touch-pinch-zoom", free(mode),
+          mode === "full" && "pt-[min(5rem,13dvh)] pb-[var(--stage-bottom,min(7rem,18dvh))]")} />
+    ),
   },
   nebula: {
     landscape: true,
@@ -1050,7 +1071,7 @@ const genre: Record<ShaderSlug, string> = {
   "ascii-phoenix": "ASCII", "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
   sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
   nebula: "Backgrounds", dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
-  "neon-script": "Type", liquid: "Type", chromatic: "Type",
+  guilloche: "Type", "neon-script": "Type", liquid: "Type", chromatic: "Type",
   grain: "Effects", goo: "Effects", halftone: "Effects",
 };
 
@@ -1171,7 +1192,7 @@ export function ShaderViewer({
 }) {
   const lab = labs[slug];
   const [settings, set, reset] = useSettings(lab);
-  const [panel, setPanel] = React.useState(!["paper-crane", "nebula", "dither", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const [panel, setPanel] = React.useState(!["paper-crane", "guilloche", "nebula", "dither", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
     // Keep the interactive foreground reachable on phones.
