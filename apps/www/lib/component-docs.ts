@@ -770,7 +770,7 @@ snackbar.show({ message: "Photo deleted", action: { label: "Undo", onClick: rest
   },
   morphing: {
     overview:
-      "Morphing melts an icon into a word. The icon crouches, leaps and turns liquid, then beads into drops that pop into letters one after another. In reverse, the letters run back together into the icon. Use it for a wordmark, a reveal or a compact action that expands into a label.",
+      "Morphing melts an icon into a word, or one word into another. An icon crouches, leaps and turns liquid, then beads into drops that pop into letters one after another. Words that are alike keep the letters they share: Save only squeezes out a “d” to become Saved. Use it for a wordmark, a headline with a changing word or a button that says what it just did.",
     usage: `"use client";
 
 import { Heart } from "lucide-react";
@@ -782,26 +782,61 @@ export function Examples() {
       <Morphing icon={Heart} word="Love" />
       <Morphing icon={<Heart strokeWidth={3} />} word="Like" start="word" />
       <Morphing shape="flower" word="Bloom" />
+      <Morphing word={["Design", "Build", "Ship"]} />
     </div>
   );
 }`,
     props: {
       Morphing: [
-        { name: "word", type: "string", description: "The word to form. Its font, weight, spacing and color come from CSS." },
-        { name: "icon", type: "React.ComponentType | React.ReactElement", description: "Pass an imported icon component, JSX or an inline SVG. Supply either `icon` or `shape`." },
+        { name: "word", type: "string | string[]", description: "The word to form. Change it and the old one melts into the new one. A list takes turns by itself. Font, weight, spacing and color come from CSS." },
+        { name: "icon", type: "React.ComponentType | React.ReactElement", description: "What to melt into the word: an imported icon component, JSX or an inline SVG. Supply `icon`, `shape` or neither, to go from word to word." },
         { name: "shape", type: "MaterialShapeName", description: "Use one of the 35 [Material shapes](/docs/components/shape) in place of an icon." },
         { name: "show", type: '"icon" | "word"', description: "Animate to this side and stay there. Omit to loop back and forth." },
         { name: "start", type: '"icon" | "word"', default: '"icon"', description: "Which side the automatic loop starts on." },
-        { name: "duration", type: "number", default: "1150", description: "Milliseconds for the full trip in one direction." },
-        { name: "hold", type: "number", default: "1400", description: "Milliseconds to stay at each end of the loop." },
+        { name: "duration", type: "number", default: "1150", description: "Milliseconds from the icon to the word, or from one word to the next." },
+        { name: "hold", type: "number", default: "1400", description: "Milliseconds to stay at each stop of a loop." },
         { name: "paused", type: "boolean", default: "false", description: "Freeze playback in place. Resume from the same frame." },
-        { name: "progress", type: "number", description: "Set an exact frame from 0 (icon) to 1 (word). Takes precedence over playback." },
-        { name: "onProgressChange", type: "(progress: number) => void", description: "Read playback position, for example to sync a scrubber." },
+        { name: "progress", type: "number", description: "Set an exact frame from 0 (icon) to 1 (word). In a list, each next word is one more. Takes precedence over playback." },
+        { name: "onProgressChange", type: "(progress: number) => void", description: "Read the playback position of an icon or a list, for example to sync a scrubber." },
         motionProp,
         className,
       ],
     },
     guides: [
+      {
+        title: "Go from word to word",
+        intro: [
+          "Leave out the icon and change `word`. The old word melts into the new one and the box around it follows, so this button grows and shrinks with its label.",
+          "It looks at both words to decide how. Letters they share stay where they are, new ones drip out of a neighbour and old ones are drawn back in. Words with little in common melt all the way.",
+        ],
+        code: `"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/expressive/button";
+import { Morphing } from "@/components/expressive/morphing";
+
+export function SaveButton() {
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <Button onClick={() => setSaved(!saved)}>
+      <Morphing word={saved ? "Saved" : "Save"} duration={900} />
+    </Button>
+  );
+}`,
+      },
+      {
+        title: "Change a word in a sentence",
+        intro: [
+          "Pass a list and the words take turns. They use the font of the sentence and sit on its baseline, and what comes after them moves along.",
+          "Leave room for the longest word, or give the list a line of its own. The sentence could wrap differently for each word otherwise.",
+        ],
+        code: `<h1 className="text-display-medium whitespace-nowrap">
+  We{" "}
+  <Morphing word={["design", "build", "ship"]} className="text-primary" />{" "}
+  together.
+</h1>`,
+      },
       {
         title: "Use your own icon",
         intro: [
@@ -843,12 +878,14 @@ export function Wordmark() {
       },
     ],
     accessibility: [
-      "The word gives the graphic one stable accessible name. Override it with `aria-label`, or use `aria-hidden` when a nearby label says the same thing.",
-      "Offer a pause control for a continuous loop. Reduced motion and `motion=\"none\"` keep the loop still and switch controlled states immediately.",
+      "With an icon, the word gives the graphic one stable accessible name. Override it with `aria-label`, or use `aria-hidden` when a nearby label says the same thing.",
+      "Without one it's plain text, so a button is always named after the word it shows. A list is read out in full, just once, and doesn't announce each turn.",
+      "Offer a pause control for a continuous loop. Reduced motion and `motion=\"none\"` swap words and controlled states immediately, and keep a loop with an icon still.",
     ],
     notes: [
-      "The icon is one em square. The component reserves room for both ends, so nearby content stays in place.",
+      "The icon is one em square. The component reserves room for both ends, so nearby content stays in place. Without an icon it's as wide as the word, and changes along with it.",
       "The icon and letters leap up to about a third of an em on the way. Leave that much room above if a parent hides its overflow.",
+      "The text stays on one line. It works best with one to three words.",
       "How far they hop and bounce follows the motion scheme: `standard` stays low and calm, `expressive` and `tactile` spring the most.",
       "A canvas draws the frames in between from the SVG and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.",
     ],

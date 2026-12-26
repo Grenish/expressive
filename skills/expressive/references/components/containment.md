@@ -19,7 +19,7 @@ Back to the full catalog index: [`references/components.md`](../components.md).
 - [Dialog](#dialog) (`dialog`) — Modal dialog with focus trapping and spring enter/exit transitions.
 - [Divider](#divider) (`divider`) — Horizontal and vertical dividers, full width or inset.
 - [List](#list) (`list`) — One-, two- and three-line lists with leading and trailing slots, standard or segmented.
-- [Morphing](#morphing) (`morphing`) — Melt an SVG icon or a Material shape into drops that pop into a word, and back again.
+- [Morphing](#morphing) (`morphing`) — Melt an SVG icon or a Material shape into drops that pop into a word, or one word into another.
 - [Popover](#popover) (`popover`) — A small anchored surface for content that's more than a tooltip and less than a dialog.
 - [Preview card](#preview-card) (`preview-card`) — Hover destination preview card for links and citations without disrupting keyboard focus, built on Base UI.
 - [Scroll area](#scroll-area) (`scroll-area`) — Native scrolling with slim overlay scrollbars that appear on scroll or hover, and optional faded edges.
@@ -844,17 +844,17 @@ import { List, ListItem } from "@/components/expressive/list";
 
 ## Morphing
 
-Melt an SVG icon or a Material shape into drops that pop into a word, and back again.
+Melt an SVG icon or a Material shape into drops that pop into a word, or one word into another.
 
 - Install (Expressive CLI): `npx @grenishrai/expressive add morphing`
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/morphing`
 - Group: Containment
-- Files: `components/morphing.tsx`, `lib/contour.ts`, `lib/word-morph.ts`
+- Files: `components/morphing.tsx`, `lib/contour.ts`, `lib/letter-morph.ts`, `lib/morph-canvas.ts`, `lib/word-morph.ts`
 - Expressive dependencies: `material-shapes`, `motion`, `utils`, `styles`
 - npm dependencies: none
 - Docs: https://expressive.grenishrai.pro/docs/components/morphing
 
-Morphing melts an icon into a word. The icon crouches, leaps and turns liquid, then beads into drops that pop into letters one after another. In reverse, the letters run back together into the icon. Use it for a wordmark, a reveal or a compact action that expands into a label.
+Morphing melts an icon into a word, or one word into another. An icon crouches, leaps and turns liquid, then beads into drops that pop into letters one after another. Words that are alike keep the letters they share: Save only squeezes out a “d” to become Saved. Use it for a wordmark, a headline with a changing word or a button that says what it just did.
 
 ### Usage
 
@@ -870,9 +870,48 @@ export function Examples() {
       <Morphing icon={Heart} word="Love" />
       <Morphing icon={<Heart strokeWidth={3} />} word="Like" start="word" />
       <Morphing shape="flower" word="Bloom" />
+      <Morphing word={["Design", "Build", "Ship"]} />
     </div>
   );
 }
+```
+
+### Go from word to word
+
+Leave out the icon and change `word`. The old word melts into the new one and the box around it follows, so this button grows and shrinks with its label.
+
+It looks at both words to decide how. Letters they share stay where they are, new ones drip out of a neighbour and old ones are drawn back in. Words with little in common melt all the way.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/expressive/button";
+import { Morphing } from "@/components/expressive/morphing";
+
+export function SaveButton() {
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <Button onClick={() => setSaved(!saved)}>
+      <Morphing word={saved ? "Saved" : "Save"} duration={900} />
+    </Button>
+  );
+}
+```
+
+### Change a word in a sentence
+
+Pass a list and the words take turns. They use the font of the sentence and sit on its baseline, and what comes after them moves along.
+
+Leave room for the longest word, or give the list a line of its own. The sentence could wrap differently for each word otherwise.
+
+```tsx
+<h1 className="text-display-medium whitespace-nowrap">
+  We{" "}
+  <Morphing word={["design", "build", "ship"]} className="text-primary" />{" "}
+  together.
+</h1>
 ```
 
 ### Use your own icon
@@ -923,28 +962,30 @@ export function Wordmark() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `word` | `string` |  | The word to form. Its font, weight, spacing and color come from CSS. |
-| `icon` | `React.ComponentType \| React.ReactElement` |  | Pass an imported icon component, JSX or an inline SVG. Supply either `icon` or `shape`. |
+| `word` | `string \| string[]` |  | The word to form. Change it and the old one melts into the new one. A list takes turns by itself. Font, weight, spacing and color come from CSS. |
+| `icon` | `React.ComponentType \| React.ReactElement` |  | What to melt into the word: an imported icon component, JSX or an inline SVG. Supply `icon`, `shape` or neither, to go from word to word. |
 | `shape` | `MaterialShapeName` |  | Use one of the 35 [Material shapes](/docs/components/shape) in place of an icon. |
 | `show` | `"icon" \| "word"` |  | Animate to this side and stay there. Omit to loop back and forth. |
 | `start` | `"icon" \| "word"` | `"icon"` | Which side the automatic loop starts on. |
-| `duration` | `number` | `1150` | Milliseconds for the full trip in one direction. |
-| `hold` | `number` | `1400` | Milliseconds to stay at each end of the loop. |
+| `duration` | `number` | `1150` | Milliseconds from the icon to the word, or from one word to the next. |
+| `hold` | `number` | `1400` | Milliseconds to stay at each stop of a loop. |
 | `paused` | `boolean` | `false` | Freeze playback in place. Resume from the same frame. |
-| `progress` | `number` |  | Set an exact frame from 0 (icon) to 1 (word). Takes precedence over playback. |
-| `onProgressChange` | `(progress: number) => void` |  | Read playback position, for example to sync a scrubber. |
+| `progress` | `number` |  | Set an exact frame from 0 (icon) to 1 (word). In a list, each next word is one more. Takes precedence over playback. |
+| `onProgressChange` | `(progress: number) => void` |  | Read the playback position of an icon or a list, for example to sync a scrubber. |
 | `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |
 | `className` | `string` |  | Extra classes, merged with tailwind-merge. |
 
 ### Accessibility
 
-- The word gives the graphic one stable accessible name. Override it with `aria-label`, or use `aria-hidden` when a nearby label says the same thing.
-- Offer a pause control for a continuous loop. Reduced motion and `motion="none"` keep the loop still and switch controlled states immediately.
+- With an icon, the word gives the graphic one stable accessible name. Override it with `aria-label`, or use `aria-hidden` when a nearby label says the same thing.
+- Without one it's plain text, so a button is always named after the word it shows. A list is read out in full, just once, and doesn't announce each turn.
+- Offer a pause control for a continuous loop. Reduced motion and `motion="none"` swap words and controlled states immediately, and keep a loop with an icon still.
 
 ### Notes
 
-- The icon is one em square. The component reserves room for both ends, so nearby content stays in place.
+- The icon is one em square. The component reserves room for both ends, so nearby content stays in place. Without an icon it's as wide as the word, and changes along with it.
 - The icon and letters leap up to about a third of an em on the way. Leave that much room above if a parent hides its overflow.
+- The text stays on one line. It works best with one to three words.
 - How far they hop and bounce follows the motion scheme: `standard` stays low and calm, `expressive` and `tactile` spring the most.
 - A canvas draws the frames in between from the SVG and the measured text. The original SVG and live text appear at rest. Use a self-contained SVG with a viewBox for the best match.
 

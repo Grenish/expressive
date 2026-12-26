@@ -41,13 +41,14 @@ export const changelog: ChangelogRelease[] = [
     id: "carousel-dots-and-value",
     date: "2026-12-26",
     displayDate: "December 26, 2026",
-    title: "A Carousel you can follow and steer",
+    title: "A Carousel you can steer, and words that melt into each other",
     tag: "Latest",
     shape: "pill",
     summary:
-      "The Carousel can show dots, tell your app which item is in focus and move to any item you choose. Labels on outlined pickers no longer hide what’s behind them, and floating labels line up in right-to-left text fields. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting and reporting all of this in [issue #35](https://github.com/Grenish/expressive/issues/35).",
+      "The Carousel can show dots, tell your app which item is in focus and move to any item you choose. Labels on outlined pickers no longer hide what’s behind them, and floating labels line up in right-to-left text fields. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting and reporting all of this in [issue #35](https://github.com/Grenish/expressive/issues/35). Morphing now melts one word into another too, in a button or in the middle of a sentence.",
     highlights: [
       { label: "Carousel", href: "/docs/components/carousel" },
+      { label: "Morphing", href: "/docs/components/morphing" },
       { label: "Menu", href: "/docs/components/menu" },
       { label: "Date picker", href: "/docs/components/date-picker" },
       { label: "Text field", href: "/docs/components/text-field" },
@@ -68,6 +69,20 @@ export const changelog: ChangelogRelease[] = [
           "`onValueChange` tells you which item someone brought into focus, whether they swiped, dragged or used a button. Set `value` to glide the row to an item from anywhere on the page, or `defaultValue` to choose where it starts.",
       },
       {
+        kind: "added",
+        category: "components",
+        title: "Morphing from word to word",
+        description:
+          "Leave the icon out of [Morphing](/docs/components/morphing) and change `word`: the old word melts into the new one. Similar words keep the letters they share, so Save only squeezes out a “d” to become Saved. The width follows, so a button grows and shrinks with its label.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Words that take turns",
+        description:
+          "Give [Morphing](/docs/components/morphing) a list of words and it melts from one to the next, for a headline with a changing word. It takes on the font and baseline of the sentence around it. Screen readers get the whole list once, not every turn.",
+      },
+      {
         kind: "improved",
         category: "components",
         title: "Carousel buttons keep up",
@@ -80,6 +95,13 @@ export const changelog: ChangelogRelease[] = [
         title: "Rounder menus",
         description:
           "The first and last items in a [Menu](/docs/components/menu) now follow the menu’s curve, as they do in Select. [Split button](/docs/components/split-button) menus match.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Morphing with an icon",
+        description:
+          "An icon still melts into a word the way it did. If `word` changes while it’s showing, it now melts into the new one instead of switching at once.",
       },
       {
         kind: "fixed",

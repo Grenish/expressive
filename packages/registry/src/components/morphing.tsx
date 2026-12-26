@@ -2,287 +2,57 @@
 
 import * as React from "react";
 import { type MaterialShapeName, shapePaths } from "@/registry/tokens/material-shapes";
-import { durations, getSpring } from "@/registry/tokens/motion";
+import { type MotionScheme, durations, getSpring } from "@/registry/tokens/motion";
+import { type Draw, type Melt, meltIcon, meltWords } from "@/registry/lib/morph-canvas";
 import { resolveScheme } from "@/registry/lib/use-fluid";
 import type { MotionProp } from "@/registry/lib/use-motion";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 import { cn } from "@/registry/lib/utils";
-import { type Mask, nearest, wordMorph } from "@/registry/lib/word-morph";
+import { clamp, mix } from "@/registry/lib/word-morph";
 
 type Side = "icon" | "word";
-type Source =
+type Mark =
   | { icon: React.ComponentType | React.ReactElement; shape?: never }
-  | { shape: MaterialShapeName; icon?: never };
+  | { shape: MaterialShapeName; icon?: never }
+  | { icon?: never; shape?: never };
 
-export type MorphingProps = Omit<React.ComponentPropsWithoutRef<"span">, "children"> & Source & {
-  word: string;
-  /** Set the destination yourself. Without it the two sides alternate. */
+export type MorphingProps = Omit<React.ComponentPropsWithoutRef<"span">, "children"> & Mark & {
+  /** The word. Change it and the old one melts into the new one. A list takes turns by itself. */
+  word: string | readonly string[];
+  /** Set the destination yourself. Without it the icon and the word alternate. */
   show?: Side;
   /** First side of an automatic loop. */
   start?: Side;
-  /** Time in ms to travel from one side to the other. */
+  /** Time in ms to travel from one side to the other, or from one word to the next. */
   duration?: number;
-  /** Time in ms to hold each end of the loop. */
+  /** Time in ms to hold each stop of a loop. */
   hold?: number;
   paused?: boolean;
-  /** Seek directly from 0 (icon) to 1 (word), overriding playback. */
+  /** Seek directly from 0 (icon) to 1 (word), overriding playback. In a list every next word is one more. */
   progress?: number;
   onProgressChange?: (progress: number) => void;
   motion?: MotionProp;
 };
 
-const clamp = (t: number) => Math.max(0, Math.min(1, t || 0));
-const position = (side: Side) => side === "word" ? 1 : 0;
-type Draw = (progress: number) => void;
-
-const paints = ["color", "fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-opacity", "stroke-dasharray", "opacity"];
-const unseen = new Set(["none", "transparent", "rgba(0, 0, 0, 0)"]);
-
-/**
- * Read the actual rendered SVG. This also works with ref-forwarding icons,
- * components that wrap an SVG, and custom marks built from several paths.
- * A silhouette has everything visible in solid black.
- */
-async function snapshot(svg: SVGSVGElement, width: number, height: number, silhouette: boolean) {
-  const copy = svg.cloneNode(true) as SVGSVGElement;
-  const nodes = [svg, ...svg.querySelectorAll("*")];
-  const clones = [copy, ...copy.querySelectorAll<SVGElement>("*")];
-  for (const [i, node] of nodes.entries()) {
-    const style = getComputedStyle(node);
-    const solid = silhouette && !node.closest("mask");
-    for (const key of paints) {
-      let value = style.getPropertyValue(key);
-      if (solid && (key === "fill" || key === "stroke")) value = unseen.has(value) ? "none" : "#000";
-      if (solid && key.endsWith("opacity")) value = Number(value) ? "1" : "0";
-      if (!value || value.includes("url(")) continue;
-      clones[i]!.setAttribute(key, value);
-      // An inline style would win over the attribute.
-      clones[i]!.style?.removeProperty(key);
-    }
-  }
-  if (!copy.hasAttribute("viewBox")) copy.setAttribute("viewBox", `0 0 ${svg.clientWidth} ${svg.clientHeight}`);
-  copy.style.width = `${width}px`;
-  copy.style.height = `${height}px`;
-  const image = new Image();
-  image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
-  await image.decode();
-  return image;
+/** Something to rest on, and its number on the way. The icon has no word. */
+interface Stop {
+  word: string | null;
+  at: number;
 }
 
-type Paint = (ctx: CanvasRenderingContext2D) => void;
+const isWord = (stop: Stop): stop is { word: string; at: number } => stop.word !== null;
 
-/** Paint a box of the page, at `scale` pixels to one CSS pixel. */
-function raster({ x, y, width, height }: { x: number; y: number; width: number; height: number }, scale: number, paint: Paint) {
-  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
-  ctx.canvas.width = Math.max(1, Math.round(width * scale));
-  ctx.canvas.height = Math.max(1, Math.round(height * scale));
-  ctx.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
-  paint(ctx);
-  return ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height);
-}
+/** How springily letters land: as much as the rest of the scheme. */
+const springiness = (scheme: MotionScheme, element: HTMLElement) =>
+  clamp((1 - getSpring(scheme, "spatial", "fast", element).dampingRatio) / 0.4);
 
-/** The alpha of an image, 0 to 1, with every 2×2 pixels made one. */
-function inkOf(image: ImageData): Mask {
-  const width = image.width >> 1, height = image.height >> 1;
-  const ink = new Float32Array(width * height);
-  const alpha = (x: number, y: number) => image.data[(y * image.width + x) * 4 + 3]!;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      ink[y * width + x] = (alpha(x * 2, y * 2) + alpha(x * 2 + 1, y * 2) + alpha(x * 2, y * 2 + 1) + alpha(x * 2 + 1, y * 2 + 1)) / 1020;
-    }
-  }
-  return { width, height, data: ink };
-}
+/** What decides how letters are drawn, apart from their color. */
+const typeOf = (label: HTMLElement) => {
+  const css = getComputedStyle(label);
+  return [css.font, css.letterSpacing, css.textTransform, css.direction].join("|");
+};
 
-/**
- * The colors in `ink`, carried outwards so they can be stretched past their own edge.
- * Null when there's nothing but one opaque `color`.
- */
-function dye(image: ImageData, ink: ImageData, [r, g, b]: Uint8ClampedArray): HTMLCanvasElement | null {
-  const { width, height, data } = image;
-  const seed = new Uint8Array(width * height);
-  let plain = true;
-  for (let i = 0; i < seed.length; i++) {
-    const cover = ink.data[i * 4 + 3]!;
-    if (cover < 160) continue;
-    seed[i] = 1;
-    data[i * 4 + 3] = (data[i * 4 + 3]! * 255) / cover;
-    const off = Math.abs(data[i * 4]! - r!) + Math.abs(data[i * 4 + 1]! - g!) + Math.abs(data[i * 4 + 2]! - b!) + 255 - data[i * 4 + 3]!;
-    if (off > 24) plain = false;
-  }
-  if (plain) return null;
-  const from = nearest(seed, width, height);
-  for (let i = 0; i < seed.length; i++) if (!seed[i] && from[i]! >= 0) data.copyWithin(i * 4, from[i]! * 4, from[i]! * 4 + 4);
-  const ctx = document.createElement("canvas").getContext("2d")!;
-  ctx.canvas.width = width;
-  ctx.canvas.height = height;
-  ctx.putImageData(image, 0, 0);
-  return ctx.canvas;
-}
-
-async function prepare(root: HTMLElement, canvas: HTMLCanvasElement, svg: SVGSVGElement, text: HTMLElement, bounce: number): Promise<Draw | null> {
-  const screen = canvas.getContext("2d");
-  const frame = root.getBoundingClientRect();
-  if (!screen || !frame.width || !frame.height) return null;
-  const style = getComputedStyle(text);
-  // Everything is measured as it's seen, so take out the scale of an ancestor.
-  const ratio = frame.width / root.offsetWidth;
-  const zoom = Math.abs(ratio - 1) < 0.02 ? 1 : ratio;
-  const dpr = window.devicePixelRatio || 1;
-  const em = parseFloat(style.fontSize) * zoom;
-
-  // Browsers paint an SVG and a line of text on whole screen pixels, so the frames next to them have to as well.
-  const snap = (value: number) => Math.round(value * dpr) / dpr;
-  const seen = svg.getBoundingClientRect();
-  const mark = { left: snap(seen.left), top: snap(seen.top), width: seen.width, height: seen.height };
-  const bounds = text.getBoundingClientRect();
-  // Leave room to hop, but none past the side of the page, where it would add a scrollbar.
-  const page = document.documentElement.clientWidth;
-  const [first, last] = [Math.min(mark.left, bounds.left), Math.max(seen.right, bounds.right)];
-  const x = Math.floor(Math.max(first - em * 0.3, first < 0 ? -Infinity : 0) * dpr) / dpr;
-  const y = Math.floor((Math.min(mark.top, bounds.top) - em * 0.45) * dpr) / dpr;
-  const width = Math.floor((Math.min(last + em * 0.3, last > page ? Infinity : page) - x) * dpr);
-  const height = Math.ceil((Math.max(seen.bottom, bounds.bottom) + em * 0.35 - y) * dpr);
-  const area = { x, y, width: width / dpr, height: height / dpr };
-
-  const drawIcon = async (scale: number, silhouette: boolean): Promise<Paint> => {
-    const image = await snapshot(svg, mark.width * scale, mark.height * scale, silhouette);
-    return (ctx) => ctx.drawImage(image, mark.left, mark.top, mark.width, mark.height);
-  };
-
-  // innerText includes the effect of CSS text-transform.
-  const word = text.innerText;
-  const baseline = snap(text.lastElementChild!.getBoundingClientRect().top);
-  const rtl = style.direction === "rtl";
-  const type: Paint = (ctx) => {
-    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
-    ctx.wordSpacing = style.wordSpacing;
-    ctx.fontKerning = style.fontKerning as CanvasFontKerning;
-    ctx.fontVariantCaps = style.fontVariantCaps as CanvasFontVariantCaps;
-    ctx.direction = rtl ? "rtl" : "ltr";
-    ctx.textAlign = "left";
-  };
-  const ruler = document.createElement("canvas").getContext("2d")!;
-  type(ruler);
-  const advance = ruler.measureText(word).width;
-  if (!advance) return null;
-  const stretch = bounds.width / advance;
-  const drawWord = (color: string): Paint => (ctx) => {
-    type(ctx);
-    ctx.fillStyle = color;
-    ctx.translate(bounds.left, baseline);
-    ctx.scale(stretch, zoom);
-    ctx.fillText(word, 0, 0);
-  };
-
-  // As fine a grid as the type needs, but bound the work for large display type.
-  const step = Math.max(em / 150, 0.5 / dpr, Math.sqrt((area.width * area.height) / 180000));
-  // Canvas text snaps to whole rows too, so put the baseline on one.
-  const grid = { ...area, y: baseline - Math.ceil((baseline - y) / step) * step };
-  grid.height += y - grid.y;
-  // Measure prefixes of the shaped word, keeping combining marks together.
-  const segments = new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(word);
-  const breaks = Array.from(segments).slice(1).map(({ index }) => {
-    const offset = ruler.measureText(word.slice(0, index)).width * stretch;
-    return ((rtl ? bounds.right - offset : bounds.left + offset) - x) / step;
-  });
-  const morph = wordMorph({
-    icon: inkOf(raster(grid, 2 / step, await drawIcon(2 / step, true))),
-    word: inkOf(raster(grid, 2 / step, drawWord("#000"))),
-    breaks: rtl ? breaks.reverse() : breaks,
-    rtl,
-    em: em / step,
-    bounce,
-  });
-  if (!morph) return null;
-
-  // Colors only need work when there's more than the text's own.
-  const color = style.color;
-  const flat = raster({ x: 0, y: 0, width: 1, height: 1 }, 1, (ctx) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(0, 0, 1, 1);
-  }).data;
-  const fine = Math.min(dpr, 640 / mark.width);
-  const around = { x: mark.left - mark.width / 2, y: mark.top - mark.height / 2, width: mark.width * 2, height: mark.height * 2 };
-  const iconDye = dye(raster(around, fine, await drawIcon(fine, false)), raster(around, fine, await drawIcon(fine, true)), flat);
-  const wordDye = dye(raster(area, dpr, drawWord(color)), raster(area, dpr, drawWord("#000")), flat);
-
-  const scale = step * dpr;
-  const lift = (y - grid.y) * dpr;
-  const trace = (px: Float32Array, py: Float32Array, length: number) => {
-    screen.moveTo((px[0]! + 0.5) * scale, (py[0]! + 0.5) * scale - lift);
-    for (let i = 1; i < length; i++) screen.lineTo((px[i]! + 0.5) * scale, (py[i]! + 0.5) * scale - lift);
-    screen.closePath();
-  };
-  return (progress) => {
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
-    canvas.style.left = `${(x - frame.left) / zoom - root.clientLeft}px`;
-    canvas.style.top = `${(y - frame.top) / zoom - root.clientTop}px`;
-    canvas.style.width = `${area.width / zoom}px`;
-    canvas.style.height = `${area.height / zoom}px`;
-    screen.clearRect(0, 0, width, height);
-    screen.beginPath();
-    const letters = morph.outline(progress, trace);
-    screen.fillStyle = color;
-    if (!iconDye && !wordDye) {
-      screen.fill();
-      return;
-    }
-    // Give each letter a strip of the canvas with its own mix of colors, then keep what's inside the outline.
-    screen.globalCompositeOperation = "lighter";
-    for (const [i, letter] of letters.entries()) {
-      const { now, icon, word: home } = letter;
-      const [before, after] = [letters[i - 1], letters[i + 1]];
-      const start = before ? (before.now.x + before.now.w / 2 + now.x - now.w / 2) / 2 : now.x - now.w / 2;
-      const end = after ? (after.now.x - after.now.w / 2 + now.x + now.w / 2) / 2 : now.x + now.w / 2;
-      const from = before ? Math.round(start * scale) : 0;
-      const to = after ? Math.round(end * scale) : width;
-      // In thin slices, so colors run on from one letter into the next.
-      const thin = iconDye ? Math.max(1, Math.ceil((end - start) * scale / 12)) : to - from;
-      for (let slice = from; slice < to; slice += thin) {
-        const size = Math.min(thin, to - slice);
-        const at = (slice + size / 2) / scale;
-        const side = at < now.x ? before : after;
-        const reach = at < now.x ? now.x - start : end - now.x;
-        const share = side ? clamp(Math.abs(at - now.x) / reach) / 2 : 0;
-        const blend = (own: number, other = own) => own + (other - own) * share;
-        const done = blend(letter.done, side?.done);
-        screen.globalAlpha = 1 - done;
-        if (!iconDye) screen.fillRect(slice, 0, size, height);
-        else if (done < 1) {
-          const tall = blend(now.h, side?.now.h);
-          const middle = blend(now.y, side?.now.y);
-          const u = icon.x + icon.w * (0.5 + (at - now.x) / reach / 2);
-          const w = (icon.w * size) / scale / reach / 2;
-          screen.drawImage(
-            iconDye,
-            (x + (u - w / 2) * step - around.x) * fine, (grid.y + (icon.y - icon.h / 2) * step - around.y) * fine, w * step * fine, icon.h * 2 * step * fine,
-            slice, (middle - tall) * scale - lift, size, tall * 2 * scale,
-          );
-        }
-        screen.globalAlpha = done;
-        if (!wordDye) screen.fillRect(slice, 0, size, height);
-        else {
-          const [px, py] = [home.w / now.w, home.h / now.h];
-          screen.drawImage(
-            wordDye,
-            (home.x + home.w / 2 + (slice / scale - now.x) * px) * scale, (home.y + home.h / 2 - now.h * py) * scale - lift, size * px, home.h * 2 * scale,
-            slice, (now.y - now.h) * scale - lift, size, now.h * 2 * scale,
-          );
-        }
-      }
-    }
-    screen.globalAlpha = 1;
-    screen.globalCompositeOperation = "destination-in";
-    screen.fillStyle = "#000";
-    screen.fill();
-    screen.globalCompositeOperation = "source-over";
-  };
-}
-
-/** Melt an SVG or Material shape into live type and back. */
+/** Melt an SVG or Material shape into live type and back, or one word into another. */
 export function Morphing({
   icon, shape, word, show, start = "icon", duration = durations["extra-long"] + durations.long,
   hold = durations["extra-long"] * 2, paused = false, progress, onProgressChange, motion, className, ...props
@@ -292,44 +62,71 @@ export function Morphing({
   const text = React.useRef<HTMLSpanElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
-  const initial = React.useRef(clamp(progress ?? position(show ?? start))).current;
-  const clock = React.useRef({ value: initial, direction: initial < 0.5 ? 1 : -1, wait: hold });
-  const [draw, setDraw] = React.useState<Draw | null>();
+
+  // Go by the words themselves: a parent can pass word={["Design", "Build"]}, which is a new array each time.
+  const list = typeof word !== "string";
+  const spelled = list ? word.filter((entry) => entry.trim()).join("\n") : word;
+  const words = React.useMemo(() => (list ? spelled.split("\n") : [spelled]), [list, spelled]);
+  const marked = !!icon || !!shape;
+  /** The number of the first word: the icon goes before it. */
+  const first = marked ? 1 : 0;
+  const end = first + words.length - 1;
+  const [turn, setTurn] = React.useState(0);
+  const seek = progress === undefined ? null : Math.max(0, Math.min(end, progress || 0));
+  const index = seek === null ? turn % words.length : Math.max(0, Math.round(seek) - first);
+  const current = words[index]!;
+
+  const stopAt = (at: number): Stop => ({ word: at < first ? null : words[at - first]!, at });
+  const initial = React.useRef(stopAt(marked && (seek === null ? (show ?? start) === "icon" : seek < 0.5) ? 0 : first + index)).current;
+  const clock = React.useRef({
+    // On the way from one stop to another, `t` of it done. Without a melt it rests on `from`.
+    from: initial, to: initial, t: 0, melt: null as Melt | null,
+    /** What the melt was made from, to tell when it's out of date. */
+    source: null as unknown,
+    /** Where it's going. After a seek that's away from the nearest side. */
+    side: (isWord(initial) === (seek === null) ? "word" : "icon") as Side,
+    wait: hold,
+  });
+  /** The frames between the icon and a word. They're made ahead of time, and null when that can't be done. */
+  const [ready, setReady] = React.useState<{ word: string; draw: Draw | null }>();
+  const [style, setStyle] = React.useState("");
+  const measure = React.useRef<() => void>(undefined);
   const notify = React.useRef(onProgressChange);
   React.useLayoutEffect(() => { notify.current = onProgressChange; });
 
   React.useLayoutEffect(() => {
-    const element = root.current!, source = mark.current!, label = text.current!;
+    const element = root.current!, source = mark.current, label = text.current!;
     const scheme = resolveScheme(element, motion);
-    if (reduced || scheme === "none" || !word.trim()) {
-      setDraw(null);
+    if (reduced || scheme === "none" || !current.trim()) {
+      setReady({ word: current, draw: null });
       return;
     }
-    // Letters land as springily as the rest of the scheme.
-    const bounce = clamp((1 - getSpring(scheme, "spatial", "fast", element).dampingRatio) / 0.4);
+    const bounce = springiness(scheme, element);
     // Watch DOM changes instead of the JSX object's identity. Scrubbing in a
     // parent that passes icon={<Heart />} mustn't re-sample the icon every frame.
     let version = 0, lastStyle = "";
-    const textStyle = () => {
-      const css = getComputedStyle(label);
-      return [css.color, css.font, css.letterSpacing, css.textTransform, css.direction].join("|");
-    };
+    const textStyle = () => `${getComputedStyle(label).color}|${typeOf(label)}`;
     const refresh = async () => {
-      const id = ++version;
+      const id = ++version, { from, to, melt } = clock.current;
       lastStyle = textStyle();
-      const svg = source.querySelector("svg");
-      const paint = svg ? await prepare(element, canvas.current!, svg, label, bounce).catch(() => null) : null;
-      if (id === version) setDraw(() => paint);
+      // While words melt the box is on the move, so the icon has to wait. But a frame that's held needs the new look.
+      if (melt && isWord(from) && isWord(to)) setStyle(lastStyle);
+      else if (source) {
+        const svg = source.querySelector("svg");
+        const draw = svg ? await meltIcon(element, canvas.current!, svg, label, bounce).catch(() => null) : null;
+        if (id === version) setReady({ word: current, draw });
+      }
     };
+    measure.current = refresh;
     const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refresh) : null;
-    resize?.observe(element);
+    if (source) resize?.observe(element);
     resize?.observe(label);
     const changes = new MutationObserver((records) => {
       // Ignore unrelated parent animations and our wrapper's opacity.
-      const changed = records.some((r) => r.type === "childList" || (r.target !== source && source.contains(r.target)));
+      const changed = records.some((r) => r.type === "childList" || (r.target !== source && source?.contains(r.target)));
       if (changed || textStyle() !== lastStyle) void refresh();
     });
-    changes.observe(source, { subtree: true, childList: true, attributes: true });
+    if (source) changes.observe(source, { subtree: true, childList: true, attributes: true });
     // The theme can change while playback is paused on a colored frame.
     for (let node: HTMLElement | null = element; node; node = node.parentElement) {
       changes.observe(node, { attributes: true, attributeFilter: ["class", "style", "dir", "data-theme"] });
@@ -342,102 +139,175 @@ export function Morphing({
       changes.disconnect();
       document.fonts?.removeEventListener("loadingdone", refresh);
     };
-  }, [word, motion, reduced, className]);
+  }, [current, motion, reduced, className, marked]);
 
   React.useLayoutEffect(() => {
-    const element = root.current!, state = clock.current;
-    const still = reduced || resolveScheme(element, motion) === "none" || !Number.isFinite(duration) || duration <= 0;
-    const paint = () => {
-      const value = state.value;
-      const atRest = !draw || still || value <= 0 || value >= 1;
-      if (!atRest) draw(value);
-      const side = atRest ? (value < 0.5 ? "icon" : "word") : "morphing";
-      if (side !== element.dataset.state) {
-        element.dataset.state = side;
-        mark.current!.style.opacity = side === "icon" ? "1" : "0";
-        text.current!.style.opacity = side === "word" ? "1" : "0";
-        canvas.current!.style.opacity = atRest ? "0" : "1";
-      }
-      notify.current?.(value);
-    };
-    if (!word.trim()) state.value = 0;
-    else if (progress !== undefined) {
-      state.value = clamp(progress);
-      state.wait = 0;
-    } else if (still || draw === null) state.value = position(show ?? start);
-    if (state.value === 0) state.direction = 1;
-    if (state.value === 1) state.direction = -1;
-    paint();
-    if (paused || still || !draw || progress !== undefined || !word.trim()) return;
-    if (show && position(show) === state.value) return;
-    if (show) state.wait = 0;
+    const element = root.current!, label = text.current!, state = clock.current;
+    const scheme = resolveScheme(element, motion);
+    const still = reduced || scheme === "none" || !Number.isFinite(duration) || duration <= 0 || (marked && !current.trim());
+    if (show) state.side = show;
+    const goal = () => stopAt(marked && (state.side === "icon" || !current.trim()) ? 0 : first + index);
 
-    let frame = 0, timer = 0, waitingSince = 0, last = 0, visible = true;
+    const rest = (stop: Stop) => {
+      state.melt?.release();
+      Object.assign(state, { from: stop, to: stop, t: 0, melt: null });
+    };
+    /** What to paint between two stops: null when they can't melt, undefined when the icon isn't measured yet. */
+    const melting = (from: Stop, to: Stop): Melt | null | undefined => {
+      const between = isWord(from) && isWord(to);
+      const measured = ready?.word === (from.word ?? to.word) ? ready!.draw : undefined;
+      const source = between ? typeOf(label) : marked ? measured : null;
+      if (source === undefined) return undefined;
+      if (state.melt && state.source === source && state.from.word === from.word && state.to.word === to.word) return state.melt;
+      state.melt?.release();
+      state.source = source;
+      if (!between) return measured ? { draw: (t) => measured(isWord(to) ? t : 1 - t), release() {} } : null;
+      if (scheme === "none") return null;
+      try {
+        return meltWords(element, canvas.current!, label, from.word, to.word, springiness(scheme, element));
+      } catch {
+        // A browser that can't measure or paint them swaps them, as it does with an icon.
+        return null;
+      }
+    };
+    const paint = () => {
+      const { from, to, melt } = state;
+      // Until it has begun, the icon or the word itself can stay. Between two words the page has the new one by now.
+      const moving = !!melt && (state.t > 0 || (isWord(from) && isWord(to)));
+      if (moving) melt.draw(state.t);
+      const side = moving ? "morphing" : isWord(from) ? "word" : "icon";
+      if (element.dataset.state !== side) element.dataset.state = side;
+      for (const [part, seen] of [[mark.current, "icon"], [label, "word"], [canvas.current, "morphing"]] as const) {
+        const opacity = side === seen ? "1" : "0";
+        if (part && part.style.opacity !== opacity) part.style.opacity = opacity;
+      }
+      if (marked || list) notify.current?.(mix(state.from.at, state.to.at, state.t));
+    };
+
+    if (seek !== null) {
+      const at = Math.floor(seek);
+      const melt = still || seek === at ? null : melting(stopAt(at), stopAt(at + 1));
+      if (melt) Object.assign(state, { from: stopAt(at), to: stopAt(at + 1), melt });
+      // Hold on to the last word's frames until the ones of a new word are there.
+      if (melt || (melt === undefined && state.melt)) state.t = seek - at;
+      else rest(still && marked && !current.trim() ? stopAt(0) : stopAt(Math.round(seek)));
+      // Playback goes on from here, and the way it was going when that's between the icon and a word.
+      if (seek === 0 || seek >= first) state.side = marked && seek === end ? "icon" : "word";
+      setTurn(Math.max(0, state.to.at - first));
+      state.wait = 0;
+      paint();
+      return;
+    }
+
+    if (state.melt) {
+      const { from, to } = state, { word } = goal();
+      const melt = still || (paused && isWord(from) && isWord(to) && word !== from.word && word !== to.word) ? null : melting(from, to);
+      if (melt) state.melt = melt;
+      else if (melt === null) rest(goal());
+    }
+
+    let frame = 0, timer = 0, since = 0, last = 0, visible = true;
+    const halt = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      if (timer) state.wait = Math.max(0, state.wait - (performance.now() - since));
+      timer = last = 0;
+    };
+    const depart = () => {
+      const to = goal();
+      // The page already has the new word when that changes together with the side.
+      const from = isWord(state.from) && !isWord(to) ? stopAt(first + index) : state.from;
+      const between = isWord(from) && isWord(to);
+      if (still || from.word === to.word || (paused && between)) return rest(to);
+      const melt = paused ? undefined : melting(from, to);
+      if (melt) Object.assign(state, { from, to, melt });
+      else if (melt === null) rest(to);
+    };
+    const arrive = (stop: Stop) => {
+      const between = isWord(state.from) && isWord(state.to);
+      rest(stop);
+      state.wait = hold;
+      state.side = isWord(stop) ? "word" : "icon";
+      if (between) measure.current?.();
+      if (!isWord(stop)) setTurn(0);
+    };
     const tick = (now: number) => {
       const delta = last ? Math.min(now - last, durations.short) : 0;
       last = now;
-      const target = show ? position(show) : state.direction === 1 ? 1 : 0;
-      if (state.value !== target) {
-        state.value = clamp(state.value + Math.sign(target - state.value) * delta / duration);
+      const { word } = goal();
+      const back = word === state.from.word;
+      // When it should be somewhere else by now, it gets this over with first.
+      const speed = back || word === state.to.word ? 1 : 4;
+      state.t = clamp(state.t + ((back ? -delta : delta) * speed) / duration);
+      if (state.t === (back ? 0 : 1)) {
+        arrive(back ? state.from : state.to);
+        run();
+      } else {
         paint();
-      }
-      if (state.value !== target) frame = requestAnimationFrame(tick);
-      else {
-        state.direction = target === 1 ? -1 : 1;
-        state.wait = hold;
-        if (!show) schedule();
+        frame = requestAnimationFrame(tick);
       }
     };
-    const stop = () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(timer);
-      if (timer) state.wait = Math.max(0, state.wait - (performance.now() - waitingSince));
-      timer = 0;
-      last = 0;
+    /** What a loop does after a rest here, if anything. */
+    const next = () => {
+      const loops = marked && !show && !still && ready?.draw !== null;
+      if (state.side === "word" && words.length > 1 && (!loops || index < words.length - 1)) return () => setTurn((index + 1) % words.length);
+      return loops ? () => { state.side = state.side === "icon" ? "word" : "icon"; } : null;
     };
-    const schedule = () => {
-      stop();
-      if (!visible || document.hidden) return;
-      if (!show && state.wait > 0) {
-        waitingSince = performance.now();
+    const run = () => {
+      halt();
+      if (!state.melt) depart();
+      paint();
+      if (paused || !visible || document.hidden) return;
+      const move = next();
+      if (state.melt) frame = requestAnimationFrame(tick);
+      else if (move && state.from.word === goal().word) {
+        since = performance.now();
         timer = window.setTimeout(() => {
           timer = 0;
-          state.wait = 0;
-          frame = requestAnimationFrame(tick);
+          state.wait = hold;
+          move();
+          run();
         }, Math.min(hold, state.wait));
-      } else frame = requestAnimationFrame(tick);
+      }
     };
     const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
-      schedule();
+      run();
     }) : null;
     observer?.observe(element);
-    document.addEventListener("visibilitychange", schedule);
-    schedule();
+    document.addEventListener("visibilitychange", run);
+    run();
     return () => {
-      stop();
+      halt();
       observer?.disconnect();
-      document.removeEventListener("visibilitychange", schedule);
+      document.removeEventListener("visibilitychange", run);
     };
-  }, [draw, duration, hold, motion, paused, progress, reduced, show, start, word]);
+  }, [current, duration, end, first, hold, index, list, marked, motion, paused, ready, reduced, seek, show, style, words]);
 
+  const name = words.join(", ");
   return (
     <span
       ref={root}
       data-slot="morphing"
-      role="img"
-      aria-label={word || undefined}
-      aria-hidden={!word.trim() && !props["aria-label"] ? true : undefined}
-      className={cn("relative inline-grid place-items-center align-middle font-bold leading-none", className)}
+      role={marked || props["aria-label"] ? "img" : undefined}
+      aria-label={(marked && name) || undefined}
+      aria-hidden={marked && !name.trim() && !props["aria-label"] ? true : undefined}
+      className={cn("relative inline-grid", marked ? "place-items-center align-middle font-bold leading-none" : "place-content-center", className)}
       {...props}
     >
-      <span ref={mark} aria-hidden="true" className="grid size-[1em] place-items-center [grid-area:1/1] [&_svg]:size-full!" style={{ opacity: initial < 0.5 ? 1 : 0 }}>
-        {shape ? (
-          <svg viewBox="0 0 100 100" fill="currentColor"><path d={shapePaths[shape]} /></svg>
-        ) : React.isValidElement(icon) ? icon : React.createElement(icon)}
-      </span>
-      <span ref={text} aria-hidden="true" className="whitespace-pre [grid-area:1/1]" style={{ opacity: initial < 0.5 ? 0 : 1 }}>
-        {word}<span className="inline-block w-0 align-baseline" />
+      {marked && (
+        <span ref={mark} aria-hidden="true" className="grid size-[1em] place-items-center [grid-area:1/1] [&_svg]:size-full!" style={{ opacity: isWord(initial) ? 0 : 1 }}>
+          {shape ? (
+            <svg viewBox="0 0 100 100" fill="currentColor"><path d={shapePaths[shape]} /></svg>
+          ) : React.isValidElement(icon) ? icon : icon && React.createElement(icon)}
+        </span>
+      )}
+      {/* With an icon, the box fits the longest word all along. Otherwise it follows each word, and they're all read out at once. */}
+      {words.length > 1 && (marked
+        ? words.map((entry, i) => <span key={i} aria-hidden="true" className="invisible whitespace-pre [grid-area:1/1]">{entry}</span>)
+        : <span className="sr-only">{name}</span>)}
+      <span ref={text} aria-hidden={marked || words.length > 1 || undefined} className="whitespace-pre [grid-area:1/1]" style={{ opacity: isWord(initial) ? 1 : 0 }}>
+        {current}<span className="inline-block w-0 align-baseline" />
       </span>
       <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 size-0 max-w-none" style={{ opacity: 0 }} />
     </span>

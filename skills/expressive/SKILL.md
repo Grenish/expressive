@@ -147,7 +147,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | One reading on a known scale: speed, charge, temperature, load, a goal | `Gauge` (`zones`, `sweep`, `active` for live values) | `CircularProgress` (that's for tasks that finish) |
 | Branded "loading" moment | `Loading` (shape-morph, circular, wavy, spinning shape, dots, pulse) | spinners from elsewhere |
 | Placeholder while content loads; "generating…" text | `Skeleton`; `ShimmerText` | spinners in place of layout |
-| Turn an SVG icon or Material shape into a word and back | `Morphing` | |
+| Turn an SVG icon or Material shape into a word and back, or one word into another (`Save` to `Saved`, a changing word in a headline) | `Morphing` | |
 | Decorative or masked Material shapes | `Shape`, `shape-*` mask utilities | custom SVG blobs |
 | AI chat: scrolling log that follows a streaming reply | `Conversation` + `ConversationContent` + `ConversationScrollButton` | a div with scrollIntoView on every token |
 | AI chat: one turn (user bubble, assistant prose, actions) | `Message`, `MessageContent` (bring your own markdown renderer), `MessageActions` | cards per message |

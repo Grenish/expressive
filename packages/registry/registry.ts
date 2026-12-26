@@ -307,10 +307,12 @@ export const manifest: ManifestItem[] = [
   {
     name: "morphing",
     type: "component",
-    description: "Melt an SVG icon or a Material shape into drops that pop into a word, and back again.",
+    description: "Melt an SVG icon or a Material shape into drops that pop into a word, or one word into another.",
     files: [
       { path: "components/morphing.tsx", target: "components" },
       { path: "lib/contour.ts", target: "lib" },
+      { path: "lib/letter-morph.ts", target: "lib" },
+      { path: "lib/morph-canvas.ts", target: "lib" },
       { path: "lib/word-morph.ts", target: "lib" },
     ],
     registryDependencies: ["material-shapes", "motion", "utils", "styles"],

@@ -71,7 +71,7 @@ For the **12 installable multi-component screens**, see [`references/blocks.md`]
 - [Dialog](components/containment.md#dialog) (`dialog`) — Modal dialog with focus trapping and spring enter/exit transitions.
 - [Divider](components/containment.md#divider) (`divider`) — Horizontal and vertical dividers, full width or inset.
 - [List](components/containment.md#list) (`list`) — One-, two- and three-line lists with leading and trailing slots, standard or segmented.
-- [Morphing](components/containment.md#morphing) (`morphing`) — Melt an SVG icon or a Material shape into drops that pop into a word, and back again.
+- [Morphing](components/containment.md#morphing) (`morphing`) — Melt an SVG icon or a Material shape into drops that pop into a word, or one word into another.
 - [Popover](components/containment.md#popover) (`popover`) — A small anchored surface for content that's more than a tooltip and less than a dialog.
 - [Preview card](components/containment.md#preview-card) (`preview-card`) — Hover destination preview card for links and citations without disrupting keyboard focus, built on Base UI.
 - [Scroll area](components/containment.md#scroll-area) (`scroll-area`) — Native scrolling with slim overlay scrollbars that appear on scroll or hover, and optional faded edges.
