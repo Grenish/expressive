@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "button",
   "type": "registry:ui",
+  "title": "Button",
   "description": "Filled, tonal, outlined, text, elevated and standard buttons with shape morphing and toggle mode; icon sizes (`size=\"icon\"`) make icon buttons, and `status` shows loading, success and error with a morphing shape.",
   "dependencies": [
     "@base-ui/react@^1.9.0",

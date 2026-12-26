@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "date-picker",
   "type": "registry:ui",
+  "title": "Date picker",
   "description": "Date and date-range fields that open a soft, springy calendar: roll the day around, wind the months around the sun, drag out a range, or type.",
   "dependencies": [
     "@base-ui/react@^1.9.0",

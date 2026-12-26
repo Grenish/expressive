@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "chart",
   "type": "registry:ui",
+  "title": "Chart",
   "description": "Zero-dependency Material 3 Expressive charts — area, line, bar (vertical, horizontal, grouped, stacked), gapped donut/pie and sparkline — with HCT color roles, Material shape markers, interactive legends and keyboard scrubbing.",
   "dependencies": [],
   "registryDependencies": [

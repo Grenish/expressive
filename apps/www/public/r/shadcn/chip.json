@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "chip",
   "type": "registry:ui",
+  "title": "Chips",
   "description": "Assist, suggestion, filter and input chips.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

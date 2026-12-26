@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "code-block",
   "type": "registry:ui",
+  "title": "Code block",
   "description": "Copyable code blocks and synced code tabs with icons, file names and line numbers; bring your own highlighter.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

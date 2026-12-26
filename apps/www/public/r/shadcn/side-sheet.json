@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "side-sheet",
   "type": "registry:ui",
+  "title": "Side sheet",
   "description": "Modal side sheet from either edge, with header, scrolling body and actions.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

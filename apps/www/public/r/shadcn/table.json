@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "table",
   "type": "registry:ui",
+  "title": "Table",
   "description": "Data tables with sortable headers, selectable rows, numeric columns and a sticky header.",
   "dependencies": [],
   "registryDependencies": [

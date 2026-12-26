@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "carousel",
   "type": "registry:ui",
+  "title": "Carousel",
   "description": "M3 carousel with snapping, masked edge items, parallax and optional dots, in multi-browse, hero and uncontained layouts.",
   "dependencies": [],
   "registryDependencies": [

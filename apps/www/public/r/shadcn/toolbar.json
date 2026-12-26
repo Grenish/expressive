@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "toolbar",
   "type": "registry:ui",
+  "title": "Toolbar",
   "description": "Floating and docked toolbars, standard or vibrant, with arrow-key navigation.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

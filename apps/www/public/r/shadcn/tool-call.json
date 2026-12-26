@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tool-call",
   "type": "registry:ui",
+  "title": "Tool call",
   "description": "Quiet inline agent tool call card with six states, collapsible JSON payloads and Approve / Deny controls.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

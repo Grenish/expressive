@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "morphing",
   "type": "registry:ui",
+  "title": "Morphing",
   "description": "Melt an SVG icon or a Material shape into drops that pop into a word, or one word into another.",
   "dependencies": [],
   "registryDependencies": [

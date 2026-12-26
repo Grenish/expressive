@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "badge",
   "type": "registry:ui",
+  "title": "Badge",
   "description": "Small dot and numbered badges for icons, tabs and navigation.",
   "dependencies": [],
   "registryDependencies": [

@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tooltip",
   "type": "registry:ui",
+  "title": "Tooltip",
   "description": "Plain and rich tooltips.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

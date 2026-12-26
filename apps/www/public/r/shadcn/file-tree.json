@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "file-tree",
   "type": "registry:ui",
+  "title": "File tree",
   "description": "A keyboard-navigable tree of files and folders with typeahead, single selection and independently controlled expansion.",
   "dependencies": [],
   "registryDependencies": [

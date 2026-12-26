@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "shape",
   "type": "registry:ui",
+  "title": "Shape",
   "description": "All 35 Material 3 Expressive shapes (flower, cookies, bursts, clovers…) that morph into each other.",
   "dependencies": [],
   "registryDependencies": [
