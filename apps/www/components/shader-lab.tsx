@@ -17,11 +17,15 @@ import { AsciiLoong, type AsciiLoongProps } from "@/registry/components/shaders/
 import { AsciiPeaks, type AsciiPeaksProps } from "@/registry/components/shaders/ascii-peaks";
 import { AsciiRose, type AsciiRoseProps } from "@/registry/components/shaders/ascii-rose";
 import { AsciiPhoenix, type AsciiPhoenixProps } from "@/registry/components/shaders/ascii-phoenix";
+import { AsciiReach, type AsciiReachProps } from "@/registry/components/shaders/ascii-reach";
 import { AsciiYinYang, type AsciiYinYangProps } from "@/registry/components/shaders/ascii-yin-yang";
 import { Echo, type EchoProps } from "@/registry/components/shaders/echo";
 import { NeonScript, type NeonScriptProps } from "@/registry/components/shaders/neon-script";
 import { Silk, type SilkProps } from "@/registry/components/shaders/silk";
 import { useCopy } from "@/registry/lib/use-copy";
+import { Ethereal, type EtherealProps } from "@/registry/components/shaders/ethereal";
+import { Cloudscape, type CloudscapeProps } from "@/registry/components/shaders/cloudscape";
+import { Hedgerow, type HedgerowProps } from "@/registry/components/shaders/hedgerow";
 import { Sunset } from "@/registry/components/shaders/sunset";
 import { Aurora } from "@/registry/components/shaders/aurora";
 import { Meadow } from "@/registry/components/shaders/meadow";
@@ -34,7 +38,9 @@ import { Guilloche, type GuillocheProps } from "@/registry/components/shaders/gu
 import { Halftone } from "@/registry/components/shaders/halftone";
 import { Liquid } from "@/registry/components/shaders/liquid";
 import { MeshGradient, type MeshGradientProps } from "@/registry/components/shaders/mesh-gradient";
+import { MilkyWay, type MilkyWayProps } from "@/registry/components/shaders/milky-way";
 import { Nebula, type NebulaProps } from "@/registry/components/shaders/nebula";
+import { Umbra, type UmbraProps } from "@/registry/components/shaders/umbra";
 import { type CraneState, PaperCrane } from "@/registry/components/shaders/paper-crane";
 import { TopoWaves, type TopoWavesProps } from "@/registry/components/shaders/topo-waves";
 import { WarpGrid, type WarpGridProps } from "@/registry/components/shaders/warp-grid";
@@ -60,9 +66,14 @@ import { usePlayground } from "@/lib/playground";
 
 export type ShaderSlug =
   | "paper-crane"
+  | "umbra"
+  | "ethereal"
+  | "cloudscape"
+  | "milky-way"
   | "guilloche"
   | "nebula"
   | "dither"
+  | "ascii-reach"
   | "ascii-phoenix"
   | "ascii-yin-yang"
   | "ascii-loong"
@@ -75,6 +86,7 @@ export type ShaderSlug =
   | "echo"
   | "neon-script"
   | "silk"
+  | "hedgerow"
   | "sunset"
   | "aurora"
   | "meadow"
@@ -439,12 +451,29 @@ const ditherPalettes: Record<string, DitherProps["colors"]> = {
   theme: undefined,
 };
 
+const umbraPalettes: Record<string, Pick<UmbraProps, "colors" | "ink">> = {
+  dusk: {},
+  ember: { colors: ["#fff3d6", "#ffb067", "#c02a5a"] },
+  lagoon: { colors: ["#f4fff2", "#a9f0c4", "#0f7f86"] },
+  milk: { ink: "white", colors: ["#ff5a36", "#ffb3c7", "#8fb4ff"] },
+  theme: { colors: ["#ffffff", "primary-fixed", "primary"] },
+};
+
 const nebulaPalettes: Record<string, Pick<NebulaProps, "colors" | "background">> = {
   natural: {},
   theme: { colors: ["primary-fixed", "on-primary-fixed-variant", "on-tertiary-fixed-variant"], background: "scrim" },
   rose: { colors: ["#fff0f6", "#ff4f9e", "#7a4bff"], background: "#170d18" },
   aqua: { colors: ["#eafff6", "#18b8a6", "#2f5bd8"], background: "#071619" },
   ember: { colors: ["#ffd9a0", "#ff6a4a", "#a8324a"], background: "#1d100f" },
+};
+
+const milkyWayPalettes: Record<string, Pick<MilkyWayProps, "colors" | "background">> = {
+  natural: {},
+  vivid: { colors: ["#ffab58", "#ff5c9c", "#7a5ce6", "#3f7bf0"], background: "#070a1c" },
+  theme: { colors: ["primary-fixed-dim", "tertiary-fixed-dim", "on-tertiary-fixed-variant", "on-primary-fixed-variant"], background: "scrim" },
+  aurora: { colors: ["#ffe08a", "#3df0b2", "#1c9aa8", "#3a6cf0"], background: "#04121a" },
+  ember: { colors: ["#ffc46b", "#ff3f4f", "#b0306a", "#6a3ad0"], background: "#12060f" },
+  ice: { colors: ["#e8f3ff", "#7fd4ff", "#5b7fe0", "#2f5bd8"], background: "#050c1a" },
 };
 
 const phoenixPalettes: Record<string, Pick<AsciiPhoenixProps, "color" | "background" | "body" | "feathers" | "fire" | "ash">> = {
@@ -493,6 +522,14 @@ const donutPalettes: Record<string, Pick<AsciiDonutProps, "color" | "background"
   matcha: { color: "#24381c", background: "#f3efd9", body: "#eebf82", icing: "#a5cf78", sprinkleColors: ["#fffbe9", "#ff9db4"] },
 };
 
+const reachPalettes: Record<string, Pick<AsciiReachProps, "color" | "background">> = {
+  marble: {},
+  theme: { color: "on-primary-fixed", background: "primary-fixed" },
+  paper: { color: "#281c16", background: "#f5e9ce" },
+  cobalt: { color: "#fcf5e4", background: "#1935ab" },
+  terminal: { color: "#8dffb8", background: "#06130d" },
+};
+
 const handPalettes: Record<string, Pick<AsciiHandProps, "color" | "background" | "body" | "glow">> = {
   mint: { color: "#0b3b36", background: "#86cfc3", body: "#fbf8f6" },
   theme: {},
@@ -525,6 +562,25 @@ export const labs: Record<ShaderSlug, Lab> = {
         away: undefined,
       })[s.state as CraneState],
     Stage: CraneStage,
+  },
+  "milky-way": {
+    landscape: true,
+    defaults: { ...sceneDefaults, view: "sky", palette: "natural", align: "center", stars: 0.7, dust: 0.8, grain: 0.15, meteors: true },
+    controls: [
+      { type: "choice", key: "view", label: "View", options: ["sky", "edge", "spiral"] },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(milkyWayPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "stars", label: "Stars", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "dust", label: "Dust", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.05 },
+      { type: "switch", key: "meteors", label: "Shooting stars" },
+      ...sceneControls,
+    ],
+    hint: (s) => (s.playing && s.interactive ? (s.view === "sky" ? "Look around. Press for a shooting star" : "Look around. Press to blow up a star") : undefined),
+    Stage: ({ settings: s }) => (
+      <MilkyWay {...sceneProps(s)} {...milkyWayPalettes[str(s.palette)]} view={s.view as MilkyWayProps["view"]} align={s.align as MilkyWayProps["align"]}
+        stars={num(s.stars)} dust={num(s.dust)} grain={num(s.grain)} meteors={Boolean(s.meteors)} />
+    ),
   },
   guilloche: {
     landscape: true,
@@ -742,6 +798,25 @@ export const labs: Record<ShaderSlug, Lab> = {
         sprinkles={num(s.sprinkles)} bite={Boolean(s.bite)} tumble={num(s.tumble)} angle={num(s.angle)} seed={num(s.seed)} />
     ),
   },
+  "ascii-reach": {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "", palette: "marble", align: "center", rows: 68, gap: 0.5, zoom: 1 },
+    controls: [
+      { type: "text", key: "text", label: "Fill with your words", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(reachPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["top", "center", "bottom"] },
+      { type: "range", key: "gap", label: "Fingertip gap", min: 0, max: 1, step: 0.02 },
+      { type: "range", key: "rows", label: "Character rows", min: 32, max: 96, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.7, max: 1.25, step: 0.05 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive && num(s.gap) > 0 ? "Hold to bring the fingertips together" : undefined,
+    Stage: ({ settings: s, mode }) => (
+      <AsciiReach {...sceneProps(s)} {...reachPalettes[str(s.palette)]} text={str(s.text)}
+        align={s.align as AsciiReachProps["align"]} rows={mode === "tile" ? 48 : num(s.rows)}
+        gap={num(s.gap)} zoom={num(s.zoom)} />
+    ),
+  },
   "ascii-hand": {
     landscape: true,
     defaults: { ...sceneDefaults, text: "", palette: "mint", align: "center", rows: 100, zoom: 1, angle: 56, rotate: 0, curl: 0.4, activity: 0.6, shadow: true },
@@ -831,6 +906,68 @@ export const labs: Record<ShaderSlug, Lab> = {
     ],
     hint: (s) => s.playing && s.interactive && !s.preview ? "Move to shift the light" : undefined,
     Stage: SilkStage,
+  },
+  umbra: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "dusk", align: "center", weight: 0.5, open: 0.75, split: 0.5, grain: 0.2, seed: 1 },
+    controls: [
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(umbraPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "weight", label: "Ink", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "open", label: "Opening", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "split", label: "Color split", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "seed", label: "Seed", min: 1, max: 99, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => (s.playing && s.interactive ? "Move to stir the ink. Hold to close it, let go to release the light" : undefined),
+    Stage: ({ settings: s }) => (
+      <Umbra {...sceneProps(s)} {...umbraPalettes[str(s.palette)]} align={s.align as UmbraProps["align"]}
+        weight={num(s.weight)} open={num(s.open)} split={num(s.split)} grain={num(s.grain)} seed={num(s.seed)} />
+    ),
+  },
+  ethereal: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "coral", intensity: 1, grain: 0.03 },
+    controls: [
+      { type: "choice", key: "palette", label: "Palette", options: ["coral", "iris", "lagoon"] },
+      { type: "range", key: "intensity", label: "Light intensity", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.01 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive && num(s.intensity) > 0 ? "Move to shift the light" : undefined,
+    Stage: ({ settings: s }) => (
+      <Ethereal {...sceneProps(s)} palette={s.palette as EtherealProps["palette"]} intensity={num(s.intensity)} grain={num(s.grain)} />
+    ),
+  },
+  cloudscape: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "twilight", stars: 0.9, grain: 0.07, seed: 1 },
+    controls: [
+      { type: "choice", key: "palette", label: "Sky", options: ["twilight", "dawn", "moonlight"] },
+      { type: "range", key: "stars", label: "Stars", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.01 },
+      { type: "range", key: "seed", label: "Billows", min: 1, max: 20, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive ? "Move to look around the clouds" : undefined,
+    Stage: ({ settings: s }) => (
+      <Cloudscape {...sceneProps(s)} palette={s.palette as CloudscapeProps["palette"]} stars={num(s.stars)} grain={num(s.grain)} seed={num(s.seed)} />
+    ),
+  },
+  hedgerow: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "summer", grain: 0.22, seed: 1 },
+    controls: [
+      { type: "choice", key: "palette", label: "Inks", options: ["summer", "harvest", "dusk"] },
+      { type: "range", key: "grain", label: "Paper grain", min: 0, max: 1, step: 0.02 },
+      { type: "range", key: "seed", label: "Foliage", min: 1, max: 20, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive ? "Move to guide the breeze" : undefined,
+    Stage: ({ settings: s }) => (
+      <Hedgerow {...sceneProps(s)} palette={s.palette as HedgerowProps["palette"]} grain={num(s.grain)} seed={num(s.seed)} />
+    ),
   },
   sunset: {
     landscape: true,
@@ -1068,9 +1205,9 @@ export interface ShaderInfo {
 /** Categories appear in this order, in the gallery's filter and the docs sidebar. Newest first within each. */
 const genre: Record<ShaderSlug, string> = {
   "paper-crane": "Paper",
-  "ascii-phoenix": "ASCII", "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
-  sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
-  nebula: "Backgrounds", dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
+  "ascii-reach": "ASCII", "ascii-phoenix": "ASCII", "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
+  cloudscape: "Scenes", hedgerow: "Scenes", sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
+  umbra: "Backgrounds", ethereal: "Backgrounds", "milky-way": "Backgrounds", nebula: "Backgrounds", dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
   guilloche: "Type", "neon-script": "Type", liquid: "Type", chromatic: "Type",
   grain: "Effects", goo: "Effects", halftone: "Effects",
 };
@@ -1192,7 +1329,7 @@ export function ShaderViewer({
 }) {
   const lab = labs[slug];
   const [settings, set, reset] = useSettings(lab);
-  const [panel, setPanel] = React.useState(!["paper-crane", "guilloche", "nebula", "dither", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const [panel, setPanel] = React.useState(!["paper-crane", "umbra", "milky-way", "guilloche", "nebula", "dither", "ascii-reach", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script", "ethereal", "cloudscape", "hedgerow"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
     // Keep the interactive foreground reachable on phones.
@@ -1298,6 +1435,15 @@ export function ShaderViewer({
                 className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
               >
                 <Icon name="undo" className="size-4" /> {settings.state === "crane" ? "Unfold it" : "Call it back"}
+              </button>
+            )}
+            {slug === "milky-way" && (
+              <button
+                type="button"
+                onClick={() => set("view", settings.view === "sky" ? "spiral" : "sky")}
+                className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
+              >
+                {settings.view === "sky" ? "Leave the galaxy" : "Back to Earth"}
               </button>
             )}
             {slug === "silk" && !panel && (

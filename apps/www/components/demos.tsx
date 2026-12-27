@@ -20,6 +20,19 @@ import {
 import { Shape } from "@/registry/components/shape";
 import { GaugeDemo } from "@/components/demos-gauge";
 import { TimePickerDemo } from "@/components/demos-time-picker";
+import { SearchDemo } from "@/components/demos-search";
+import { CommandPaletteDemo } from "@/components/demos-command-palette";
+import { OTPFieldDemo } from "@/components/demos-otp-field";
+import { RatingDemo } from "@/components/demos-rating";
+import { RollingNumberDemo } from "@/components/demos-rolling-number";
+import { EmptyStateDemo } from "@/components/demos-empty-state";
+import { StepperDemo } from "@/components/demos-stepper";
+import { FileUploadDemo } from "@/components/demos-file-upload";
+import { SwipeActionsDemo } from "@/components/demos-swipe-actions";
+import { ColorPickerDemo } from "@/components/demos-color-picker";
+import { TaskQueueDemo } from "@/components/demos-task-queue";
+import { MentionsDemo } from "@/components/demos-mentions";
+import { QuestionnaireDemo } from "@/components/demos-questionnaire";
 import { MorphingDemo } from "@/components/demos-morphing";
 import {
   Dialog,
@@ -524,7 +537,11 @@ export const demos = {
   chart: ChartDemo,
   "code-block": CodeBlockDemo,
   combobox: ComboboxDemo,
+  search: SearchDemo,
+  "command-palette": CommandPaletteDemo,
   "number-field": NumberFieldDemo,
+  "otp-field": OTPFieldDemo,
+  rating: RatingDemo,
   select: SelectDemo,
   pagination: PaginationDemo,
   sidebar: SidebarDemo,
@@ -533,6 +550,8 @@ export const demos = {
   conversation: ConversationDemo,
   message: MessageDemo,
   "prompt-input": PromptInputDemo,
+  mentions: MentionsDemo,
+  questionnaire: QuestionnaireDemo,
   "model-selector": ModelSelectorDemo,
   "voice-input": VoiceInputDemo,
   collapsible: CollapsibleDemo,
@@ -544,6 +563,13 @@ export const demos = {
   plan: PlanDemo,
   ...aiPlaygrounds,
   artifact: ArtifactDemo,
+  "rolling-number": RollingNumberDemo,
+  "empty-state": EmptyStateDemo,
+  stepper: StepperDemo,
+  "file-upload": FileUploadDemo,
+  "swipe-actions": SwipeActionsDemo,
+  "color-picker": ColorPickerDemo,
+  "task-queue": TaskQueueDemo,
 } as const;
 
 export type DemoName = keyof typeof demos;

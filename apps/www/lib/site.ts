@@ -58,7 +58,17 @@ export const titles: Record<string, string> = {
   chart: "Chart",
   "code-block": "Code block",
   combobox: "Combobox",
+  search: "Search",
+  "command-palette": "Command palette",
   "number-field": "Number field",
+  "otp-field": "OTP field",
+  "file-upload": "File upload",
+  "color-picker": "Color picker",
+  "rolling-number": "Rolling number",
+  "empty-state": "Empty state",
+  stepper: "Stepper",
+  "swipe-actions": "Swipe actions",
+  rating: "Rating",
   select: "Select",
   pagination: "Pagination",
   sidebar: "Sidebar",
@@ -78,6 +88,9 @@ export const titles: Record<string, string> = {
   conversation: "Conversation",
   message: "Message",
   "prompt-input": "Prompt input",
+  mentions: "Mentions",
+  questionnaire: "Questionnaire",
+  "task-queue": "Task queue",
   "model-selector": "Model selector",
   "voice-input": "Voice input",
   collapsible: "Collapsible",
@@ -91,6 +104,10 @@ export const titles: Record<string, string> = {
   artifact: "Artifact",
   dither: "Dither",
   "paper-crane": "Paper Crane",
+  umbra: "Umbra",
+  ethereal: "Ethereal",
+  cloudscape: "Cloudscape",
+  "milky-way": "Milky Way",
   guilloche: "Guilloché",
   nebula: "Nebula",
   "ascii-brain": "ASCII Brain",
@@ -100,11 +117,13 @@ export const titles: Record<string, string> = {
   "ascii-koi": "ASCII Koi",
   "ascii-rose": "ASCII Rose",
   "ascii-donut": "ASCII Donut",
+  "ascii-reach": "ASCII Reach",
   "ascii-hand": "ASCII Hand",
   "ascii-peaks": "ASCII Peaks",
   echo: "Echo",
   "neon-script": "Neon script",
   silk: "Silk",
+  hedgerow: "Hedgerow",
   sunset: "Sunset",
   aurora: "Aurora",
   meadow: "Meadow",
@@ -120,11 +139,11 @@ export const titles: Record<string, string> = {
 };
 
 /*
- * New, Updated and Fixed tags cover the latest changelog release only.
- * Replace all three lists with each release.
+ * New, Updated and Fixed tags cover the latest release only, or the next one
+ * while it's being made. Replace all three lists with each release.
  */
-export const newComponents = new Set<string>();
-export const updatedComponents = new Set(["carousel", "menu", "morphing", "split-button"]);
+export const newComponents = new Set(["color-picker", "command-palette", "empty-state", "file-upload", "mentions", "otp-field", "questionnaire", "rating", "rolling-number", "search", "stepper", "swipe-actions", "task-queue"]);
+export const updatedComponents = new Set(["carousel", "menu", "morphing", "prompt-input", "split-button"]);
 const fixedComponents = new Set(["date-picker", "text-field", "time-picker"]);
 
 /**
@@ -157,9 +176,9 @@ export function componentStatuses(name: string): DocStatus[] {
 
 export const groups: Array<{ title: string; items: string[] }> = [
   { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip"] },
-  { title: "Selection & input", items: ["calendar", "checkbox", "combobox", "date-picker", "menu", "number-field", "radio-group", "select", "slider", "switch", "text-field", "time-picker"] },
-  { title: "Navigation", items: ["breadcrumb", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "tabs", "toolbar", "top-app-bar"] },
-  { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "morphing", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "table"] },
-  { title: "Communication", items: ["alert", "alert-dialog", "badge", "gauge", "loading", "progress", "skeleton", "snackbar", "toast", "tooltip"] },
-  { title: "AI", items: ["agent-swarm", "ai-memory", "artifact", "chain-of-thought", "checkpoint", "context-meter", "conversation", "conversation-branch", "generative-diff", "image-generation", "inline-assistant", "live-transcript", "message", "model-arena", "model-selector", "plan", "prompt-input", "reasoning", "sources", "tool-call", "voice-input", "voice-orb"] },
+  { title: "Selection & input", items: ["calendar", "checkbox", "color-picker", "combobox", "date-picker", "file-upload", "menu", "number-field", "otp-field", "radio-group", "rating", "search", "select", "slider", "switch", "text-field", "time-picker"] },
+  { title: "Navigation", items: ["breadcrumb", "command-palette", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "stepper", "tabs", "toolbar", "top-app-bar"] },
+  { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "morphing", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "swipe-actions", "table"] },
+  { title: "Communication", items: ["alert", "alert-dialog", "badge", "empty-state", "gauge", "loading", "progress", "rolling-number", "skeleton", "snackbar", "toast", "tooltip"] },
+  { title: "AI", items: ["agent-swarm", "ai-memory", "artifact", "chain-of-thought", "checkpoint", "context-meter", "conversation", "conversation-branch", "generative-diff", "image-generation", "inline-assistant", "live-transcript", "mentions", "message", "model-arena", "model-selector", "plan", "prompt-input", "questionnaire", "reasoning", "sources", "task-queue", "tool-call", "voice-input", "voice-orb"] },
 ];

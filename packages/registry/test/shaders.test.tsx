@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import axe from "axe-core";
 import { renderToString } from "react-dom/server";
+import { hydrateRoot } from "react-dom/client";
 import { manifest } from "../registry";
 import { AsciiBrain } from "@/registry/components/shaders/ascii-brain";
 import { AsciiDonut } from "@/registry/components/shaders/ascii-donut";
@@ -11,15 +12,21 @@ import { AsciiKoi } from "@/registry/components/shaders/ascii-koi";
 import { AsciiLoong } from "@/registry/components/shaders/ascii-loong";
 import { AsciiPeaks } from "@/registry/components/shaders/ascii-peaks";
 import { AsciiPhoenix } from "@/registry/components/shaders/ascii-phoenix";
+import { AsciiReach } from "@/registry/components/shaders/ascii-reach";
 import { AsciiRose } from "@/registry/components/shaders/ascii-rose";
 import { AsciiYinYang } from "@/registry/components/shaders/ascii-yin-yang";
 import { Aurora } from "@/registry/components/shaders/aurora";
 import { Meadow } from "@/registry/components/shaders/meadow";
 import { Dither } from "@/registry/components/shaders/dither";
+import { Ethereal } from "@/registry/components/shaders/ethereal";
+import { Cloudscape } from "@/registry/components/shaders/cloudscape";
+import { MilkyWay, type MilkyWayView } from "@/registry/components/shaders/milky-way";
 import { Nebula, type NebulaShape } from "@/registry/components/shaders/nebula";
+import { Umbra } from "@/registry/components/shaders/umbra";
 import { Echo } from "@/registry/components/shaders/echo";
 import { NeonScript } from "@/registry/components/shaders/neon-script";
 import { Silk } from "@/registry/components/shaders/silk";
+import { Hedgerow } from "@/registry/components/shaders/hedgerow";
 import { Sunset } from "@/registry/components/shaders/sunset";
 import { Chromatic } from "@/registry/components/shaders/chromatic";
 import { DotField } from "@/registry/components/shaders/dot-field";
@@ -253,7 +260,7 @@ describe("shader backdrops", () => {
 });
 
 describe("interactive landscapes", () => {
-  for (const Scene of [Nebula, Dither, Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiDonut, AsciiHand, AsciiRose, AsciiKoi, AsciiLoong, AsciiYinYang, AsciiPhoenix]) {
+  for (const Scene of [Umbra, Ethereal, Cloudscape, MilkyWay, Nebula, Dither, Hedgerow, Sunset, Aurora, Meadow, Silk, Echo, AsciiPeaks, AsciiBrain, AsciiDonut, AsciiReach, AsciiHand, AsciiRose, AsciiKoi, AsciiLoong, AsciiYinYang, AsciiPhoenix]) {
     it(`${Scene.name} isolates SVG ids and keeps its foreground accessible`, async () => {
       const { container } = render(
         <>
@@ -292,6 +299,359 @@ function frame(ms: number) {
   const callback = raf.mock.lastCall![0] as FrameRequestCallback;
   act(() => callback(ms));
 }
+
+describe("ASCII Reach", () => {
+  it("sets the hands in repeatable SVG characters and can use a custom message", () => {
+    const print = (seed: number) => renderToString(<AsciiReach seed={seed} playing={false} />);
+    const art = print(7);
+    expect(art).toBe(print(7));
+    expect(art).not.toBe(print(8));
+    expect(art).not.toMatch(/<(?:canvas|image|foreignObject)\b|NaN|undefined|Infinity/i);
+    const { container } = render(<AsciiReach text="ABC" playing={false} />);
+    expect(container.querySelector("svg")!.textContent).toMatch(/^[ABC ]+$/);
+  });
+
+  it("positions the pair as one drawing along the vertical axis", () => {
+    const { container, rerender } = render(<AsciiReach playing={false} />);
+    const band = container.querySelector<HTMLElement>("[data-slot=ascii-reach] > [aria-hidden] > div")!;
+    const art = band.innerHTML;
+    expect(band.style.top).toBe("50%");
+    for (const align of ["top", "center", "bottom"] as const) {
+      rerender(<AsciiReach align={align} playing={false} />);
+      const at = parseFloat(band.style.top);
+      expect(Math.sign(at - 50)).toBe(align === "top" ? -1 : align === "bottom" ? 1 : 0);
+      expect(band.style.transform).toBe(`translateY(-${at}%)`);
+      expect(band.innerHTML).toBe(art);
+    }
+  });
+
+  it("closes the space between fingertips on a press, even with ambient motion off", () => {
+    const { container } = render(<AsciiReach speed={0} interactive />);
+    const root = container.firstElementChild!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+    // Each hand pivots at its fingertip. Translation and origin are percentages
+    // of the same band, so their sum gives the fingertip's horizontal position.
+    const tips = () => Array.from(root.querySelectorAll<HTMLElement>("[aria-hidden] > div > div"), (arm) => {
+      const origin = parseFloat(arm.style.transformOrigin);
+      return origin + parseFloat(arm.style.transform.slice("translate(".length));
+    });
+    const start = tips();
+    expect(start).toHaveLength(2);
+    expect(start[1]! - start[0]!).toBeGreaterThan(10);
+    fireEvent.pointerDown(root, { clientX: 500, clientY: 300 });
+    for (let ms = 1000; ms <= 2000; ms += 100) frame(ms);
+    const closed = tips();
+    expect(closed[0]).toBeCloseTo(closed[1]!);
+    fireEvent.pointerUp(root, { clientX: 500, clientY: 300 });
+    fireEvent.pointerLeave(root);
+    for (let ms = 2100; ms <= 3400; ms += 100) frame(ms);
+    expect(tips()).toEqual(start);
+  });
+
+  it("animates at maximum density without rewriting any glyphs or highlights", () => {
+    const { container } = render(<AsciiReach rows={96} interactive />);
+    const observer = new MutationObserver(() => {});
+    observer.observe(container, { subtree: true, attributes: true, characterData: true, childList: true });
+    for (let ms = 1000; ms <= 1200; ms += 17) frame(ms);
+    const changes = observer.takeRecords();
+    observer.disconnect();
+    expect(changes.length).toBeGreaterThan(0);
+    for (const change of changes) {
+      expect(change.attributeName).toBe("style");
+      expect((change.target as Element).matches("div, svg")).toBe(true);
+    }
+  });
+
+  it("coalesces rapid row changes and renders the final density, even while paused", () => {
+    vi.useFakeTimers();
+    try {
+      const { container, rerender } = render(<AsciiReach rows={32} playing={false} />);
+      const low = container.textContent!;
+      rerender(<AsciiReach rows={56} playing={false} />);
+      const medium = container.textContent!;
+      expect(medium.length).toBeGreaterThan(low.length);
+      rerender(<AsciiReach rows={70} playing={false} />);
+      rerender(<AsciiReach rows={96} playing={false} />);
+      expect(container.textContent).toBe(medium);
+      act(() => vi.advanceTimersByTime(100));
+      expect(container.textContent).toBe(render(<AsciiReach rows={96} playing={false} />).container.textContent);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("Umbra", () => {
+  const parts = (container: Element) => {
+    const svg = container.querySelector('[data-slot="umbra"] svg')!, gradients = Array.from(svg.querySelectorAll("linearGradient"));
+    return {
+      svg, waves: gradients.map((wave) => wave.getAttribute("gradientTransform")!),
+      // A wave covers 1 - e^(-2 * height), and its first stop is its crest.
+      shares: gradients.map((wave) => -Math.log(1 - Number(wave.firstElementChild!.getAttribute("stop-opacity"))) / 2),
+      tables: Array.from(svg.querySelectorAll("feComponentTransfer > [tableValues]"), (table) => table.getAttribute("tableValues")!.split(" ").map(Number)),
+      ripple: svg.querySelector("g[filter] circle")!, light: svg.lastElementChild!,
+    };
+  };
+  /** Runs on for some seconds, 60 frames each. */
+  let now = 1000;
+  const run = (seconds: number) => { for (let i = 0; i < seconds * 60; i++) frame((now += 1000 / 60)); };
+  /** How high the waves stand at a point of the 1000 by 600 page. */
+  const height = ({ waves, shares }: ReturnType<typeof parts>, x: number, y: number) => waves.reduce((sum, transform, i) => {
+    const [, tx, ty, size, px, py, turn, start, half] = transform.match(/translate\((\S+) (\S+)\) scale\((\S+)\) translate\((\S+) (\S+)\) rotate\((\S+)\) translate\((\S+) 0\) scale\((\S+)\)/)!.map(Number) as number[];
+    const dx = (x - tx!) / size! - px!, dy = (y - ty!) / size! - py!, a = (turn! * Math.PI) / 180;
+    return sum + shares[i]! * (0.5 + 0.5 * Math.cos((Math.PI * (dx * Math.cos(a) + dy * Math.sin(a) - start!)) / half!));
+  }, 0);
+  const mixed = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  it("renders the same picture on the server and hydrates without a word", async () => {
+    const print = () => renderToString(<Umbra playing={false} />);
+    expect(print()).toBe(print());
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {}), host = document.createElement("div");
+    host.innerHTML = print();
+    await act(async () => { hydrateRoot(host, <Umbra playing={false} />); });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
+  it("keeps the light in the gap between two ribbons, and never jumps", () => {
+    const { container } = render(<Umbra />);
+    let last: number[] | undefined;
+    for (let i = 0; i < 60; i++) {
+      run(0.5);
+      const now = parts(container);
+      // The light is at 500, 300. The ink rises on both sides of it along one line and falls away along the other.
+      expect(height(now, 500, 300)).toBeCloseTo(0.512 + mixed(-0.1, 0.034, 0.75), 2);
+      const around = Array.from({ length: 24 }, (_, k) => height(now, 500 + 150 * Math.cos((k * Math.PI) / 12), 300 + 150 * Math.sin((k * Math.PI) / 12)));
+      const sides = around.map((value) => value > height(now, 500, 300));
+      expect(sides.filter((side, k) => side !== sides[(k + 1) % 24])).toHaveLength(4);
+      if (last) expect(Math.max(...around.map((value, k) => Math.abs(value - last![k]!)))).toBeLessThan(0.04);
+      last = around;
+    }
+  });
+
+  it("closes the ink while it is held and lets the light run out after", () => {
+    const { container } = render(<Umbra interactive speed={0} />), root = container.querySelector('[data-slot="umbra"]')!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+    const open = height(parts(container), 500, 300);
+    fireEvent.pointerDown(root, { clientX: 500, clientY: 300 });
+    run(2);
+    const held = parts(container);
+    expect(height(held, 500, 300)).toBeLessThan(0.4);
+    expect(Number(held.light.getAttribute("fill-opacity"))).toBe(0);
+    expect(Number(held.ripple.getAttribute("fill-opacity"))).toBe(0);
+    fireEvent.pointerUp(root, { clientX: 500, clientY: 300 });
+    run(0.5);
+    expect(Number(parts(container).ripple.getAttribute("fill-opacity"))).toBeGreaterThan(0.02);
+    expect(Number(parts(container).light.getAttribute("fill-opacity"))).toBeGreaterThan(0.5);
+    run(6);
+    expect(height(parts(container), 500, 300)).toBeCloseTo(open, 2);
+    expect(Number(parts(container).ripple.getAttribute("fill-opacity"))).toBe(0);
+  });
+
+  it("keeps heights in the alpha channel, since Safari mixes colors inside a filter in linear light", () => {
+    const { svg, shares } = parts(render(<Umbra playing={false} />).container);
+    expect(shares.reduce((sum, share) => sum + share, 0)).toBeCloseTo(1, 2);
+    svg.querySelectorAll("linearGradient stop, g[filter] *").forEach((node) => {
+      expect(node.getAttribute("stop-color")).toBeNull();
+      expect(node.getAttribute("fill") ?? "url(").toContain("url(");
+    });
+    // Color comes last: heights to gray, softened, then through the table.
+    expect(Array.from(svg.querySelector("filter")!.children, (step) => step.tagName)).toEqual(["feColorMatrix", "feGaussianBlur", "feComponentTransfer"]);
+  });
+
+  it("splits light into colors, and takes white ink", () => {
+    const { container, rerender } = render(<Umbra playing={false} split={0} grain={0} />);
+    const [red, green, blue] = parts(container).tables;
+    expect(red).toEqual(green);
+    expect(green).toEqual(blue);
+    expect(red![0]).toBe(1);
+    expect(Math.min(...red!)).toBe(0);
+    expect(container.querySelector('[data-slot="grain"]')).toBeNull();
+    rerender(<Umbra playing={false} split={1} />);
+    expect(parts(container).tables[0]).not.toEqual(parts(container).tables[2]);
+    expect(container.querySelector('[data-slot="grain"]')).not.toBeNull();
+    rerender(<Umbra playing={false} split={0} ink="white" />);
+    expect(parts(container).tables[0]).toEqual(red!.map((value) => Number((1 - value).toFixed(3))));
+    expect(container.querySelector<SVGElement>("svg > g:nth-last-of-type(2)")!.style.mixBlendMode).toBe("screen");
+  });
+
+  it("takes new settings at once while it stands still, and glides to them while it plays", () => {
+    const { container, rerender } = render(<Umbra playing={false} open={1} />);
+    const dark = (table: number[]) => table.filter((value) => value < 0.5).length;
+    const wide = height(parts(container), 500, 300), ink = dark(parts(container).tables[1]!);
+    rerender(<Umbra playing={false} open={0} weight={1} />);
+    expect(height(parts(container), 500, 300)).toBeLessThan(wide - 0.1);
+    expect(dark(parts(container).tables[1]!)).toBeGreaterThan(ink);
+    const playing = render(<Umbra open={1} />);
+    const before = height(parts(playing.container), 500, 300);
+    playing.rerender(<Umbra open={0} />);
+    expect(height(parts(playing.container), 500, 300)).toBeCloseTo(before, 3);
+    run(0.2);
+    expect(height(parts(playing.container), 500, 300)).toBeLessThan(before);
+    expect(height(parts(playing.container), 500, 300)).toBeGreaterThan(before - 0.1);
+  });
+
+  it("uses theme colors", () => {
+    const { container } = render(<Umbra playing={false} colors={["primary-fixed", "tertiary", "#102030"]} />);
+    expect(container.innerHTML).toContain("var(--ex-color-primary-fixed)");
+    expect(container.innerHTML).toContain("var(--ex-color-tertiary)");
+  });
+});
+
+describe("Ethereal", () => {
+  it("renders repeatable SVG light without lettering or raster assets", () => {
+    const print = () => renderToString(<Ethereal playing={false} />);
+    const first = print();
+    expect(first).toBe(print());
+    expect(first).toContain("feGaussianBlur");
+    expect(first).not.toMatch(/<(?:canvas|image|foreignObject|text)\b|NaN|undefined|Infinity/i);
+  });
+
+  it("keeps the gradient when the lights and grain are off and does not schedule frames", () => {
+    const { container, rerender } = render(<Ethereal intensity={0} grain={0} interactive />);
+    expect(container.querySelector("[data-slot=grain], filter")).toBeNull();
+    const base = container.querySelector("stop")!;
+    const color = base.getAttribute("stop-color");
+    expect(raf).not.toHaveBeenCalled();
+    rerender(<Ethereal palette="iris" />);
+    expect(base.getAttribute("stop-color")).not.toBe(color);
+    expect(container.querySelector("[data-slot=grain]")).not.toBeNull();
+    expect(raf).toHaveBeenCalled();
+  });
+
+  it("moves the light without regenerating the paths or blur filters", () => {
+    const { container } = render(<Ethereal />);
+    const paint = () => Array.from(container.querySelectorAll("svg"), (layer) => layer.innerHTML);
+    const initial = paint();
+    frame(1000);
+    const start = container.innerHTML;
+    frame(1100);
+    expect(container.innerHTML).not.toBe(start);
+    expect(paint()).toEqual(initial);
+  });
+});
+
+describe("Cloudscape", () => {
+  const banks = (container: Element) => Array.from(container.querySelectorAll<SVGSVGElement>('[data-slot="cloudscape"] > div > div:not([data-slot]) > svg')).filter((svg) => svg.querySelector('use[href*="puff"]'));
+
+  it("draws repeatable clouds in SVG, without images or lettering", () => {
+    const print = (seed: number) => renderToString(<Cloudscape seed={seed} playing={false} />);
+    const first = print(4);
+    expect(first).toBe(print(4));
+    expect(first).not.toBe(print(17));
+    expect(first).not.toMatch(/<(?:canvas|image|foreignObject|text)\b/i);
+    expect(first).not.toMatch(/NaN|undefined|Infinity/);
+  });
+
+  it("slides near banks further than far ones without drawing them again, and holds still when paused", () => {
+    const { container, rerender } = render(<Cloudscape interactive speed={0} />);
+    const root = container.firstElementChild!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 600, 300));
+    const art = () => banks(container).map((bank) => bank.innerHTML);
+    const shift = () => banks(container).map((bank) => Number(/translate3d\((-?[\d.]+)%/.exec(bank.style.transform)?.[1] ?? 0));
+    const drawn = art();
+    expect(drawn).toHaveLength(4);
+    fireEvent.pointerMove(root, { clientX: 560, clientY: 100 });
+    for (let i = 0; i < 20; i++) frame(1000 + i * 100);
+    const [far, , , near] = shift();
+    expect(far).toBeLessThan(0);
+    expect(near!).toBeLessThan(far! * 2);
+    expect(art()).toEqual(drawn);
+    const paused = shift();
+    rerender(<Cloudscape interactive playing={false} />);
+    fireEvent.pointerMove(root, { clientX: 20, clientY: 240 });
+    frame(3100);
+    expect(shift()).toEqual(paused);
+  });
+
+  /** Where every bank is after each frame, sideways and up or down, in percent of its own size. */
+  function ride(container: Element, from: number, frames: number, before?: (i: number) => void) {
+    return Array.from({ length: frames }, (_, i) => {
+      before?.(i);
+      frame(from + (i * 1000) / 60);
+      return banks(container).map((bank) => /translate3d\((-?[\d.]+)%, (-?[\d.]+)%/.exec(bank.style.transform)!.slice(1).map(Number) as [number, number]);
+    });
+  }
+
+  it("carries all banks along on one breeze, without bobbing", () => {
+    const { container } = render(<Cloudscape />);
+    // A minute and a half, one full sway, in the longest frames the loop allows.
+    const path = Array.from({ length: 90 }, (_, i) => ride(container, 1000 + i * 1000, 10).at(-1)!);
+    for (const spots of path) {
+      const [far, , , near] = spots;
+      expect(spots.every(([, y]) => y === 0)).toBe(true);
+      expect(near![0]).toBeCloseTo(far![0] * 4, 2);
+    }
+    const sways = path.map(([, , , near]) => near![0]);
+    expect(Math.max(...sways)).toBeGreaterThan(0.5);
+    // Firefox only draws positions between two pixels when the layer is turned a little.
+    expect(banks(container).every((bank) => bank.style.transform.includes("rotate("))).toBe(true);
+  });
+
+  it("floats after a restless pointer instead of shaking with it", () => {
+    const { container } = render(<Cloudscape interactive speed={0} />);
+    const root = container.firstElementChild!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 600, 300));
+    const near = (path: [number, number][][]) => path.map((spots) => spots[3]!);
+    const reach = (values: number[]) => Math.max(...values) - Math.min(...values);
+    // Shaken from edge to edge about twice a second.
+    const shaken = near(ride(container, 1000, 300, (i) => {
+      if (i % 15 === 0) fireEvent.pointerMove(root, i % 30 ? { clientX: 20, clientY: 20 } : { clientX: 580, clientY: 280 });
+    }));
+    expect(reach(shaken.slice(120).map(([x]) => x))).toBeLessThan(0.4);
+    expect(reach(shaken.slice(120).map(([, y]) => y))).toBeLessThan(0.15);
+    // Held at one edge it glides there, never jolts and never swings past.
+    const held = near(ride(container, 6000, 300, () => fireEvent.pointerMove(root, { clientX: 600, clientY: 150 }))).map(([x]) => x);
+    const steps = held.slice(1).map((x, i) => x - held[i]!);
+    expect(held.at(-1)).toBeCloseTo((-24 / 1320) * 100, 1);
+    expect(Math.min(...held)).toBeGreaterThanOrEqual((-24 / 1320) * 100 - 0.001);
+    expect(Math.max(...steps.slice(1).map((step, i) => Math.abs(step - steps[i]!)))).toBeLessThan(0.004);
+  });
+
+  it("changes the hour and can do without stars and grain", () => {
+    const { container, rerender } = render(<Cloudscape />);
+    const sky = () => (container.firstElementChild!.firstElementChild as HTMLElement).style.backgroundColor;
+    const twilight = sky();
+    expect(container.querySelector('use[href$="star"]')).not.toBeNull();
+    rerender(<Cloudscape palette="moonlight" stars={0} grain={0} />);
+    expect(sky()).not.toBe(twilight);
+    expect(container.querySelector('use[href$="star"]')).toBeNull();
+    expect(container.querySelector('[data-slot="grain"]')).toBeNull();
+  });
+});
+
+describe("Hedgerow", () => {
+  it("prints a repeatable SVG landscape without images or lettering", () => {
+    const print = (seed: number) => renderToString(<Hedgerow seed={seed} playing={false} />);
+    const first = print(4);
+    expect(first).toBe(print(4));
+    expect(first).not.toBe(print(17));
+    expect(first).not.toMatch(/<(?:canvas|image|foreignObject|text)\b/i);
+    expect(first).not.toMatch(/NaN|Infinity/);
+    expect(first).toContain("<feTurbulence");
+  });
+
+  it("moves the clouds and tree in the breeze while leaving the print and fields in place", () => {
+    const { container, rerender } = render(<Hedgerow interactive speed={0} />);
+    const root = container.firstElementChild!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 600, 300));
+    const art = () => root.querySelector("svg")!.innerHTML;
+    const field = root.querySelector("svg > g:last-of-type")!;
+    const original = field.outerHTML;
+    fireEvent.pointerMove(root, { clientX: 560, clientY: 100 });
+    frame(1000);
+    const still = art();
+    frame(1100);
+    expect(art()).not.toEqual(still);
+    expect(art()).toContain("skewX(-");
+    expect(field.outerHTML).toBe(original);
+    const paused = art();
+    rerender(<Hedgerow interactive playing={false} />);
+    fireEvent.pointerMove(root, { clientX: 20, clientY: 240 });
+    frame(1200);
+    expect(art()).toBe(paused);
+  });
+});
 
 describe("background shaders", () => {
   it("keeps the ASCII columns aligned and reuses seeded terrain during playback", () => {
@@ -1229,6 +1589,262 @@ describe("Nebula", () => {
   });
 });
 
+describe("Milky Way", () => {
+  const all: MilkyWayView[] = ["sky", "edge", "spiral"];
+  const root = (container: Element) => container.querySelector<HTMLElement>('[data-slot="milky-way"]')!;
+  const layers = (container: Element) => Array.from(container.querySelectorAll<SVGSVGElement>("svg[style]"));
+  /** The layer that holds an SVG definition, such as `clouds-torn` for the band. */
+  const layer = (container: Element, name: string) => container.querySelector(`[id$="-${name}"]`)?.closest("svg") as SVGSVGElement | undefined;
+  /** The single stars, as one path for each color. */
+  const starPaths = (container: Element) => Array.from(container.querySelectorAll('svg > g:first-of-type > path[fill^="#"]'), (path) => path.getAttribute("d")!);
+  /** Middle of every star, from its first and fourth corners. */
+  const middles = (container: Element) => starPaths(container).flatMap((d) => d.split("M").slice(1).map((star) => {
+    const n = star.match(/-?[\d.]+/g)!.map(Number), half = n.length / 2;
+    return [(n[0]! + n[half]!) / 2, (n[1]! + n[half + 1]!) / 2] as const;
+  }));
+  /** Shooting stars and exploding stars that show right now. */
+  const bursts = (container: Element) => Array.from(container.querySelectorAll('path[d^="M-1 0L"]'), (path) => path.parentElement!.parentElement!).filter((slot) => slot.getAttribute("opacity") === "1");
+  let clock = 0;
+  const run = (seconds: number, each?: () => void) => {
+    for (const end = clock + seconds * 1000; clock < end; ) {
+      const asked = raf.mock.calls.length;
+      frame((clock += 1000 / 60));
+      each?.();
+      if (raf.mock.calls.length === asked) return false;
+    }
+    return true;
+  };
+  beforeEach(() => {
+    clock = 1000;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 1000, 600));
+  });
+
+  it("draws each view on the server exactly as in the browser, with only the layers it needs", () => {
+    for (const view of all) {
+      const html = renderToString(<MilkyWay view={view} />);
+      expect(html).toBe(renderToString(<MilkyWay view={view} />));
+      expect(html).not.toMatch(/NaN|undefined|Infinity/);
+      const { container, unmount } = render(<MilkyWay view={view} />);
+      expect(Boolean(layer(container, "clouds-torn"))).toBe(view !== "spiral");
+      expect(Boolean(layer(container, "disk-torn"))).toBe(view === "spiral");
+      expect(middles(container).length).toBeGreaterThan(150);
+      for (const [x, y] of middles(container)) {
+        expect(x).toBeGreaterThan(-60);
+        expect(x).toBeLessThan(1060);
+        expect(y).toBeGreaterThan(-60);
+        expect(y).toBeLessThan(660);
+      }
+      unmount();
+    }
+  });
+
+  it("points every filter, mask and fill at something that exists", () => {
+    const { container, rerender } = render(<MilkyWay view="sky" />);
+    rerender(<MilkyWay view="spiral" />);
+    const used = [...container.innerHTML.matchAll(/url\((?:&quot;)?#([^)&]+)/g)].map((match) => match[1]!);
+    expect(used.length).toBeGreaterThan(40);
+    for (const name of new Set(used)) expect(document.getElementById(name), name).not.toBeNull();
+  });
+
+  it("flies out of the galaxy without a jump, streaking its stars, and can turn back halfway", () => {
+    const { container, rerender } = render(<MilkyWay view="sky" meteors={false} />);
+    const lit = (name: string) => Number(layer(container, name)?.style.opacity ?? 0);
+    const longest = () => Math.max(...starPaths(container).flatMap((d) => d.split("M").slice(1).map((star) => { const n = star.match(/-?[\d.]+/g)!.map(Number), half = n.length / 2; return Math.hypot(n[0]! - n[half]!, n[1]! - n[half + 1]!); })));
+    run(0.5);
+    const calm = longest();
+    expect([lit("clouds-torn"), lit("disk-torn")]).toEqual([0.98, 0]);
+    const band = layer(container, "clouds-torn");
+    let before = layers(container).map((svg) => Number(svg.style.opacity)), step = 0, dark = 2, streak = 0;
+    const steady = () => {
+      const now = layers(container).map((svg) => Number(svg.style.opacity));
+      if (now.length === before.length) now.forEach((value, i) => { step = Math.max(step, Math.abs(value - before[i]!)); });
+      before = now;
+      // Something always shines: the band and the disk trade places, with no black between them.
+      dark = Math.min(dark, lit("clouds-torn") + lit("disk-torn"));
+      streak = Math.max(streak, longest());
+    };
+    for (const [view, seconds] of [["spiral", 0.7], ["sky", 0.5], ["edge", 0.6], ["spiral", 7]] as const) {
+      rerender(<MilkyWay view={view} meteors={false} />);
+      run(seconds, steady);
+    }
+    expect(step).toBeLessThan(0.16);
+    expect(dark).toBeGreaterThan(0.6);
+    expect(streak).toBeGreaterThan(calm * 3);
+    expect(longest()).toBeLessThan(calm * 1.5);
+    // Out of sight, but never hidden: browsers throw hidden layers away, and drawing one again stops the flight.
+    expect(lit("disk-torn")).toBe(0.98);
+    expect(lit("clouds-torn")).toBeGreaterThan(0);
+    expect(lit("clouds-torn")).toBeLessThan(0.01);
+    expect(layer(container, "clouds-torn")).toBe(band);
+  });
+
+  it("gives browsers no reason to draw its filters again", () => {
+    const { container, rerender } = render(<MilkyWay view="sky" stars={0.05} dust={1} meteors={false} interactive />);
+    const heavy = () => ["clouds-torn", "dust", "disk-torn"].flatMap((name) => layer(container, name) ?? []);
+    for (const view of ["sky", "spiral", "edge", "spiral"] as const) {
+      rerender(<MilkyWay view={view} stars={0.05} dust={1} meteors={false} interactive />);
+      // Firefox runs the filters of a layer for every frame when it is solid, and it calls 0.99 solid.
+      run(9, () => heavy().forEach((svg) => expect(Number(svg.style.opacity)).toBeLessThan(0.985)));
+      // What is out of sight holds still, whatever else moves.
+      const waiting = heavy().filter((svg) => Number(svg.style.opacity) < 0.01), before = waiting.map((svg) => svg.style.transform);
+      fireEvent.pointerMove(root(container), { clientX: view === "edge" ? 100 : 900, clientY: 200 });
+      run(1);
+      expect(waiting.map((svg) => svg.style.transform)).toEqual(before);
+      expect(waiting).toHaveLength(view === "spiral" ? 2 : view === "edge" ? 1 : 0);
+    }
+  });
+
+  it("keeps each layer with noise a single drawing, so that Chrome runs its filter only once", () => {
+    const { container } = render(<MilkyWay view="sky" />);
+    for (const name of ["clouds-torn", "dust", "wisps"]) {
+      const svg = layer(container, name)!, groups = Array.from(svg.querySelectorAll("g[filter]"));
+      expect(groups.length).toBeGreaterThan(0);
+      // Company for the filter, and no shape inside that Chrome would have to blend by itself.
+      expect(Array.from(svg.children).filter(({ tagName }) => tagName !== "defs").length, name).toBeGreaterThan(1);
+      for (const group of groups) if (name !== "clouds-torn") expect(group.querySelectorAll("[opacity]").length, name).toBe(0);
+    }
+  });
+
+  it("leaves only once the layers of the new view have been drawn", () => {
+    const { container, rerender } = render(<MilkyWay view="sky" meteors={false} />);
+    const size = () => Number(/scale\(calc\(([\d.]+)/.exec(layer(container, "b-core")!.style.transform)![1]);
+    run(9);
+    const home = size();
+    rerender(<MilkyWay view="spiral" meteors={false} />);
+    expect(layer(container, "disk-torn")).toBeDefined();
+    run(2 / 60);
+    expect(size()).toBeCloseTo(home, 3);
+    run(1.2);
+    expect(size()).toBeLessThan(home * 0.9);
+  });
+
+  it("flies in one smooth move, and trades the band for the disk while both are the same thin line", () => {
+    const { container, rerender } = render(<MilkyWay view="sky" stars={0.05} meteors={false} />);
+    const scales = () => [...layer(container, "clouds-torn")!.style.transform.matchAll(/calc\(([\d.]+)/g)].map((match) => Number(match[1])) as [number, number];
+    const tilt = () => Number(/rotateX\(([\d.]+)deg\) rotate/.exec(layer(container, "disk-torn")!.style.transform)![1]);
+    run(9);
+    // Pull back, change your mind twice on the way, and look at how the speed changes from one frame to the next.
+    const sizes: number[] = [];
+    for (const [view, seconds] of [["edge", 0.9], ["sky", 0.7], ["edge", 5]] as const) {
+      rerender(<MilkyWay view={view} stars={0.05} meteors={false} />);
+      run(seconds, () => sizes.push(Math.log(scales()[0])));
+    }
+    const speeds = sizes.slice(1).map((size, i) => size - sizes[i]!), fastest = Math.max(...speeds.map(Math.abs));
+    expect(fastest).toBeGreaterThan(0.002);
+    expect(Math.max(...speeds.slice(1).map((speed, i) => Math.abs(speed - speeds[i]!)))).toBeLessThan(fastest * 0.12);
+
+    rerender(<MilkyWay view="sky" stars={0.05} meteors={false} />);
+    run(9);
+    rerender(<MilkyWay view="spiral" stars={0.05} meteors={false} />);
+    const tilts: number[] = [];
+    let met: { flat: number; tilt: number } | undefined;
+    run(7, () => {
+      const [across, tall] = scales(), shown = Number(layer(container, "disk-torn")!.style.opacity);
+      if (shown > 0.5) met ??= { flat: tall / across, tilt: tilt() };
+      if (met) tilts.push(tilt());
+    });
+    expect(met!.flat).toBeLessThan(0.6);
+    expect(met!.tilt).toBeGreaterThan(76);
+    // From there it only opens, and comes to rest without swinging back.
+    expect(tilts.at(-1)).toBeLessThan(44);
+    tilts.slice(1).forEach((now, i) => expect(now).toBeLessThan(tilts[i]! + 0.02));
+  });
+
+  it("glides into place when it opens, unless it stands still", () => {
+    const size = (container: Element) => Number(/calc\(([\d.]+)/.exec(layer(container, "clouds-torn")!.style.transform)![1]);
+    const { container } = render(<MilkyWay stars={0.05} meteors={false} />), still = render(<MilkyWay stars={0.05} playing={false} />);
+    expect(size(container)).toBeGreaterThan(size(still.container) * 1.08);
+    let before = size(container);
+    run(9, () => { expect(size(container)).toBeLessThanOrEqual(before); before = size(container); });
+    expect(size(container)).toBeCloseTo(size(still.container), 2);
+  });
+
+  it("moves near stars more than far ones when you look around, and settles again", () => {
+    const { container } = render(<MilkyWay interactive speed={0} meteors={false} />);
+    // The stars with rays are close by. The glow of the core is as far as it gets.
+    const near = () => Array.from(container.querySelectorAll('g[fill$="-flare)"] > g[transform]'), (star) => Number(/-?[\d.]+/.exec(star.getAttribute("transform")!)![0]));
+    const core = () => Number(/translate\((-?[\d.]+)cqh/.exec(layer(container, "b-core")!.style.transform)![1]) * 6;
+    const home = near(), center = core(), all = middles(container);
+    fireEvent.pointerMove(root(container), { clientX: 950, clientY: 300 });
+    run(1.5);
+    const far = Math.abs(core() - center), shifts = near().map((x, i) => Math.abs(x - home[i]!));
+    expect(far).toBeGreaterThan(5);
+    expect(Math.max(...shifts)).toBeGreaterThan(far * 1.5);
+    fireEvent.pointerLeave(root(container));
+    expect(run(14)).toBe(false);
+    near().forEach((x, i) => expect(x).toBeCloseTo(home[i]!, 0));
+    // A star right at the edge of the page may come or go.
+    const after = middles(container), lost = all.filter(([x, y]) => !after.some(([a, b]) => Math.hypot(a - x, b - y) < 0.6));
+    expect(lost.length).toBeLessThan(4);
+  });
+
+  it("answers a press with a shooting star at night and an exploding star outside", () => {
+    for (const [view, child] of [["sky", 0], ["spiral", 1]] as const) {
+      const { container, unmount } = render(<MilkyWay view={view} interactive speed={0} meteors={false} />);
+      expect(bursts(container)).toHaveLength(0);
+      fireEvent.pointerDown(root(container), { clientX: 400, clientY: 200 });
+      fireEvent.pointerUp(root(container));
+      fireEvent.pointerLeave(root(container));
+      run(0.3);
+      expect(bursts(container)).toHaveLength(1);
+      const kinds = Array.from(bursts(container)[0]!.children, (kind) => Number(kind.getAttribute("opacity")));
+      expect(kinds[child]).toBeGreaterThan(0.5);
+      expect(kinds[1 - child]).toBe(0);
+      expect(bursts(container)[0]!.innerHTML).not.toMatch(/NaN|e-/);
+      expect(run(14)).toBe(false);
+      expect(bursts(container)).toHaveLength(0);
+      unmount();
+    }
+  });
+
+  it("sends shooting stars by itself, but only at night and only when asked", () => {
+    const count = (node: React.ReactElement) => {
+      const { container, unmount } = render(node);
+      let seen = 0, on = false;
+      if (raf.mock.calls.length) run(24, () => { const now = bursts(container).length > 0; if (now && !on) seen++; on = now; });
+      unmount();
+      return seen;
+    };
+    expect(count(<MilkyWay stars={0.1} />)).toBeGreaterThan(1);
+    expect(count(<MilkyWay stars={0.1} meteors={false} />)).toBe(0);
+    expect(count(<MilkyWay stars={0.1} view="spiral" />)).toBe(0);
+    expect(count(<MilkyWay stars={0.1} interactive speed={0} />)).toBe(0);
+  });
+
+  it("shows a new view at once with reduced motion, and keeps its place through a pause", () => {
+    const { container, rerender } = render(<MilkyWay view="sky" meteors={false} />);
+    rerender(<MilkyWay view="spiral" meteors={false} />);
+    run(0.6);
+    const halfway = layers(container).map((svg) => svg.style.transform);
+    rerender(<MilkyWay view="spiral" meteors={false} playing={false} />);
+    expect(layers(container).map((svg) => svg.style.transform)).toEqual(halfway);
+    mockReducedMotion(true);
+    const still = render(<MilkyWay view="sky" interactive />), direct = render(<MilkyWay view="edge" />);
+    raf.mockClear();
+    still.rerender(<MilkyWay view="edge" interactive />);
+    expect(starPaths(still.container)).toEqual(starPaths(direct.container));
+    fireEvent.pointerDown(root(still.container), { clientX: 400, clientY: 200 });
+    expect(bursts(still.container)).toHaveLength(0);
+    expect(raf).not.toHaveBeenCalled();
+  });
+
+  it("takes theme colors, arranges stars by seed and can do without stars, dust and grain", () => {
+    const { container, rerender } = render(<MilkyWay colors={["primary-fixed", "rgb(120 90 255)"]} background="scrim" seed={2} />);
+    expect(container.querySelector('radialGradient[id$="-core"] stop')).toHaveAttribute("stop-color", "var(--ex-color-primary-fixed)");
+    // The last color given stands in for the ones left out.
+    expect(container.querySelector('radialGradient[id$="-arms"] stop')).toHaveAttribute("stop-color", "rgb(120 90 255)");
+    const first = starPaths(container).join("");
+    rerender(<MilkyWay seed={3} />);
+    expect(starPaths(container).join("")).not.toBe(first);
+    rerender(<MilkyWay seed={2} />);
+    expect(starPaths(container).join("")).toBe(first);
+    rerender(<MilkyWay stars={0} dust={0} grain={0} />);
+    expect(starPaths(container).join("")).toBe("");
+    expect(Number(layer(container, "dust")!.style.opacity)).toBeLessThan(0.01);
+    expect(container.querySelector('[data-slot="grain"]')).toBeNull();
+  });
+});
+
 describe("Dither", () => {
   /** Pixels painted in each color above the background. */
   const painted = (container: Element) =>
@@ -1426,12 +2042,18 @@ describe("shader distribution", () => {
     "paper-crane",
     "crane",
     "snapshot",
+    "umbra",
+    "ethereal",
+    "cloudscape",
+    "milky-way",
     "guilloche",
     "nebula",
     "dither",
     "ascii-brain",
     "ascii-donut",
     "ascii-figure",
+    "ascii-reach",
+    "reach",
     "ascii-hand",
     "ascii-koi",
     "ascii-loong",
@@ -1447,6 +2069,7 @@ describe("shader distribution", () => {
     "echo",
     "neon-script",
     "silk",
+    "hedgerow",
     "sunset",
     "aurora",
     "meadow",

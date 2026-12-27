@@ -1,0 +1,16 @@
+{
+  "$schema": "https://expressive.grenishrai.pro/schema/registry-item.json",
+  "name": "use-leaving",
+  "type": "lib",
+  "description": "Keeps removed items of a list on screen until their way out has finished.",
+  "files": [
+    {
+      "path": "use-leaving.ts",
+      "target": "lib",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/*\n * Keeps removed items of a list around until their way out has finished:\n *   const rows = useLeaving(files, (file) => file.id);\n *   rows.map(({ item, leaving, ref }) => <li ref={ref} data-leaving={leaving ? \"\" : undefined} className=\"transition-opacity data-leaving:opacity-0\" />)\n */\n\ninterface Row<Item> {\n  key: string;\n  item: Item;\n  leaving: boolean;\n}\n\nexport function useLeaving<Item>(items: readonly Item[], keyOf: (item: Item) => string) {\n  const [rows, setRows] = React.useState<Row<Item>[]>(() => items.map((item) => ({ key: keyOf(item), item, leaving: false })));\n  const elements = React.useRef(new Map<string, HTMLElement>());\n  const waiting = React.useRef(new Set<string>());\n\n  const here = rows.filter((row) => !row.leaving);\n  let shown = rows;\n  if (here.length !== items.length || here.some((row, i) => row.item !== items[i])) {\n    shown = items.map((item) => ({ key: keyOf(item), item, leaving: false }));\n    rows.forEach((row, i) => {\n      if (shown.some(({ key }) => key === row.key)) return;\n      // After the neighbor it had.\n      const before = rows.slice(0, i).reverse().find((other) => shown.some(({ key }) => key === other.key));\n      shown.splice(before ? shown.findIndex(({ key }) => key === before.key) + 1 : 0, 0, row.leaving ? row : { ...row, leaving: true });\n    });\n    setRows(shown);\n  }\n\n  React.useEffect(() => {\n    for (const { key, leaving } of rows) {\n      if (!leaving || waiting.current.has(key)) continue;\n      waiting.current.add(key);\n      const moving = elements.current.get(key)?.getAnimations?.({ subtree: true }) ?? [];\n      // An endless one, like a loader, would keep it here forever.\n      const ending = moving.filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);\n      void Promise.allSettled(ending.map((animation) => animation.finished)).then(() => {\n        waiting.current.delete(key);\n        setRows((now) => now.filter((row) => row.key !== key || !row.leaving));\n      });\n    }\n  }, [rows]);\n\n  return shown.map((row) => ({\n    ...row,\n    ref: (element: HTMLElement | null) => {\n      if (element) elements.current.set(row.key, element);\n      else elements.current.delete(row.key);\n    },\n  }));\n}\n",
+      "client": true
+    }
+  ],
+  "dependencies": [],
+  "registryDependencies": []
+}

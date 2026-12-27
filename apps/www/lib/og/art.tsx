@@ -4,6 +4,7 @@ import { Hct, argbFromHex, hexFromArgb } from "@material/material-color-utilitie
 import type { ColorRoles, generateScheme } from "@/registry/tokens/colors";
 import { type MaterialShapeName, shapePaths } from "@/registry/tokens/material-shapes";
 import { springAt } from "@/registry/lib/spring";
+import { reachSurface } from "@/registry/lib/reach";
 import { changelog } from "@/lib/changelog";
 import type { OgArt } from "@/lib/seo";
 
@@ -1163,6 +1164,254 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
+    case "search":
+      return (
+        <div style={col({ width: 480, gap: 4, color: c.onSurface })}>
+          <div style={row({ gap: 16, height: 88, padding: "0 26px", borderRadius: "44px 44px 8px 8px", backgroundColor: c.surfaceContainerHigh })}>
+            <svg width="34" height="34" viewBox="0 0 24 24">
+              <path d="m20 20-4.6-4.6M17.5 10.75a6.75 6.75 0 1 1-13.5 0 6.75 6.75 0 0 1 13.5 0Z" stroke={c.onSurfaceVariant} strokeWidth={2.2} strokeLinecap="round" fill="none" />
+            </svg>
+            <span style={body(30)}>ri</span>
+            <div style={{ width: 3, height: 36, marginLeft: -12, backgroundColor: c.primary }} />
+          </div>
+          <div style={col({ padding: 12, gap: 4, borderRadius: "8px 8px 40px 40px", backgroundColor: c.surfaceContainerHigh })}>
+            {[["Lemon risotto", "40 min"], ["Rice pudding", "35 min"], ["Crispy tofu", "25 min"]].map(([label, time], i) => (
+              <div key={label} style={row({ height: 72, padding: "0 22px", justifyContent: "space-between", borderRadius: 24, backgroundColor: i === 0 ? c.secondaryContainer : "transparent", color: i === 0 ? c.onSecondaryContainer : c.onSurface })}>
+                <span style={body(28)}>{label}</span>
+                <span style={{ ...body(21), color: c.onSurfaceVariant }}>{time}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    case "command-palette":
+      return (
+        <div style={col({ width: 500, padding: 14, gap: 6, borderRadius: 52, backgroundColor: c.surfaceContainerLow, boxShadow: "0 16px 40px rgba(0,0,0,0.16)", color: c.onSurface })}>
+          <div style={row({ gap: 14, height: 80, padding: "0 12px", borderRadius: 40, backgroundColor: c.surfaceContainerHighest })}>
+            <div style={row({ height: 56, padding: "0 22px", borderRadius: 28, backgroundColor: c.secondaryContainer, color: c.onSecondaryContainer, ...body(24) })}>Theme</div>
+            <div style={{ width: 3, height: 34, backgroundColor: c.primary }} />
+          </div>
+          {([["Light", "circle", "L"], ["Dark", "cookie-9", "D"], ["Follow the sun", "sunny", "S"]] as const).map(([label, shape, key], i) => (
+            <div key={label} style={row({ gap: 18, height: 76, padding: "0 22px", borderRadius: 26, backgroundColor: i === 1 ? c.secondaryContainer : "transparent", color: i === 1 ? c.onSecondaryContainer : c.onSurface })}>
+              <Glyph name={shape} size={32} color={i === 1 ? c.onSecondaryContainer : c.primary} />
+              <span style={body(28)}>{label}</span>
+              <span style={{ ...body(20), marginLeft: "auto", padding: "5px 13px", borderRadius: 12, backgroundColor: c.surfaceContainerHighest, color: c.onSurfaceVariant }}>⌘ {key}</span>
+            </div>
+          ))}
+        </div>
+      );
+    case "otp-field":
+      return (
+        <div style={row({ gap: 12, ...display(46, 600), color: c.onSecondaryContainer })}>
+          {["2", "4", "6", "", ""].map((digit, i) => (
+            <div key={i} style={row({ justifyContent: "center", width: i === 3 ? 130 : 80, height: 100, borderRadius: i === 3 ? 50 : 26, backgroundColor: i === 3 ? c.primaryContainer : i < 3 ? c.secondaryContainer : c.surfaceContainerHighest, border: i === 3 ? `4px solid ${c.primary}` : undefined })}>
+              {i === 3 ? <div style={{ width: 4, height: 46, backgroundColor: c.primary }} /> : digit}
+            </div>
+          ))}
+        </div>
+      );
+    case "file-upload":
+      return (
+        <div style={col({ width: 480, gap: 14, color: c.onSurface })}>
+          <div style={row({ position: "relative", justifyContent: "center", height: 190 })}>
+            <svg width={480} height={190} viewBox="0 0 480 190" style={{ position: "absolute", top: 0, left: 0 }}>
+              <path d="M52 4H196C222 4 226 18 250 18C274 18 280 4 306 4H428C456 4 476 24 476 52V138C476 166 456 186 428 186H52C24 186 4 166 4 138V52C4 24 24 4 52 4Z" fill={c.primaryContainer} stroke={c.primary} strokeWidth={5} strokeDasharray="16 12" strokeLinecap="round" />
+            </svg>
+            <span style={{ ...display(31, 600), color: c.onPrimaryContainer }}>Drop 3 files</span>
+          </div>
+          {([["passport.pdf", 0.68], ["tickets.png", 1]] as const).map(([name, part]) => (
+            <div key={name} style={row({ position: "relative", height: 84, padding: "0 28px", borderRadius: 26, overflow: "hidden", backgroundColor: c.surfaceContainerHigh })}>
+              <svg width={480} height={84} viewBox="0 0 480 84" style={{ position: "absolute", top: 0, left: 0 }}>
+                <path d={part === 1 ? "M0 0H480V84H0Z" : "M0 0H322C340 14 304 28 322 42C340 56 304 70 322 84H0Z"} fill={c.secondaryContainer} />
+              </svg>
+              <span style={{ ...body(28), color: c.onSecondaryContainer }}>{name}</span>
+              <div style={{ display: "flex", marginLeft: "auto" }}>
+                {part === 1 ? <Icon name="mark" size={36} color={c.primary} /> : <span style={{ ...body(24), color: c.onSurfaceVariant }}>68%</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    case "color-picker":
+      return (
+        <div style={col({ width: 400, gap: 26, alignItems: "center" })}>
+          <div style={row({ position: "relative", justifyContent: "center", width: 320, height: 320 })}>
+            {["#e0483e", "#e8842c", "#e6bd2d", "#7fb83a", "#2fa36b", "#25a5a8", "#2b86d1", "#4d62dc", "#7e4fd6", "#b045c4", "#d8439b", "#e04468"].map((tone, i) => (
+              <svg key={tone} width={320} height={320} viewBox="0 0 320 320" style={{ position: "absolute", top: 0, left: 0 }}>
+                <path d="M160 160L117 6A160 160 0 0 1 203 6Z" transform={`rotate(${i * 30} 160 160)`} fill={tone} />
+              </svg>
+            ))}
+            <svg width={320} height={320} viewBox="0 0 320 320" style={{ position: "absolute", top: 0, left: 0 }}>
+              {[0.12, 0.16, 0.2, 0.26, 0.34, 0.44].map((opacity, i) => (
+                <circle key={opacity} cx={160} cy={160} r={140 - i * 22} fill="#ffffff" fillOpacity={opacity} />
+              ))}
+              <circle cx={248} cy={92} r={29} fill="#eaa14f" stroke="#ffffff" strokeWidth={7} />
+            </svg>
+          </div>
+          <div style={row({ gap: 14 })}>
+            {["#e0483e", "#eaa14f", "#2fa36b", "#2b86d1", "#7e4fd6"].map((tone, i) => (
+              <Glyph key={tone} name={i === 1 ? "cookie-9" : "circle"} size={i === 1 ? 62 : 52} color={tone} />
+            ))}
+          </div>
+        </div>
+      );
+    case "rolling-number":
+      return (
+        <div style={row({ gap: 6, height: 230, padding: "0 38px", borderRadius: 60, overflow: "hidden", backgroundColor: c.primaryContainer, color: c.onPrimaryContainer })}>
+          {([["$", 0], ["1", 0], [",", 0], ["2", -14], ["8", 34], ["4", -52]] as const).map(([digit, shift], i) => (
+            <div key={i} style={col({ position: "relative", alignItems: "center", justifyContent: "center", height: 230, width: digit === "," ? 26 : 66, ...display(104, 600) })}>
+              {shift ? <div style={{ position: "absolute", top: shift - 62, left: 0, width: 66, display: "flex", justifyContent: "center", opacity: 0.28 }}>{(Number(digit) + 9) % 10}</div> : null}
+              <div style={{ position: "absolute", top: shift + 58, left: 0, width: digit === "," ? 26 : 66, display: "flex", justifyContent: "center" }}>{digit}</div>
+              {shift ? <div style={{ position: "absolute", top: shift + 178, left: 0, width: 66, display: "flex", justifyContent: "center", opacity: 0.28 }}>{(Number(digit) + 1) % 10}</div> : null}
+            </div>
+          ))}
+        </div>
+      );
+    case "empty-state":
+      return (
+        <div style={col({ width: 460, alignItems: "center", gap: 26 })}>
+          <div style={row({ position: "relative", justifyContent: "center", width: 380, height: 240 })}>
+            <div style={{ position: "absolute", left: 10, top: 104, display: "flex" }}><Glyph name="clover-4" size={84} color={c.tertiaryContainer} /></div>
+            <div style={{ position: "absolute", right: 22, top: 20, display: "flex" }}><Glyph name="sunny" size={70} color={c.secondaryContainer} rotate={12} /></div>
+            <div style={{ position: "absolute", right: 12, bottom: 22, display: "flex" }}><Glyph name="circle" size={34} color={c.tertiary} /></div>
+            <Glyph name="cookie-9" size={216} color={c.primary} />
+            <svg width={216} height={216} viewBox="0 0 216 216" style={{ position: "absolute", top: 12, left: 82 }}>
+              <rect x={70} y={84} width={18} height={36} rx={9} fill={c.onPrimary} />
+              <rect x={126} y={84} width={18} height={36} rx={9} fill={c.onPrimary} />
+            </svg>
+          </div>
+          <span style={{ ...display(38, 600), color: c.onSurface }}>No trips yet</span>
+          <Pill label="Plan a trip" bg={c.primary} fg={c.onPrimary} height={72} size={27} />
+        </div>
+      );
+    case "stepper":
+      return (
+        <div style={col({ width: 500, gap: 24 })}>
+          <div style={row({ width: 500 })}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} style={row({ width: i === 3 ? 92 : 136 })}>
+                <div style={row({ position: "relative", justifyContent: "center", width: i === 2 ? 92 : 68, height: 92 })}>
+                  <div style={{ position: "absolute", top: i === 2 ? 0 : 12, left: 0, display: "flex" }}>
+                    <Glyph name={i === 2 ? "triangle" : "circle"} size={i === 2 ? 92 : 68} color={i < 3 ? c.primary : c.surfaceContainerHighest} />
+                  </div>
+                  {i < 2 ? <Icon name="mark" size={36} color={c.onPrimary} /> : <span style={{ ...display(32, 600), color: i === 2 ? c.onPrimary : c.onSurfaceVariant, marginTop: i === 2 ? 12 : 0 }}>{String(i + 1)}</span>}
+                </div>
+                {i < 3 ? <div style={{ display: "flex", flex: 1, height: 8, margin: "0 7px", borderRadius: 4, backgroundColor: i < 2 ? c.primary : c.surfaceContainerHighest }} /> : null}
+              </div>
+            ))}
+          </div>
+          <div style={col({ gap: 14, padding: 28, borderRadius: 40, backgroundColor: c.surfaceContainer })}>
+            <span style={{ ...display(30, 600), color: c.onSurface }}>Payment</span>
+            <div style={{ display: "flex", height: 70, borderRadius: 22, backgroundColor: c.surfaceContainerHighest }} />
+            <div style={row({ gap: 14 })}>
+              <div style={{ display: "flex", flex: 1, height: 70, borderRadius: 22, backgroundColor: c.surfaceContainerHighest }} />
+              <div style={{ display: "flex", flex: 1, height: 70, borderRadius: 22, backgroundColor: c.surfaceContainerHighest }} />
+            </div>
+          </div>
+        </div>
+      );
+    case "swipe-actions":
+      return (
+        <div style={col({ width: 500, gap: 6 })}>
+          {([["Maya Chen", 14], ["Jonas Weber", 178], ["Priya Nair", 14]] as const).map(([name, x], i) => (
+            <div key={name} style={row({ position: "relative", height: 108, overflow: "hidden", borderRadius: i === 1 ? 40 : 28 })}>
+              {i === 1 ? (
+                <div style={row({ position: "absolute", top: 0, right: 0, width: 166, height: 108, gap: 14, padding: "0 26px", borderRadius: 40, backgroundColor: c.tertiary, justifyContent: "center", ...display(27, 600), color: c.onTertiary })}>Archive</div>
+              ) : null}
+              <div style={row({ position: "absolute", top: 0, left: i === 1 ? -x : -x, width: 500, height: 108, gap: 20, padding: "0 26px", borderRadius: i === 1 ? 40 : 28, backgroundColor: c.surfaceContainerHigh, color: c.onSurface })}>
+                <Glyph name="circle" size={62} color={c.primaryContainer} />
+                <div style={col({ gap: 10 })}>
+                  <span style={display(28, 600)}>{name}</span>
+                  <div style={{ display: "flex", width: 210, height: 12, borderRadius: 6, backgroundColor: c.outlineVariant }} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    case "task-queue":
+      return (
+        <div style={col({ width: 490, color: c.onSurface })}>
+          <div style={col({ margin: "0 22px", padding: "20px 22px 40px", gap: 14, borderRadius: "36px 36px 0 0", backgroundColor: c.surfaceContainer })}>
+            <span style={{ ...display(25, 600), color: c.tertiary }}>3 queued</span>
+            {["Write the tests", "Fix the error texts", "Open a pull request"].map((text, i) => (
+              <div key={text} style={row({ gap: 16 })}>
+                <div style={row({ justifyContent: "center", width: 46, height: 46, borderRadius: 23, backgroundColor: i === 0 ? c.tertiaryContainer : c.surfaceContainerHighest, color: i === 0 ? c.onTertiaryContainer : c.onSurfaceVariant, ...body(23) })}>{String(i + 1)}</div>
+                <span style={body(27)}>{text}</span>
+              </div>
+            ))}
+          </div>
+          <div style={row({ height: 108, marginTop: -22, padding: "0 20px 0 32px", borderRadius: 42, backgroundColor: c.surfaceContainerHighest })}>
+            <span style={{ ...body(27), color: c.onSurfaceVariant }}>Line up what’s next</span>
+            <div style={row({ justifyContent: "center", marginLeft: "auto", width: 68, height: 68, borderRadius: 22, backgroundColor: c.primary })}>
+              <div style={{ display: "flex", width: 24, height: 24, borderRadius: 6, backgroundColor: c.onPrimary }} />
+            </div>
+          </div>
+        </div>
+      );
+    case "rating":
+      return (
+        <div style={col({ gap: 26, alignItems: "center" })}>
+          <div style={row({ gap: 14 })}>
+            {[0, 1, 2, 3, 4].map((i) =>
+              i < 4 ? (
+                <svg key={i} width={88} height={88} viewBox="0 0 100 100">
+                  <path d="M45.3 7.7Q50 -1.2 54.7 7.7L64.5 26.2Q67.1 31.2 72.6 32.1L93.2 35.7Q103.1 37.4 96.1 44.6L81.5 59.6Q77.6 63.6 78.4 69.1L81.4 89.9Q82.8 99.8 73.8 95.4L55 86.1Q50 83.7 45 86.1L26.2 95.4Q17.2 99.8 18.6 89.9L21.6 69.1Q22.4 63.6 18.5 59.6L3.9 44.6Q-3.1 37.4 6.8 35.7L27.4 32.1Q32.9 31.2 35.5 26.2Z" fill={c.primary} />
+                </svg>
+              ) : (
+                <div key={i} style={row({ justifyContent: "center", width: 88, height: 88 })}>
+                  <div style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.outline }} />
+                </div>
+              ),
+            )}
+          </div>
+          <span style={{ ...body(30), color: c.onSurfaceVariant }}>Really good</span>
+        </div>
+      );
+    case "mentions":
+      return (
+        <div style={col({ width: 480, gap: 16, color: c.onSurface })}>
+          <div style={col({ width: 360, padding: 12, gap: 4, borderRadius: 38, backgroundColor: c.surfaceContainer, boxShadow: "0 12px 30px rgba(0,0,0,0.14)" })}>
+            {([["checkout.tsx", "cookie-4"], ["chart.tsx", "clover-4"], ["Chloe Martin", "circle"]] as const).map(([label, shape], i) => (
+              <div key={label} style={row({ gap: 16, height: 68, padding: "0 20px", borderRadius: 24, backgroundColor: i === 0 ? c.secondaryContainer : "transparent", color: i === 0 ? c.onSecondaryContainer : c.onSurface })}>
+                <Glyph name={shape} size={28} color={i === 0 ? c.onSecondaryContainer : c.primary} />
+                <span style={body(27)}>{label}</span>
+              </div>
+            ))}
+          </div>
+          <div style={row({ gap: 9, height: 104, padding: "0 32px", borderRadius: 40, backgroundColor: c.surfaceContainerHigh, ...body(29) })}>
+            <span>Tidy up</span>
+            <span style={{ padding: "2px 10px", borderRadius: 10, backgroundColor: c.primaryContainer, color: c.onPrimaryContainer }}>@ch</span>
+            <div style={{ width: 3, height: 36, marginLeft: -6, backgroundColor: c.primary }} />
+          </div>
+        </div>
+      );
+    case "questionnaire":
+      return (
+        <div style={col({ width: 480, padding: 28, gap: 22, borderRadius: 44, backgroundColor: c.surfaceContainer, color: c.onSurface })}>
+          <div style={row({ gap: 14 })}>
+            <Glyph name="soft-burst" size={34} color={c.tertiary} />
+            <span style={display(29, 600)}>Where to first?</span>
+          </div>
+          <div style={col({ gap: 5 })}>
+            {["The old town", "The coast", "Something else…"].map((label, i) => (
+              <div key={label} style={row({ gap: 18, height: 78, padding: "0 18px", borderRadius: i === 1 ? 30 : i === 0 ? "30px 30px 8px 8px" : "8px 8px 30px 30px", backgroundColor: i === 1 ? c.secondaryContainer : c.surfaceContainerHighest, color: i === 1 ? c.onSecondaryContainer : i === 2 ? c.onSurfaceVariant : c.onSurface })}>
+                <div style={row({ position: "relative", justifyContent: "center", width: 46, height: 46 })}>
+                  <div style={{ position: "absolute", top: 0, left: 0, display: "flex" }}>
+                    <Glyph name={i === 1 ? "cookie-9" : "circle"} size={46} color={i === 1 ? c.primary : c.surface} />
+                  </div>
+                  {i === 1 ? (
+                    <svg width={28} height={28} viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8" fill="none" stroke={c.onPrimary} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  ) : (
+                    <span style={{ ...body(23), color: c.onSurfaceVariant }}>{String(i + 1)}</span>
+                  )}
+                </div>
+                <span style={body(27)}>{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
     case "pagination":
       return (
         <div style={row({ gap: 8 })}>
@@ -1735,6 +1984,27 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </svg>
         </div>
       );
+    case "ascii-reach": {
+      // Sample the same pose at card size, with strokes for the type.
+      const shade = reachSurface(120, 30, 603);
+      let marks = "", highlights = "";
+      for (let row = 0; row < 30; row++) for (let col = 0; col < 120; col++) {
+        const value = shade(row * 120 + col);
+        if (value < 0) continue;
+        const at = `M${col * 4 + 2} ${row * 6.5 + 136}`;
+        if (value > 0.76) highlights += at + "h2v6.5h-4v-6.5h2m-1 2v2h2v-2z";
+        else marks += at + (value < 0.26 ? "v1" : value < 0.47 ? "v3m-1.5-2h3" : "v5m-1.5-4h3m-3 2h3");
+      }
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            <rect width={480} height={460} fill="#000" />
+            <path d={marks} stroke="#faf9f6" strokeWidth={1.3} fill="none" />
+            <path d={highlights} fill="#faf9f6" fillRule="evenodd" />
+          </svg>
+        </div>
+      );
+    }
     case "ascii-hand":
       // Traced from the component at 40 rows, like the brain above.
       return (
@@ -1812,6 +2082,46 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
               );
             })}
           </svg>
+        </div>
+      );
+    }
+    case "milky-way": {
+      // The component's sky, cut from the middle of the band: light torn into clouds by noise, with dust in front that reddens it.
+      // Written as a string, because Satori drops `color-interpolation-filters` and the noise comes out wrong without it.
+      const colors = { clouds: "#9092a8", core: "#ead8b8", arms: "#9fb6ea", white: "#fff8ec", gas: "#f08db4", pale: "#ffe9ee", red: "#e0553c", amber: "#c98a4a", blue: "#5b8bd6" };
+      type Light = [color: keyof typeof colors, x: number, y: number, rx: number, ry: number, opacity: number];
+      const haze: Light[] = [["clouds", 0, 8, 770, 290, 0.56], ["core", 0, -14, 380, 260, 0.62]];
+      const light: Light[] = [
+        ["clouds", 0, 8, 640, 150, 0.78], ["core", 10, -44, 260, 160, 0.6], ["core", -240, 44, 350, 74, 0.7], ["core", 250, 38, 340, 70, 0.7], ["arms", -430, 14, 180, 92, 0.4], ["clouds", 420, 4, 190, 104, 0.5],
+        ["white", 6, 52, 330, 96, 0.95], ["white", 16, 54, 170, 56, 0.95], ["white", 30, -50, 190, 90, 0.6], ["white", -150, 58, 130, 36, 0.5], ["white", 170, 42, 120, 34, 0.5],
+      ];
+      const nebulae: Light[] = [
+        ["gas", -150, 16, 29, 20, 0.95], ["pale", -150, 16, 10, 7, 0.66], ["gas", -122, -6, 17, 14, 0.8], ["gas", 118, 10, 41, 29, 0.5], ["gas", -252, 24, 19, 14, 0.6], ["red", 198, 20, 13, 9, 0.85], ["red", 224, 8, 9, 7, 0.7],
+        ["amber", 114, -164, 46, 42, 0.7], ["gas", 82, -138, 70, 42, 0.36], ["blue", 140, -196, 40, 44, 0.7], ["blue", 166, -146, 58, 40, 0.36],
+      ];
+      const dust: Array<[d: string, width: number, depth: number]> = [
+        ["M-540 -34C-500 -42 -450 -38 -400 -44S-190 -40 -110 -22", 96, 0.5], ["M-430 -40C-300 -66 -170 -58 -60 -34", 80, 0.42], ["M-560 2C-460 -8 -360 6 -260 0S-90 6 0 4S160 -8 280 -6S440 8 560 0", 38, 0.74], ["M-120 -4C-40 8 60 8 150 -6", 24, 0.55],
+        ["M-60 -62C40 -100 120 -92 200 -62", 130, 0.36], ["M-10 -44C60 -60 130 -52 210 -34", 44, 0.32], ["M200 -40C270 -66 350 -60 430 -30S510 -20 550 -22", 56, 0.4], ["M40 -80C70 -100 90 -84 124 -96S160 -120 172 -110", 22, 0.66],
+        ["M170 -62C196 -96 184 -128 138 -156", 15, 0.62], ["M-30 -70C-60 -120 -110 -140 -190 -160", 20, 0.4], ["M-60 20C-90 50 -130 66 -190 84", 13, 0.4], ["M100 14C140 44 190 54 250 78", 12, 0.38], ["M-470 4L470 4", 190, 0.15],
+      ];
+      const falloff = [[0, 1], [0.12, 0.94], [0.25, 0.77], [0.4, 0.52], [0.55, 0.28], [0.7, 0.115], [0.85, 0.025], [1, 0]];
+      const area = 'x="-620" y="-400" width="1240" height="800" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"';
+      const glows = (lights: Light[]) => lights.map(([color, x, y, rx, ry, opacity]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${color})" fill-opacity="${opacity}"/>`).join("");
+      let state = 5;
+      const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
+      const stars = Array.from({ length: 620 }, (_, i) => `<circle cx="${(random() * 640 - 320).toFixed(1)}" cy="${(random() * 620 - 310).toFixed(1)}" r="${(0.35 + random() ** 9 * 1.5).toFixed(2)}" fill="${["#fff", "#ffe6c6", "#c6d8ff"][i % 3]}" opacity="${(0.4 + random() * 0.6).toFixed(2)}"/>`).join("");
+      const sky = `<svg xmlns="http://www.w3.org/2000/svg" width="1372" height="1328" viewBox="-447 -433 894 866"><defs>
+        ${Object.entries(colors).map(([name, color]) => `<radialGradient id="${name}">${falloff.map(([at, strength]) => `<stop offset="${at}" stop-color="${color}" stop-opacity="${strength}"/>`).join("")}</radialGradient>`).join("")}
+        <filter id="torn" ${area}><feTurbulence type="fractalNoise" baseFrequency="0.006 0.0085" numOctaves="6" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="80" xChannelSelector="R" yChannelSelector="G"/></filter>
+        <filter id="wisps" ${area}><feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="5" seed="5" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="40" xChannelSelector="R" yChannelSelector="G" result="torn"/><feColorMatrix in="noise" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 3 0 -0.6"/><feComposite in="torn" operator="in"/></filter>
+        <filter id="dust" ${area}><feGaussianBlur stdDeviation="20" result="soft"/><feTurbulence type="fractalNoise" baseFrequency="0.0078 0.011" numOctaves="8" seed="21" result="noise"/><feDisplacementMap in="soft" in2="noise" scale="130" xChannelSelector="R" yChannelSelector="G" result="torn"/><feColorMatrix in="noise" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 4.4 0 -1.7" result="patches"/><feTurbulence type="turbulence" baseFrequency="0.017 0.024" numOctaves="7" seed="4" result="fine"/><feDisplacementMap in="fine" in2="noise" scale="66" xChannelSelector="G" yChannelSelector="B" result="bent"/><feColorMatrix in="bent" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5.2 0 0 0 1.42" result="veins"/><feComposite in="torn" in2="patches" operator="arithmetic" k1="0.95" k2="0.13" k3="0" k4="0" result="thin"/><feComposite in="torn" in2="veins" operator="arithmetic" k1="0.82" k2="0" k3="0" k4="0" result="thick"/><feComposite in="thick" in2="thin" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/><feColorMatrix values="0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1"/><feComponentTransfer><feFuncR type="table" tableValues="1 .93 .81 .65 .46 .3 .2"/><feFuncG type="table" tableValues="1 .87 .67 .46 .3 .21 .16"/><feFuncB type="table" tableValues="1 .78 .48 .28 .19 .16 .15"/></feComponentTransfer></filter>
+        </defs><rect x="-447" y="-433" width="894" height="866" fill="#090c17"/><g transform="rotate(-34) translate(20 0)">${glows(haze)}<g filter="url(#torn)">${glows(light)}</g>
+        <g filter="url(#dust)" fill="none" stroke="#000" stroke-linecap="round" style="mix-blend-mode:multiply">${dust.map(([d, width, depth]) => `<path d="${d}" stroke-width="${width}" stroke-opacity="${depth}"/>`).join("")}</g>
+        <g filter="url(#wisps)" style="mix-blend-mode:screen">${glows(nebulae)}</g></g>${stars}</svg>`;
+      return (
+        <div style={{ display: "flex", position: "relative", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          {/* Larger than its frame, because the noise can't pull in light from outside the picture. */}
+          <img alt="" src={`data:image/svg+xml,${encodeURIComponent(sky)}`} width={686} height={664} style={{ position: "absolute", left: -103, top: -102 }} />
         </div>
       );
     }
@@ -1948,6 +2258,93 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
             <path fill="url(#silk)" d="M0 0H316C134 11 139 218 0 132Z" />
             <path fill="url(#silk)" d="M0 409C321 510 228 120 480 58V460H0Z" />
             <path fill="url(#silk)" d="M0 396C218 302 347 515 480 147V460H0Z" />
+          </svg>
+        </div>
+      );
+    case "umbra": {
+      // The component's first picture. Written as a string, because Satori drops `color-interpolation-filters`.
+      const soft = Array.from({ length: 13 }, (_, i) => [i / 12, (1 - (i / 12) ** 2) ** 3] as const);
+      const ease = (a: number, b: number, value: number) => { const t = Math.min(1, Math.max(0, (value - a) / (b - a))); return t * t * t * (t * (t * 6 - 15) + 10); };
+      const colors = { sky: "#5c80cc", glow: "#ecc9e8", warm: "#f4dff1", mist: "#9db3e0", pale: "#cbd6ef", blush: "#dac7e8", halo: "#f5e1f2", light: "#ffffff" };
+      const patch = (color: keyof typeof colors, x: number, y: number, turn: number, rx: number, ry: number) => `<circle r="1" fill="url(#${color})" transform="translate(${x} ${y}) rotate(${turn}) scale(${rx} ${ry})"/>`;
+      // Three gray waves laid over each other, softened, and a table that turns their heights (.15 to .56) into ink. See the component.
+      const waves = [[-29.1, 0, 500, 1], [71, -650, 650, 0.487], [9.5, -195, 390, 0.115]] as const;
+      const table = (into: number, out: number) => Array.from({ length: 81 }, (_, i) => 0.15 + (0.41 * i) / 80).map((height) => Math.min(1, 1 - ease(0.26 + into, 0.36 + into, height) + ease(0.448 + out, 0.512 + out, height)).toFixed(3)).join(" ");
+      const page = 'x="-10" y="-10" width="646" height="620"';
+      const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="920" viewBox="0 0 626 600"><defs>
+        ${Object.entries(colors).map(([name, color]) => `<radialGradient id="${name}">${soft.map(([at, strength]) => `<stop offset="${at.toFixed(3)}" stop-color="${color}" stop-opacity="${strength.toFixed(4)}"/>`).join("")}</radialGradient>`).join("")}
+        ${waves.map(([turn, start, half], i) => `<linearGradient id="wave${i}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0" spreadMethod="reflect" gradientTransform="translate(313 300) scale(.768) translate(15.65 -67.96) rotate(${turn}) translate(${start} 0) scale(${half})">${Array.from({ length: 25 }, (_, k) => { const gray = Math.round(127.5 + 127.5 * Math.cos((Math.PI * k) / 24)); return `<stop offset="${(k / 24).toFixed(3)}" stop-color="rgb(${gray},${gray},${gray})"/>`; }).join("")}</linearGradient>`).join("")}
+        <filter id="ink" filterUnits="userSpaceOnUse" ${page} color-interpolation-filters="sRGB"><feColorMatrix values="${"2.439 0 0 0 -.3659 ".repeat(3)}0 0 0 1 0"/><feGaussianBlur stdDeviation="6"/><feComponentTransfer><feFuncR type="table" tableValues="${table(-0.0128, -0.0136)}"/><feFuncG type="table" tableValues="${table(-0.0013, 0.0032)}"/><feFuncB type="table" tableValues="${table(0.0128, 0.0072)}"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter>
+        </defs><rect width="626" height="600" fill="${colors.sky}"/>
+        <g transform="translate(313 300) scale(.768) rotate(3)">${patch("glow", 0, 0, 28, 640, 320)}${patch("warm", 0, 0, 30, 260, 150)}${patch("mist", 460, -250, 0, 480, 340)}${patch("pale", -420, 300, 0, 560, 360)}${patch("blush", 460, 360, 0, 460, 330)}</g>
+        <g style="mix-blend-mode:multiply"><g filter="url(#ink)">${waves.map(([, , , share], i) => `<rect ${page} fill="url(#wave${i})" fill-opacity="${share}"/>`).join("")}</g></g>
+        <g transform="translate(313 300) rotate(65) scale(.765)">${patch("halo", 0, 0, 0, 170, 104)}${patch("light", 0, 0, 0, 98, 64)}</g></svg>`;
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <img alt="" src={`data:image/svg+xml,${encodeURIComponent(picture)}`} width={480} height={460} />
+        </div>
+      );
+    }
+    case "ethereal": {
+      const light: [number, number, number, number, string][] = [
+        [390, 398, 238, 117, "#7869b5"], [249, 211, 307, 167, "#ffbf82"],
+        [157, 158, 131, 180, "#f4cce7"], [288, 226, 114, 217, "#f8bdcd"],
+        [98, 136, 83, 97, "#fffcc1"], [63, 213, 43, 95, "#fff6c6"],
+        [339, 253, 94, 82, "#ffffdf"], [396, 283, 76, 85, "#efbddd"],
+        [280, 331, 26, 23, "#fff4ac"], [226, 366, 60, 28, "#ffefc8"],
+      ];
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            <defs>
+              {light.map(([, , , , color], i) => (
+                <radialGradient key={i} id={`glint${i}`}>
+                  <stop offset="0" stopColor={color} /><stop offset=".38" stopColor={color} stopOpacity=".8" />
+                  <stop offset="1" stopColor={color} stopOpacity="0" />
+                </radialGradient>
+              ))}
+            </defs>
+            <rect width={480} height={460} fill="#df5d48" />
+            {light.map(([x, y, rx, ry], i) => (
+              <ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill={`url(#glint${i})`} />
+            ))}
+          </svg>
+        </div>
+      );
+    }
+    case "cloudscape": {
+      // The component's clouds as bunches of circles. One gradient runs down each bunch so it reads as a single head,
+      // and each circle catches the light along its top, which draws the billows.
+      // Written as a string, because the gradients are shared by many circles.
+      const heads: Array<[top: number, bottom: number, light: string, shade: string, circles: number[][]]> = [
+        [105, 390, "#fbdcd0", "#b49ac6", [[92, 272, 56], [150, 165, 52], [198, 156, 46], [116, 214, 56], [240, 214, 56], [180, 222, 74], [286, 260, 48], [308, 310, 52], [150, 290, 72], [232, 282, 72], [118, 270, 40], [214, 196, 34]]],
+        [262, 420, "#f9d3c8", "#a794c2", [[388, 306, 40], [426, 324, 36], [358, 340, 42], [456, 362, 40], [402, 352, 56]]],
+        [320, 470, "#e8c3cd", "#9d88bd", [[24, 362, 52], [480, 404, 48], [86, 382, 58], [412, 414, 56], [168, 390, 56], [328, 398, 52], [252, 376, 60]]],
+        [388, 490, "#c4a5c9", "#8c79ac", [[10, 440, 50], [80, 454, 46], [148, 434, 52], [306, 444, 48], [226, 462, 58], [372, 466, 52], [454, 456, 56]]],
+      ];
+      const dot = ([x, y, r]: number[], fill: string) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+      const sky = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="460" viewBox="0 0 480 460"><defs>
+        ${heads.map(([top, bottom, light, shade], i) => `<linearGradient id="c${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${top}" x2="0" y2="${bottom}"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${shade}"/></linearGradient><linearGradient id="l${i}" x1=".68" y1="0" x2=".4" y2=".72"><stop offset="0" stop-color="${i < 2 ? "#fdecd4" : light}" stop-opacity="1"/><stop offset=".35" stop-color="${light}" stop-opacity=".6"/><stop offset="1" stop-color="${light}" stop-opacity="0"/></linearGradient>`).join("")}
+        </defs><rect width="480" height="460" fill="#665b95"/>
+        ${[[40, 70, 2], [96, 134, 1.4], [330, 90, 2.4], [414, 168, 1.6], [356, 224, 2], [452, 252, 1.4], [30, 196, 1.6], [274, 140, 1.2]].map((star) => dot(star, "#fdecd4")).join("")}
+        ${heads.map(([, , , , circles], i) => circles.map((c) => dot(c, `url(#c${i})`) + dot(c, `url(#l${i})`)).join("")).join("")}
+        </svg>`;
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <img alt="" src={`data:image/svg+xml,${encodeURIComponent(sky)}`} width={480} height={460} />
+        </div>
+      );
+    }
+    case "hedgerow":
+      return (
+        <div style={{ display: "flex", width: 480, height: 460, borderRadius: 48, overflow: "hidden" }}>
+          <svg width={480} height={460} viewBox="0 0 480 460">
+            <rect width="480" height="460" fill="#6da4dc" />
+            <path fill="#fdf0de" d="M0 199Q21 167 68 173Q119 174 116 213C189 209 187 235 112 231Q67 240 213 245Q258 249 213 262L272 270L353 257Q372 246 269 258Q237 253 322 237C340 190 379 214 382 235Q415 208 447 239L480 243V460H0Z M46 145Q95 132 137 159Q92 150 46 154Z" />
+            <path fill="#f48663" d="M0 376L31 367L46 373L68 371L181 388L229 374L248 377L282 362L299 366L339 346L357 351L394 339L421 349L458 321L480 332V400H0Z" />
+            <path fill="#6da4dc" d="M107 388L93 344L57 323L90 331L68 300L99 328L101 290L109 337L149 305L115 349L127 388Z M43 338L32 324L42 306L39 291L66 276L76 263L101 267L111 260L135 272L142 287L158 295L152 319L142 331L148 346L118 359L99 343L78 359L69 350L43 357Z" />
+            <path fill="#adb47b" stroke="#fdf0de" strokeWidth={4} d="M-10 375Q84 378 192 390Q331 364 490 354V470H-10Z" />
+            <path fill="#fdf0de" d="M-5 404L101 398L-5 417Z M-5 437L88 409L-5 456Z M181 389L497 368L230 395L460 460H413Z M322 397L492 423V439Z M370 382L480 386V395Z" />
           </svg>
         </div>
       );
