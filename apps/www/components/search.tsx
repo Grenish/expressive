@@ -6,6 +6,7 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Loading } from "@/registry/components/loading";
 import { Button } from "@/registry/components/button";
 import { Icon } from "@/components/icons";
+import { track } from "@/lib/analytics";
 import { cn } from "@/registry/lib/utils";
 
 /*
@@ -68,6 +69,16 @@ export function Search() {
   const [mac, setMac] = React.useState(false);
   const input = React.useRef<HTMLInputElement>(null);
   const list = React.useRef<HTMLUListElement>(null);
+  /** The current search, once its results are in. `recorded` when it was counted, `opened` when a result was chosen. */
+  const search = React.useRef<{ query: string; result_count: number; best_match?: string; recorded?: boolean; opened?: boolean } | null>(null);
+
+  // Count a search once, when typing stops or the dialog closes, not on every keystroke.
+  const record = React.useCallback(() => {
+    if (!search.current || search.current.recorded) return;
+    search.current.recorded = true;
+    const { query, result_count, best_match } = search.current;
+    track("docs_searched", { query, result_count, best_match });
+  }, []);
 
   React.useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform)), []);
 
@@ -99,6 +110,7 @@ export function Search() {
       return;
     }
     let cancelled = false;
+    let settled: ReturnType<typeof setTimeout> | undefined;
     const timer = setTimeout(async () => {
       const pagefind = await loadPagefind();
       const found = await pagefind?.search(term);
@@ -114,19 +126,33 @@ export function Search() {
         ]),
       );
       setActive(0);
+      search.current = { query: term.slice(0, 100), result_count: found?.results.length ?? 0, best_match: hits[0]?.url };
+      settled = setTimeout(record, 1000);
     }, 120);
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      clearTimeout(settled);
+      search.current = null;
     };
-  }, [query, status]);
+  }, [query, status, record]);
 
   React.useEffect(() => {
     list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
   const go = (url: string) => {
-    setOpen(false);
+    const term = query.trim();
+    record();
+    if (search.current) search.current.opened = true;
+    track("docs_search_result_selected", {
+      result_url: url,
+      source: term ? "result" : "suggestion",
+      ...(term && { query: term.slice(0, 100) }),
+      query_length: term.length,
+      position: (term ? options : SUGGESTIONS).findIndex((option) => option.url === url) + 1,
+    });
+    onOpenChange(false);
     router.push(url);
   };
 
@@ -145,6 +171,11 @@ export function Search() {
   const onOpenChange = (next: boolean) => {
     setOpen(next);
     if (!next) {
+      record();
+      if (search.current && !search.current.opened) {
+        const { query: term, result_count } = search.current;
+        track("docs_search_abandoned", { query: term, query_length: term.length, result_count });
+      }
       setQuery("");
       setOptions([]);
       setActive(0);

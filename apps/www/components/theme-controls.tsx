@@ -5,6 +5,7 @@ import { type MotionScheme, isSoftScheme } from "@/registry/tokens/motion";
 import { Button } from "@/registry/components/button";
 import { Switch } from "@/registry/components/switch";
 import { useCopy } from "@/registry/lib/use-copy";
+import { track, trackCopy } from "@/lib/analytics";
 import { usePackageManager } from "@/components/command-tabs";
 import { Icon, type IconName } from "@/components/icons";
 import { cliCommand } from "@/lib/package-managers";
@@ -26,10 +27,10 @@ const field = "flex flex-col gap-1.5 text-label-medium text-on-surface-variant";
 const select =
   "focus-ring h-10 rounded-shape-small border border-outline-variant bg-surface-container-low px-3 text-body-medium text-on-surface";
 
-function CopyAction({ value, icon, children }: { value: string; icon: IconName; children: string }) {
+function CopyAction({ value, icon, children, onCopied }: { value: string; icon: IconName; children: string; onCopied: () => void }) {
   const { copied, copy } = useCopy();
   return (
-    <Button size="sm" variant="tonal" onClick={() => copy(value)}>
+    <Button size="sm" variant="tonal" onClick={async () => { if (await copy(value)) onCopied(); }}>
       <Icon name={copied ? "check" : icon} />
       {/* Both labels share one cell, so the button doesn't change width. */}
       <span className="grid text-center *:[grid-area:1/1]">
@@ -45,12 +46,22 @@ function ShareTheme() {
   const { state } = usePlayground();
   const manager = usePackageManager();
   const link = themeLink(state);
+  const command = cliCommand(manager, `init --from "${link}"`);
+  const trackShare = (method: "cli_command" | "link") =>
+    track("theme_share_copied", {
+      method,
+      seed: state.seed,
+      variant: state.variant,
+      font: state.font,
+      motion: state.motion,
+      engine: state.engine,
+    });
   return (
     <div role="group" aria-labelledby="share-label" className="flex flex-col gap-2 border-t border-outline-variant pt-5">
       <span id="share-label" className="text-label-medium text-on-surface-variant">Use this theme</span>
       <div className="flex flex-wrap gap-2">
-        <CopyAction icon="terminal" value={cliCommand(manager, `init --from "${link}"`)}>Copy CLI command</CopyAction>
-        <CopyAction icon="link" value={link}>Copy link</CopyAction>
+        <CopyAction icon="terminal" value={command} onCopied={() => { trackShare("cli_command"); trackCopy(command); }}>Copy CLI command</CopyAction>
+        <CopyAction icon="link" value={link} onCopied={() => trackShare("link")}>Copy link</CopyAction>
       </div>
       <p className="text-body-small text-on-surface-variant">
         The command sets up Expressive with this theme. Already set up? Change <code>init</code> to <code>theme</code>.
