@@ -143,8 +143,8 @@ export const titles: Record<string, string> = {
  * while it's being made. Replace all three lists with each release.
  */
 export const newComponents = new Set(["color-picker", "command-palette", "empty-state", "file-upload", "mentions", "otp-field", "questionnaire", "rating", "rolling-number", "search", "stepper", "swipe-actions", "task-queue"]);
-export const updatedComponents = new Set(["carousel", "menu", "morphing", "prompt-input", "split-button"]);
-const fixedComponents = new Set(["date-picker", "text-field", "time-picker"]);
+export const updatedComponents = new Set(["prompt-input"]);
+const fixedComponents = new Set<string>();
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
