@@ -3,6 +3,7 @@
 import * as React from "react";
 import { type SchemeVariant, schemeVariants } from "@/registry/tokens/colors";
 import { createTheme } from "@/registry/tokens/theme";
+import { track, trackSettled } from "@/lib/analytics";
 import { PREVIOUS_SITE_SEED, SITE_SEED } from "@/lib/brand";
 import { SEASON, seasonOver } from "@/lib/season";
 import { readThemeLink } from "@/lib/theme-link";
@@ -163,6 +164,7 @@ export function Playground({ children, season }: { children: React.ReactNode; se
   // A theme link wins over the saved theme and the season's colors.
   React.useEffect(() => {
     if (!linked) return;
+    track("theme_link_opened", linked.theme);
     const patch = { ...linked.theme } as Partial<PlaygroundState>;
     if (season.active && patch.seed === SEASON.seed) {
       // The holiday colors are already showing, and they're never saved.
@@ -186,6 +188,9 @@ export function Playground({ children, season }: { children: React.ReactNode; se
 
   const update = React.useCallback(
     (requested: Partial<PlaygroundState>) => {
+      for (const [setting, value] of Object.entries(requested)) {
+        trackSettled(`theme:${setting}`, "theme_customized", { setting, value: String(value) });
+      }
       const patch = { ...requested };
       if (seasonActive) {
         if (patch.seed?.toUpperCase() === SEASON.seed) {

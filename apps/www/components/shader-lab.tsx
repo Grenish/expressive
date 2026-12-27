@@ -46,6 +46,7 @@ import { DocsShell } from "@/components/docs/docs-shell";
 import { sectionArt } from "@/lib/docs-nav";
 import { titles } from "@/lib/site";
 import { Icon } from "@/components/icons";
+import { trackCopy, trackOnce, trackSettled } from "@/lib/analytics";
 import { usePlayground } from "@/lib/playground";
 
 /*
@@ -349,7 +350,11 @@ export function Hero() {
           <Button
             icon={<Icon name={copied ? "check" : "copy"} />}
             className={palette === "pearl" ? "bg-black text-white" : "bg-white text-black"}
-            onClick={async () => setFailed(!(await copy(snippet)))}
+            onClick={async () => {
+              const ok = await copy(snippet);
+              setFailed(!ok);
+              if (ok) trackCopy(snippet, { label: "Copy Silk JSX" });
+            }}
           >
             <span aria-live="polite">{copied ? "Copied" : "Copy JSX"}</span>
           </Button>
@@ -886,7 +891,12 @@ function useSettings(lab: Lab) {
   return [settings, set, () => setSettings(lab.defaults)] as const;
 }
 
-function LabControls({ lab, settings, set, mode }: { lab: Lab; settings: Settings; set: (key: string, value: Value) => void; mode: Mode }) {
+function LabControls({ shader, lab, settings, set: setValue, mode }: { shader: ShaderSlug; lab: Lab; settings: Settings; set: (key: string, value: Value) => void; mode: Mode }) {
+  const set = (key: string, value: Value) => {
+    setValue(key, value);
+    const text = lab.controls.find((control) => control.key === key)?.type === "text";
+    trackSettled(`shader:${shader}:${key}`, "shader_customized", { shader, control: key, ...(!text && { value: String(value) }) });
+  };
   return (
     <div className={cn("flex gap-x-6 gap-y-4", mode === "full" ? "flex-col" : "flex-wrap items-end")}>
       {lab.controls.map((control) => {
@@ -1110,6 +1120,10 @@ export function ShaderViewer({
     return () => observer.disconnect();
   }, []);
 
+  React.useEffect(() => {
+    if (docked) trackOnce(`shader-docs:${slug}`, "shader_docs_viewed", { shader: slug });
+  }, [docked, slug]);
+
   // On the stage, ← and → step through the shaders and Escape goes back to the gallery. Not from
   // the controls panel (its sliders, button groups and tabs use the arrow keys) nor in the docs.
   React.useEffect(() => {
@@ -1223,7 +1237,7 @@ export function ShaderViewer({
             </div>
             <p className="mt-1 text-sm text-current/70">{tagline}</p>
           </div>
-          <LabControls lab={lab} settings={settings} set={set} mode="full" />
+          <LabControls shader={slug} lab={lab} settings={settings} set={set} mode="full" />
           <div className="flex flex-col gap-3 border-t border-outline-variant pt-4">
             {install}
             <a href="#docs" className="focus-ring inline-flex items-center gap-1.5 self-start rounded-shape-small text-label-large text-primary">

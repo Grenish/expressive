@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CopyButton } from "@/components/copy-button";
+import { track } from "@/lib/analytics";
 import { LABELS, MANAGERS, type PackageManager, cliCommand } from "@/lib/package-managers";
 
 /*
@@ -36,6 +37,7 @@ function subscribe(onChange: () => void) {
 }
 
 function choose(manager: PackageManager) {
+  if (manager !== (current ?? read())) track("package_manager_selected", { package_manager: manager });
   current = manager;
   try {
     localStorage.setItem(KEY, manager);

@@ -44,7 +44,7 @@ function fileNodes(files: BlockEntry["files"]) {
   return roots;
 }
 
-function SourcePane({ source, path, wrap }: { source: string; path: string; wrap: boolean }) {
+function SourcePane({ block, source, path, wrap }: { block: string; source: string; path: string; wrap: boolean }) {
   const [file, setFile] = React.useState<Source | null>(null);
   const [failed, setFailed] = React.useState(false);
   const [attempt, setAttempt] = React.useState(0);
@@ -94,7 +94,7 @@ function SourcePane({ source, path, wrap }: { source: string; path: string; wrap
 
   return (
     <>
-      <CopyButton value={file.code} label={`Copy ${path}`} className="absolute end-3 top-2" />
+      <CopyButton value={file.code} label={`Copy ${path}`} source={{ block, file: path }} className="absolute end-3 top-2" />
       <div
         tabIndex={0}
         role="region"
@@ -242,7 +242,7 @@ export function BlockCode({
             </svg>
           </Button>
         </div>
-        <SourcePane key={path} source={block.files[path]!} path={path} wrap={wrap} />
+        <SourcePane key={path} block={block.slug} source={block.files[path]!} path={path} wrap={wrap} />
       </div>
     </div>
   );

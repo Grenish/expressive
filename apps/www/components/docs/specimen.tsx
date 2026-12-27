@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { colorRoles, toKebab } from "@/registry/tokens/colors";
+import { track, trackOnce } from "@/lib/analytics";
 import { usePlayground } from "@/lib/playground";
 import { cn } from "@/registry/lib/utils";
 import { Icon } from "@/components/icons";
@@ -43,7 +44,10 @@ export function Specimen({ children, label = "Preview", className, usage }: {
                 key={String(code)}
                 type="button"
                 aria-pressed={showUsage === code}
-                onClick={() => setShowUsage(code)}
+                onClick={() => {
+                  if (code && !showUsage) track("demo_code_viewed", { demo: label });
+                  setShowUsage(code);
+                }}
                 className="focus-ring inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3 text-sm font-medium hover:bg-on-surface/5 aria-pressed:bg-on-surface aria-pressed:text-surface sm:px-4"
               >
                 <Icon name={code ? "code" : "eye"} className="size-4 max-[420px]:hidden" />
@@ -73,6 +77,13 @@ export function Specimen({ children, label = "Preview", className, usage }: {
       {showUsage && <div data-pagefind-ignore="all">{usage}</div>}
       <div
         hidden={showUsage}
+        // Capture, because components can stop the click. Clicks on the canvas around them don't count.
+        onClickCapture={(event) => {
+          const control = (event.target as Element).closest("button, a, input, textarea, select, label, canvas, [role], [tabindex]");
+          if (control && control !== event.currentTarget && !control.contains(event.currentTarget)) {
+            trackOnce(`demo:${window.location.pathname}:${label}`, "demo_used", { demo: label });
+          }
+        }}
         style={style}
         className={cn(
           "relative bg-surface px-5 py-10 text-on-surface sm:px-10 sm:py-12",

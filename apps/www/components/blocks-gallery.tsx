@@ -20,6 +20,7 @@ import { colorRoles, toKebab } from "@/registry/tokens/colors";
 import { cn } from "@/registry/lib/utils";
 import { BlockCode, type BlockEntry } from "@/components/block-code";
 import { CopyButton } from "@/components/copy-button";
+import { track } from "@/lib/analytics";
 import { Icon } from "@/components/icons";
 import { StatusBadge } from "@/components/docs/status-badge";
 import { GalleryFilter } from "@/components/gallery-filter";
@@ -294,6 +295,7 @@ function BlockShowcase({ block, index, total, mountAll }: { block: BlockEntry; i
             value={[view]}
             onValueChange={(next) => {
               const picked = next[0] as ViewMode | undefined;
+              if (picked === "code" && view !== "code") track("block_code_viewed", { block_slug: block.slug, surface: "gallery" });
               if (picked) setView(picked);
             }}
           >
@@ -530,6 +532,7 @@ export function BlockFullViewer({
             value={[view]}
             onValueChange={(picked) => {
               const value = picked[0] as ViewMode | undefined;
+              if (value === "code" && view !== "code") track("block_code_viewed", { block_slug: block.slug, surface: "full_screen" });
               if (value) setView(value);
             }}
           >
