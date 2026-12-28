@@ -63,6 +63,9 @@ export default function AiShowcasePage() {
       <LinkTiles
         items={[
           { href: "/docs/components/prompt-input", title: "Prompt input", description: "Auto-growing composer, attachments, suggestions and morphing Send/Stop." },
+          { href: "/docs/components/mentions", title: "Mentions", description: "Type @ for files and people, or / for commands." },
+          { href: "/docs/components/questionnaire", title: "Questionnaire", description: "Let the assistant ask first: choices, picture cards or text." },
+          { href: "/docs/components/task-queue", title: "Task queue", description: "Line up messages while the agent is busy, then edit or reorder them." },
           { href: "/docs/components/conversation", title: "Conversation", description: "Stick-to-bottom scroll log, scroll FAB and starter cards." },
           { href: "/docs/components/message", title: "Message", description: "Tonal user bubbles, flat assistant prose, actions and copy." },
           { href: "/docs/components/chain-of-thought", title: "Chain of thought", description: "Inspect the searches, sources and tool results behind a reply." },

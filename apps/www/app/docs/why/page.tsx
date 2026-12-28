@@ -169,9 +169,9 @@ export default function Why() {
           registries.
         </li>
         <li>
-          <strong>Using both together:</strong> add Expressive through its{" "}
-          <TextLink href="/docs/installation#with-the-shadcn-cli">shadcn registry</TextLink> (<C>@expressive</C> in{" "}
-          <C>components.json</C>). Files install into <C>components/expressive/</C> and Expressive bridges shadcn&apos;s{" "}
+          <strong>Using both together:</strong> run <C>npx shadcn@latest add @expressive/button</C>. Expressive is in{" "}
+          <TextLink href="/docs/installation#with-the-shadcn-cli">shadcn&apos;s registry directory</TextLink>, so there is no setup.
+          Files install into <C>components/expressive/</C> and Expressive bridges shadcn&apos;s{" "}
           <C>--primary</C>, <C>--secondary</C> and <C>--background</C> onto Material roles so both sets share one palette. For Expressive CLI theme controls,
           use <C>init --shadcn bridge</C> to keep shadcn&apos;s existing Tailwind mappings.
         </li>
@@ -232,7 +232,8 @@ export default function Why() {
           [<C>{"<TextField>"}</C>, <><C>{"<TextField>"}</C>, with <C>invalid</C> and <C>errorText</C></>],
           [<C>{"<FormControlLabel>"}</C>, <>A plain <C>{"<label>"}</C> around the control</>],
           [<C>{"<Select>"}</C>, <><C>{"<Select>"}</C> (single or <C>multiple</C> with chips, 5 field styles)</>],
-          [<C>{"<Autocomplete>"}</C>, <C>{"<Combobox>"}</C>],
+          [<C>{"<Autocomplete>"}</C>, <><C>{"<Combobox>"}</C>, or <C>{"<Search>"}</C> for a search bar</>],
+          [<C>{"<Rating>"}</C>, <><C>{"<Rating>"}</C> (<C>precision</C> is <C>step</C>, <C>icon</C> is <C>shape</C>)</>],
           [<C>{"<Menu>"}</C>, <><C>{"<Menu>"}</C> (checkbox, radio and submenu items)</>],
           [<C>{"<DatePicker>"}</C>, <><C>{"<DatePicker>"}</C> / <C>{"<DateRangePicker>"}</C> / <C>{"<Calendar>"}</C></>],
           [<C>{"<TimePicker>"}</C>, <><C>{"<TimePicker>"}</C> / <C>{"<TimeDial>"}</C></>],
@@ -260,6 +261,8 @@ export default function Why() {
           [<C>DropdownMenu</C>, <C>Menu</C>],
           [<C>Select</C>, <><C>Select</C> (single or <C>multiple</C> with chips)</>],
           [<C>Combobox</C>, <><C>Combobox</C> (one component; pass <C>items</C>)</>],
+          [<C>Command</C>, <><C>CommandPalette</C> (pass <C>items</C>)</>],
+          [<C>InputOTP</C>, <C>OTPField</C>],
           [<C>Dialog / AlertDialog</C>, <><C>Dialog</C> / <C>AlertDialog</C></>],
           [<C>HoverCard</C>, <C>PreviewCard</C>],
           [<C>Sheet / Drawer</C>, <><C>SideSheet</C> / <C>BottomSheet</C></>],

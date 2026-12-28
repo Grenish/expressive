@@ -247,6 +247,73 @@
       ]
     },
     {
+      "name": "otp-field",
+      "type": "registry:ui",
+      "title": "OTP field",
+      "description": "One slot per character for one-time codes and PINs: paste, autofill, and loading, success and error states.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/otp-field.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/otp-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "Rate with stars, hearts or any Material shape: press, drag or use the keyboard, in whole or half steps.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dial.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/rating.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/rating.tsx"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File upload",
+      "description": "Drop, paste or pick files: a zone that swells toward them, and rows or photo tiles that fill as they upload, with cancel and retry.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dial.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-leaving.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/file-upload.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/file-upload.tsx"
+        }
+      ]
+    },
+    {
       "name": "text-field",
       "type": "registry:ui",
       "title": "Text field",
@@ -369,6 +436,47 @@
           "path": "registry/expressive/components/top-app-bar.tsx",
           "type": "registry:component",
           "target": "@components/expressive/top-app-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rolling-number",
+      "type": "registry:ui",
+      "title": "Rolling number",
+      "description": "A number that rolls to its next value digit by digit: prices, counters and stats, in any currency, unit or language.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/rolling-number.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/rolling-number.tsx"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "For when there's nothing to show: a little character made of Material shapes that changes its mood, a message and a way on.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dial.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/empty-state.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/empty-state.tsx"
         }
       ]
     },
@@ -668,6 +776,47 @@
           "path": "registry/expressive/components/tabs.tsx",
           "type": "registry:component",
           "target": "@components/expressive/tabs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Steps of a checkout, a setup or a long form: a blob runs from step to step and takes the shape of its number.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/loading.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dial.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/stepper.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/stepper.tsx"
+        }
+      ]
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "Swipe actions",
+      "description": "Swipe a row aside for its actions, or all the way to do the first one. Rows in a list hold on to each other until one snaps free.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dial.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/swipe-actions.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/swipe-actions.tsx"
         }
       ]
     },
@@ -1029,6 +1178,29 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color picker",
+      "description": "A field that opens a soft color wheel, and the wheel on its own: hex, brightness, opacity, swatches and the screen eyedropper.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dial.json",
+        "https://expressive.grenishrai.pro/r/shadcn/picker.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/color-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/color-picker.tsx"
+        }
+      ]
+    },
+    {
       "name": "carousel",
       "type": "registry:ui",
       "title": "Carousel",
@@ -1106,6 +1278,51 @@
           "path": "registry/expressive/components/combobox.tsx",
           "type": "registry:component",
           "target": "@components/expressive/combobox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "type": "registry:ui",
+      "title": "Search",
+      "description": "A search bar that opens into results: docked under the bar on large screens, full-screen on phones.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/scroll-area.json",
+        "https://expressive.grenishrai.pro/r/shadcn/search-list.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/search.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/search.tsx"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "Command palette",
+      "description": "Every action and page of an app behind one shortcut, with groups, nested pages and matching by any word or initials.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/search-list.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/command-palette.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/command-palette.tsx"
         }
       ]
     },
@@ -1502,6 +1719,55 @@
       ]
     },
     {
+      "name": "mentions",
+      "type": "registry:ui",
+      "title": "Mentions",
+      "description": "Type @ to bring files and people into a prompt, or / to run a command, in any textarea.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/prompt-input.json",
+        "https://expressive.grenishrai.pro/r/shadcn/search-list.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/mentions.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/mentions.tsx"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "Let an assistant ask before it starts: one question at a time, answered with choices, cards or text.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-autosize.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/questionnaire.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/questionnaire.tsx"
+        }
+      ]
+    },
+    {
       "name": "model-selector",
       "type": "registry:ui",
       "title": "Model selector",
@@ -1702,6 +1968,27 @@
           "path": "registry/expressive/components/sources.tsx",
           "type": "registry:component",
           "target": "@components/expressive/sources.tsx"
+        }
+      ]
+    },
+    {
+      "name": "task-queue",
+      "type": "registry:ui",
+      "title": "Task queue",
+      "description": "Messages waiting for the agent: edit, reorder, remove or send them now, right above the composer.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-leaving.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/task-queue.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/task-queue.tsx"
         }
       ]
     },

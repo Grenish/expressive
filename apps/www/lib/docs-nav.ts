@@ -70,6 +70,7 @@ export const sectionArt: Record<string, {
   Navigation: { rest: "fan", current: "arch", sculpture: "rainbow", ...palette.sky },
   Containment: { rest: "clam-shell", current: "bun", sculpture: "spring", ...palette.mint },
   Communication: { rest: "oval", current: "ghostish", sculpture: "glint", ...palette.sun },
+  Paper: { rest: "gem", current: "fan", ...palette.rose },
   ASCII: { rest: "pixel-circle", current: "pixel-triangle", ...palette.sky },
   Scenes: { rest: "triangle", current: "arch", ...palette.lilac },
   Backgrounds: { rest: "fan", current: "flower", ...palette.mint },

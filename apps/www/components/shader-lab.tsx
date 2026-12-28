@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react/ssr";
 import { collectionAction, collectionTitle } from "@/components/landing/tokens";
 import { GalleryFilter } from "@/components/gallery-filter";
+import { type PaperCardName, paperCards } from "@/components/paper-cards";
 import { useRouter } from "next/navigation";
 import { Button } from "@/registry/components/button";
 import { ConnectedButton, ConnectedButtonGroup } from "@/registry/components/button-group";
@@ -16,11 +17,15 @@ import { AsciiLoong, type AsciiLoongProps } from "@/registry/components/shaders/
 import { AsciiPeaks, type AsciiPeaksProps } from "@/registry/components/shaders/ascii-peaks";
 import { AsciiRose, type AsciiRoseProps } from "@/registry/components/shaders/ascii-rose";
 import { AsciiPhoenix, type AsciiPhoenixProps } from "@/registry/components/shaders/ascii-phoenix";
+import { AsciiReach, type AsciiReachProps } from "@/registry/components/shaders/ascii-reach";
 import { AsciiYinYang, type AsciiYinYangProps } from "@/registry/components/shaders/ascii-yin-yang";
 import { Echo, type EchoProps } from "@/registry/components/shaders/echo";
 import { NeonScript, type NeonScriptProps } from "@/registry/components/shaders/neon-script";
 import { Silk, type SilkProps } from "@/registry/components/shaders/silk";
 import { useCopy } from "@/registry/lib/use-copy";
+import { Ethereal, type EtherealProps } from "@/registry/components/shaders/ethereal";
+import { Cloudscape, type CloudscapeProps } from "@/registry/components/shaders/cloudscape";
+import { Hedgerow, type HedgerowProps } from "@/registry/components/shaders/hedgerow";
 import { Sunset } from "@/registry/components/shaders/sunset";
 import { Aurora } from "@/registry/components/shaders/aurora";
 import { Meadow } from "@/registry/components/shaders/meadow";
@@ -29,16 +34,21 @@ import { Dither, type DitherProps } from "@/registry/components/shaders/dither";
 import { DotField } from "@/registry/components/shaders/dot-field";
 import { GooBlobs } from "@/registry/components/shaders/goo";
 import { Grain } from "@/registry/components/shaders/grain";
+import { Guilloche, type GuillocheProps } from "@/registry/components/shaders/guilloche";
 import { Halftone } from "@/registry/components/shaders/halftone";
 import { Liquid } from "@/registry/components/shaders/liquid";
 import { MeshGradient, type MeshGradientProps } from "@/registry/components/shaders/mesh-gradient";
+import { MilkyWay, type MilkyWayProps } from "@/registry/components/shaders/milky-way";
 import { Nebula, type NebulaProps } from "@/registry/components/shaders/nebula";
+import { Umbra, type UmbraProps } from "@/registry/components/shaders/umbra";
+import { type CraneState, PaperCrane } from "@/registry/components/shaders/paper-crane";
 import { TopoWaves, type TopoWavesProps } from "@/registry/components/shaders/topo-waves";
 import { WarpGrid, type WarpGridProps } from "@/registry/components/shaders/warp-grid";
 import { Shape } from "@/registry/components/shape";
 import { Slider } from "@/registry/components/slider";
 import { Switch } from "@/registry/components/switch";
 import { TextField } from "@/registry/components/text-field";
+import { useElementSize } from "@/registry/lib/shader";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 import { cn } from "@/registry/lib/utils";
 import { StatusBadge } from "@/components/docs/status-badge";
@@ -56,8 +66,15 @@ import { usePlayground } from "@/lib/playground";
  */
 
 export type ShaderSlug =
+  | "paper-crane"
+  | "umbra"
+  | "ethereal"
+  | "cloudscape"
+  | "milky-way"
+  | "guilloche"
   | "nebula"
   | "dither"
+  | "ascii-reach"
   | "ascii-phoenix"
   | "ascii-yin-yang"
   | "ascii-loong"
@@ -70,6 +87,7 @@ export type ShaderSlug =
   | "echo"
   | "neon-script"
   | "silk"
+  | "hedgerow"
   | "sunset"
   | "aurora"
   | "meadow"
@@ -100,7 +118,8 @@ interface Lab {
   controls: Control[];
   /** What to try, shown on the stage. */
   hint?: (settings: Settings) => string | undefined;
-  Stage: (props: { settings: Settings; mode: Mode }) => React.ReactNode;
+  /** `set` is there in full screen, for a scene with its own buttons. */
+  Stage: (props: { settings: Settings; mode: Mode; set?: (key: string, value: Value) => void }) => React.ReactNode;
 }
 
 const str = (value: Value | undefined) => String(value ?? "");
@@ -365,6 +384,62 @@ export function Hero() {
   );
 }
 
+/** Folds, flies and unfolds by itself for a gallery tile, while that is on screen. */
+function useCraneShow(tile: React.RefObject<Element | null>, playing: boolean) {
+  const [state, setState] = React.useState<CraneState>("card"), [settled, setSettled] = React.useState<CraneState>("card");
+  const [seen, setSeen] = React.useState(false);
+  React.useEffect(() => {
+    if (!playing || !tile.current) return;
+    const observer = new IntersectionObserver(([entry]) => setSeen(Boolean(entry?.isIntersecting)));
+    observer.observe(tile.current);
+    return () => observer.disconnect();
+  }, [tile, playing]);
+  React.useEffect(() => {
+    if (!playing || !seen || state !== settled) return;
+    const timer = window.setTimeout(() => setState(state === "card" ? "flying" : "card"), state === "card" ? 1500 : 4500);
+    return () => window.clearTimeout(timer);
+  }, [playing, seen, state, settled]);
+  return [state, setSettled] as const;
+}
+
+function CraneStage({ settings: s, mode, set }: Parameters<Lab["Stage"]>[0]) {
+  const full = mode === "full", { Card, width, height } = paperCards[s.card as PaperCardName], side = Math.min(width, height);
+  const stage = React.useRef<HTMLDivElement>(null), place = React.useRef<HTMLDivElement>(null), reduced = useReducedMotion();
+  const area = useElementSize(stage), box = useElementSize(place);
+  const [shown, settle] = useCraneShow(stage, !full && !reduced), [flown, setFlown] = React.useState(false);
+  const state = full ? (s.state as CraneState) : reduced ? "crane" : shown, gone = state === "flying" || state === "away";
+  // The widest round that stays in sight.
+  const room = area && box ? (area.width / Math.min(box.width, box.height) / 2 - 0.35) / 0.93 : 1;
+  return (
+    <div
+      ref={stage} aria-hidden={!full || undefined}
+      className={cn("grid size-full place-items-center overflow-hidden bg-[#c9e4f4] dark:bg-[#14283b]", free(mode), full && "pt-8 pb-[var(--stage-bottom,0px)]")}
+    >
+      <div
+        ref={place} className="relative"
+        style={{
+          fontSize: full
+            ? `min(1.3rem, ${(Math.min(84 / width, 66 / side)).toFixed(2)}vw, calc((100dvh - var(--stage-bottom, 0px) - 6rem) * ${(0.72 / height).toFixed(4)}))`
+            : `${Math.min(62 / width, 44 / height, 37 / side).toFixed(2)}cqw`,
+        }}
+      >
+        <div aria-hidden className={cn("absolute inset-0 rounded-[1.75em] border-2 border-dashed border-[#12355b]/35 transition-opacity duration-300 dark:border-white/25", gone && !reduced ? "delay-1000" : "opacity-0")} />
+        <PaperCrane
+          state={state} speed={num(s.speed)} playing={Boolean(s.playing)} interactive={full && Boolean(s.interactive)}
+          reach={Math.min(full ? num(s.reach) : 0.85, room)}
+          onSettle={(now) => {
+            settle(now);
+            if (now === "flying" || now === "away") setFlown(true);
+          }}
+          onClick={state === "crane" ? () => set?.("state", "card") : undefined}
+        >
+          <Card text={str(s.text).trim()} sent={flown} onSend={full ? () => set?.("state", "flying") : undefined} />
+        </PaperCrane>
+      </div>
+    </div>
+  );
+}
+
 /** Paper and ink. The fixed roles stay light in dark mode, so the shadows stay dark. */
 const brainPalettes: Record<string, Pick<AsciiBrainProps, "color" | "background" | "glow">> = {
   blush: { color: "#3f0a1e", background: "#f6b3bd" },
@@ -381,12 +456,29 @@ const ditherPalettes: Record<string, DitherProps["colors"]> = {
   theme: undefined,
 };
 
+const umbraPalettes: Record<string, Pick<UmbraProps, "colors" | "ink">> = {
+  dusk: {},
+  ember: { colors: ["#fff3d6", "#ffb067", "#c02a5a"] },
+  lagoon: { colors: ["#f4fff2", "#a9f0c4", "#0f7f86"] },
+  milk: { ink: "white", colors: ["#ff5a36", "#ffb3c7", "#8fb4ff"] },
+  theme: { colors: ["#ffffff", "primary-fixed", "primary"] },
+};
+
 const nebulaPalettes: Record<string, Pick<NebulaProps, "colors" | "background">> = {
   natural: {},
   theme: { colors: ["primary-fixed", "on-primary-fixed-variant", "on-tertiary-fixed-variant"], background: "scrim" },
   rose: { colors: ["#fff0f6", "#ff4f9e", "#7a4bff"], background: "#170d18" },
   aqua: { colors: ["#eafff6", "#18b8a6", "#2f5bd8"], background: "#071619" },
   ember: { colors: ["#ffd9a0", "#ff6a4a", "#a8324a"], background: "#1d100f" },
+};
+
+const milkyWayPalettes: Record<string, Pick<MilkyWayProps, "colors" | "background">> = {
+  natural: {},
+  vivid: { colors: ["#ffab58", "#ff5c9c", "#7a5ce6", "#3f7bf0"], background: "#070a1c" },
+  theme: { colors: ["primary-fixed-dim", "tertiary-fixed-dim", "on-tertiary-fixed-variant", "on-primary-fixed-variant"], background: "scrim" },
+  aurora: { colors: ["#ffe08a", "#3df0b2", "#1c9aa8", "#3a6cf0"], background: "#04121a" },
+  ember: { colors: ["#ffc46b", "#ff3f4f", "#b0306a", "#6a3ad0"], background: "#12060f" },
+  ice: { colors: ["#e8f3ff", "#7fd4ff", "#5b7fe0", "#2f5bd8"], background: "#050c1a" },
 };
 
 const phoenixPalettes: Record<string, Pick<AsciiPhoenixProps, "color" | "background" | "body" | "feathers" | "fire" | "ash">> = {
@@ -435,6 +527,14 @@ const donutPalettes: Record<string, Pick<AsciiDonutProps, "color" | "background"
   matcha: { color: "#24381c", background: "#f3efd9", body: "#eebf82", icing: "#a5cf78", sprinkleColors: ["#fffbe9", "#ff9db4"] },
 };
 
+const reachPalettes: Record<string, Pick<AsciiReachProps, "color" | "background">> = {
+  marble: {},
+  theme: { color: "on-primary-fixed", background: "primary-fixed" },
+  paper: { color: "#281c16", background: "#f5e9ce" },
+  cobalt: { color: "#fcf5e4", background: "#1935ab" },
+  terminal: { color: "#8dffb8", background: "#06130d" },
+};
+
 const handPalettes: Record<string, Pick<AsciiHandProps, "color" | "background" | "body" | "glow">> = {
   mint: { color: "#0b3b36", background: "#86cfc3", body: "#fbf8f6" },
   theme: {},
@@ -449,6 +549,63 @@ const lights = {
 } satisfies Record<string, [string, string, string] | undefined>;
 
 export const labs: Record<ShaderSlug, Lab> = {
+  "paper-crane": {
+    landscape: true,
+    defaults: { ...sceneDefaults, state: "card", card: "letter", text: "", reach: 1.2 },
+    controls: [
+      { type: "choice", key: "state", label: "State", options: ["card", "crane", "flying", "away"] },
+      { type: "choice", key: "card", label: "Card", options: Object.keys(paperCards) },
+      { type: "text", key: "text", label: "Put your words on it", maxLength: 40 },
+      { type: "range", key: "reach", label: "Reach", min: 0.4, max: 2, step: 0.1 },
+      ...sceneControls,
+    ],
+    hint: (s) =>
+      ({
+        card: `Press ${paperCards[s.card as PaperCardName].verb}`,
+        crane: s.playing && s.interactive ? "Drag to turn it around. Press to unfold it" : "Press to unfold it",
+        flying: s.playing && s.interactive ? "Lead it with the pointer" : undefined,
+        away: undefined,
+      })[s.state as CraneState],
+    Stage: CraneStage,
+  },
+  "milky-way": {
+    landscape: true,
+    defaults: { ...sceneDefaults, view: "sky", palette: "natural", align: "center", stars: 0.7, dust: 0.8, grain: 0.15, meteors: true },
+    controls: [
+      { type: "choice", key: "view", label: "View", options: ["sky", "edge", "spiral"] },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(milkyWayPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "stars", label: "Stars", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "dust", label: "Dust", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.05 },
+      { type: "switch", key: "meteors", label: "Shooting stars" },
+      ...sceneControls,
+    ],
+    hint: (s) => (s.playing && s.interactive ? (s.view === "sky" ? "Look around. Press for a shooting star" : "Look around. Press to blow up a star") : undefined),
+    Stage: ({ settings: s }) => (
+      <MilkyWay {...sceneProps(s)} {...milkyWayPalettes[str(s.palette)]} view={s.view as MilkyWayProps["view"]} align={s.align as MilkyWayProps["align"]}
+        stars={num(s.stars)} dust={num(s.dust)} grain={num(s.grain)} meteors={Boolean(s.meteors)} />
+    ),
+  },
+  guilloche: {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "MINT", palette: "emerald", petals: 9, density: 12, flourishes: true },
+    controls: [
+      { type: "text", key: "text", label: "Lettering", maxLength: 16 },
+      { type: "choice", key: "palette", label: "Finish", options: ["emerald", "midnight", "paper"] },
+      { type: "range", key: "petals", label: "Petals", min: 4, max: 18, step: 1 },
+      { type: "range", key: "density", label: "Lines per bundle", min: 5, max: 20, step: 1 },
+      { type: "switch", key: "flourishes", label: "Flourishes" },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive ? "Move sideways to turn the rosettes or up to open them" : undefined,
+    Stage: ({ settings: s, mode }) => (
+      <Guilloche {...sceneProps(s)} text={str(s.text)} palette={s.palette as GuillocheProps["palette"]}
+        petals={num(s.petals)} density={num(s.density)} flourishes={Boolean(s.flourishes)}
+        className={cn("size-full touch-pan-y touch-pinch-zoom", free(mode),
+          mode === "full" && "pt-[min(5rem,13dvh)] pb-[var(--stage-bottom,min(7rem,18dvh))]")} />
+    ),
+  },
   nebula: {
     landscape: true,
     defaults: { ...sceneDefaults, shape: "halo", palette: "natural", align: "center", split: 0.5, stars: 0.6, grain: 0.5 },
@@ -646,6 +803,25 @@ export const labs: Record<ShaderSlug, Lab> = {
         sprinkles={num(s.sprinkles)} bite={Boolean(s.bite)} tumble={num(s.tumble)} angle={num(s.angle)} seed={num(s.seed)} />
     ),
   },
+  "ascii-reach": {
+    landscape: true,
+    defaults: { ...sceneDefaults, text: "", palette: "marble", align: "center", rows: 68, gap: 0.5, zoom: 1 },
+    controls: [
+      { type: "text", key: "text", label: "Fill with your words", maxLength: 280 },
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(reachPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["top", "center", "bottom"] },
+      { type: "range", key: "gap", label: "Fingertip gap", min: 0, max: 1, step: 0.02 },
+      { type: "range", key: "rows", label: "Character rows", min: 32, max: 96, step: 2 },
+      { type: "range", key: "zoom", label: "Zoom", min: 0.7, max: 1.25, step: 0.05 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive && num(s.gap) > 0 ? "Hold to bring the fingertips together" : undefined,
+    Stage: ({ settings: s, mode }) => (
+      <AsciiReach {...sceneProps(s)} {...reachPalettes[str(s.palette)]} text={str(s.text)}
+        align={s.align as AsciiReachProps["align"]} rows={mode === "tile" ? 48 : num(s.rows)}
+        gap={num(s.gap)} zoom={num(s.zoom)} />
+    ),
+  },
   "ascii-hand": {
     landscape: true,
     defaults: { ...sceneDefaults, text: "", palette: "mint", align: "center", rows: 100, zoom: 1, angle: 56, rotate: 0, curl: 0.4, activity: 0.6, shadow: true },
@@ -735,6 +911,68 @@ export const labs: Record<ShaderSlug, Lab> = {
     ],
     hint: (s) => s.playing && s.interactive && !s.preview ? "Move to shift the light" : undefined,
     Stage: SilkStage,
+  },
+  umbra: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "dusk", align: "center", weight: 0.5, open: 0.75, split: 0.5, grain: 0.2, seed: 1 },
+    controls: [
+      { type: "choice", key: "palette", label: "Palette", options: Object.keys(umbraPalettes) },
+      { type: "choice", key: "align", label: "Position", options: ["left", "center", "right"] },
+      { type: "range", key: "weight", label: "Ink", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "open", label: "Opening", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "split", label: "Color split", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "seed", label: "Seed", min: 1, max: 99, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => (s.playing && s.interactive ? "Move to stir the ink. Hold to close it, let go to release the light" : undefined),
+    Stage: ({ settings: s }) => (
+      <Umbra {...sceneProps(s)} {...umbraPalettes[str(s.palette)]} align={s.align as UmbraProps["align"]}
+        weight={num(s.weight)} open={num(s.open)} split={num(s.split)} grain={num(s.grain)} seed={num(s.seed)} />
+    ),
+  },
+  ethereal: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "coral", intensity: 1, grain: 0.03 },
+    controls: [
+      { type: "choice", key: "palette", label: "Palette", options: ["coral", "iris", "lagoon"] },
+      { type: "range", key: "intensity", label: "Light intensity", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.01 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive && num(s.intensity) > 0 ? "Move to shift the light" : undefined,
+    Stage: ({ settings: s }) => (
+      <Ethereal {...sceneProps(s)} palette={s.palette as EtherealProps["palette"]} intensity={num(s.intensity)} grain={num(s.grain)} />
+    ),
+  },
+  cloudscape: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "twilight", stars: 0.9, grain: 0.07, seed: 1 },
+    controls: [
+      { type: "choice", key: "palette", label: "Sky", options: ["twilight", "dawn", "moonlight"] },
+      { type: "range", key: "stars", label: "Stars", min: 0, max: 1, step: 0.05 },
+      { type: "range", key: "grain", label: "Grain", min: 0, max: 1, step: 0.01 },
+      { type: "range", key: "seed", label: "Billows", min: 1, max: 20, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive ? "Move to look around the clouds" : undefined,
+    Stage: ({ settings: s }) => (
+      <Cloudscape {...sceneProps(s)} palette={s.palette as CloudscapeProps["palette"]} stars={num(s.stars)} grain={num(s.grain)} seed={num(s.seed)} />
+    ),
+  },
+  hedgerow: {
+    landscape: true,
+    defaults: { ...sceneDefaults, palette: "summer", grain: 0.22, seed: 1 },
+    controls: [
+      { type: "choice", key: "palette", label: "Inks", options: ["summer", "harvest", "dusk"] },
+      { type: "range", key: "grain", label: "Paper grain", min: 0, max: 1, step: 0.02 },
+      { type: "range", key: "seed", label: "Foliage", min: 1, max: 20, step: 1 },
+      ...sceneControls,
+    ],
+    hint: (s) => s.playing && s.interactive ? "Move to guide the breeze" : undefined,
+    Stage: ({ settings: s }) => (
+      <Hedgerow {...sceneProps(s)} palette={s.palette as HedgerowProps["palette"]} grain={num(s.grain)} seed={num(s.seed)} />
+    ),
   },
   sunset: {
     landscape: true,
@@ -976,10 +1214,11 @@ export interface ShaderInfo {
 
 /** Categories appear in this order, in the gallery's filter and the docs sidebar. Newest first within each. */
 const genre: Record<ShaderSlug, string> = {
-  "ascii-phoenix": "ASCII", "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
-  sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
-  nebula: "Backgrounds", dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
-  "neon-script": "Type", liquid: "Type", chromatic: "Type",
+  "paper-crane": "Paper",
+  "ascii-reach": "ASCII", "ascii-phoenix": "ASCII", "ascii-yin-yang": "ASCII", "ascii-loong": "ASCII", "ascii-koi": "ASCII", "ascii-rose": "ASCII", "ascii-donut": "ASCII", "ascii-brain": "ASCII", "ascii-hand": "ASCII", "ascii-peaks": "ASCII",
+  cloudscape: "Scenes", hedgerow: "Scenes", sunset: "Scenes", aurora: "Scenes", meadow: "Scenes",
+  umbra: "Backgrounds", ethereal: "Backgrounds", "milky-way": "Backgrounds", nebula: "Backgrounds", dither: "Backgrounds", echo: "Backgrounds", silk: "Backgrounds", "mesh-gradient": "Backgrounds", "topo-waves": "Backgrounds", "dot-field": "Backgrounds", "warp-grid": "Backgrounds",
+  guilloche: "Type", "neon-script": "Type", liquid: "Type", chromatic: "Type",
   grain: "Effects", goo: "Effects", halftone: "Effects",
 };
 
@@ -1009,7 +1248,7 @@ export function ShaderGallery({ items, install }: { items: ShaderInfo[]; install
           <div className="pointer-events-none absolute inset-0 -z-1 bg-linear-to-r from-[#0e092d]/85 via-[#0e092d]/40 to-transparent max-sm:bg-[#0e092d]/40" />
           <h1 className={collectionTitle}>Shaders</h1>
           <p className="mt-4 max-w-[28rem] text-base leading-snug text-pretty sm:w-[58%] sm:text-xl">
-            Interactive SVG ASCII art, scenes, backgrounds, type, and effects for React. Open a shader to tune it live.
+            Interactive SVG paper, ASCII art, scenes, backgrounds, type, and effects for React. Open a shader to tune it live.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Link href="/shaders/silk" className={`${collectionAction} bg-white text-[#211337] hover:bg-white/90`}>
@@ -1100,7 +1339,7 @@ export function ShaderViewer({
 }) {
   const lab = labs[slug];
   const [settings, set, reset] = useSettings(lab);
-  const [panel, setPanel] = React.useState(!["nebula", "dither", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script"].includes(slug));
+  const [panel, setPanel] = React.useState(!["paper-crane", "umbra", "milky-way", "guilloche", "nebula", "dither", "ascii-reach", "ascii-phoenix", "ascii-yin-yang", "ascii-loong", "ascii-koi", "ascii-rose", "ascii-brain", "ascii-donut", "ascii-hand", "ascii-peaks", "silk", "echo", "neon-script", "ethereal", "cloudscape", "hedgerow"].includes(slug));
   const reducedMotion = useReducedMotion();
   React.useEffect(() => {
     // Keep the interactive foreground reachable on phones.
@@ -1180,8 +1419,8 @@ export function ShaderViewer({
       </header>
 
       <section id="preview" ref={hero} aria-label={`${title} preview`} className="relative h-dvh w-full overflow-hidden bg-surface">
-        <div className={cn("absolute inset-0", panel && "sm:[--stage-inset:23.25rem]")}>
-          <lab.Stage settings={settings} mode="full" />
+        <div className={cn("absolute inset-0", panel && "sm:[--stage-inset:23.25rem] max-sm:[--stage-bottom:60dvh]")}>
+          <lab.Stage settings={settings} mode="full" set={set} />
         </div>
 
         <div
@@ -1201,6 +1440,24 @@ export function ShaderViewer({
                 className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
               >
                 <Icon name="redo" className="size-4" /> Replay
+              </button>
+            )}
+            {slug === "paper-crane" && settings.state !== "card" && (
+              <button
+                type="button"
+                onClick={() => set("state", "card")}
+                className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
+              >
+                <Icon name="undo" className="size-4" /> {settings.state === "crane" ? "Unfold it" : "Call it back"}
+              </button>
+            )}
+            {slug === "milky-way" && (
+              <button
+                type="button"
+                onClick={() => set("view", settings.view === "sky" ? "spiral" : "sky")}
+                className="focus-ring pointer-events-auto flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface-container-high/95 px-4 text-label-large text-on-surface shadow-elevation-1 hover:bg-surface"
+              >
+                {settings.view === "sky" ? "Leave the galaxy" : "Back to Earth"}
               </button>
             )}
             {slug === "silk" && !panel && (

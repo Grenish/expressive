@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 79 components (22 AI), 12 installable blocks, 26 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 92 components (25 AI), 12 installable blocks, 34 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -15,8 +15,8 @@ runtime UI package to upgrade, and every component is a readable `.tsx` file you
   Styling comes from Expressive's tokens, exposed as Tailwind v4 utilities.
 - **Install methods:**
   - Expressive CLI: `npx @grenishrai/expressive <command>` (components, blocks, preview shaders, theme generation).
-  - shadcn CLI: `npx shadcn@latest add @expressive/<name>` (components and blocks in an existing shadcn/ui project;
-    preview shaders are Expressive CLI only).
+  - shadcn CLI: `npx shadcn@latest add @expressive/<name>` (components and blocks in an existing shadcn/ui project,
+    no setup needed; preview shaders are Expressive CLI only).
 - **Docs:** https://expressive.grenishrai.pro · Machine-readable docs: https://expressive.grenishrai.pro/llms.txt and
   https://expressive.grenishrai.pro/llms-full.txt.
 
@@ -43,7 +43,7 @@ Before writing UI code in a project:
 1. **Check how Expressive is installed:**
    - **`expressive.json`** at the project root → Expressive CLI setup. Read `dirs`, `aliases`, and `motion`.
    - **`components.json` with `"@expressive"`** (or an existing `components/expressive/` folder without `expressive.json`) → shadcn CLI setup. For a shared palette with the Expressive CLI, use `init --shadcn bridge` with user approval. Otherwise, add items with `npx shadcn@latest add @expressive/<name>` and switch motion engines via `MotionAdapterContext`.
-   - **Neither exists** → Expressive isn't set up yet. See `references/setup-and-cli.md` and run `init` (or register `@expressive` in `components.json` if the project already uses shadcn/ui). Ask the user before choosing a brand seed color or font.
+   - **Neither exists** → Expressive isn't set up yet. See `references/setup-and-cli.md` and run `init` (or, if the project already uses shadcn/ui, just `npx shadcn@latest add @expressive/<name>`). Ask the user before choosing a brand seed color or font.
 2. **Respect the project's folders and aliases.** Components live in `dirs.components` (default `components/expressive/`, `src/components/expressive/`, or `resources/js/components/expressive/` in Laravel) and are imported via `aliases.components` (default `@/components/expressive`, or `~/components/expressive` in React Router). If `aliases` is empty, imports are relative. Never invent a path.
 3. **List what's installed** (inspect the components folder or run `npx @grenishrai/expressive list`). Add missing components or blocks with the CLI rather than recreating them.
 4. **Check the motion engine:** `"motion"` in `expressive.json` (or `MotionAdapterContext` in shadcn projects) is `css`, `motion`, or `gsap`. Fluid motion needs `motion` or `gsap`.
@@ -82,7 +82,7 @@ Complete screens built from Expressive components and tokens. Full props and cal
 | Three-step onboarding with role cards, searchable chips & accent preview | `onboarding` | `OnboardingBlock` |
 | Photo gallery with Memories carousel, bento grid, lightbox & EXIF editor | `photo-gallery` | `PhotoGalleryBlock` |
 
-## Component picker (79 components)
+## Component picker (92 components)
 
 Full APIs are split by category in `references/components/*.md` (indexed in `references/components.md`).
 
@@ -105,6 +105,10 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | One of several, all visible | `RadioGroup` | `Menu` (hides the options) |
 | One or more choices from a long, searchable or server-loaded list | `Combobox` (same styles as `Select`) | a `Select` people have to scroll |
 | An exact number: quantity, price, measurement | `NumberField` (`format` for units and currency; `controls="split"` for a stepper) | a `TextField` with `type="number"` |
+| A short code: one-time code, PIN, invite code | `OTPField` (`status` for loading, success and error; `onValueComplete` to check it) | six separate inputs |
+| Stars, hearts or another rating; showing an average | `Rating` (`step={0.5}`, `shape`, `readOnly` for averages) | star icons with click handlers |
+| Files to upload or send with a form: drop, pick or paste | `FileUpload` (`upload={uploadTo(url)}` or your own function; `layout="grid"` for photos; without `upload` it only collects) | an `<input type="file">` in a dashed box |
+| A color in a form, or an always-open color wheel | `ColorPicker` / `ColorDial` (hex strings; `alpha`, `swatches`) | a raw `<input type="color">` |
 | One or more choices in a dropdown field | `Select` (5 field styles; `multiple` for wrapping chips) | a `Menu` from a button |
 | A date or a date range in a form | `DatePicker` / `DateRangePicker` (`calendarProps` for `disabled` days and limits, `labels` to translate; `onValueChange` fires on OK) | a raw `<input type="date">` |
 | A time of day in a form, or an always-open clock | `TimePicker` / `TimeDial` (`"HH:MM"` strings; `min`, `max`, `minuteStep`, 12 or 24 hours) | a raw `<input type="time">` or two `Select`s |
@@ -117,9 +121,12 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | Many destinations, or labelled sections | `NavigationDrawer` / `ModalNavigationDrawer` | |
 | Desktop app shell: collapsible icon rail, drawer on phones, ⌘B | `Sidebar` + `SidebarProvider` + `SidebarInset` | rail and drawer wired up by hand |
 | Views at the same level inside one page | `Tabs` (9 designs: underline, pill, segmented, floating, morph, folder, wavy, shape) | navigation bar |
+| Search content: mail, places, docs, recipes | `Search` (docked results, full-screen on phones; `filter={false}` for server search) | `Combobox` (that's for a form value) |
+| Every action and page behind ⌘K | `CommandPalette` (nested `items`, `href`, `keepOpen`) | a dialog with a list of buttons |
 | Browse a folder hierarchy with keyboard navigation | `FileTree` | nested clickable divs |
 | Where a page sits in a hierarchy | `Breadcrumb` | a row of links with slashes |
 | Pages of results | `Pagination` (buttons, or links with `getHref`) | hand-rolled number buttons |
+| Progress through a checkout, setup or long form | `Stepper` (`value` from 0, the number of steps means done; `content`, `error`, `optional`, `orientation="vertical"`) | `Tabs` (those have no order) |
 | Page title, back/menu button and actions | `TopAppBar` | |
 | Grouped content block | `Card` (elevated, filled, outlined, tonal, primary, tertiary; inset `CardMedia`) | a div with a border |
 | Sections that expand and collapse (FAQ, settings groups) | `Accordion` | disclosure buttons by hand |
@@ -129,6 +136,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | Data visualizations (trends, comparisons, breakdowns, KPIs) | `Chart` (`AreaChart`, `LineChart`, `BarChart`, `DonutChart`, `Sparkline`, `ChartLegend`) | hand-drawn SVGs or unthemed chart libraries |
 | A copyable code snippet | `CodeBlock` (plain, or Shiki HTML) | a bare `<pre>` |
 | Rows of items with icons, text and controls | `List` (standard or segmented) | stacked cards |
+| Swipe a row to archive, delete or mark it | `SwipeActions` around the row, in a `SwipeActionsGroup` (and the same actions in a `Menu`) | touch handlers by hand |
 | Records in rows and columns | `Table` (pair with TanStack Table for logic) | a list |
 | Thin separator | `Divider` | `border-t` on random elements |
 | Anchored panel with any content (share, filters) | `Popover` | a menu holding form fields |
@@ -147,11 +155,16 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | One reading on a known scale: speed, charge, temperature, load, a goal | `Gauge` (`zones`, `sweep`, `active` for live values) | `CircularProgress` (that's for tasks that finish) |
 | Branded "loading" moment | `Loading` (shape-morph, circular, wavy, spinning shape, dots, pulse) | spinners from elsewhere |
 | Placeholder while content loads; "generating…" text | `Skeleton`; `ShimmerText` | spinners in place of layout |
+| Nothing to show: an empty list, no results, an error page, offline | `EmptyState` (`scene`, `size="sm"` in menus, `announce` for live search) | a line of gray text |
+| A price, total or count that changes on screen | `RollingNumber` (`format` for currency and units, `startFrom` to count up) | a number swapped without motion |
 | Turn an SVG icon or Material shape into a word and back, or one word into another (`Save` to `Saved`, a changing word in a headline) | `Morphing` | |
 | Decorative or masked Material shapes | `Shape`, `shape-*` mask utilities | custom SVG blobs |
 | AI chat: scrolling log that follows a streaming reply | `Conversation` + `ConversationContent` + `ConversationScrollButton` | a div with scrollIntoView on every token |
 | AI chat: one turn (user bubble, assistant prose, actions) | `Message`, `MessageContent` (bring your own markdown renderer), `MessageActions` | cards per message |
 | AI chat: the composer (send/stop, attachments, suggestions) | `PromptInput` + parts | a `TextField` and a button |
+| AI chat: @ files and people, / commands, in any textarea | `Mentions` around the textarea, `MentionButton` in the toolbar | a rich text editor |
+| AI chat: the assistant needs answers before it goes on (clarifying questions) | `Questionnaire` (`questions` from a tool call, `onSubmit` sends the answers back) | a form or dialog in the chat |
+| AI chat: messages sent while the agent is still busy | `TaskQueue` above a `PromptInput queue` | a blocked prompt, or `Plan` (those are the steps of one task) |
 | Pick a model and per-model reasoning effort | `ModelSelector` | a `Select` field |
 | Dictation button with a live voice shape | `VoiceInput` + `useMicrophoneLevel` | |
 | Show voice activity (`ribbon` or `fog`) or follow timed words | `VoiceOrb`, `LiveTranscript` | |
@@ -167,17 +180,18 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | An agent's multi-step plan | `Plan` + `PlanStep` | a checklist by hand |
 | Generated code or a preview beside the chat (sheet on phones) | `Artifact` (+ `ArtifactCard` in the message) | a dialog |
 
-### Preview SVG Shaders (26, Expressive CLI only)
+### Preview SVG Shaders (34, Expressive CLI only)
 
-Pure-SVG ASCII art, scenes, backgrounds, type and effects that pause off-screen and respect reduced motion. Full APIs are in `references/components/shaders.md` (install with `npx @grenishrai/expressive add <slug>`; not published to the shadcn registry yet):
+Pure-SVG paper, ASCII art, scenes, backgrounds, type and effects that pause off-screen and respect reduced motion. Full APIs are in `references/components/shaders.md` (install with `npx @grenishrai/expressive add <slug>`; not published to the shadcn registry yet):
 
-- **ASCII:** `ascii-phoenix`, `ascii-yin-yang`, `ascii-loong`, `ascii-koi`, `ascii-rose`, `ascii-donut`, `ascii-brain`, `ascii-hand`, `ascii-peaks`
-- **Scenes:** `sunset`, `aurora`, `meadow`
-- **Backgrounds:** `nebula`, `dither`, `echo`, `silk`, `mesh-gradient`, `topo-waves`, `dot-field`, `warp-grid`
-- **Type:** `neon-script`, `liquid`, `chromatic`
+- **Paper:** `paper-crane`
+- **ASCII:** `ascii-reach`, `ascii-phoenix`, `ascii-yin-yang`, `ascii-loong`, `ascii-koi`, `ascii-rose`, `ascii-donut`, `ascii-brain`, `ascii-hand`, `ascii-peaks`
+- **Scenes:** `cloudscape`, `hedgerow`, `sunset`, `aurora`, `meadow`
+- **Backgrounds:** `umbra`, `ethereal`, `milky-way`, `nebula`, `dither`, `echo`, `silk`, `mesh-gradient`, `topo-waves`, `dot-field`, `warp-grid`
+- **Type:** `guilloche`, `neon-script`, `liquid`, `chromatic`
 - **Effects:** `grain`, `goo`, `halftone`
 
-`liquid`, `chromatic`, `goo` and `halftone` are wrappers: they filter whatever you put inside them. `grain` is an overlay: put it inside a positioned parent.
+`liquid`, `chromatic`, `goo` and `halftone` are wrappers: they filter whatever you put inside them. `paper-crane` wraps one card and acts out its `state`: `card`, `crane`, `flying` or `away`. `grain` is an overlay: put it inside a positioned parent.
 
 ## The token vocabulary (cheat sheet)
 

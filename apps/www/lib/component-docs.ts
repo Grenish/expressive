@@ -2278,6 +2278,195 @@ export function PeopleField() {
       "Loading and empty messages are announced politely. Helper and error text are associated with the field.",
     ],
   },
+  search: {
+    overview:
+      "Search is a bar that opens into results as people type. On larger screens they hang under the bar; on phones the bar grows into a full-screen view. Use it to look through content: mail, places, recipes, docs. To pick a value in a form, use [Combobox](/docs/components/combobox), and to run commands, use the [Command palette](/docs/components/command-palette).",
+    usage: `import { Search } from "@/components/expressive/search";
+
+// Everything is already in the browser: Search matches and sorts it.
+export function RecipeSearch({ recipes }: { recipes: { slug: string; title: string; minutes: number }[] }) {
+  return (
+    <Search
+      label="Search recipes"
+      shortcut="/"
+      items={recipes.map((recipe) => ({
+        value: recipe.slug,
+        label: recipe.title,
+        trailing: \`\${recipe.minutes} min\`,
+        href: \`/recipes/\${recipe.slug}\`,
+      }))}
+      // Before anything is typed.
+      suggestions={[{ value: "quick", label: "Under 20 minutes", href: "/recipes?max=20" }]}
+      // Enter with no row highlighted.
+      onSearch={(query) => location.assign(\`/recipes?q=\${encodeURIComponent(query)}\`)}
+    />
+  );
+}`,
+    guides: [
+      {
+        title: "Search on your server",
+        intro: ["Keep the query yourself, load `items` when it changes, and turn `filter` off so the results show in the order your server sent them."],
+        code: `import { useEffect, useState } from "react";
+import { Search, type SearchItem } from "@/components/expressive/search";
+
+export function PlaceSearch({ onPick }: { onPick: (id: string) => void }) {
+  const [query, setQuery] = useState("");
+  const [result, setResult] = useState<{ query: string; items: SearchItem[] }>({ query: "", items: [] });
+
+  useEffect(() => {
+    if (!query.trim()) return;
+    const request = new AbortController();
+    const timer = setTimeout(async () => {
+      const response = await fetch(\`/api/places?q=\${encodeURIComponent(query)}\`, { signal: request.signal }).catch(() => null);
+      if (!response?.ok) return;
+      const places: { id: string; name: string; country: string }[] = await response.json();
+      setResult({ query, items: places.map(({ id, name, country }) => ({ value: id, label: name, supportingText: country })) });
+    }, 200);
+    return () => { clearTimeout(timer); request.abort(); };
+  }, [query]);
+
+  return (
+    <Search
+      label="Search places"
+      value={query}
+      onValueChange={setQuery}
+      items={result.items}
+      filter={false}
+      loading={Boolean(query.trim()) && result.query !== query}
+      onSelect={(place) => onPick(place.value)}
+    />
+  );
+}`,
+        tips: ["While new results load, the old ones stay, so the list doesn’t blink on every letter."],
+      },
+    ],
+    props: {
+      Search: [
+        { name: "label", type: "string", description: 'Accessible name, like "Search mail". Also the placeholder, unless you set one.' },
+        { name: "items", type: "readonly SearchItem[] | readonly { label, items }[]", description: "What to search: a flat list, or groups with a heading each." },
+        { name: "suggestions", type: "same as items", description: "Shown before anything is typed. Without it, `items` are." },
+        { name: "value / defaultValue", type: "string", description: "The text (controlled / uncontrolled)." },
+        { name: "onValueChange", type: "(query: string) => void", description: "Called as the text changes." },
+        { name: "onSelect", type: "(item: SearchItem) => void", description: "Called when a row is picked. The bar then shows its label, unless the row is a link." },
+        { name: "onSearch", type: "(query: string) => void", description: "Called on Enter when no row is highlighted. Show a page of results." },
+        { name: "filter", type: "boolean", default: "true", description: "Match and sort `items` in the browser. Turn it off when your server already does." },
+        { name: "autoHighlight", type: "boolean", default: "false", description: "Highlight the best match while typing, so Enter opens it." },
+        { name: "loading", type: "boolean", default: "false", description: "Show a spinner in the bar, and `loadingText` while there is nothing to list." },
+        { name: "loadingText / emptyText", type: "ReactNode", default: '"Searching…" / "No results"', description: "Messages in the view when there are no rows." },
+        { name: "view", type: '"auto" | "docked" | "fullscreen"', default: '"auto"', description: "Where results show. `auto` is full-screen below 600px and docked above." },
+        { name: "size", type: '"sm" | "md"', default: '"md"', description: "56px high, or 40px to fit an app bar." },
+        { name: "shortcut", type: "string", description: 'Keys that focus the bar from anywhere on the page, like `"/"` or `"mod+k"`. Shown as a hint at the end of the bar.' },
+        { name: "placeholder", type: "string", default: "label", description: "Text in the empty bar." },
+        { name: "leadingIcon / trailing", type: "ReactNode", description: "Replace the magnifying glass, or add an avatar or a voice button at the end." },
+        { name: "children", type: "ReactNode", description: "Shown above the results in the open view: filter chips, for example." },
+        { name: "name / disabled", type: "string / boolean", description: "Form field name, and the disabled state." },
+        { name: "clearLabel / backLabel", type: "string", default: '"Clear search" / "Close search"', description: "Accessible names of the buttons." },
+        { name: "portalContainer", type: "HTMLElement | ShadowRoot | ref", default: "document.body", description: "Mount the results inside a scoped theme or dialog." },
+        motionProp,
+        className,
+      ],
+      SearchItem: [
+        { name: "value", type: "string", description: "Unique, and the same between requests: a record’s ID." },
+        { name: "label", type: "string", description: "Shown in the row and matched against the text." },
+        { name: "supportingText", type: "ReactNode", description: "A second, quieter line. Not matched; use `keywords` for that." },
+        { name: "keywords", type: "readonly string[]", description: "Other words that find it: a synonym, a sender, a folder." },
+        { name: "icon / trailing", type: "ReactNode", description: "At the start and the end of the row." },
+        { name: "href", type: "string", description: "Makes the row a link." },
+        { name: "onSelect", type: "(event) => void", description: "Called when this row is picked. Call `event.preventDefault()` to use your router instead of `href`." },
+        { name: "disabled", type: "boolean", description: "Show the row, but skip it." },
+      ],
+    },
+    notes: [
+      "Words match in any order and without accents, so “cafe tiles” finds “Tiles for the café”. Initials work too: “lr” finds “Lemon risotto”. Matched letters are bold.",
+      "Groups move up with their best match. The rows inside each one do the same.",
+    ],
+    accessibility: [
+      "The bar is a search landmark with a combobox in it. Focus stays in the field while the arrow keys move through the rows, Enter picks and Escape closes.",
+      "Loading and empty messages are announced politely.",
+      "The full-screen view is a dialog: focus moves into it, and returns to the bar when it closes.",
+      "A shortcut that is a single key waits while someone is typing in another field.",
+    ],
+  },
+  "command-palette": {
+    overview:
+      "The command palette puts every action and page of an app behind one shortcut: press ⌘K or Ctrl+K, type a few letters, press Enter. A command can open another page of commands, such as a list of themes. It suits apps people use all day. Keep a visible button or menu for each action too, since a palette only helps people who know it’s there.",
+    usage: `import { CommandPalette } from "@/components/expressive/command-palette";
+import { Button } from "@/components/expressive/button";
+
+export function AppCommands({ createFile, setTheme }: { createFile: () => void; setTheme: (theme: string) => void }) {
+  return (
+    <CommandPalette
+      trigger={<Button variant="tonal">Commands</Button>}
+      items={[
+        {
+          label: "Actions",
+          items: [
+            { value: "new", label: "New file", shortcut: "mod+shift+n", onSelect: createFile },
+            {
+              value: "theme",
+              label: "Change theme",
+              keywords: ["dark mode", "color"],
+              // Opens another page of the palette.
+              items: [
+                { value: "light", label: "Light", onSelect: () => setTheme("light") },
+                { value: "dark", label: "Dark", onSelect: () => setTheme("dark") },
+              ],
+            },
+          ],
+        },
+        {
+          label: "Go to",
+          items: [
+            { value: "home", label: "Home", href: "/" },
+            { value: "settings", label: "Settings", href: "/settings", keywords: ["preferences"] },
+          ],
+        },
+      ]}
+    />
+  );
+}`,
+    props: {
+      CommandPalette: [
+        { name: "items", type: "readonly Command[] | readonly { label, items }[]", description: "The commands: a flat list, or groups with a heading each." },
+        { name: "open / defaultOpen", type: "boolean", description: "Whether it’s open (controlled / uncontrolled)." },
+        { name: "onOpenChange", type: "(open: boolean) => void", description: "Called when it opens or closes." },
+        { name: "shortcut", type: "string | null", default: '"mod+k"', description: "Keys that open and close it from anywhere. `mod` is ⌘ on a Mac and Ctrl elsewhere. `null` turns it off." },
+        { name: "trigger", type: "ReactElement", description: "A button that opens it too, for people who don’t know the shortcut and for phones." },
+        { name: "label", type: "string", default: '"Command palette"', description: "Accessible name." },
+        { name: "placeholder", type: "string", default: '"Type a command or search"', description: "Text in the empty field." },
+        { name: "onValueChange", type: "(query: string) => void", description: "Called as people type, to load more commands." },
+        { name: "loading", type: "boolean", default: "false", description: "Show a spinner in the field, and `loadingText` while there is nothing to list." },
+        { name: "loadingText / emptyText", type: "ReactNode", default: '"Loading…" / "No commands found"', description: "Messages when there are no rows." },
+        { name: "labels", type: "{ move?, run?, back?, close? }", description: "Names for the keys in the footer and the back button, for translation." },
+        motionProp,
+        className,
+      ],
+      Command: [
+        { name: "value", type: "string", description: "Unique among all commands, nested ones too." },
+        { name: "label", type: "string", description: "Shown in the row and matched against the text." },
+        { name: "onSelect", type: "() => void", description: "Runs the command. The palette closes first." },
+        { name: "href", type: "string", description: "Makes the row a link." },
+        { name: "items", type: "same as CommandPalette’s", description: "Opens another page with these commands." },
+        { name: "placeholder", type: "string", description: "The field’s placeholder on that page." },
+        { name: "shortcut", type: "string", description: 'Shown at the end of the row, like `"mod+n"`. Only shown: listen for it in your app.' },
+        { name: "keepOpen", type: "boolean", default: "false", description: "Leave the palette open, for commands people run several times in a row." },
+        { name: "keywords", type: "readonly string[]", description: "Other words that find it." },
+        { name: "icon / supportingText / trailing", type: "ReactNode", description: "At the start of the row, on a second line and at the end." },
+        { name: "disabled", type: "boolean", description: "Show the row, but skip it." },
+      ],
+    },
+    notes: [
+      "Typing on the first page also searches nested commands. “dark” finds “Change theme › Dark” without opening the theme page.",
+      "To use your router, give a command `onSelect: () => router.push(\"/settings\")` instead of `href`.",
+      "Shortcuts shown on rows don’t run by themselves. `useShortcut(\"mod+shift+n\", createFile)` from the shared `shortcut` file installed with it listens for one.",
+    ],
+    accessibility: [
+      "It’s a modal dialog. Focus goes to the field and returns to where it was on closing.",
+      "The arrow keys move through the rows and wrap around. Enter runs the highlighted one, and there always is one.",
+      "Escape, or Backspace in an empty field, goes back a page. Escape on the first page closes the palette.",
+      "The keys in the footer are a visual hint, hidden from screen readers and on touch screens.",
+    ],
+  },
   "number-field": {
     overview:
       "Number field takes a quantity, a price or a measurement. Type it, or step it with the − and + buttons, the arrow keys or a held press. Use `format` to show a currency or unit. For a rough value on a scale, where the exact number matters less, use a [Slider](/docs/components/slider).",
@@ -2335,6 +2524,485 @@ export function OrderFields() {
     notes: [
       "Don’t use it for phone numbers, card numbers or postcodes. Those are text that happens to use digits, so use [Text field](/docs/components/text-field) with `inputMode=\"numeric\"`.",
     ],
+  },
+  "otp-field": {
+    overview:
+      "OTP field takes a short code, one slot per character: a sign-in code from a text message, a PIN or an invite code. People can paste the whole code or let their phone fill it in, and typing moves on by itself. Set `status` while you check the code and the slots answer: they breathe while loading, hop when it’s right and shake when it isn’t.",
+    usage: `import { useState } from "react";
+import { OTPField, type OTPFieldStatus } from "@/components/expressive/otp-field";
+
+export function VerifyCode({ verify }: { verify: (code: string) => Promise<boolean> }) {
+  const [code, setCode] = useState("");
+  const [status, setStatus] = useState<OTPFieldStatus>("idle");
+
+  return (
+    <OTPField
+      label="Verification code"
+      groupSize={3}
+      value={code}
+      onValueChange={(next) => {
+        setCode(next);
+        if (status === "error") setStatus("idle");
+      }}
+      onValueComplete={async (complete) => {
+        setStatus("loading");
+        setStatus((await verify(complete)) ? "success" : "error");
+      }}
+      status={status}
+      supportingText="We sent it to your phone"
+      errorText="That code doesn’t match. Try again."
+    />
+  );
+}
+
+// Or let the form send it as soon as it’s complete.
+<form action={signIn}>
+  <OTPField label="Verification code" name="code" autoSubmit required />
+</form>`,
+    props: {
+      OTPField: [
+        { name: "label", type: "string", description: "Visible name, and the accessible name of the first slot." },
+        { name: "length", type: "number", default: "6", description: "How many characters the code has." },
+        { name: "groupSize", type: "number", description: "Put a dash after every so many slots: 3 for “123–456”." },
+        { name: "value / defaultValue", type: "string", description: "The code (controlled / uncontrolled)." },
+        { name: "onValueChange", type: "(value: string, eventDetails) => void", description: "Called with the whole code after every change." },
+        { name: "onValueComplete", type: "(value: string, eventDetails) => void", description: "Called when the last slot is filled. Check the code here." },
+        { name: "status", type: '"idle" | "loading" | "success" | "error"', default: '"idle"', description: "Where checking stands. The code can’t be changed while loading or after success." },
+        { name: "autoSubmit", type: "boolean", default: "false", description: "Submit the form once the code is complete." },
+        { name: "validationType", type: '"numeric" | "alpha" | "alphanumeric" | "none"', default: '"numeric"', description: "Which characters are allowed. Others are dropped, also when pasting. Numeric opens a number keyboard on phones." },
+        { name: "normalizeValue", type: "(value: string) => string", description: "Change what’s typed or pasted, for example to capitals." },
+        { name: "mask", type: "boolean", default: "false", description: "Show dots instead of the characters, for a PIN." },
+        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Filled or outlined slots." },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Slot height: 48, 56 or 72px. Slots share the width they’re given, so a code always fits." },
+        { name: "supportingText / errorText", type: "ReactNode", description: "Helper text, and the message that replaces it after an error." },
+        { name: "invalid", type: "boolean", default: "false", description: "The same as `status=\"error\"`." },
+        { name: "name / required / disabled / readOnly", type: "string / boolean", description: "Form field name and states." },
+        { name: "autoComplete", type: "string", default: '"one-time-code"', description: "Lets phones fill the code in from a message. Set it to `off` for a PIN." },
+        { name: "slotLabel", type: "(position, length) => string", default: '"Digit 2 of 6"', description: "Names every slot after the first, for translation." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Built on Base UI OTP Field. Every slot is a named input, and the label, helper and error text belong to the group.",
+      "The arrow keys, Home and End move between slots. Backspace deletes and steps back.",
+      "Pasting works from any slot, spaces and dashes included.",
+      "Helper text is announced when it changes, so you can use it for “Checking…”. Errors are announced too.",
+    ],
+    notes: [
+      "Don’t use it for a password or a card number. Those are long and people check them as one piece, so use [Text field](/docs/components/text-field).",
+    ],
+  },
+  "file-upload": {
+    overview:
+      "File upload takes files by dropping, picking or pasting, and shows each one going up. The edge of the drop zone is soft and swells toward a file held over it. Every file is its own progress bar, and can be canceled, retried or removed. Give it `upload` to send files right away, or leave that out to collect them for a form. To attach files to a chat message, [Prompt input](/docs/components/prompt-input) has its own way.",
+    usage: `import { FileUpload, uploadTo } from "@/components/expressive/file-upload";
+
+<FileUpload
+  label="Photos"
+  description="JPG or PNG, up to 10 MB"
+  accept="image/*"
+  multiple
+  maxSize={10e6}
+  layout="grid"
+  upload={uploadTo("/api/photos")}
+/>
+
+// Collect the files and send them with the form.
+<form action={sendClaim}>
+  <FileUpload label="Receipts" name="receipts" accept=".pdf,image/*" multiple maxFiles={5} />
+  <Button type="submit">Send</Button>
+</form>`,
+    guides: [
+      {
+        title: "Your own upload",
+        intro: [
+          "`uploadTo` sends a file as form data to one address. For anything else, like a signed URL from your storage, write the function yourself. Report the progress if you know it, and stop when the signal says so. A thrown error shows its message, and the file can be retried.",
+        ],
+        code: `import { FileUpload, type UploadFunction, uploadTo } from "@/components/expressive/file-upload";
+
+const toStorage: UploadFunction<string> = async (file, options) => {
+  const { url, key } = await createUploadUrl(file.name, file.type);
+  await uploadTo(url)(file, options);
+  return key;
+};
+
+<FileUpload
+  label="Contracts"
+  accept=".pdf"
+  multiple
+  upload={toStorage}
+  // Each item has the file, its status and what \`upload\` returned.
+  onItemsChange={(items) => setKeys(items.flatMap(({ result }) => result ?? []))}
+/>`,
+      },
+    ],
+    props: {
+      FileUpload: [
+        { name: "label", type: "string", description: "Names the drop zone and the list of files, like “Photos”. Read by screen readers." },
+        { name: "description", type: "ReactNode", description: "What fits, in a line under the call to drop something." },
+        { name: "accept", type: "string", description: 'File types, as in `<input accept>`: `"image/*"`, `".pdf,.docx"`. Dropped and pasted files are checked too.' },
+        { name: "multiple", type: "boolean", default: "false", description: "Take more than one file. Without it, a new file replaces the last one." },
+        { name: "maxSize", type: "number", description: "The largest file it takes, in bytes." },
+        { name: "maxFiles", type: "number", description: "How many files it takes." },
+        { name: "upload", type: "(file, { onProgress, signal }) => Promise<Result>", description: "Sends one file, and resolves once it has arrived. Without it the files are only collected." },
+        { name: "parallel", type: "number", default: "3", description: "How many files go up at once. The rest wait." },
+        { name: "onItemsChange", type: "(items: UploadItem[]) => void", description: "Called whenever a file is added, removed or gets further." },
+        { name: "layout", type: '"list" | "grid"', default: '"list"', description: "Rows with name and size, or tiles that show the pictures." },
+        { name: "name", type: "string", description: "Submits the files with the form around it." },
+        { name: "disabled", type: "boolean", default: "false", description: "Takes no files." },
+        { name: "labels", type: "Partial<FileUploadLabels>", description: "All of its text, for translation." },
+        motionProp,
+        className,
+      ],
+      "uploadTo(url, options)": [
+        { name: "method", type: "string", default: '"POST"', description: "The request’s method." },
+        { name: "field", type: "string", default: '"file"', description: "The form field the file is sent in." },
+        { name: "headers", type: "Record<string, string>", description: "Extra headers, like a token." },
+      ],
+      UploadItem: [
+        { name: "file", type: "File", description: "The file itself." },
+        { name: "status", type: '"ready" | "waiting" | "uploading" | "done" | "error"', description: "How far it is. `ready` is a file that is only collected." },
+        { name: "progress", type: "number | null", description: "From 0 to 1, or null when nobody knows." },
+        { name: "result", type: "Result", description: "What `upload` returned. `uploadTo` returns the response as text." },
+        { name: "error", type: "string", description: "Why it failed." },
+      ],
+    },
+    accessibility: [
+      "The drop zone is a real button that opens the file dialog, so nothing depends on dragging.",
+      "Files that don’t fit are named in an alert, with the reason. New and finished files are announced once, not at every percent.",
+      "Each button says which file it belongs to, like “Remove invoice.pdf”. After removing one, the focus goes to the next.",
+      "On touch screens, where nothing can be dropped, it asks people to choose files instead.",
+    ],
+    notes: [
+      "`accept` and `maxSize` are there to help people. Check the files again on your server.",
+      "A file dropped next to the zone is caught too, so the browser doesn’t leave the page to open it.",
+    ],
+  },
+  "color-picker": {
+    overview:
+      "Color picker chooses a color from a soft wheel. Hue goes around it, colors get paler toward the middle, and the bar below makes them darker. The rim swells toward your finger and the whole wheel turns along. `ColorPicker` is a form field that opens it in a dialog. `ColorDial` is the wheel itself, for a settings page.",
+    usage: `import { useState } from "react";
+import { ColorDial, ColorPicker } from "@/components/expressive/color-picker";
+
+export function BrandColor() {
+  const [color, setColor] = useState("#3f6fe0");
+  return (
+    <ColorPicker
+      label="Brand color"
+      value={color}
+      onValueChange={setColor}
+      swatches={["#d9446f", "#e4682f", "#2f9e5f", "#3f6fe0"]}
+    />
+  );
+}
+
+// With opacity: "#3f6fe080"
+<ColorPicker label="Highlight" name="highlight" alpha />
+
+// The wheel on its own.
+<ColorDial defaultValue="#8450d8" onValueCommitted={save} />`,
+    guides: [
+      {
+        title: "A theme from the picked color",
+        intro: [
+          "Every Expressive theme starts from one color, so a wheel is all a theme editor needs. Making the theme takes a few milliseconds. `useDeferredValue` lets the wheel go first, so dragging stays smooth.",
+        ],
+        code: `import { useDeferredValue, useState } from "react";
+import { ColorDial } from "@/components/expressive/color-picker";
+import { createTheme, themeToCss } from "@/lib/expressive/tokens/theme";
+
+export function ThemeEditor() {
+  const [seed, setSeed] = useState("#d9446f");
+  const theme = createTheme({ colors: { seed: useDeferredValue(seed) } });
+  return (
+    <>
+      <style>{themeToCss(theme)}</style>
+      <ColorDial value={seed} onValueChange={setSeed} />
+    </>
+  );
+}`,
+      },
+    ],
+    props: {
+      ColorPicker: [
+        { name: "label", type: "string", description: "Required visible label. Also names the dialog." },
+        { name: "value / defaultValue", type: "string", description: "The color as hex, like `\"#3f6fe0\"` (controlled / uncontrolled). Nothing is picked without one." },
+        { name: "onValueChange", type: "(value: string) => void", description: "Called with the new color on OK." },
+        { name: "alpha", type: "boolean", default: "false", description: "Adds an opacity bar, and two digits to the value." },
+        { name: "swatches", type: "string[]", description: "Colors to pick with one press." },
+        { name: "name", type: "string", description: "Submits the color with forms." },
+        { name: "variant", type: '"filled" | "outlined"', default: '"filled"', description: "Field style, matching DatePicker and TimePicker." },
+        { name: "placeholder / supportingText / errorText / invalid", type: "", description: "Placeholder, helper and error text, as on TextField." },
+        { name: "labels", type: "Partial<ColorPickerLabels>", description: "Accessible names, buttons and the names of the hues, for translation." },
+        { name: "open / onOpenChange", type: "boolean", description: "Control the dialog." },
+        motionProp,
+      ],
+      ColorDial: [
+        { name: "onValueChange", type: "(value: string) => void", description: "Called with every change, also while dragging." },
+        { name: "onValueCommitted", type: "(value: string) => void", description: "Called when the pointer or key is let go, for work that is too heavy to do while dragging." },
+        { name: "autoFocus", type: "boolean", default: "false", description: "Start on the wheel, for a dialog of your own." },
+        { name: "…", type: "", description: "The value, `alpha`, `swatches`, `name`, `disabled`, `labels` and `motion` props of ColorPicker." },
+      ],
+    },
+    accessibility: [
+      "Hue, saturation, brightness and opacity are sliders, so the arrow keys, Page Up, Page Down, Home and End all work.",
+      "Screen readers hear a name with the hue, like “blue”, not only a number of degrees.",
+      "The code at the top can be typed over with any CSS color, like `tomato` or `hsl(200 80% 40%)`. Escape brings the old one back.",
+      "In the dialog, Escape or a press outside leaves the color as it was.",
+    ],
+    notes: [
+      "Green takes up less of the wheel than on others, and orange and purple more, so they’re easier to hit.",
+      "Browsers with an eyedropper (Chrome and Edge) show a button to take a color from anywhere on the screen.",
+    ],
+  },
+  "rolling-number": {
+    overview:
+      "Rolling number shows a value that changes, and rolls to the new one digit by digit. Bigger places are heavier, so the digits land one after another, and a change halfway carries on at the same speed. It prints currencies, percents and units in any language, and takes its size and color from the text around it.",
+    usage: `import { RollingNumber } from "@/components/expressive/rolling-number";
+
+<p className="text-display-small">
+  <RollingNumber value={total} format={{ style: "currency", currency: "EUR" }} />
+</p>
+
+// Counts up the first time it scrolls into view.
+<RollingNumber value={48260} startFrom={0} />
+
+// Another color while it rolls.
+<RollingNumber
+  value={price}
+  className="data-[rolling=down]:text-error data-[rolling=up]:text-primary"
+/>`,
+    props: {
+      RollingNumber: [
+        { name: "value", type: "number", description: "The number to show." },
+        { name: "format", type: "Intl.NumberFormatOptions", description: "How to print it: currency, percent, units, decimals." },
+        { name: "locale", type: "string", description: "The language to print it in, like `\"de-DE\"`. Defaults to the reader’s own." },
+        { name: "trend", type: '"auto" | "up" | "down"', default: '"auto"', description: "Which way the digits roll. `auto` rolls up when the number grows, and down when it shrinks." },
+        { name: "startFrom", type: "number", description: "Rolls from this number the first time it scrolls into view." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Screen readers get the plain number, never the rolling digits. Changes aren’t announced. If one matters right away, put the number in a live region of your own.",
+      "Under reduced motion the number changes at once.",
+    ],
+    notes: [
+      "`data-rolling` is `up` or `down` while the digits move, for a color that goes away again.",
+      "At rest it’s plain text, so kerning, selecting and copying work as usual.",
+      "On a page rendered on a server, set `locale`. Server and browser may not agree on the reader’s language otherwise.",
+    ],
+  },
+  "empty-state": {
+    overview:
+      "Empty state fills a place where there is nothing to show yet: an empty list, a search without results, a page that didn’t load. A small character says at a glance what happened. It looks at the pointer, blinks a few times and then keeps still. Change the `scene`, and the same shapes morph into the next one.",
+    usage: `import { Button } from "@/components/expressive/button";
+import { EmptyState } from "@/components/expressive/empty-state";
+
+<EmptyState title="No trips yet" description="Plan your first one, and it will show up here.">
+  <Button>Plan a trip</Button>
+</EmptyState>
+
+// Results that change while someone types.
+<EmptyState size="sm" scene="search" title="Nothing found" announce />
+
+// A page that didn’t load.
+<EmptyState scene="error" title="Your trips didn’t load">
+  <Button onClick={retry}>Try again</Button>
+</EmptyState>`,
+    props: {
+      EmptyState: [
+        { name: "title", type: "ReactNode", description: "What’s going on, in a few words." },
+        { name: "description", type: "ReactNode", description: "What belongs here, or what to do about it." },
+        { name: "children", type: "ReactNode", description: "The way on, usually one or two buttons." },
+        { name: "scene", type: '"nothing" | "search" | "error" | "offline" | "done"', default: '"nothing"', description: "What happened. Another scene morphs into place." },
+        { name: "icon", type: "ReactNode", description: "Your own icon instead of the face." },
+        { name: "media", type: "ReactNode", description: "Your own picture instead of the character, or `null` for none." },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "`sm` fits a menu or a small card, with the picture beside the text. `lg` fills a page." },
+        { name: "align", type: '"center" | "start"', default: '"center"', description: "How the text is aligned." },
+        { name: "level", type: "1 – 6", default: "3", description: "Heading level of the title." },
+        { name: "announce", type: "boolean", default: "false", description: "Read it out when it appears." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The character is hidden from screen readers. The title and description have to say it all.",
+      "The title is a heading. Set `level` so that it fits the rest of the page.",
+      "Use `announce` for results that change while someone types. A page that was empty from the start doesn’t need it.",
+      "Under reduced motion it doesn’t blink or look around, and scenes change at once.",
+    ],
+    notes: ["Say what will be here and how to get there. “No data” helps nobody."],
+  },
+  stepper: {
+    overview:
+      "Stepper shows where someone is in a checkout, a setup or a long form. One blob marks the step. It has as many sides as the step’s number, and runs along the line to the next one, filling it as it goes. Give the steps some `content` and it shows the right part, too. To switch between views that have no order, use [Tabs](/docs/components/tabs).",
+    usage: `import { useState } from "react";
+import { Button } from "@/components/expressive/button";
+import { Stepper } from "@/components/expressive/stepper";
+
+export function Checkout() {
+  const [step, setStep] = useState(0);
+  return (
+    <>
+      <Stepper
+        label="Checkout"
+        value={step}
+        onValueChange={setStep}
+        steps={[
+          { label: "Address", content: <AddressForm /> },
+          { label: "Payment", content: <PaymentForm />, error: cardDeclined },
+          { label: "Gift note", content: <NoteForm />, optional: true },
+        ]}
+      />
+      <Button onClick={() => setStep(step + 1)}>Next</Button>
+    </>
+  );
+}
+
+// Nothing to press: where an order is.
+<Stepper
+  label="Your order"
+  orientation="vertical"
+  value={2}
+  steps={[{ label: "Ordered" }, { label: "Packed" }, { label: "On its way", busy: true }, { label: "Delivered" }]}
+/>`,
+    props: {
+      Stepper: [
+        { name: "steps", type: "Step[]", description: "The steps, in order." },
+        { name: "label", type: "string", description: "Accessible name of the list, like “Checkout”." },
+        { name: "value / defaultValue", type: "number", default: "0", description: "The current step, counted from 0 (controlled / uncontrolled). Set it to the number of steps when everything is done." },
+        { name: "onValueChange", type: "(value: number) => void", description: "Called when a step is pressed. Without it, or a `defaultValue`, the steps can’t be pressed." },
+        { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "In a vertical stepper, content opens under the step’s own label." },
+        { name: "navigation", type: '"visited" | "all" | "none"', default: '"visited"', description: "Which steps can be pressed: those already seen, all of them, or none." },
+        { name: "labels", type: "Partial<StepperLabels>", description: "Words for screen readers and “Optional”, for translation." },
+        motionProp,
+        className,
+      ],
+      Step: [
+        { name: "label", type: "ReactNode", description: "One or two words." },
+        { name: "description", type: "ReactNode", description: "A second line, like a date." },
+        { name: "icon", type: "ReactNode", description: "Shown instead of the number." },
+        { name: "content", type: "ReactNode", description: "What belongs to this step." },
+        { name: "optional", type: "boolean", default: "false", description: "Can be skipped, and says so." },
+        { name: "error", type: "boolean", default: "false", description: "Something here needs fixing." },
+        { name: "busy", type: "boolean", default: "false", description: "Something is being checked or is on its way." },
+        { name: "disabled", type: "boolean", default: "false", description: "Can’t be pressed." },
+      ],
+    },
+    accessibility: [
+      "It’s an ordered list, and the current step has `aria-current=\"step\"`. Screen readers hear “Completed”, “Error” or “Optional” with the label.",
+      "Steps that can be pressed are buttons. The others are plain text, so the keyboard doesn’t stop there.",
+      "Each step’s content is a group with the step’s name.",
+      "Under reduced motion the blob changes place at once.",
+    ],
+    notes: [
+      "Contents stay in place once they were seen, so going back doesn’t lose what was typed.",
+      "It doesn’t check anything itself. Check the step in your Next button, and set `error` on the one that needs fixing.",
+      "In a narrow place the labels make room, and only the current one is shown.",
+    ],
+  },
+  "swipe-actions": {
+    overview:
+      "Swipe actions hide behind a row. Swipe it a little to uncover them, or all the way to do the first one. In a group the rows hold on to each other: the neighbors come along a little, until the row snaps free. Put it around any row, in a [List](/docs/components/list), an inbox or a playlist.",
+    usage: `import { SwipeActions, SwipeActionsGroup } from "@/components/expressive/swipe-actions";
+
+<SwipeActionsGroup aria-label="Inbox">
+  {mails.map((mail) => (
+    <SwipeActions
+      key={mail.id}
+      start={{ label: "Read", icon: <MailOpen />, onAction: () => markAsRead(mail) }}
+      end={[
+        { label: "Delete", icon: <Trash />, color: "error", dismiss: true, onAction: () => remove(mail) },
+        { label: "Archive", icon: <Archive />, color: "tertiary", dismiss: true, onAction: () => archive(mail) },
+      ]}
+    >
+      <MailRow mail={mail} />
+    </SwipeActions>
+  ))}
+</SwipeActionsGroup>`,
+    props: {
+      SwipeActions: [
+        { name: "start / end", type: "SwipeAction | SwipeAction[]", description: "What’s behind each side. The first one sits at the edge, and a full swipe does it." },
+        { name: "fullSwipe", type: "boolean", default: "true", description: "Swiping all the way does the first action. Turn it off, and it has to be pressed." },
+        { name: "disabled", type: "boolean", default: "false", description: "The row stays put." },
+        { name: "contentClassName", type: "string", description: "Classes for the part that moves." },
+        motionProp,
+        className,
+      ],
+      SwipeAction: [
+        { name: "label", type: "string", description: "What it does. Shown once a full swipe would do it." },
+        { name: "icon", type: "ReactNode", description: "Its icon." },
+        { name: "color", type: '"primary" | "secondary" | "tertiary" | "error" | "neutral"', default: '"secondary"', description: "Its color." },
+        { name: "onAction", type: "() => unknown", description: "Does it. With `dismiss` this comes after the row has left. Return `false` to bring the row back." },
+        { name: "dismiss", type: "boolean", default: "false", description: "The row slides out and closes, for deleting and archiving." },
+      ],
+      SwipeActionsGroup: [{ name: "aria-label", type: "string", description: "Names the list. The rows in it are its items, and only one is open at a time." }],
+    },
+    accessibility: [
+      "The actions are real buttons. Tab to one, and the row uncovers it. Escape closes the row again.",
+      "Not everyone finds out about swiping, or can do it. Offer the same actions elsewhere, like in a [Menu](/docs/components/menu).",
+      "Scrolling with a finger works as usual. Only a sideways swipe moves the row.",
+      "Under reduced motion the row still follows the finger, but nothing springs.",
+    ],
+    notes: [
+      "For actions that can’t be undone, turn off `fullSwipe` or show a [Snackbar](/docs/components/snackbar) with Undo.",
+      "Give the moving part a background, or the actions show through it.",
+      "Add `data-swipe-ignore` to something inside a row that has its own sideways drag, like a slider.",
+    ],
+  },
+  rating: {
+    overview:
+      "Rating asks how much people like something, or shows what others thought. Empty marks are small dots; as the rating sweeps past, each one turns and grows into a star. Press a mark or drag across them. Use hearts, suns or any other Material shape instead of stars. For a value on a longer scale, use a [Slider](/docs/components/slider).",
+    usage: `import { useState } from "react";
+import { Rating } from "@/components/expressive/rating";
+
+export function RateRecipe() {
+  const [stars, setStars] = useState(0);
+  return (
+    <Rating
+      label="Rate this recipe"
+      size="lg"
+      value={stars}
+      onValueChange={setStars}
+      labels={["Rather not", "It was fine", "Good", "Really good", "Loved it"]}
+    />
+  );
+}
+
+// An average, to the nearest tenth.
+<Rating label="Average rating" value={4.3} readOnly size="sm" />
+
+// Half steps, and another shape.
+<Rating label="How spicy?" shape="soft-burst" color="tertiary" max={3} step={0.5} name="heat" />`,
+    props: {
+      Rating: [
+        { name: "label", type: "string", description: 'Accessible name, like "Rate this recipe". Not shown.' },
+        { name: "value / defaultValue", type: "number", default: "0", description: "The rating (controlled / uncontrolled). 0 is not rated. With `readOnly` it can be any fraction." },
+        { name: "onValueChange", type: "(value: number) => void", description: "Called when it changes, and at every mark while dragging." },
+        { name: "max", type: "number", default: "5", description: "How many marks." },
+        { name: "step", type: "1 | 0.5", default: "1", description: "The smallest difference people can choose." },
+        { name: "shape", type: '"star" | MaterialShapeName', default: '"star"', description: "What a full mark looks like: a star, or one of the 35 [Material shapes](/docs/components/shape)." },
+        { name: "emptyShape", type: '"star" | MaterialShapeName', default: '"circle"', description: "What an empty mark looks like. A read-only rating uses `shape`, so the marks keep their size." },
+        { name: "color", type: '"primary" | "secondary" | "tertiary" | "error"', default: '"primary"', description: "Color of the full marks." },
+        { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "Mark size: 20, 32 or 48px." },
+        { name: "labels", type: "readonly string[]", description: "A word for each whole mark, lowest first, shown beside the rating." },
+        { name: "clearable", type: "boolean", default: "true", description: "Pressing the current rating again takes it back to 0." },
+        { name: "readOnly", type: "boolean", default: "false", description: "Show a rating instead of asking for one." },
+        { name: "formatValue", type: "(value, max) => string", default: '"4 out of 5"', description: "What screen readers hear, for translation." },
+        { name: "name / required / disabled", type: "string / boolean", description: "Form field name and states." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "It’s a radio group: the arrow keys change the rating and screen readers hear “4 out of 5”, with the word from `labels` if there is one.",
+      "Number keys set a rating directly. Backspace, Delete or 0 clears it.",
+      "A read-only rating is one image with a name like “Average rating: 4.3 out of 5”.",
+      "A small rating is under 24px high. Use `md` or larger for one people press.",
+    ],
+    notes: ["Dragging up or down on a phone still scrolls the page. Only dragging sideways changes the rating."],
   },
   select: {
     overview:
@@ -3243,7 +3911,7 @@ export function MessageMarkdown({ children }: { children: string }) {
   },
   "prompt-input": {
     overview:
-      "The prompt input is where a conversation is typed: a textarea that grows with the prompt, a toolbar for attachments, a model picker and voice, and a send button. While the reply is on its way the send button morphs, round to square, into a stop button. Files are accepted when you set `accept`: then the attach button, pasting and dropping files all add them, as removable chips. Suggestions fill the textarea when picked.",
+      "The prompt input is where a conversation is typed: a textarea that grows with the prompt, a toolbar for attachments, a model picker and voice, and a send button. While the reply is on its way the send button morphs, round to square, into a stop button. Files are accepted when you set `accept`: then the attach button, pasting and dropping files all add them, as removable chips. Suggestions fill the textarea when picked. Add [Mentions](/docs/components/mentions) to type “@” for a file and “/” for a command, or a [Task queue](/docs/components/task-queue) to line up messages while the assistant is busy.",
     usage: `import {
   PromptInput, PromptInputAttachButton, PromptInputAttachments, PromptInputSubmit,
   PromptInputTextarea, PromptInputToolbar, PromptInputTools,
@@ -3263,7 +3931,8 @@ export function MessageMarkdown({ children }: { children: string }) {
     props: {
       PromptInput: [
         { name: "onSubmit", type: "({ text, files }, event) => void", description: "Called on Enter or the send button. Uncontrolled prompts clear themselves afterwards." },
-        { name: "status", type: '"submitted" | "streaming" | "ready" | "error"', default: '"ready"', description: "While submitted or streaming, Enter does nothing and the send button becomes stop." },
+        { name: "status", type: '"submitted" | "streaming" | "ready" | "error"', default: '"ready"', description: "While submitted or streaming, Enter does nothing and the send button becomes stop. Set `queue` to change that." },
+        { name: "queue", type: "boolean", default: "false", description: "Keep taking messages while a reply is on its way. The stop button turns back into send once something is typed. Show them in a [Task queue](/docs/components/task-queue)." },
         { name: "onStop", type: "() => void", description: "Called by the stop button." },
         { name: "value / defaultValue", type: "string", description: "The text (controlled / uncontrolled)." },
         { name: "onValueChange", type: "(value: string) => void", description: "Called as the text changes." },
@@ -3276,7 +3945,7 @@ export function MessageMarkdown({ children }: { children: string }) {
         { name: "placeholder", type: "string", default: '"Ask anything"', description: "Placeholder. The accessible name defaults to \"Message\"; set `aria-label` to change it." },
       ],
       PromptInputSubmit: [
-        { name: "labels", type: "{ send?, stop? }", description: "Accessible names, for translation." },
+        { name: "labels", type: "{ send?, stop?, queue? }", description: "Accessible names, for translation." },
         motionProp,
       ],
       PromptInputAttachButton: [{ name: "label", type: "string", default: '"Attach files"', description: "Accessible name. Pass children for your own icon." }],
@@ -3288,16 +3957,69 @@ export function MessageMarkdown({ children }: { children: string }) {
       ],
       "Other parts": [
         { name: "PromptInputToolbar / PromptInputTools", type: "", description: "The row under the textarea, and its leading group." },
-        { name: "usePromptInput()", type: "", description: "The prompt's `value`, `setValue`, `files`, `status` and more, for your own tools." },
+        { name: "usePromptInput()", type: "", description: "The prompt's `value`, `setValue`, `files`, `openFileDialog`, `status` and more, for your own tools." },
       ],
     },
     accessibility: [
       "Enter sends and Shift+Enter starts a new line. Enter that confirms an input method composition (Japanese, Chinese, Korean…) never sends.",
       "The textarea is named \"Message\" by default; the placeholder isn't used as its name.",
-      "The send button's name follows its role: \"Send\", then \"Stop\" while a reply streams.",
+      "The send button's name follows its role: \"Send\", then \"Stop\" while a reply streams, or \"Queue\" with `queue` and something typed.",
       "Attachments are input chips in a labelled group; removing one returns focus to the textarea.",
     ],
     guides: [
+      {
+        title: "Mentions and commands",
+        intro: [
+          "Wrap the textarea in [Mentions](/docs/components/mentions), which is its own component: `npx @grenishrai/expressive add mentions`. Inside the prompt, `usePromptInput()` has the attached files, so “@” can list them, and the actions a command needs. A command with `onSelect` runs right away. One without stays in the text for your backend to read.",
+        ],
+        code: `import { useState } from "react";
+import { type Mention, MentionButton, Mentions } from "@/components/expressive/mentions";
+import {
+  PromptInput, PromptInputAttachButton, PromptInputAttachments, PromptInputSubmit,
+  PromptInputTextarea, PromptInputToolbar, PromptInputTools, usePromptInput,
+} from "@/components/expressive/prompt-input";
+
+function PromptField({ onMentionsChange }: { onMentionsChange: (mentions: Mention[]) => void }) {
+  const { files, setValue, openFileDialog } = usePromptInput();
+  return (
+    <Mentions
+      onMentionsChange={onMentionsChange}
+      sources={[
+        { trigger: "@", label: "Attached files", items: files.map((file) => ({ value: file.name, label: file.name })) },
+        {
+          trigger: "/",
+          label: "Commands",
+          items: [
+            { value: "summarize", label: "summarize", supportingText: "The main points, in a few lines" },
+            { value: "attach", label: "attach", supportingText: "Add a file from this device", onSelect: openFileDialog },
+            { value: "clear", label: "clear", supportingText: "Start with an empty prompt", onSelect: () => setValue("") },
+          ],
+        },
+      ]}
+    >
+      <PromptInputTextarea placeholder="Ask anything, @ for files" />
+    </Mentions>
+  );
+}
+
+export function Composer({ send }: { send: (text: string, files: File[], mentioned: string[]) => void }) {
+  const [mentions, setMentions] = useState<Mention[]>([]);
+  return (
+    <PromptInput accept="image/*,.pdf" onSubmit={({ text, files }) => send(text, files, mentions.map(({ item }) => item.value))}>
+      <PromptInputAttachments />
+      <PromptField onMentionsChange={setMentions} />
+      <PromptInputToolbar>
+        <PromptInputTools>
+          <PromptInputAttachButton />
+          <MentionButton trigger="@" label="Mention a file" />
+          <MentionButton trigger="/" label="Run a command" />
+        </PromptInputTools>
+        <PromptInputSubmit />
+      </PromptInputToolbar>
+    </PromptInput>
+  );
+}`,
+      },
       {
         title: "With the AI SDK",
         intro: [
@@ -3348,6 +4070,350 @@ export function Chat() {
   );
 }`,
       },
+    ],
+  },
+  mentions: {
+    overview:
+      "Mentions let people bring things into a prompt by typing: “@” for a file, a person or a page, “/” for a command. A list opens at the caret, and picking a row writes its name into the text. Wrap the textarea of a [Prompt input](/docs/components/prompt-input), a [Text field](/docs/components/text-field) or one of your own. The text stays plain text, so copying, undo and sending work as before.",
+    usage: `import { useState } from "react";
+import { MentionButton, Mentions, type Mention } from "@/components/expressive/mentions";
+import {
+  PromptInput, PromptInputSubmit, PromptInputTextarea, PromptInputToolbar, PromptInputTools,
+} from "@/components/expressive/prompt-input";
+
+export function Composer({ files, send, clear }: ComposerProps) {
+  const [mentions, setMentions] = useState<Mention[]>([]);
+
+  return (
+    <PromptInput onSubmit={({ text }) => send(text, mentions.map(({ item }) => item.value))}>
+      <Mentions
+        onMentionsChange={setMentions}
+        sources={[
+          { trigger: "@", label: "Files", items: files.map((file) => ({ value: file.id, label: file.name, supportingText: file.folder })) },
+          {
+            trigger: "/",
+            label: "Commands",
+            items: [
+              // Stays in the text, for your backend to read.
+              { value: "plan", label: "plan", supportingText: "Think it through first" },
+              // Runs right away and leaves nothing behind.
+              { value: "clear", label: "clear", supportingText: "Start a new chat", onSelect: clear },
+            ],
+          },
+        ]}
+      >
+        <PromptInputTextarea placeholder="Ask anything, @ for files" />
+      </Mentions>
+      <PromptInputToolbar>
+        <PromptInputTools>
+          <MentionButton trigger="@" label="Mention a file" />
+        </PromptInputTools>
+        <PromptInputSubmit />
+      </PromptInputToolbar>
+    </PromptInput>
+  );
+}`,
+    guides: [
+      {
+        title: "Mentions outside a prompt",
+        intro: ["Any textarea works, with any trigger. Pass the text as `value` when your code also changes it, so the tint stays in step."],
+        code: `import { useState } from "react";
+import { Mentions, findMentions } from "@/components/expressive/mentions";
+import { TextField } from "@/components/expressive/text-field";
+
+const sources = [
+  { trigger: "@", label: "People", items: people },
+  { trigger: "#", label: "Issues", items: issues },
+];
+
+export function CommentField({ save }: { save: (text: string, people: string[]) => void }) {
+  const [text, setText] = useState("");
+  return (
+    <Mentions sources={sources} value={text}>
+      <TextField label="Comment" multiline value={text} onValueChange={setText} />
+    </Mentions>
+  );
+}
+
+// Later, or on your server: who does a saved comment mention?
+const names = findMentions(comment.text, sources).map(({ item }) => item.label);`,
+      },
+    ],
+    props: {
+      Mentions: [
+        { name: "sources", type: "readonly MentionSource[]", description: "One entry per trigger character." },
+        { name: "children", type: "ReactNode", description: "The textarea, or a component with one in it." },
+        { name: "onMentionsChange", type: "(mentions: Mention[]) => void", description: "Called when the mentions in the text change. Each has its `item`, `trigger`, `start` and `end`." },
+        { name: "value", type: "string", description: "The text, for a textarea outside a PromptInput that your code also changes." },
+        { name: "side", type: '"top" | "bottom"', default: '"top"', description: "Where the list opens. It flips when there’s no room." },
+        { name: "loadingText", type: "ReactNode", default: '"Searching…"', description: "Shown while a source loads with nothing to list." },
+        { name: "countLabel", type: "(count: number) => string", default: '"3 suggestions"', description: "Announced when the list opens, for translation." },
+        { name: "portalContainer", type: "HTMLElement | ShadowRoot | ref", default: "document.body", description: "Mount the list inside a scoped theme or dialog." },
+        motionProp,
+        className,
+      ],
+      MentionSource: [
+        { name: "trigger", type: "string", description: "The character that opens the list." },
+        { name: "items", type: "readonly MentionItem[] | readonly { label, items }[]", description: "What can be mentioned: a flat list, or groups with a heading each." },
+        { name: "label", type: "string", description: 'Names the list for screen readers, like "Files".' },
+        { name: "at", type: '"anywhere" | "start"', default: '"anywhere", "start" for "/"', description: "Where the trigger counts: after any space, or only at the start of the text." },
+        { name: "onQueryChange", type: "(query: string) => void", description: "Called as people type after the trigger, to load `items` from a server." },
+        { name: "filter", type: "boolean", default: "true", description: "Match and sort in the browser. Turn it off when your server already does." },
+        { name: "loading", type: "boolean", default: "false", description: "Results are on their way." },
+      ],
+      MentionItem: [
+        { name: "value / label", type: "string", description: "A stable ID, and the name that goes into the text." },
+        { name: "supportingText / icon / trailing", type: "ReactNode", description: "A second line, and what’s at the start and the end of the row." },
+        { name: "keywords", type: "readonly string[]", description: "Other words that find it." },
+        { name: "onSelect", type: "() => void", description: "Run this and take the typed text away, instead of writing the label." },
+        { name: "disabled", type: "boolean", description: "Show the row, but skip it." },
+      ],
+      MentionButton: [
+        { name: "trigger", type: "string", description: "The character it types. Use it in a PromptInput’s toolbar, for people who don’t know the character and phones that hide it." },
+        { name: "label", type: "string", description: "Accessible name. Pass children for your own icon." },
+      ],
+    },
+    notes: [
+      "Mentions are found by reading the text, so a pasted “@checkout.tsx” counts as well. Give items different labels: two files with the same name can’t be told apart.",
+      "With `onQueryChange`, items you have already loaded keep working after the results change. Without it, an item taken out of the list is no longer a mention.",
+      "Backspace right after a mention deletes all of it. Undo brings it back.",
+    ],
+    accessibility: [
+      "Focus stays in the textarea. The arrow keys move through the list, Enter or Tab picks and Escape closes it. Enter goes back to sending once the list is closed.",
+      "How many suggestions there are is announced when the list opens, and the highlighted one as you move.",
+      "The tint behind a mention is a visual extra. Screen readers hear the text as it’s written.",
+    ],
+  },
+  "task-queue": {
+    overview:
+      "Task queue holds the messages someone sends while an agent is still busy. They wait above the [Prompt input](/docs/components/prompt-input), where they can be edited, put in another order, sent right away or taken out. It takes no room while nothing is waiting. The steps of the task that is running belong in a [Plan](/docs/components/plan).",
+    usage: `import { useState } from "react";
+import { PromptInput, PromptInputSubmit, PromptInputTextarea, PromptInputToolbar } from "@/components/expressive/prompt-input";
+import { type QueuedTask, TaskQueue } from "@/components/expressive/task-queue";
+
+const [queue, setQueue] = useState<QueuedTask[]>([]);
+
+<TaskQueue attached items={queue} onItemsChange={setQueue} />
+<PromptInput
+  queue
+  status={status}
+  onStop={stop}
+  onSubmit={({ text }) =>
+    status === "ready" ? send(text) : setQueue([...queue, { id: crypto.randomUUID(), text }])
+  }
+>
+  <PromptInputTextarea placeholder="Line up what’s next" />
+  <PromptInputToolbar>
+    <PromptInputSubmit />
+  </PromptInputToolbar>
+</PromptInput>`,
+    guides: [
+      {
+        title: "Sending what’s next",
+        intro: [
+          "The queue only keeps the list. When the agent is free, take the first message out and send it, but not while the queue is paused or that message is being edited. This is how it looks with the AI SDK.",
+        ],
+        code: `import { useEffect, useState } from "react";
+import { useChat } from "@ai-sdk/react";
+import { type QueuedTask, TaskQueue } from "@/components/expressive/task-queue";
+
+export function Agent() {
+  const { messages, sendMessage, status, stop } = useChat();
+  const [queue, setQueue] = useState<QueuedTask[]>([]);
+  const [paused, setPaused] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+
+  useEffect(() => {
+    const next = queue[0];
+    if (status !== "ready" || paused || !next || next.id === editing) return;
+    setQueue(queue.slice(1));
+    sendMessage({ text: next.text });
+  }, [status, queue, paused, editing, sendMessage]);
+
+  return (
+    <TaskQueue
+      attached
+      items={queue}
+      onItemsChange={setQueue}
+      paused={paused}
+      onPausedChange={setPaused}
+      onEditingChange={setEditing}
+      // Leave this out if your agent can’t be steered while it works.
+      onSendNow={async ({ text }) => {
+        await stop();
+        sendMessage({ text });
+      }}
+    />
+    // … the conversation above, and the PromptInput below
+  );
+}`,
+      },
+    ],
+    props: {
+      TaskQueue: [
+        { name: "items", type: "readonly QueuedTask[]", description: "The waiting messages, next one first." },
+        { name: "onItemsChange", type: "(items: QueuedTask[]) => void", description: "Called with the whole list after an edit, a move or a removal." },
+        { name: "onSendNow", type: "(item: QueuedTask) => void", description: "Adds a button that sends a message right away. It’s out of `items` by then." },
+        { name: "paused", type: "boolean", default: "false", description: "Shows that nothing is sent on its own." },
+        { name: "onPausedChange", type: "(paused: boolean) => void", description: "Adds the pause button." },
+        { name: "onEditingChange", type: "(id: string | null) => void", description: "The message that is being edited, or null. Hold it back until then." },
+        { name: "attached", type: "boolean", default: "false", description: "Tucks it behind the prompt below it." },
+        { name: "open / defaultOpen / onOpenChange", type: "boolean", default: "true", description: "Whether the list is unfolded. Folded, it shows only the next message." },
+        { name: "labels", type: "Partial<TaskQueueLabels>", description: "Its words, for translation." },
+        motionProp,
+        className,
+      ],
+      QueuedTask: [
+        { name: "id", type: "string", description: "A key that stays the same while the message waits." },
+        { name: "text", type: "string", description: "The message." },
+        { name: "detail", type: "ReactNode", description: "A second line, like “2 files”. Any other fields you add are kept, too." },
+      ],
+    },
+    accessibility: [
+      "The number of each message is a handle. Drag it, or press the up and down arrow keys on it. Screen readers hear the new place.",
+      "While editing, Enter saves, Shift+Enter starts a new line and Escape leaves the message as it was.",
+      "Buttons name the message they belong to, like “Remove Write the tests”. After removing one, the focus goes to the next.",
+    ],
+    notes: [
+      "Set `queue` on the prompt input, or it won’t send anything while a reply is on its way.",
+      "A paused queue should also stop after an error. The next task often builds on the one that failed.",
+    ],
+  },
+  questionnaire: {
+    overview:
+      "A questionnaire lets an assistant ask before it starts. Questions come one at a time and are answered with choices, picture cards or text, and there is always room for an answer that isn’t listed. Once sent, it folds into a short list of the answers. Questions and answers are plain data, so an agent’s tool call can fill it in and get the answers back.",
+    usage: `import { Questionnaire } from "@/components/expressive/questionnaire";
+
+<Questionnaire
+  questions={[
+    {
+      id: "when",
+      question: "When are you going?",
+      options: [{ label: "In spring", recommended: true }, { label: "In summer" }],
+    },
+    {
+      id: "likes",
+      question: "What should fill your days?",
+      multiple: true,
+      options: [
+        { value: "food", label: "Eating well", description: "Markets, and one long dinner" },
+        { value: "coast", label: "A day on the coast" },
+      ],
+    },
+    // No options: answered in text.
+    { id: "notes", question: "Anything else I should know?", optional: true },
+  ]}
+  // { when: ["In spring"], likes: ["food", "Tiny museums"] }
+  onSubmit={(answers) => reply(answers)}
+/>`,
+    guides: [
+      {
+        title: "Questions from an agent",
+        intro: [
+          "Give your agent a tool that has no `execute`, so the call waits for a person. The questions are the tool’s input and the answers are its output. This is how it looks with the AI SDK.",
+        ],
+        code: `// app/api/chat/route.ts
+import { z } from "zod";
+
+const askUser = {
+  description: "Ask the user up to four short questions, when the answers change what you do next. They can always type their own answer.",
+  inputSchema: z.object({
+    questions: z.array(
+      z.object({
+        id: z.string(),
+        question: z.string(),
+        multiple: z.boolean().optional().describe("Whether several options can be picked"),
+        options: z.array(z.object({ label: z.string(), description: z.string().optional(), recommended: z.boolean().optional() })).max(5),
+      }),
+    ).min(1).max(4),
+  }),
+  outputSchema: z.record(z.string(), z.array(z.string())).describe("The answers by question id. Empty if the user skipped them."),
+};
+// streamText({ model, messages, tools: { askUser } })`,
+      },
+      {
+        title: "Showing them in the chat",
+        intro: [
+          "Answering adds the tool’s output, and `sendAutomaticallyWhen` lets the agent carry on. A saved chat passes that output as `answers`, so it opens with the answers in place.",
+        ],
+        code: `import { useChat } from "@ai-sdk/react";
+import { lastAssistantMessageIsCompleteWithToolCalls } from "ai";
+import { Questionnaire } from "@/components/expressive/questionnaire";
+
+const { messages, addToolOutput } = useChat<ChatMessage>({
+  sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+});
+
+// For each part of a message:
+if (part.type === "tool-askUser" && (part.state === "input-available" || part.state === "output-available")) {
+  const answer = (output: Record<string, string[]>) => addToolOutput({ tool: "askUser", toolCallId: part.toolCallId, output });
+  return (
+    <Questionnaire
+      key={part.toolCallId}
+      questions={part.input.questions}
+      answers={part.output}
+      onSubmit={answer}
+      onDismiss={() => answer({})}
+    />
+  );
+}`,
+      },
+      {
+        title: "Picture cards",
+        intro: ["Give the options some `media`, and they line up as cards. It can be an image, a color swatch or a small drawing."],
+        code: `<Questionnaire
+  questions={[
+    {
+      id: "logo",
+      question: "Which one should I refine?",
+      options: drafts.map((draft) => ({ value: draft.id, label: draft.name, media: <img src={draft.url} alt="" /> })),
+    },
+  ]}
+  onSubmit={({ logo }) => refine(logo)}
+/>`,
+      },
+    ],
+    props: {
+      Questionnaire: [
+        { name: "questions", type: "readonly QuestionnaireQuestion[]", description: "What to ask, in order." },
+        { name: "onSubmit", type: "(answers: Record<string, string[]>) => void", description: "Called once, with the picked values and typed text of every question. Questions left empty are missing." },
+        { name: "onDismiss", type: "() => void", description: "Adds a button that skips all of it." },
+        { name: "answers", type: "Record<string, string[]> | null", description: "Answers already given. Shows them instead of asking, and `{}` shows that it was skipped." },
+        { name: "autoAdvance", type: "boolean", default: "true", description: "Go on to the next question when a single choice is clicked. The last question always waits for Send." },
+        { name: "autoFocus", type: "boolean", default: "false", description: "Take the focus when it appears, so number keys work right away." },
+        { name: "labels", type: "Partial<Labels>", description: "The words it uses, for translation: `continue`, `send`, `skip`, `back`, `dismiss`, `other`, `recommended`, `skipped`, `answers` and `position`." },
+        motionProp,
+        className,
+      ],
+      QuestionnaireQuestion: [
+        { name: "question", type: "string", description: "The question. Keep it to one line." },
+        { name: "id", type: "string", default: "question", description: "Its key in the answers." },
+        { name: "description", type: "ReactNode", description: "A line below the question." },
+        { name: "options", type: "readonly QuestionnaireOption[]", description: "The choices. Without them the question is answered in text." },
+        { name: "multiple", type: "boolean", default: "false", description: "Let people pick more than one." },
+        { name: "other", type: "boolean", default: "true", description: "Offer a field for an answer that isn’t listed." },
+        { name: "optional", type: "boolean", default: "false", description: "Can be left empty. The button says Skip until there’s an answer." },
+        { name: "placeholder", type: "string", description: "Placeholder of the text field." },
+      ],
+      QuestionnaireOption: [
+        { name: "label", type: "string", description: "The choice." },
+        { name: "value", type: "string", default: "label", description: "What the answer contains when it’s picked." },
+        { name: "description", type: "ReactNode", description: "What picking it means." },
+        { name: "icon", type: "ReactNode", description: "Shown instead of the option’s number." },
+        { name: "media", type: "ReactNode", description: "A picture, swatch or small preview. Options with one line up as cards." },
+        { name: "recommended", type: "boolean", default: "false", description: "Marks the one the assistant would pick." },
+      ],
+    },
+    notes: [
+      "Ask only what changes the result, and keep it to a few questions. An assistant that can make a good guess should make it.",
+      "Going back keeps every answer. Typed text also stays when another choice is picked, but it isn’t part of the answer then.",
+      "To ask the same questions again, give the component a new `key`.",
+    ],
+    accessibility: [
+      "A single choice is a radio group: the arrow keys move through it. Several choices are checkboxes. Both are named by the question.",
+      "While the focus is inside, the number keys pick an option. Enter takes the choice you’re on and goes on, and in a text field Shift+Enter starts a new line.",
+      "Only a click or a number key goes on by itself. Looking through the choices with the arrow keys never does.",
+      "Each new question takes over the focus, so screen readers read it out. After sending, the focus goes to the answers. It never takes the focus when it first appears, unless you set `autoFocus`.",
     ],
   },
   "model-selector": {
@@ -4152,6 +5218,30 @@ export function Hero() {
       ...landscapeAccessibility,
     ],
   },
+  "ascii-reach": {
+    overview:
+      "ASCII Reach draws two hands reaching toward one another. Dots, letters and reversed type shade the fingers. Supply `text` to use your own words. Set `align` to place both hands at the top, center or bottom of the frame. With `interactive`, the hands follow a pointer or touch. Hold to close the gap and release to let them drift apart.",
+    usage: `import { AsciiReach } from "@/components/expressive/shaders/ascii-reach";
+
+<AsciiReach interactive align="bottom" className="aspect-[4/3] w-full rounded-3xl" />`,
+    props: {
+      AsciiReach: [
+        { name: "align", type: '"top" | "center" | "bottom"', default: '"center"', description: "Vertical position of the pair. The wrists stay at opposite edges." },
+        { name: "text", type: "string", description: "Words to repeat across the hands. Leave blank for a mix of ASCII marks chosen by brightness." },
+        { name: "color", type: "ShaderColor", default: '"#faf9f6"', description: "Ink for the hands. Accepts theme roles and CSS colors." },
+        { name: "background", type: "ShaderColor", default: '"#000"', description: "Color behind the hands and inside the brightest letters." },
+        { name: "gap", type: "number", default: "0.5", description: "Resting distance between the fingertips, from 0 (touching) to 1 (far apart)." },
+        { name: "rows", type: "number", default: "68", description: "Character rows across the band containing the hands, from 32 to 96. Lower values give larger letters." },
+        { name: "zoom", type: "number", default: "1", description: "Size of the hands, from 0.7 to 1.25." },
+        { name: "seed", type: "number", default: "1", description: "Pick a repeatable mix of characters and shading." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The words inside the hands are decorative. Put any message people need to read in `children`.",
+      ...landscapeAccessibility,
+    ],
+  },
   "ascii-hand": {
     overview:
       "ASCII Hand floats a sculpted 3D hand over its own shadow and sets it in your text. It turns slowly while the fingers drift one after another. With `interactive`, the palm takes a moment to turn toward the pointer. Add `body` to give the hand its own color against the background. The hand is based on [giants' hand](https://sketchfab.com/3d-models/giants-hand-9c334165a98e423c952961821f9d3a82) by DJMaesen, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the author wherever you use this shader.",
@@ -4192,6 +5282,122 @@ export function Hero() {
       ],
     },
     accessibility: landscapeAccessibility,
+  },
+  "paper-crane": {
+    overview:
+      "Paper Crane folds a card from your page into a paper crane. Wrap the card and change `state`: it folds itself up, takes off, circles the page, lands where it left and unfolds into the same card again. The creases are those of a real crane, worked out so the sheet folds flat, and your card is printed on it. If the card changes in the meantime, so does the print. Use it to send a message, archive a note, or turn a dialog into something people remember.",
+    usage: `import { useState } from "react";
+import { Button } from "@/components/expressive/button";
+import { Card } from "@/components/expressive/card";
+import { PaperCrane, type CraneState } from "@/components/expressive/shaders/paper-crane";
+
+export function Invite() {
+  const [state, setState] = useState<CraneState>("card");
+  return (
+    <PaperCrane state={state} className="w-72">
+      <Card variant="filled" className="aspect-square justify-between p-6">
+        <h2 className="text-display-small-emphasized">Dinner Friday?</h2>
+        <Button className="self-start" onClick={() => setState("away")}>Send</Button>
+      </Card>
+    </PaperCrane>
+  );
+}`,
+    guides: [
+      {
+        title: "Doing something once it is gone",
+        intro: [
+          "`onSettle` runs when the crane has finished what you asked for. Wait for it before you remove the card, or the crane disappears with it.",
+        ],
+        code: `<PaperCrane
+  state={sent ? "away" : "card"}
+  onSettle={(state) => {
+    if (state === "away") removeMessage(id);
+    if (state === "card") announce("Message is back in your drafts");
+  }}
+>
+  <MessageCard />
+</PaperCrane>`,
+        tips: [
+          "The crane flies outside its own box. Any ancestor with `overflow: hidden` cuts it off, so keep those out of its way or lower `reach`.",
+          "The sheet is the square in the middle of the card. On a wide or a tall card, the two sides fold behind it first.",
+          "The card is photographed the moment it folds. Images from another site only show up on the paper if that site allows it (CORS). A strict Content Security Policy needs `img-src blob: data:`.",
+        ],
+      },
+    ],
+    props: {
+      PaperCrane: [
+        { name: "state", type: '"card" | "crane" | "flying" | "away"', default: '"card"', description: "What the content is: the card itself, a crane sitting in its place, a crane flying around it, or gone. A change is acted out, also halfway through another." },
+        { name: "onSettle", type: "(state: CraneState) => void", description: "Called once it lies flat, sits, is on its way around, or has left." },
+        { name: "back", type: "ShaderColor", description: "The other side of the paper: a theme color role or any CSS color. Defaults to a pale tint of the card." },
+        { name: "reach", type: "number", default: "1", description: "How far around the card it flies. 1 is about the size of the card in every direction." },
+        { name: "speed", type: "number", default: "1", description: "Pace of everything it does. At 1 it folds in about a second and a half." },
+        { name: "interactive", type: "boolean", default: "false", description: "In the air it goes where the pointer is. While it sits, drag to turn it around." },
+        { name: "playing", type: "boolean", default: "true", description: "Set to false to freeze it, even mid-flight." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "While the card is folded, its content is `inert`: out of the tab order and hidden from assistive technology. The crane itself is decorative.",
+      "If focus was inside the card, it goes back there when the card unfolds. When the crane leaves for good, move focus yourself and say what happened in a live region.",
+      "With reduced motion or `motion=\"none\"` nothing folds or flies. The card fades to a crane sitting still, and `away` hides it.",
+    ],
+  },
+  "milky-way": {
+    overview:
+      "Milky Way is our galaxy as a background, close to how a camera sees it: a cream-colored core, a haze of countless stars, small pink clouds of gas and brown dust in front of it all. Its stars have real places in one spiral galaxy. From `sky` they form the band you see at night. Change `view` and you fly out past them until the band is a thin line, which tilts open into the whole spiral. You can change your mind halfway. With `interactive`, looking around moves near stars more than far ones, and a press sends a shooting star, or blows up a star when you are outside.",
+    usage: `import { MilkyWay } from "@/components/expressive/shaders/milky-way";
+
+<MilkyWay
+  interactive
+  view="sky"
+  align="right"
+  className="grid min-h-dvh content-center p-10"
+>
+  <h1 className="max-w-[10ch] text-display-large text-white">
+    Look up tonight
+  </h1>
+</MilkyWay>`,
+    props: {
+      MilkyWay: [
+        { name: "view", type: '"sky" | "edge" | "spiral"', default: '"sky"', description: "Where you are: under the galaxy at night, outside it and level with it, or high above it. When this changes, you fly there." },
+        { name: "colors", type: "readonly ShaderColor[]", description: "Up to four colors: the core, the glowing gas, the haze of countless stars, and the young arms. Starts with natural ones. Stronger colors give a more dreamlike sky." },
+        { name: "background", type: "ShaderColor", default: '"#05070e"', description: "The night behind it. Keep it dark, so the light has something to shine against." },
+        { name: "stars", type: "number", default: "0.7", description: "How many single stars there are, from 0 (none) to 1." },
+        { name: "dust", type: "number", default: "0.8", description: "How dark the dust in front of the light is, from 0 to 1." },
+        { name: "grain", type: "number", default: "0.15", description: "Film grain, from 0 to 1. It also hides the bands that soft gradients can show on dark backgrounds." },
+        { name: "meteors", type: "boolean", default: "true", description: "Send a shooting star across the sky every few seconds. Only in the `sky` view." },
+        { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: "Where the core sits, to leave room for a headline. It glides to the new place when this changes." },
+        { name: "seed", type: "number", default: "1", description: "Choose a repeatable arrangement of the stars." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The core is nearly white. Keep text away from it with `align`, or lower contrast behind the text with your own scrim.",
+      "With reduced motion or `motion=\"none\"`, nothing flies: a new `view` shows at once, and there are no shooting stars.",
+      ...landscapeAccessibility,
+    ],
+  },
+  guilloche: {
+    overview:
+      "Guilloché fills a word with fine curves like the engravings on a watch dial or a banknote. Each rosette turns in two directions at once. Move across the lettering to turn the pattern and up or down to change how far the petals open. Give the wrapper a height and use a short word to keep the detail visible.",
+    usage: `import { Guilloche } from "@/components/expressive/shaders/guilloche";
+
+<Guilloche text="MINT" palette="emerald" interactive className="h-96 rounded-3xl" />`,
+    props: {
+      Guilloche: [
+        { name: "text", type: "string", default: '"MINT"', description: "A word set in capitals. A–Z and 0–9 have hand-drawn outlines. Other characters switch the line to the browser’s serif font." },
+        { name: "palette", type: '"emerald" | "midnight" | "paper"', default: '"emerald"', description: "Antique gold on emerald, silver on midnight blue or black ink on aged paper." },
+        { name: "petals", type: "number", default: "9", description: "Petals on each rosette, from 4 to 18." },
+        { name: "density", type: "number", default: "12", description: "Curves in each bundle, from 5 to 20. Use fewer at small sizes." },
+        { name: "flourishes", type: "boolean", default: "true", description: "Draw matching scrolls above and below the word." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The SVG exposes the word as its accessible name. If a nearby heading repeats the word, set `aria-hidden` on Guilloche.",
+      "Reduced motion and `motion=\"none\"` keep the engraving still. Set `playing={false}` to pause it on demand.",
+    ],
   },
   nebula: {
     overview:
@@ -4328,6 +5534,87 @@ export function Hero() {
       "Use dark text on pearl and light text on the other palettes. Check contrast with the longest lines of text at every screen size. Reduce the intensity if highlights pass behind the text.",
       ...landscapeAccessibility,
     ],
+  },
+  umbra: {
+    overview:
+      "Umbra is a light behind ribbons of liquid ink. The ink flows, stretches and folds, the light burns through where two ribbons nearly touch, and the edges break into red and blue. With `interactive`, the light follows the pointer and stirs the ink as it goes. Hold to close the ink over it, and let go to release it. Black ink suits a dark hero, and white ink turns the same picture into a light page.",
+    usage: `import { Umbra } from "@/components/expressive/shaders/umbra";
+
+<Umbra
+  interactive
+  align="right"
+  className="grid min-h-[80vh] content-center p-10"
+>
+  <h1 className="max-w-[10ch] text-display-large text-white">
+    Where shadows meet
+  </h1>
+</Umbra>`,
+    props: {
+      Umbra: [
+        { name: "colors", type: "readonly ShaderColor[]", default: '["#ffffff", "#ecc9e8", "#5c80cc"]', description: "Up to three colors: the light in the middle, the glow close to it, and the sky further out." },
+        { name: "ink", type: '"black" | "white"', default: '"black"', description: "Black ink makes a dark, dramatic picture. White ink suits a light page: pair it with a strong first color, so the light stands out." },
+        { name: "weight", type: "number", default: "0.5", description: "How wide the ribbons are, from 0 to 1." },
+        { name: "open", type: "number", default: "0.75", description: "How far the ink keeps away from the light, from 0 to 1. At 0 it closes over it." },
+        { name: "split", type: "number", default: "0.5", description: "How far light breaks into color along the edges, from 0 (none) to 1." },
+        { name: "grain", type: "number", default: "0.2", description: "Film grain, from 0 to 1. It also hides the bands that soft gradients can show." },
+        { name: "align", type: '"left" | "center" | "right"', default: '"center"', description: "Where the light sits, to leave room for a headline. It glides to the new place when this changes." },
+        { name: "seed", type: "number", default: "1", description: "Start from a different moment of the flow." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: [
+      "The picture has very bright and very dark parts, and they move. Put text on a surface or a scrim of its own, or keep it away from the light with `align`.",
+      ...landscapeAccessibility,
+    ],
+  },
+  ethereal: {
+    overview:
+      "Ethereal layers soft bands of color and small glints of light over a warm gradient. The highlights drift at different speeds. Turn on `interactive` to guide them with a pointer or touch. The composition adapts to wide banners and tall cards. Set a height or let your content size the wrapper.",
+    usage: `import { Ethereal } from "@/components/expressive/shaders/ethereal";
+
+<Ethereal interactive className="aspect-[9/16] w-full rounded-3xl sm:aspect-video" />`,
+    props: {
+      Ethereal: [
+        { name: "palette", type: '"coral" | "iris" | "lagoon"', default: '"coral"', description: "Coral pairs warm red with gold and pink. Iris shifts to violet and rose, and lagoon pairs teal with mint." },
+        { name: "intensity", type: "number", default: "1", description: "Strength of the moving light, from 0 to 1. At 0 only the still gradient and grain remain." },
+        { name: "grain", type: "number", default: "0.03", description: "Strength of the fine grain, from 0 to 1. Set to 0 for a smooth gradient." },
+        ...landscapeProps.filter((prop) => prop.name !== "seed"),
+      ],
+    },
+    accessibility: landscapeAccessibility,
+  },
+  cloudscape: {
+    overview:
+      "Cloudscape is a bank of towering clouds under a twilight sky, painted in blush, peach and lavender and lit from the upper right. One slow breeze carries the banks along, the near ones further than the far ones, and small stars twinkle above them. With `interactive`, the view glides after a pointer or a finger. The top of the frame stays open for your content.",
+    usage: `import { Cloudscape } from "@/components/expressive/shaders/cloudscape";
+
+<Cloudscape interactive className="grid min-h-dvh content-start justify-items-center p-10">
+  <h1 className="text-display-large text-white">Stay above it all</h1>
+</Cloudscape>`,
+    props: {
+      Cloudscape: [
+        { name: "palette", type: '"twilight" | "dawn" | "moonlight"', default: '"twilight"', description: "The hour of the sky and the light on the clouds. Twilight is violet with cream and blush, dawn is blue with peach, and moonlight is deep navy with cool white." },
+        { name: "stars", type: "number", default: "0.9", description: "Brightness of the stars above the clouds, from 0 (none) to 1." },
+        { name: "grain", type: "number", default: "0.07", description: "Strength of the paper grain from 0 to 1. Set to 0 for smooth paint." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: landscapeAccessibility,
+  },
+  hedgerow: {
+    overview:
+      "Hedgerow draws a country landscape in four inks. Clouds drift above the fields and a tree sways on the near hill. Turn on `interactive` to guide the breeze with a pointer or touch. The low horizon leaves open sky for content. Give the wrapper a height or let its children size it.",
+    usage: `import { Hedgerow } from "@/components/expressive/shaders/hedgerow";
+
+<Hedgerow interactive className="aspect-[17/10] w-full rounded-3xl" />`,
+    props: {
+      Hedgerow: [
+        { name: "palette", type: '"summer" | "harvest" | "dusk"', default: '"summer"', description: "Colors for the sky and tree, paper, hedges and fields. Summer pairs a blue sky with cream clouds and coral hedges." },
+        { name: "grain", type: "number", default: "0.22", description: "Strength of the paper texture from 0 to 1. Set to 0 for flat ink." },
+        ...landscapeProps,
+      ],
+    },
+    accessibility: landscapeAccessibility,
   },
   sunset: {
     overview:

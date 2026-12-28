@@ -9,8 +9,9 @@ import { createTheme, themeToCss } from "../src/tokens/theme";
 
 /**
  * The same manifest as build-registry.ts, in the shadcn registry format, so
- * `npx shadcn add https://expressive.grenishrai.pro/r/shadcn/button.json` works
- * in any shadcn project (or `@expressive/button` with the namespace configured).
+ * `npx shadcn@latest add @expressive/button` works in any shadcn project. The
+ * name resolves through shadcn's registry directory, which points at
+ * https://expressive.grenishrai.pro/r/shadcn/{name}.json.
  *
  * - Files land where the Expressive CLI puts them: components/expressive,
  *   lib/expressive and lib/expressive/tokens, so nothing collides with shadcn's

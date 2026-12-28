@@ -38,11 +38,165 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "search-task-queue-and-paper-crane",
+    date: "2026-12-28",
+    displayDate: "December 28, 2026",
+    title: "13 new components, eight shaders and shadcn without setup",
+    tag: "Latest",
+    shape: "clover-8",
+    summary:
+      "Search an app or run any command from the keyboard, drop files into a zone that reaches for them, or turn a wheel to find a color. An assistant can ask before it starts, and take the next message while it’s still busy. A card from your page can fold itself into a paper crane and fly a lap. Expressive is now in shadcn’s registry directory as well, so any shadcn/ui project can add a component with one command.",
+    highlights: [
+      { label: "Search", href: "/docs/components/search" },
+      { label: "Command palette", href: "/docs/components/command-palette" },
+      { label: "File upload", href: "/docs/components/file-upload" },
+      { label: "Color picker", href: "/docs/components/color-picker" },
+      { label: "Questionnaire", href: "/docs/components/questionnaire" },
+      { label: "Task queue", href: "/docs/components/task-queue" },
+      { label: "Paper Crane", href: "/shaders/paper-crane" },
+      { label: "Milky Way", href: "/shaders/milky-way" },
+    ],
+    changes: [
+      {
+        kind: "added",
+        category: "components",
+        title: "Search",
+        description:
+          "[Search](/docs/components/search) is a bar that opens into results as people type. On a phone it grows into a full-screen view, and on larger screens the results hang under the bar. It matches and sorts your `items` itself, or shows what your server finds with `filter={false}`.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Command palette",
+        description:
+          "Press ⌘K or Ctrl+K, type a few letters and press Enter. The [Command palette](/docs/components/command-palette) holds every action and page of an app, and a command can open another page of commands, such as a list of themes.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "File upload",
+        description:
+          "Drop, pick or paste files. The edge of the [File upload](/docs/components/file-upload) drop zone swells toward a file held over it, and every file is its own progress bar that can be canceled, retried or removed. Send files right away with `upload`, or collect them for a form.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Color picker",
+        description:
+          "Turn a soft wheel to find a color. The rim swells toward your finger and the wheel turns along. [Color picker](/docs/components/color-picker) is a form field that opens it in a dialog, with `alpha` for opacity, and `ColorDial` is the wheel on its own.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "OTP field",
+        description:
+          "One slot per character for a sign-in code, a PIN or an invite code, with pasting and autofill. Set `status` on an [OTP field](/docs/components/otp-field) while you check the code: the slots breathe while loading, hop when it’s right and shake when it isn’t.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Rating",
+        description:
+          "Empty marks are small dots, and each one turns and grows into a star as the [Rating](/docs/components/rating) sweeps past. Press or drag, allow half steps, or use hearts, suns and any other Material shape instead of stars.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Stepper",
+        description:
+          "Show where someone is in a checkout or a setup. In a [Stepper](/docs/components/stepper), one blob marks the step. It has as many sides as the step’s number, and fills the line as it runs to the next one.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Swipe actions",
+        description:
+          "Swipe a row a little to uncover its actions, or all the way to do the first one. In a group of [Swipe actions](/docs/components/swipe-actions) the neighbors come along a little, until the row snaps free.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Rolling number and Empty state",
+        description:
+          "[Rolling number](/docs/components/rolling-number) rolls to a new value digit by digit, in any currency, unit or language. [Empty state](/docs/components/empty-state) fills a place with nothing to show with a small character that looks at the pointer, and morphs when the `scene` changes.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Questionnaire",
+        description:
+          "Let an assistant ask before it starts. A [Questionnaire](/docs/components/questionnaire) shows one question at a time, answered with choices, picture cards or text, then folds into a short list of the answers. Questions and answers are plain data, so a tool call can fill it in.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Mentions",
+        description:
+          "Type “@” for a file, a person or a page, and “/” for a command. [Mentions](/docs/components/mentions) opens a list at the caret of a [Prompt input](/docs/components/prompt-input), a [Text field](/docs/components/text-field) or your own textarea, and the text stays plain text.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Task queue",
+        description:
+          "Keep typing while an agent is busy. Messages wait in a [Task queue](/docs/components/task-queue) above the prompt, where they can be edited, put in another order, sent right away or taken out. Set `queue` on a [Prompt input](/docs/components/prompt-input) to use it.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Paper Crane shader",
+        description:
+          "Wrap a card in [Paper Crane](/shaders/paper-crane) and change `state`: it folds itself into a paper crane, takes off, circles the page and unfolds into the same card again. The creases are those of a real crane, with your card printed on the paper.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Milky Way shader",
+        description:
+          "[Milky Way](/shaders/milky-way) is our galaxy as a background. Change `view` and you fly out past the stars, until the band across the sky is a thin line that tilts open into the whole spiral. A press sends a shooting star.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Umbra shader",
+        description:
+          "[Umbra](/shaders/umbra) is a light behind ribbons of liquid ink, with edges that break into red and blue. The light follows the pointer and stirs the ink. Hold to close the ink over it, and let go to release it.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Five more shaders",
+        description:
+          "[Cloudscape](/shaders/cloudscape) is a bank of clouds at twilight, and [Hedgerow](/shaders/hedgerow) a country landscape in four inks. [Guilloché](/shaders/guilloche) engraves a word like a banknote, [ASCII Reach](/shaders/ascii-reach) draws two hands that almost touch, and [Ethereal](/shaders/ethereal) layers soft bands of light.",
+      },
+      {
+        kind: "added",
+        category: "registry",
+        title: "In shadcn’s registry directory",
+        description:
+          "Expressive is listed in [shadcn’s registry directory](https://ui.shadcn.com/docs/directory). Run `npx shadcn@latest add @expressive/button` in any shadcn/ui project, with no `init` and nothing to add to `components.json`. [Installation](/docs/installation#with-the-shadcn-cli) shows how to search it, too.",
+      },
+      {
+        kind: "added",
+        category: "registry",
+        title: "92 components and 34 shaders",
+        description:
+          "Run `npx @grenishrai/expressive add search` to install one with its dependencies. Shaders are still in preview and install with the Expressive CLI only.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Alert and Code block on their own",
+        description:
+          "Adding only [Alert](/docs/components/alert) to a shadcn/ui project, or [Code block](/docs/components/code-block) to a project without Base UI, left out a part they need and broke the build. Both now bring everything along.",
+      },
+    ],
+  },
+  {
     id: "carousel-dots-and-value",
     date: "2026-12-26",
     displayDate: "December 26, 2026",
     title: "A Carousel you can steer, and words that melt into each other",
-    tag: "Latest",
     shape: "pill",
     summary:
       "The Carousel can show dots, tell your app which item is in focus and move to any item you choose. Labels on outlined pickers no longer hide what’s behind them, and floating labels line up in right-to-left text fields. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting and reporting all of this in [issue #35](https://github.com/Grenish/expressive/issues/35). Morphing now melts one word into another too, in a button or in the middle of a sentence.",

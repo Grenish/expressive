@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { BroomIcon, FileIcon, FileMdIcon, FilePdfIcon, FileXlsIcon, ImageIcon, PaperclipIcon, TextAlignLeftIcon, TranslateIcon } from "@phosphor-icons/react/ssr";
 import { Button, ToggleButton } from "@/registry/components/button";
 import { Switch } from "@/registry/components/switch";
 import { TextField } from "@/registry/components/text-field";
@@ -15,6 +16,7 @@ import {
   ConversationStarter,
   ConversationStarters,
 } from "@/registry/components/conversation";
+import { type Mention, MentionButton, type MentionItem, Mentions } from "@/registry/components/mentions";
 import { Message, MessageAction, MessageActions, MessageAvatar, MessageContent, MessageCopyAction } from "@/registry/components/message";
 import {
   PromptInput,
@@ -26,6 +28,7 @@ import {
   PromptInputTools,
   PromptSuggestion,
   PromptSuggestions,
+  usePromptInput,
 } from "@/registry/components/prompt-input";
 import { ModelSelector, resolveModelEffort } from "@/registry/components/model-selector";
 import { VoiceInput, type VoiceInputState, useMicrophoneLevel } from "@/registry/components/voice-input";
@@ -292,52 +295,99 @@ export function MessageDemo() {
   );
 }
 
+const projectFiles: MentionItem[] = [
+  { value: "brief.pdf", label: "brief.pdf", supportingText: "Edited yesterday", icon: <FilePdfIcon weight="bold" /> },
+  { value: "budget.xlsx", label: "budget.xlsx", supportingText: "Edited on Monday", icon: <FileXlsIcon weight="bold" /> },
+  { value: "notes.md", label: "notes.md", supportingText: "Edited last week", icon: <FileMdIcon weight="bold" /> },
+];
+
+/** The textarea, with "@" for files, just attached ones first, and "/" for commands. */
+function PromptField({ onMentionsChange, container }: { onMentionsChange: (mentions: Mention[]) => void; container: React.RefObject<HTMLDivElement | null> }) {
+  const { files, setValue, openFileDialog } = usePromptInput();
+  const attached = [...new Map(files.map((file) => [file.name, file])).values()].map((file) => ({
+    value: file.name,
+    label: file.name,
+    icon: file.type.startsWith("image/") ? <ImageIcon weight="bold" /> : <FileIcon weight="bold" />,
+  }));
+  const others = projectFiles.filter(({ value }) => !attached.some((file) => file.value === value));
+  return (
+    <Mentions
+      onMentionsChange={onMentionsChange}
+      portalContainer={container}
+      sources={[
+        { trigger: "@", label: "Files", items: [...(attached.length ? [{ label: "Attached", items: attached }] : []), { label: "Project files", items: others }] },
+        {
+          trigger: "/",
+          label: "Commands",
+          items: [
+            { value: "summarize", label: "summarize", supportingText: "The main points, in a few lines", icon: <TextAlignLeftIcon weight="bold" /> },
+            { value: "translate", label: "translate", supportingText: "Into another language", icon: <TranslateIcon weight="bold" /> },
+            { value: "attach", label: "attach", supportingText: "Add a file from this device", icon: <PaperclipIcon weight="bold" />, onSelect: openFileDialog },
+            { value: "clear", label: "clear", supportingText: "Start with an empty prompt", icon: <BroomIcon weight="bold" />, onSelect: () => setValue("") },
+          ],
+        },
+      ]}
+    >
+      <PromptInputTextarea placeholder="Ask anything, @ for files" />
+    </Mentions>
+  );
+}
+
 export function PromptInputDemo() {
+  const container = React.useRef<HTMLDivElement>(null);
   const [status, setStatus] = React.useState<ChatStatus>("ready");
   const [model, setModel] = React.useState<string | null>("gpt-6-3-astra");
   const [effort, setEffort] = React.useState<string>();
+  const [mentions, setMentions] = React.useState<Mention[]>([]);
   const [sent, setSent] = React.useState<string | null>(null);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(timer.current), []);
 
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-3">
-      <PromptInput
-        accept="image/*,.pdf,.txt,.md"
-        status={status}
-        onStop={() => {
-          clearTimeout(timer.current);
-          setStatus("ready");
-        }}
-        onSubmit={({ text, files }) => {
-          const active = demoModels.find((m) => m.id === model);
-          const level = resolveModelEffort(active, effort);
-          setSent(
-            `Sent “${text || "(no text)"}”${files.length ? ` with ${files.length} file${files.length > 1 ? "s" : ""}` : ""}${active ? ` via ${active.name}` : ""}${level ? ` at ${level} effort` : ""}.`,
-          );
-          setStatus("streaming");
-          timer.current = setTimeout(() => setStatus("ready"), 3000);
-        }}
-      >
-        <PromptSuggestions>
-          <PromptSuggestion suggestion="Summarize this PDF" />
-          <PromptSuggestion suggestion="Theme my app in teal" />
-          <PromptSuggestion suggestion="Write a spring for a FAB" />
-          <PromptSuggestion suggestion="What's new in M3 Expressive?" />
-        </PromptSuggestions>
-        <PromptInputAttachments />
-        <PromptInputTextarea />
-        <PromptInputToolbar>
-          <PromptInputTools>
-            <PromptInputAttachButton />
-            <ModelSelector models={demoModels} value={model} onValueChange={setModel} effort={effort} onEffortChange={setEffort} />
-          </PromptInputTools>
-          <PromptInputSubmit />
-        </PromptInputToolbar>
-      </PromptInput>
-      <p aria-live="polite" className="px-4 text-body-small text-on-surface-variant">
-        {status === "streaming" ? "Pretending to stream a reply. Press stop, or wait three seconds." : (sent ?? "Type, paste or drop an image, then press Enter.")}
-      </p>
+    <div ref={container} className="w-full max-w-2xl">
+      {/* A new chat, with room above the prompt for the list to open. */}
+      <div className="flex min-h-96 flex-col gap-3">
+        <p className="grid flex-1 place-items-center text-center text-headline-medium text-balance text-on-surface">What are we working on?</p>
+        <PromptInput
+          accept="image/*,.pdf,.txt,.md"
+          status={status}
+          onStop={() => {
+            clearTimeout(timer.current);
+            setStatus("ready");
+          }}
+          onSubmit={({ text, files }) => {
+            const active = demoModels.find((m) => m.id === model);
+            const level = resolveModelEffort(active, effort);
+            const names = new Set([...files.map((file) => file.name), ...mentions.filter(({ trigger }) => trigger === "@").map(({ item }) => item.label)]);
+            setSent(
+              `Sent “${text.trim() || "(no text)"}”${names.size ? ` with ${names.size} file${names.size > 1 ? "s" : ""}` : ""}${active ? ` via ${active.name}` : ""}${level ? ` at ${level} effort` : ""}.`,
+            );
+            setStatus("streaming");
+            timer.current = setTimeout(() => setStatus("ready"), 3000);
+          }}
+        >
+          <PromptSuggestions>
+            <PromptSuggestion suggestion="Summarize @brief.pdf" />
+            <PromptSuggestion suggestion="Theme my app in teal" />
+            <PromptSuggestion suggestion="Write a spring for a FAB" />
+            <PromptSuggestion suggestion="What's new in M3 Expressive?" />
+          </PromptSuggestions>
+          <PromptInputAttachments />
+          <PromptField onMentionsChange={setMentions} container={container} />
+          <PromptInputToolbar>
+            <PromptInputTools>
+              <PromptInputAttachButton />
+              <MentionButton trigger="@" label="Mention a file" />
+              <MentionButton trigger="/" label="Run a command" className="max-sm:hidden" />
+              <ModelSelector models={demoModels} value={model} onValueChange={setModel} effort={effort} onEffortChange={setEffort} portalContainer={container} />
+            </PromptInputTools>
+            <PromptInputSubmit />
+          </PromptInputToolbar>
+        </PromptInput>
+        <p aria-live="polite" className="px-4 text-body-small text-on-surface-variant">
+          {status === "streaming" ? "Pretending to stream a reply. Press stop, or wait three seconds." : (sent ?? "Type @ for a file or / for a command. You can paste and drop files too.")}
+        </p>
+      </div>
     </div>
   );
 }

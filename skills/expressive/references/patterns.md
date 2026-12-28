@@ -168,7 +168,7 @@ Interactive items with `selected` get `aria-current`. Always pass `alt` to `Avat
 ## AI interfaces (chat, copilot & voice)
 
 If you want a ready-made layout, start from `ai-chatbox`, `ai-copilot`, or `voice-assistant` (`references/blocks.md`).
-When composing from the 22 AI components (`references/components/ai.md`), follow Expressive's AI conventions:
+When composing from the 25 AI components (`references/components/ai.md`), follow Expressive's AI conventions:
 
 - **Tertiary accent for active AI work:** thinking traces (`Reasoning`), running steps (`Plan`, `ChainOfThought`), and
   `ShimmerText` use the seed-derived `tertiary` role so active AI states stand apart from primary user actions across

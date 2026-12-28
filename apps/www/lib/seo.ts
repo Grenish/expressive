@@ -257,6 +257,22 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React dropdown menu with nested submenus",
     description: "Build a keyboard-friendly React menu with grouped commands, checkbox items, radio choices and nested submenus using Base UI.",
   },
+  "search": {
+    title: "React search bar with docked and full-screen results",
+    description: "A Material 3 search bar that opens into results, full-screen on phones. Matches words in any order, or searches your server. With groups and shortcuts.",
+  },
+  "command-palette": {
+    title: "React command palette with nested pages",
+    description: "Open every action and page of your React app with ⌘K. A Material 3 command palette with groups, nested pages, links and fast matching on Base UI.",
+  },
+  "otp-field": {
+    title: "React OTP input with loading, success and error states",
+    description: "Take a one-time code or PIN in React. Paste it, autofill it from a text message, and show whether it’s right with Material 3 spring motion.",
+  },
+  "rating": {
+    title: "React star rating with half steps and custom shapes",
+    description: "Rate by pressing, dragging or typing a number. A Material 3 React rating with stars, hearts or 35 other shapes, half steps and read-only averages.",
+  },
   "number-field": {
     title: "React number input with plus and minus buttons",
     description: "Enter a quantity, price or temperature, or step it with buttons and arrow keys. A Material 3 number field with units, limits and hold to repeat.",
@@ -493,9 +509,45 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React AI task plan and progress tracker",
     description: "Show an agent’s plan as a list of steps with progress and status updates. Copy the React example and adapt it to your task data.",
   },
+  "file-upload": {
+    title: "React file upload with drag and drop and progress",
+    description: "Drop, pick or paste files in React and watch each one go up. Progress, cancel, retry, photo tiles and size limits, for forms or your own storage.",
+  },
+  "color-picker": {
+    title: "React color picker with a color wheel and swatches",
+    description: "Pick a color from a soft wheel in React. A form field with a dialog, or the wheel on its own, with opacity, swatches, an eyedropper and typed CSS colors.",
+  },
+  "rolling-number": {
+    title: "React rolling number counter animation",
+    description: "Roll prices, totals and stats to their next value digit by digit in React. Springs, currencies, percents and any language, with plain text at rest.",
+  },
+  "empty-state": {
+    title: "React empty state with an animated character",
+    description: "Fill empty lists, searches without results, errors and offline pages in React. A small Material 3 character morphs between five scenes.",
+  },
+  "stepper": {
+    title: "React stepper for checkouts and multi-step forms",
+    description: "Show progress through a checkout or setup in React. Horizontal and vertical steps with content, errors and optional steps, in Material 3 motion.",
+  },
+  "swipe-actions": {
+    title: "React swipe actions for list rows",
+    description: "Swipe a row to archive, delete or mark it in React. Springy Material 3 actions for touch, mouse and keyboard, with neighbors that come along.",
+  },
+  "task-queue": {
+    title: "React message queue for AI agents",
+    description: "Line up prompts while an AI agent is still working. Edit, reorder, pause or send queued messages right away, above any React prompt input.",
+  },
+  "mentions": {
+    title: "React @ mentions and slash commands for AI prompts",
+    description: "Type @ to add files or people to a prompt, or / to run a command. Works with any React textarea, keeps plain text and loads results from a server.",
+  },
+  "questionnaire": {
+    title: "React questionnaire for AI agents that ask first",
+    description: "Let an AI agent ask before it starts. One question at a time, with choices, picture cards or free text, number keys and a summary of the answers.",
+  },
   "prompt-input": {
     title: "React AI prompt input with file attachments",
-    description: "Compose a prompt in a growing React text field. Add file attachments, suggestion chips and a send button that turns into a stop control.",
+    description: "Compose a prompt in a growing React text field with file attachments, @ mentions, slash commands and a send button that turns into stop.",
   },
   "reasoning": {
     title: "React AI reasoning disclosure",
@@ -516,6 +568,30 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   "voice-orb": {
     title: "Audio-reactive React voice orb",
     description: "Connect audio levels to a React voice assistant orb. Compare ribbon and fog effects and preview five voice states with Material 3 colors.",
+  },
+  "paper-crane": {
+    title: "Origami animation for React: fold a card into a paper crane",
+    description: "Turn any React card into a paper crane that folds itself, flies around the page and unfolds again. Follows real creases, drawn in SVG.",
+  },
+  umbra: {
+    title: "Umbra liquid gradient background animation in SVG for React",
+    description: "Put flowing ribbons of black or white ink over soft light behind a React hero. Pick your colors, stir it with the pointer and hold to close it. Pure SVG.",
+  },
+  ethereal: {
+    title: "Animated warm gradient background in SVG for React",
+    description: "Add soft glints of gold and pink to a coral background with Ethereal. Try three SVG palettes, adjust the grain and guide the light with a pointer or touch.",
+  },
+  cloudscape: {
+    title: "Animated SVG cloud background for React",
+    description: "Put towering twilight clouds behind a React hero. Layers of SVG cloud drift and part as you move, under small stars. Try dawn and moonlight too.",
+  },
+  "milky-way": {
+    title: "Milky Way galaxy background animation in SVG for React",
+    description: "Add an animated Milky Way to React: glowing gas, dark dust and stars with real depth. Fly out of the galaxy to see the whole spiral, in pure SVG.",
+  },
+  guilloche: {
+    title: "Guilloché engraved SVG lettering for React",
+    description: "Fill a word with interwoven curves and spinning rosettes in SVG. Turn the pattern with your pointer and try antique gold, silver or ink on paper.",
   },
   nebula: {
     title: "Nebula gradient background animation in SVG for React",
@@ -553,6 +629,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "ASCII donut animation in SVG for React",
     description: "Tumble a frosted 3D donut made of your own text in React. Pick the icing and sprinkles, take a bite, and turn it with the pointer in pure SVG.",
   },
+  "ascii-reach": {
+    title: "Reaching hands in ASCII art for React",
+    description: "Draw two reaching hands in pure SVG with ASCII characters or your own words. Set their vertical position and hold to bring the fingertips together.",
+  },
   "ascii-hand": {
     title: "ASCII hand animation in SVG for React",
     description: "Float a 3D hand made of your own text over a soft shadow in React. Curl the fingers, change the colors and turn it with the pointer in pure SVG.",
@@ -572,6 +652,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   "silk": {
     title: "Silk animated SVG background for React",
     description: "Add iridescent fabric folds behind a React headline. Move the pointer to shift the silk and adjust the clear space around your text.",
+  },
+  "hedgerow": {
+    title: "Screen-printed SVG landscape for React",
+    description: "Move clouds and sway a lone tree over rolling fields with the Hedgerow SVG background for React. Try three ink palettes and adjust the paper grain.",
   },
   "sunset": {
     title: "Interactive SVG sunset scene for React",
@@ -692,7 +776,11 @@ const componentTaglines: Record<string, string> = {
   chart: "Area, line, bar, donut and sparkline charts from your seed color.",
   "code-block": "Copyable snippets and synced tabs, with icons.",
   combobox: "Type to filter a long list, then pick.",
+  search: "A bar that opens into results, full-screen on phones.",
+  "command-palette": "Every action and page behind one shortcut.",
   "number-field": "Type a number, or step it with − and +.",
+  "otp-field": "One slot per character for codes and PINs.",
+  rating: "Dots that turn into stars, hearts or any shape.",
   select: "Pick one option or choose several with chips.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",
@@ -701,6 +789,15 @@ const componentTaglines: Record<string, string> = {
   conversation: "A chat log that follows the reply as it streams.",
   message: "Tonal bubbles, flat prose and a streaming caret.",
   "prompt-input": "A growing prompt with a send button that morphs to stop.",
+  "file-upload": "Drop files on a soft edge and watch them go up.",
+  "color-picker": "A soft wheel that turns with your finger.",
+  "rolling-number": "Prices and counts that roll digit by digit.",
+  "empty-state": "A small character for places with nothing in them.",
+  stepper: "One blob that runs from step to step.",
+  "swipe-actions": "Actions behind a row, with neighbors that come along.",
+  "task-queue": "Line up messages while the agent is busy.",
+  mentions: "Type @ for files and people, / for commands.",
+  questionnaire: "An assistant that asks first, one question at a time.",
   "model-selector": "Pick a model and set its reasoning effort.",
   "voice-input": "A mic whose shape swells with your voice.",
   collapsible: "Single expandable disclosure in six variants on spatial springs.",
@@ -713,6 +810,12 @@ const componentTaglines: Record<string, string> = {
   plan: "Multi-step agent progress with tertiary active states.",
   artifact: "Preview / Code side panel that becomes a sheet on phones.",
   dither: "Moving light in chunky pixels and a few colors.",
+  "paper-crane": "Your card folds itself into a crane and flies off.",
+  umbra: "Liquid ink over a white-hot light. Hold it shut.",
+  ethereal: "Pearlescent light on a coral gradient.",
+  cloudscape: "Twilight clouds with room above them.",
+  "milky-way": "A night sky you can fly out of.",
+  guilloche: "Turn the rosettes engraved in each letter.",
   nebula: "Soft light in deep space that splits into a rainbow.",
   "ascii-brain": "A turning brain, written in your own words.",
   "ascii-phoenix": "Your words, risen from the ashes.",
@@ -721,11 +824,13 @@ const componentTaglines: Record<string, string> = {
   "ascii-koi": "Your words, swimming after your pointer.",
   "ascii-rose": "Your words, opening petal by petal.",
   "ascii-donut": "The spinning terminal donut, now with icing.",
+  "ascii-reach": "Two fingertips a few letters apart.",
   "ascii-hand": "A floating hand with your words for skin.",
   "ascii-peaks": "Drift past mountains drawn in ASCII under an arch of light.",
   echo: "Grainy arches of light rise like heat waves.",
   "neon-script": "Your words in neon, stroke by stroke.",
   silk: "Iridescent folds with room for a headline.",
+  hedgerow: "A country breeze in four inks.",
   sunset: "A mountain lake at golden hour.",
   aurora: "Ribbons of light over a midnight forest.",
   meadow: "A breeze through the wildflowers.",

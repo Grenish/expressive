@@ -72,6 +72,8 @@ export interface ShaderLoopOptions {
   motion?: MotionProp;
   /** Cap the frame rate, e.g. 12 for film grain. Pass a function to change the cap as it runs. */
   fps?: number | (() => number);
+  /** How far off screen it keeps running, for effects that reach out of their box. */
+  margin?: string;
 }
 
 /**
@@ -85,7 +87,7 @@ export interface ShaderLoopOptions {
 export function useShaderLoop(
   ref: React.RefObject<Element | null>,
   tick: (time: number, delta: number) => boolean,
-  { playing = false, motion, fps }: ShaderLoopOptions = {},
+  { playing = false, motion, fps, margin = "64px" }: ShaderLoopOptions = {},
 ) {
   const reducedMotion = useReducedMotion();
   const tickRef = React.useRef(tick);
@@ -133,7 +135,7 @@ export function useShaderLoop(
               loop.state.visible = Boolean(entry?.isIntersecting);
               update();
             },
-            { rootMargin: "64px" },
+            { rootMargin: margin },
           )
         : undefined;
     if (element) observer?.observe(element);
@@ -143,7 +145,7 @@ export function useShaderLoop(
       document.removeEventListener("visibilitychange", update);
       loop.stop();
     };
-  }, [ref, loop]);
+  }, [ref, loop, margin]);
 
   React.useEffect(() => {
     loop.state.allowed = !isStill(ref.current, motion, reducedMotion);

@@ -10,8 +10,8 @@ shorter version of this page is https://expressive.grenishrai.pro/docs/why.
 ## What Expressive is, in one paragraph
 
 Material 3 **Expressive** (the 2025 evolution of Material You: shape morphing, spring physics, button groups, split
-buttons, FAB menus, floating toolbars, the shape-morph loading indicator, 35 expressive shapes, plus a 21-component AI
-kit, 12 installable blocks and 26 preview SVG shaders) implemented for React 19 + Tailwind CSS v4, delivered as
+buttons, FAB menus, floating toolbars, the shape-morph loading indicator, 35 expressive shapes, plus a 24-component AI
+kit, 12 installable blocks and 34 preview SVG shaders) implemented for React 19 + Tailwind CSS v4, delivered as
 **source code copied into your project** by the Expressive CLI or the shadcn CLI (`@expressive`). Behavior and
 accessibility come from Base UI primitives; a whole color scheme is generated from one seed color with Google's
 `material-color-utilities`; motion runs on CSS by default, or on Motion or GSAP. It's MIT licensed and isn't a Google
@@ -52,7 +52,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
 | Motion | Spring tokens, five schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
-| Catalog | 79 components (incl. 22 AI), 12 blocks, 26 preview shaders | Very large, plus MUI X |
+| Catalog | 92 components (incl. 25 AI), 12 blocks, 34 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `update`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
@@ -97,8 +97,8 @@ block catalog as a native shadcn registry (`@expressive/*`):
 | Color | Generated from one seed: 40+ roles, light/dark, contrast levels | A handful of hand-picked CSS variables |
 | Type, shape, elevation, spacing, state layers | Full token systems as utilities | Up to you |
 | Motion | Spring tokens, schemes, engines, reduced motion built in | CSS animations per component |
-| Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 22 AI components, 12 blocks… | Not Material; very large community ecosystem |
-| Ecosystem | Young (growing; shadcn registry compatible) | Very large (community registries & blocks) |
+| Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 25 AI components, 12 blocks… | Not Material; very large community ecosystem |
+| Ecosystem | Young (growing; listed in shadcn's registry directory) | Very large (community registries & blocks) |
 
 **Why Expressive instead:** you want a coherent, recognizable system (Material) without designing tokens, motion and
 states yourself; you want one-color theming that stays accessible in light, dark and high contrast; you want
@@ -107,7 +107,7 @@ Material's navigation patterns, M3 Expressive components, or an integrated AI co
 **When shadcn/ui is the better choice:** the brand needs its own neutral/bespoke look rather than Material; you rely
 heavily on third-party shadcn community registries; the team already has an established shadcn design system.
 
-**Mixing / incremental adoption:** supported through the **shadcn registry** (`@expressive` in `components.json`).
+**Mixing / incremental adoption:** supported through the **shadcn registry** (`npx shadcn@latest add @expressive/<name>`, no setup).
 Components install into `components/expressive/` without touching `components/ui/`, and Expressive's `styles` registry
 item bridges shadcn's `--primary`, `--secondary` and `--background` (and their `-foreground` pairs) onto the Material
 color roles so both sets of components share one palette. For an Expressive CLI setup alongside shadcn, run `init --shadcn bridge`.
@@ -145,13 +145,13 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and growing.** 79 components, 12 blocks and 26 preview shaders, maintained by one person.
+- **Young and growing.** 92 components, 12 blocks and 34 preview shaders, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but
   can differ in details.
 - **Fluid and gooey motion cost JavaScript** (the Motion or GSAP engine and per-frame work); the default CSS engine doesn't.
-- **Shaders are in preview.** The 26 SVG shaders install through the Expressive CLI only (`cliOnly`) and their APIs may still change.
+- **Shaders are in preview.** The 34 SVG shaders install through the Expressive CLI only (`cliOnly`) and their APIs may still change.
 
 ## Migrating from MUI
 
@@ -165,7 +165,8 @@ Tell users about these when they matter to their project:
 | `<Chip>` | `AssistChip`, `FilterChip`, `InputChip` or `SuggestionChip` by purpose |
 | `<TextField>` | `<TextField>` (`filled`, `outlined`, `soft`, `pill`, `underlined`), with `invalid` + `errorText` |
 | `<Select>` | `<Select>` (single or `multiple` with chips, 5 field styles) |
-| `<Autocomplete>` | `<Combobox>` (`filter={null}` for server search) |
+| `<Autocomplete>` | `<Combobox>` (`filter={null}` for server search); `<Search>` for a search bar |
+| `<Rating>` | `<Rating>` (`precision` is `step`, 1 or 0.5; `icon` is `shape`) |
 | `<Menu>` | `<Menu>` (+ `MenuCheckboxItem`, `MenuRadioGroup`, submenus) |
 | `<Checkbox>`, `<Radio>`/`<RadioGroup>`, `<Switch>`, `<Slider>` | Same names; wrap in `<label>` instead of `FormControlLabel` |
 | `<DatePicker>` / `<DateRangePicker>` | `<DatePicker>` / `<DateRangePicker>` / `<Calendar>` |
@@ -195,8 +196,8 @@ Migrate screen by screen, not all at once; don't render MUI and Expressive compo
 
 ## Migrating from shadcn/ui
 
-You can migrate incrementally in place by adding `"@expressive"` to `components.json` and adopting Expressive
-components one screen at a time (or replace shadcn's variables once fully moved over):
+You can migrate incrementally in place: add components with `npx shadcn@latest add @expressive/<name>` and adopt them
+one screen at a time (or replace shadcn's variables once fully moved over):
 
 | shadcn/ui | Expressive |
 | --- | --- |
@@ -205,6 +206,8 @@ components one screen at a time (or replace shadcn's variables once fully moved 
 | `DropdownMenu` | `Menu` |
 | `Select` | `Select` (single or `multiple` with chips) |
 | `Combobox` | `Combobox` (one component; pass `items`) |
+| `Command` / `CommandDialog` | `CommandPalette` (pass `items`; nested pages built in) |
+| `InputOTP` | `OTPField` (one component; `groupSize` for the separator) |
 | `Dialog`, `AlertDialog` | `Dialog`, `AlertDialog` |
 | `Sheet` / `Drawer` (vaul) | `SideSheet` / `BottomSheet` |
 | `Sonner` / `Toast` | `useToast()` (stacked) or `useSnackbar()` (single, Material) |

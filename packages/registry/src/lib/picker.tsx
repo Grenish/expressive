@@ -163,7 +163,7 @@ interface PickerFieldPartProps extends PickerFieldProps {
   /** "time-picker" or "date-picker", for `data-slot`. */
   slot: string;
   /** The value as the field shows it. */
-  text: string | undefined;
+  text: React.ReactNode;
   /** The value as forms submit it. */
   formValue: string;
   icon: React.ReactNode;

@@ -60,7 +60,7 @@ export default function AgentSkills() {
       </List>
       <P>
         Then ask for UI as usual (&ldquo;add an AI copilot panel with tool approvals&rdquo; or &ldquo;build a settings screen&rdquo;). Agents pick the
-        skill up on their own when the project has an <C>expressive.json</C>, configures <C>@expressive</C> in <C>components.json</C>,
+        skill up on their own when the project has an <C>expressive.json</C>, lists <C>@expressive</C> in <C>components.json</C>,
         imports Expressive components, or you ask for Material 3 UI.
       </P>
 
@@ -92,7 +92,7 @@ export default function AgentSkills() {
           so they never drift.
         </li>
         <li>
-          <strong>Setup and CLI, theming and tokens, motion:</strong> Expressive CLI flags, shadcn registry setup (including{" "}
+          <strong>Setup and CLI, theming and tokens, motion:</strong> Expressive CLI flags, the shadcn CLI (including{" "}
           <C>MotionAdapterContext</C> engine switching), framework setup (Next.js, Vite, TanStack Start, Laravel, React Router, Astro),
           color and type roles, corner scale, motion schemes, and fluid and gooey motion.
         </li>

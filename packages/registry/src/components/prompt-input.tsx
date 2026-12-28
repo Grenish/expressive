@@ -58,7 +58,7 @@ interface PromptInputContextValue {
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
 }
 
-const PromptInputContext = React.createContext<PromptInputContextValue | null>(null);
+export const PromptInputContext = React.createContext<PromptInputContextValue | null>(null);
 
 /** The prompt's state from inside a <PromptInput>: its text, files and status. */
 export function usePromptInput() {
@@ -74,6 +74,8 @@ export interface PromptInputProps extends Omit<React.ComponentProps<"form">, "on
   status?: ChatStatus;
   /** Called by the stop button while `status` is "submitted" or "streaming". */
   onStop?: () => void;
+  /** Also call `onSubmit` while a reply is on its way, to line messages up in a TaskQueue. The stop button is there while nothing is typed. */
+  queue?: boolean;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -104,6 +106,7 @@ export function PromptInput({
   onSubmit,
   status = "ready",
   onStop,
+  queue = false,
   value: valueProp,
   defaultValue = "",
   onValueChange,
@@ -143,11 +146,11 @@ export function PromptInput({
   const openFileDialog = React.useCallback(() => fileInput.current?.click(), []);
 
   const busy = status === "submitted" || status === "streaming";
-  const canSubmit = !disabled && !busy && (value.trim().length > 0 || files.length > 0);
+  const canSubmit = !disabled && (!busy || queue) && (value.trim().length > 0 || files.length > 0);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Enter while a reply streams does nothing; the stop button is explicit.
+    // Unless there is a queue, Enter while a reply streams does nothing; the stop button is explicit.
     if (!canSubmit) return;
     onSubmit({ text: value, files }, event);
     if (!controlled) setUncontrolled("");
@@ -311,7 +314,7 @@ export function PromptInputTools({ className, ...props }: React.ComponentProps<"
 }
 
 export interface PromptInputSubmitProps extends Omit<BaseButton.Props, "className" | "type"> {
-  labels?: { send?: string; stop?: string };
+  labels?: { send?: string; stop?: string; queue?: string };
   motion?: MotionProp;
   className?: string;
 }
@@ -322,7 +325,9 @@ export interface PromptInputSubmitProps extends Omit<BaseButton.Props, "classNam
  * shape-change-on-state.
  */
 export function PromptInputSubmit({ labels, motion, className, disabled, onClick, ...props }: PromptInputSubmitProps) {
-  const { busy, canSubmit, stop, disabled: inputDisabled } = usePromptInput();
+  const { busy: replying, canSubmit, stop, disabled: inputDisabled } = usePromptInput();
+  // With a queue, typing something turns stop back into send.
+  const busy = replying && !canSubmit;
   const stopping = busy && Boolean(stop);
   return (
     <Button
@@ -332,7 +337,7 @@ export function PromptInputSubmit({ labels, motion, className, disabled, onClick
       variant="filled"
       shape={busy ? "square" : "round"}
       motion={motion}
-      aria-label={busy ? (labels?.stop ?? "Stop") : (labels?.send ?? "Send")}
+      aria-label={busy ? (labels?.stop ?? "Stop") : replying ? (labels?.queue ?? "Queue") : (labels?.send ?? "Send")}
       disabled={disabled || inputDisabled || (busy ? !stop : !canSubmit)}
       onClick={(event) => {
         onClick?.(event);
@@ -458,8 +463,17 @@ export function PromptSuggestions({ className, wrap = false, label = "Suggestion
     );
   }
   return (
-    <ScrollArea orientation="horizontal" fade className={cn("w-full in-data-[slot=prompt-input]:px-3.5 in-data-[slot=prompt-input]:pt-3", className)}>
-      <div role="group" aria-label={label} data-slot="prompt-suggestions" className="flex w-max gap-2 py-0.5" {...props}>
+    <ScrollArea
+      orientation="horizontal"
+      fade
+      className={cn(
+        // The scrollbar gets a lane of its own under the chips. It borrows the space below, so nothing moves.
+        "z-1 -mb-2.5 w-full in-data-[slot=prompt-input]:mx-3.5 in-data-[slot=prompt-input]:mt-3 in-data-[slot=prompt-input]:w-auto",
+        "[&>[data-slot=scroll-bar]]:h-2 [&>[data-slot=scroll-bar]]:hover:h-2.5 [&_[data-slot=scroll-bar-thumb]]:bg-outline-variant [&>[data-slot=scroll-bar]:hover>*]:bg-outline",
+        className,
+      )}
+    >
+      <div role="group" aria-label={label} data-slot="prompt-suggestions" className="flex w-max gap-2 pt-0.5 pb-3" {...props}>
         {children}
       </div>
     </ScrollArea>

@@ -6,7 +6,6 @@ import { PackageCommand } from "@/components/package-command";
 import { InstallMethods } from "@/components/docs/install-methods";
 import { C, Callout, H2, H3, LinkTiles, List, P, PropsTable, TextLink, rich } from "@/components/docs/prose";
 import { componentDocs } from "@/lib/component-docs";
-import { SITE_URL } from "@/lib/links";
 import { PAGES } from "@/lib/seo";
 import { manifest } from "@expressive/manifest";
 import { deprecatedComponents, groups, titles } from "@/lib/site";
@@ -94,15 +93,11 @@ export async function ComponentDoc({ slug, related = true }: { slug: string; rel
           expressive={cliInstall}
           shadcn={
             <>
-              <P>
-                Already on shadcn/ui? Add it from Expressive&apos;s shadcn registry, no <C>init</C> needed:
-              </P>
-              <PackageCommand tool="shadcn" args={`add ${SITE_URL}/r/shadcn/${slug}.json`} />
+              <PackageCommand tool="shadcn" args={`add @expressive/${slug}`} />
               <P>
                 The same files land in <C>components/expressive/</C> and <C>lib/expressive/</C>, next to shadcn&apos;s, never over
-                them. The first Expressive component also adds the theme to your global CSS. Register the <C>@expressive</C> namespace
-                in <C>components.json</C> to shorten this to <C>{`@expressive/${slug}`}</C>; see{" "}
-                <TextLink href="/docs/installation#with-the-shadcn-cli">Installation</TextLink>.
+                them. The first Expressive component also adds the theme to your global CSS. More in{" "}
+                <TextLink href="/docs/installation#with-the-shadcn-cli">With the shadcn CLI</TextLink>.
               </P>
             </>
           }

@@ -462,6 +462,76 @@
     ]
   },
   {
+    "name": "otp-field",
+    "type": "component",
+    "description": "One slot per character for one-time codes and PINs: paste, autofill, and loading, success and error states.",
+    "internal": false,
+    "group": "Selection & input",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "otp-field.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "rating",
+    "type": "component",
+    "description": "Rate with stars, hearts or any Material shape: press, drag or use the keyboard, in whole or half steps.",
+    "internal": false,
+    "group": "Selection & input",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "dial",
+      "material-shapes",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "rating.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "file-upload",
+    "type": "component",
+    "description": "Drop, paste or pick files: a zone that swells toward them, and rows or photo tiles that fill as they upload, with cancel and retry.",
+    "internal": false,
+    "group": "Selection & input",
+    "status": "new",
+    "dependencies": [],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "shape",
+      "dial",
+      "use-leaving",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "file-upload.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "text-field",
     "type": "component",
     "description": "Modern Material 3 Expressive text fields in five variants (filled, outlined, soft, pill, underlined) with inside or outside labels, sizes, prefix/suffix, clearable action, password toggle, character counter, and growing multiline mode.",
@@ -583,6 +653,49 @@
     "files": [
       {
         "path": "top-app-bar.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "rolling-number",
+    "type": "component",
+    "description": "A number that rolls to its next value digit by digit: prices, counters and stats, in any currency, unit or language.",
+    "internal": false,
+    "group": "Communication",
+    "status": "new",
+    "dependencies": [],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "rolling-number.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "empty-state",
+    "type": "component",
+    "description": "For when there's nothing to show: a little character made of Material shapes that changes its mood, a message and a way on.",
+    "internal": false,
+    "group": "Communication",
+    "status": "new",
+    "dependencies": [],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "shape",
+      "dial",
+      "material-shapes",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "empty-state.tsx",
         "target": "components"
       }
     ]
@@ -883,6 +996,49 @@
     ]
   },
   {
+    "name": "stepper",
+    "type": "component",
+    "description": "Steps of a checkout, a setup or a long form: a blob runs from step to step and takes the shape of its number.",
+    "internal": false,
+    "group": "Navigation",
+    "status": "new",
+    "dependencies": [],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "loading",
+      "dial",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "stepper.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "swipe-actions",
+    "type": "component",
+    "description": "Swipe a row aside for its actions, or all the way to do the first one. Rows in a list hold on to each other until one snaps free.",
+    "internal": false,
+    "group": "Containment",
+    "status": "new",
+    "dependencies": [],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "dial",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "swipe-actions.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "list",
     "type": "component",
     "description": "One-, two- and three-line lists with leading and trailing slots, standard or segmented.",
@@ -1166,6 +1322,21 @@
     ]
   },
   {
+    "name": "use-leaving",
+    "type": "lib",
+    "description": "Keeps removed items of a list on screen until their way out has finished.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [],
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "use-leaving.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
     "name": "dial",
     "type": "lib",
     "description": "Soft shapes drawn from a few numbers, and the spring loop that moves them, for the time and date pickers.",
@@ -1178,6 +1349,35 @@
     "files": [
       {
         "path": "dial.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "search-list",
+    "type": "lib",
+    "description": "Finding items by name, the sliding list of results and keyboard shortcuts, for Search, Command palette and Mentions.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "scroll-area",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "search-match.ts",
+        "target": "lib"
+      },
+      {
+        "path": "search-list.tsx",
+        "target": "lib"
+      },
+      {
+        "path": "shortcut.tsx",
         "target": "lib"
       }
     ]
@@ -1280,6 +1480,30 @@
     ]
   },
   {
+    "name": "color-picker",
+    "type": "component",
+    "description": "A field that opens a soft color wheel, and the wheel on its own: hex, brightness, opacity, swatches and the screen eyedropper.",
+    "internal": false,
+    "group": "Selection & input",
+    "status": "new",
+    "dependencies": [],
+    "registryDependencies": [
+      "utils",
+      "button",
+      "shape",
+      "dial",
+      "picker",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "color-picker.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "carousel",
     "type": "component",
     "description": "M3 carousel with snapping, masked edge items, parallax and optional dots, in multi-browse, hero and uncontained layouts.",
@@ -1356,6 +1580,53 @@
     "files": [
       {
         "path": "combobox.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "search",
+    "type": "component",
+    "description": "A search bar that opens into results: docked under the bar on large screens, full-screen on phones.",
+    "internal": false,
+    "group": "Selection & input",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "scroll-area",
+      "search-list",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "search.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "command-palette",
+    "type": "component",
+    "description": "Every action and page of an app behind one shortcut, with groups, nested pages and matching by any word or initials.",
+    "internal": false,
+    "group": "Navigation",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "search-list",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "command-palette.tsx",
         "target": "components"
       }
     ]
@@ -1753,6 +2024,57 @@
     ]
   },
   {
+    "name": "mentions",
+    "type": "component",
+    "description": "Type @ to bring files and people into a prompt, or / to run a command, in any textarea.",
+    "internal": false,
+    "group": "AI",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "prompt-input",
+      "search-list",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "mentions.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "questionnaire",
+    "type": "component",
+    "description": "Let an assistant ask before it starts: one question at a time, answered with choices, cards or text.",
+    "internal": false,
+    "group": "AI",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "shape",
+      "material-shapes",
+      "use-autosize",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "questionnaire.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "model-selector",
     "type": "component",
     "description": "Pick a model and set its reasoning effort in a compact chat toolbar.",
@@ -1957,6 +2279,28 @@
     ]
   },
   {
+    "name": "task-queue",
+    "type": "component",
+    "description": "Messages waiting for the agent: edit, reorder, remove or send them now, right above the composer.",
+    "internal": false,
+    "group": "AI",
+    "status": "new",
+    "dependencies": [],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "use-leaving",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "task-queue.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "plan",
     "type": "component",
     "description": "Quiet collapsible multi-step agent execution plan with step statuses, a tertiary active step and a hairline progress rail.",
@@ -2044,6 +2388,24 @@
     "files": [
       {
         "path": "scenery.tsx",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "reach",
+    "type": "lib",
+    "description": "Articulated hand surfaces and fingertip motion for ASCII Reach.",
+    "internal": true,
+    "group": "Libraries",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "ascii-mesh"
+    ],
+    "files": [
+      {
+        "path": "reach.ts",
         "target": "lib"
       }
     ]
@@ -2144,6 +2506,216 @@
       {
         "path": "phoenix-model.ts",
         "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "snapshot",
+    "type": "lib",
+    "description": "takePicture(): a picture of an element the way it looks right now, with its fonts and images.",
+    "internal": true,
+    "group": "Libraries",
+    "status": "preview",
+    "dependencies": [
+      "modern-screenshot@^4.7.0"
+    ],
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "snapshot.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "crane",
+    "type": "lib",
+    "description": "Folding paper in SVG, and the crane Paper Crane folds with it: its creases, how it sits, how it flies and how it lands.",
+    "internal": true,
+    "group": "Libraries",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "paper.ts",
+        "target": "lib"
+      },
+      {
+        "path": "crane.ts",
+        "target": "lib"
+      },
+      {
+        "path": "crane-model.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "ascii-reach",
+    "type": "component",
+    "description": "Two hands drawn in ASCII reach for each other. Guide them with a pointer or touch and hold to bring the fingertips together.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "reach",
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ascii-reach.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "umbra",
+    "type": "component",
+    "description": "Ribbons of liquid ink flow in front of a white light, which breaks into color along their edges. Hold to close the ink over it, let go to release it.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "grain",
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/umbra.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "ethereal",
+    "type": "component",
+    "description": "Soft bands of gold and pink light drift across a coral gradient. Move a pointer or finger to bend the light.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "grain",
+      "scenery",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/ethereal.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "cloudscape",
+    "type": "component",
+    "description": "Towering clouds at twilight, lit from the upper right, under a sky of small stars. Banks of them drift and part as you move.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "grain",
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/cloudscape.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "milky-way",
+    "type": "component",
+    "description": "The galaxy as a background: glowing gas, dark dust and stars with real depth. Change the view and you fly out of it until you see the whole spiral.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "grain",
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/milky-way.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "hedgerow",
+    "type": "component",
+    "description": "Guide the breeze through a screen-printed landscape of drifting clouds, a lone tree and furrowed fields.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/hedgerow.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "paper-crane",
+    "type": "component",
+    "description": "A card from your page folds itself into a paper crane, flies off and comes back to unfold.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "crane",
+      "shader",
+      "snapshot",
+      "motion",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/paper-crane.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "guilloche",
+    "type": "component",
+    "description": "Engraved capitals filled with interwoven lines and rosettes that open and close as you turn them.",
+    "internal": false,
+    "group": "Shaders",
+    "status": "preview",
+    "dependencies": [],
+    "registryDependencies": [
+      "grain",
+      "scenery",
+      "shader",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "shaders/guilloche.tsx",
+        "target": "components"
       }
     ]
   },

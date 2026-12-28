@@ -159,10 +159,14 @@ Paths start under the manifest's `src/`. Their first folder is stripped on insta
 Use `skills --overwrite` only after reviewing local edits. For global installs use
 `npx skills add Grenish/expressive --skill expressive -g`.
 
-When `components.json` exists, choose `init --shadcn register` to configure only the shadcn
-namespace or `init --shadcn bridge` to install Expressive and share primary, secondary, background
-and foreground colors in light and dark modes. `--yes`, CI and piped runs use
-`bridge` unless you choose.
+### Alongside shadcn/ui
+
+In a shadcn/ui project you can skip `init`: `npx shadcn@latest add @expressive/button` works with no
+setup and saves the `@expressive` registry to `components.json`. To manage the theme with this CLI too,
+run `init --shadcn bridge`. It installs Expressive and shares primary, secondary, background
+and foreground colors in light and dark modes. `init --shadcn register` only writes the
+registry to `components.json`, for older shadcn versions that don't know `@expressive`. `--yes`, CI and
+piped runs use `bridge` unless you choose.
 
 ### JSON output
 
@@ -219,12 +223,12 @@ to edit `mcp_config.json` and merge the same entry.
   default, or on Motion or GSAP (`fluid` and `gooey` need one of those two).
 - **Typography, shape, elevation and interaction tokens**, exposed as Tailwind utilities such as `bg-primary`,
   `text-title-large`, `rounded-shape-large` and `shape-flower`.
-- **79 components and counting**, on [Base UI](https://base-ui.com): button, icon button, button group, split button,
-  FAB, FAB menu, chips, calendar, checkbox, combobox, date picker, menu, number field, radio group, select, slider, switch, text field, time picker,
-  breadcrumb, file tree, navigation bar, drawer and rail, pagination, sidebar, tabs, toolbar, top app bar, accordion, avatar, bottom sheet,
-  card, carousel, chart, code block, collapsible, dialog, divider, list, popover, preview card, scroll area, side sheet, table,
-  shape, morphing, alert, alert dialog, badge, gauge, loading, progress, skeleton, snackbar, toast and tooltip, plus AI components:
-  conversation, message, prompt input, model selector, voice input, reasoning, tool call, sources, plan, artifact,
+- **92 components and counting**, on [Base UI](https://base-ui.com): button, icon button, button group, split button,
+  FAB, FAB menu, chips, calendar, checkbox, color picker, combobox, date picker, file upload, menu, number field, OTP field, radio group, rating, search, select, slider, switch, text field, time picker,
+  breadcrumb, command palette, file tree, navigation bar, drawer and rail, pagination, sidebar, stepper, tabs, toolbar, top app bar, accordion, avatar, bottom sheet,
+  card, carousel, chart, code block, collapsible, dialog, divider, list, popover, preview card, scroll area, side sheet, swipe actions, table,
+  shape, morphing, alert, alert dialog, badge, empty state, gauge, loading, progress, rolling number, skeleton, snackbar, toast and tooltip, plus AI components:
+  conversation, message, prompt input, mentions, questionnaire, task queue, model selector, voice input, reasoning, tool call, sources, plan, artifact,
   agent swarm, AI memory, chain of thought, checkpoint, context meter, conversation branch, generative diff, inline assistant,
   live transcript, model arena and voice orb.
 - **All 35 Material 3 Expressive shapes**, morphing into each other.
