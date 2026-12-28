@@ -93,9 +93,6 @@ export async function ComponentDoc({ slug, related = true }: { slug: string; rel
           expressive={cliInstall}
           shadcn={
             <>
-              <P>
-                Already on shadcn/ui? Add it with the CLI you have. There is no <C>init</C> and nothing to configure:
-              </P>
               <PackageCommand tool="shadcn" args={`add @expressive/${slug}`} />
               <P>
                 The same files land in <C>components/expressive/</C> and <C>lib/expressive/</C>, next to shadcn&apos;s, never over
