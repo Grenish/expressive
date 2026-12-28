@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "mentions",
   "type": "registry:ui",
+  "title": "Mentions",
   "description": "Type @ to bring files and people into a prompt, or / to run a command, in any textarea.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

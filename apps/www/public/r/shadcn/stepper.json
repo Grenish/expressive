@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "stepper",
   "type": "registry:ui",
+  "title": "Stepper",
   "description": "Steps of a checkout, a setup or a long form: a blob runs from step to step and takes the shape of its number.",
   "dependencies": [],
   "registryDependencies": [

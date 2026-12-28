@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "ai-memory",
   "type": "registry:ui",
+  "title": "AI memory",
   "description": "Choose which preferences an assistant uses. Add, edit, temporarily exclude or forget individual memories.",
   "dependencies": [],
   "registryDependencies": [

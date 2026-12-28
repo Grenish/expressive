@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "preview-card",
   "type": "registry:ui",
+  "title": "Preview card",
   "description": "Hover destination preview card for links and citations without disrupting keyboard focus, built on Base UI.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

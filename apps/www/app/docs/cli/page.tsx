@@ -43,7 +43,7 @@ export default function Cli() {
       <PropsTable
         rows={[
           { name: "-y, --yes", type: "flag", description: "Skip prompts and use defaults for anything not passed." },
-          { name: "--shadcn", type: "register | bridge", description: "In a project with `components.json`: only register the namespace, or install alongside shadcn and share colors. `--yes` uses `bridge`." },
+          { name: "--shadcn", type: "register | bridge", description: "In a project with `components.json`: `bridge` installs alongside shadcn and shares colors; `register` only writes the `@expressive` namespace, which `shadcn add` also does on its own. `--yes` uses `bridge`." },
           { name: "--skills", type: "flag", description: "Install the project skill. Use `--no-skills` to skip the question." },
           { name: "--seed <hex>", type: "string", default: "#6750A4", description: "Seed color." },
           { name: "--variant <scheme>", type: "string", default: "expressive", description: "`expressive`, `tonal-spot`, `vibrant`, `neutral`, `monochrome`, `fidelity`, `content`, `rainbow` or `fruit-salad`." },

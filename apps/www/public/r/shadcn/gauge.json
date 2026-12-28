@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "gauge",
   "type": "registry:ui",
+  "title": "Gauge",
   "description": "A dial for one reading on a known scale, with a springy needle, tick marks, colored zones and full or half sweeps.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "text-field",
   "type": "registry:ui",
+  "title": "Text field",
   "description": "Modern Material 3 Expressive text fields in five variants (filled, outlined, soft, pill, underlined) with inside or outside labels, sizes, prefix/suffix, clearable action, password toggle, character counter, and growing multiline mode.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

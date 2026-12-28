@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "calendar-scheduler",
   "type": "registry:block",
+  "title": "Calendar & scheduler",
   "description": "Adaptive calendar and scheduler with month, week, day and agenda views, synced mini date picker, multi-calendar filters, overlapping event layout, inspector sheet, and create/edit event dialog.",
   "dependencies": [],
   "registryDependencies": [

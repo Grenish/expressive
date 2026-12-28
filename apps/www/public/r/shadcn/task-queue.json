@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "task-queue",
   "type": "registry:ui",
+  "title": "Task queue",
   "description": "Messages waiting for the agent: edit, reorder, remove or send them now, right above the composer.",
   "dependencies": [],
   "registryDependencies": [

@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "switch",
   "type": "registry:ui",
+  "title": "Switch",
   "description": "M3 switch with growing handle and optional icons.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

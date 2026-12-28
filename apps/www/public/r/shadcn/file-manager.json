@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "file-manager",
   "type": "registry:block",
+  "title": "File manager",
   "description": "Adaptive cloud file manager with nested folder breadcrumbs, grid and sortable list views, type filters, drag-and-drop uploads with retry, floating multi-select toolbar, and a details side sheet.",
   "dependencies": [],
   "registryDependencies": [

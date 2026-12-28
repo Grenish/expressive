@@ -12,6 +12,13 @@ npx @grenishrai/expressive diff button                # compare your copy with t
 
 Requires React 19 and Tailwind CSS v4.
 
+Already using shadcn/ui? Expressive is in its [registry directory](https://ui.shadcn.com/docs/directory), so you can skip
+`init` and add components and blocks with the CLI you have:
+
+```bash
+npx shadcn@latest add @expressive/button
+```
+
 ## AI agents
 
 Agent skills teach coding agents (Claude Code, Codex, Cursor and others) how to use Expressive: setup, picking

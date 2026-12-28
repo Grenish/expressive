@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "command-palette",
   "type": "registry:ui",
+  "title": "Command palette",
   "description": "Every action and page of an app behind one shortcut, with groups, nested pages and matching by any word or initials.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "file-upload",
   "type": "registry:ui",
+  "title": "File upload",
   "description": "Drop, paste or pick files: a zone that swells toward them, and rows or photo tiles that fill as they upload, with cancel and retry.",
   "dependencies": [],
   "registryDependencies": [

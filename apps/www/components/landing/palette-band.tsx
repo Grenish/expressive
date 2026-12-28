@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { track } from "@/lib/analytics";
 import { usePlayground } from "@/lib/playground";
 import { useCopy } from "@/registry/lib/use-copy";
 import { Icon } from "@/components/icons";
@@ -24,7 +25,10 @@ function PaletteRow({ name, label }: { name: typeof palettes[number][0]; label: 
   const tone = tones[preview ?? selected]!;
 
   async function copyTone(value: typeof tones[number]) {
-    if (await copy(colors[value])) setLastCopy(colors[value].toUpperCase());
+    if (await copy(colors[value])) {
+      setLastCopy(colors[value].toUpperCase());
+      track("color_value_copied", { palette: name, tone: value, color: colors[value] });
+    }
   }
 
   return (

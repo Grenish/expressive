@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "search",
   "type": "registry:ui",
+  "title": "Search",
   "description": "A search bar that opens into results: docked under the bar on large screens, full-screen on phones.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

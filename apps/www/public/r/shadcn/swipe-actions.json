@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "swipe-actions",
   "type": "registry:ui",
+  "title": "Swipe actions",
   "description": "Swipe a row aside for its actions, or all the way to do the first one. Rows in a list hold on to each other until one snaps free.",
   "dependencies": [],
   "registryDependencies": [

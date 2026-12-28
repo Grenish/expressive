@@ -252,10 +252,14 @@ Paths start under the manifest's `src/`. Their first folder is stripped on insta
 Use `skills --overwrite` only after reviewing local edits. For global installs use
 `npx skills add Grenish/expressive --skill expressive -g`.
 
-When `components.json` exists, choose `init --shadcn register` to configure only the shadcn
-namespace or `init --shadcn bridge` to install Expressive and share primary, secondary, background
-and foreground colors in light and dark modes. `--yes`, CI and piped runs use
-`bridge` unless you choose.
+### Alongside shadcn/ui
+
+In a shadcn/ui project you can skip `init`: `npx shadcn@latest add @expressive/button` works with no
+setup and saves the `@expressive` registry to `components.json`. To manage the theme with this CLI too,
+run `init --shadcn bridge`. It installs Expressive and shares primary, secondary, background
+and foreground colors in light and dark modes. `init --shadcn register` only writes the
+registry to `components.json`, for older shadcn versions that don't know `@expressive`. `--yes`, CI and
+piped runs use `bridge` unless you choose.
 
 ### JSON output
 
@@ -307,22 +311,14 @@ to edit `mcp_config.json` and merge the same entry.
 
 ## Using with the shadcn CLI
 
-In a project that already uses shadcn/ui (`components.json` exists), use `init --shadcn register` or add Expressive through
-its shadcn registry namespace. Register `@expressive` once in `components.json`:
-
-```json
-{
-  "registries": {
-    "@expressive": "https://expressive.grenishrai.pro/r/shadcn/{name}.json"
-  }
-}
-```
-
-Then install any component, block or helper:
+In a project that already uses shadcn/ui (`components.json` exists), add any component, block or helper by name. Expressive
+is listed in shadcn's registry directory, so there is no setup; the first `add` saves `@expressive` to `components.json`:
 
 ```bash
 npx shadcn@latest add @expressive/button @expressive/switch
 npx shadcn@latest add @expressive/ai-chatbox
+npx shadcn@latest search @expressive -q "date picker"   # find an item
+npx shadcn@latest view @expressive/date-picker          # read its files without installing
 ```
 
 Important differences from the Expressive CLI:

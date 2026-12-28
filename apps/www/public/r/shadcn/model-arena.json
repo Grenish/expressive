@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "model-arena",
   "type": "registry:ui",
+  "title": "Model arena",
   "description": "Send a shared prompt, compare streaming responses side by side and choose a winner.",
   "dependencies": [],
   "registryDependencies": [

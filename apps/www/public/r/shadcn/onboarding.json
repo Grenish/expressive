@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "onboarding",
   "type": "registry:block",
+  "title": "Onboarding",
   "description": "Three-step onboarding with role cards, searchable interest chips and custom topics, a live accent color preview, step progress, a profile preview that morphs as people answer, and a summary that reopens any step with every answer kept.",
   "dependencies": [],
   "registryDependencies": [

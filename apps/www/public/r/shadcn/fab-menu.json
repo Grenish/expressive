@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "fab-menu",
   "type": "registry:ui",
+  "title": "FAB menu",
   "description": "A FAB that opens related actions, morphing into a close button as the items spring up.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

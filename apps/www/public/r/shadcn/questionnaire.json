@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "questionnaire",
   "type": "registry:ui",
+  "title": "Questionnaire",
   "description": "Let an assistant ask before it starts: one question at a time, answered with choices, cards or text.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "radio-group",
   "type": "registry:ui",
+  "title": "Radio group",
   "description": "Radio buttons with arrow-key navigation.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

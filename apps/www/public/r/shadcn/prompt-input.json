@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "prompt-input",
   "type": "registry:ui",
+  "title": "Prompt input",
   "description": "Growing chat input with attachments, a toolbar, suggestions and a send button that morphs into stop.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

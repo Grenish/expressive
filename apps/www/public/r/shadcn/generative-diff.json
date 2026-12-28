@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "generative-diff",
   "type": "registry:ui",
+  "title": "Generative diff",
   "description": "Review an AI edit to code or prose: changes in place, accept or reject each one, and get the merged text back.",
   "dependencies": [
     "diff@^9.0.0"

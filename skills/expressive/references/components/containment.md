@@ -525,7 +525,7 @@ Copyable code blocks and synced code tabs with icons, file names and line number
 - Group: Containment
 - Files: `components/code-block.tsx`
 - Expressive dependencies: `utils`, `use-copy`, `styles`
-- npm dependencies: none
+- npm dependencies: `@base-ui/react`
 - Docs: https://expressive.grenishrai.pro/docs/components/code-block
 
 Code blocks show copyable snippets with an icon, file name, language label and optional line numbers. `CodeTabs` puts several snippets behind tabs, like one command per package manager or the files of an example, each tab with its own icon. Blocks that share a `syncKey` switch together and remember the choice, so picking pnpm once updates every install command on the page. Neither bundles a syntax highlighter: pass plain `code`, or `html` from one you already use (Shiki on the server works well).

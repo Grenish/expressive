@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "collapsible",
   "type": "registry:ui",
+  "title": "Collapsible",
   "description": "Expandable single disclosure in filled, outlined, tonal, pill, ghost and plain variants with spring height transitions.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

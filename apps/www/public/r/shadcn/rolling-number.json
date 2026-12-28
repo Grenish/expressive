@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "rolling-number",
   "type": "registry:ui",
+  "title": "Rolling number",
   "description": "A number that rolls to its next value digit by digit: prices, counters and stats, in any currency, unit or language.",
   "dependencies": [],
   "registryDependencies": [

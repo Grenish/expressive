@@ -2,10 +2,12 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "alert",
   "type": "registry:ui",
+  "title": "Alert",
   "description": "Inline info, success, warning and error messages with actions and dismissal.",
   "dependencies": [],
   "registryDependencies": [
     "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+    "https://expressive.grenishrai.pro/r/shadcn/motion.json",
     "https://expressive.grenishrai.pro/r/shadcn/styles.json"
   ],
   "files": [

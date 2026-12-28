@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "slider",
   "type": "registry:ui",
+  "title": "Slider",
   "description": "Expressive slider with a bar handle; single value or range.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

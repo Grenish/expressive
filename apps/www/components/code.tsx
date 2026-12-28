@@ -23,7 +23,7 @@ export async function Code({ code, lang = "tsx", title, className = "", scroll =
         className={`overflow-x-auto p-4 pr-14 font-mono text-[13px] leading-6 ${scroll ? "max-h-[34rem] overflow-y-auto" : ""}`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
-      <CopyButton value={code.trimEnd()} className={`absolute right-2.5 ${title ? "top-11" : "top-2.5"}`} />
+      <CopyButton value={code.trimEnd()} source={title ? { file: title } : undefined} className={`absolute right-2.5 ${title ? "top-11" : "top-2.5"}`} />
     </figure>
   );
 }

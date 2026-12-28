@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "otp-field",
   "type": "registry:ui",
+  "title": "OTP field",
   "description": "One slot per character for one-time codes and PINs: paste, autofill, and loading, success and error states.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

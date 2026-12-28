@@ -2,13 +2,16 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import postcss, { type ChildNode, type Container } from "postcss";
+import { BLOCKS } from "../../../apps/www/lib/blocks";
+import { titles as componentTitles } from "../../../apps/www/lib/site";
 import { type ManifestItem, type Target, manifest } from "../registry";
 import { createTheme, themeToCss } from "../src/tokens/theme";
 
 /**
  * The same manifest as build-registry.ts, in the shadcn registry format, so
- * `npx shadcn add https://expressive.grenishrai.pro/r/shadcn/button.json` works
- * in any shadcn project (or `@expressive/button` with the namespace configured).
+ * `npx shadcn@latest add @expressive/button` works in any shadcn project. The
+ * name resolves through shadcn's registry directory, which points at
+ * https://expressive.grenishrai.pro/r/shadcn/{name}.json.
  *
  * - Files land where the Expressive CLI puts them: components/expressive,
  *   lib/expressive and lib/expressive/tokens, so nothing collides with shadcn's
@@ -40,6 +43,22 @@ const itemTypes: Record<ManifestItem["type"], string> = {
   token: "registry:lib",
   style: "registry:style",
 };
+
+/** The names the docs use, plus the public libraries, which have no page of their own. */
+const titles = new Map<string, string>([
+  ...Object.entries(componentTitles),
+  ...BLOCKS.map(({ slug, title }) => [slug, title] as const),
+  ["motion-adapter-motion", "Motion engine"],
+  ["motion-adapter-gsap", "GSAP engine"],
+  ["theme-provider", "Theme provider"],
+]);
+
+/** Internal items go untitled: `shadcn search` doesn't list them. */
+function titleOf({ name, internal }: ManifestItem) {
+  const title = titles.get(name);
+  if (!title && !internal) throw new Error(`${name}: add a title for the shadcn registry (lib/site.ts or lib/blocks.ts in apps/www)`);
+  return title ? { title } : {};
+}
 
 function rewriteImports(content: string) {
   return content.replace(
@@ -136,6 +155,7 @@ function stylesItem(item: ManifestItem) {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: item.name,
     type: itemTypes[item.type],
+    ...titleOf(item),
     description: item.description,
     cssVars: { theme },
     css: { ...themeCss, ...cssToObject(css) },
@@ -166,6 +186,7 @@ const items = published.map((item) => {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: item.name,
     type: itemTypes[item.type],
+    ...titleOf(item),
     description: item.description,
     dependencies: item.dependencies ?? [],
     registryDependencies: (item.registryDependencies ?? []).map((dep) => `${baseUrl}/${dep}.json`),

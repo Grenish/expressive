@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/registry/components/button";
 import { SiteHeader } from "@/components/site-header";
+import { TrackNotFound } from "@/components/track-not-found";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: true } };
 
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 export default function NotFound() {
   return (
     <>
+      <TrackNotFound />
       <SiteHeader />
       <main className="mx-auto flex max-w-3xl flex-col items-start gap-6 px-4 py-24 lg:px-6">
         <p className="text-label-large text-primary">404</p>

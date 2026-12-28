@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "artifact",
   "type": "registry:ui",
+  "title": "Artifact",
   "description": "Side panel for generated code and live previews with Copy, Download, Preview/Code tabs and phone bottom sheet.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

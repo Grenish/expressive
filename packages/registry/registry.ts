@@ -499,7 +499,7 @@ export const manifest: ManifestItem[] = [
     type: "component",
     description: "Inline info, success, warning and error messages with actions and dismissal.",
     files: [{ path: "components/alert.tsx", target: "components" }],
-    registryDependencies: ["utils", "styles"],
+    registryDependencies: ["utils", "motion", "styles"],
   },
   {
     name: "alert-dialog",
@@ -619,6 +619,7 @@ export const manifest: ManifestItem[] = [
     type: "component",
     description: "Copyable code blocks and synced code tabs with icons, file names and line numbers; bring your own highlighter.",
     files: [{ path: "components/code-block.tsx", target: "components" }],
+    dependencies: [BASE_UI],
     registryDependencies: ["utils", "use-copy", "styles"],
   },
   {

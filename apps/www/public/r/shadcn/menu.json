@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "menu",
   "type": "registry:ui",
+  "title": "Menu",
   "description": "Menus with icons, shortcuts, checkbox and radio items, groups and submenus.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

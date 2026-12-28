@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "breadcrumb",
   "type": "registry:ui",
+  "title": "Breadcrumb",
   "description": "Hierarchy trail of links with chevron separators and the current page.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

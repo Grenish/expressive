@@ -31,7 +31,7 @@ Inline info, success, warning and error messages with actions and dismissal.
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/alert`
 - Group: Communication
 - Files: `components/alert.tsx`
-- Expressive dependencies: `utils`, `styles`
+- Expressive dependencies: `utils`, `motion`, `styles`
 - npm dependencies: none
 - Docs: https://expressive.grenishrai.pro/docs/components/alert
 

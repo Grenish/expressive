@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "ai-copilot",
   "type": "registry:block",
+  "title": "AI copilot panel",
   "description": "Compact agentic copilot side panel with removable file context chips, Ask/Agent mode toggle, multi-step Plan progress and interactive ToolCall approvals.",
   "dependencies": [],
   "registryDependencies": [

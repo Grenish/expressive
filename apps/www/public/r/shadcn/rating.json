@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "rating",
   "type": "registry:ui",
+  "title": "Rating",
   "description": "Rate with stars, hearts or any Material shape: press, drag or use the keyboard, in whole or half steps.",
   "dependencies": [
     "@base-ui/react@^1.9.0"

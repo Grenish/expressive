@@ -2,6 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "color-picker",
   "type": "registry:ui",
+  "title": "Color picker",
   "description": "A field that opens a soft color wheel, and the wheel on its own: hex, brightness, opacity, swatches and the screen eyedropper.",
   "dependencies": [],
   "registryDependencies": [
