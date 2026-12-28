@@ -76,7 +76,7 @@ export const FRAMEWORK_GUIDES: FrameworkGuide[] = [
             "Writes `expressive.json`, copies tokens and helpers into `lib/expressive/`, adds `expressive.css`, and appends your seed theme to `app/globals.css`.",
           shadcnArgs: "add @expressive/button",
           shadcnNote:
-            "Already using shadcn/ui? Add `@expressive` to `components.json` (`\"@expressive\": \"https://expressive.grenishrai.pro/r/shadcn/{name}.json\"`) and install components directly with the shadcn CLI.",
+            "Already using shadcn/ui? Skip `init` and add any component or block by name. The shadcn CLI knows `@expressive`, so there is nothing to configure.",
         },
       },
       {
@@ -215,7 +215,7 @@ export default defineConfig({
           expressiveArgs: "init",
           shadcnArgs: "add @expressive/button",
           shadcnNote:
-            "Using shadcn/ui in Vite? Register `@expressive` in `components.json` and install any Expressive component or block with `shadcn add`.",
+            "Using shadcn/ui in Vite? Skip `init` and add any component or block by name. The shadcn CLI knows `@expressive`, so there is nothing to configure.",
         },
       },
       {
@@ -311,7 +311,7 @@ export default function App() {
           expressiveArgs: "init",
           shadcnArgs: "add @expressive/button",
           shadcnNote:
-            "Already set up with `shadcn init` on TanStack Start? Add `@expressive` to `components.json` and install components with the shadcn CLI.",
+            "Already ran `shadcn init` on TanStack Start? Add any component or block by name. The shadcn CLI knows `@expressive`, so there is nothing to configure.",
         },
       },
       {
@@ -414,7 +414,7 @@ export const Route = createFileRoute("/")({
             "Your starter kit's `tsconfig.json` already defines `\"@/*\": [\"./resources/js/*\"]`, so Expressive rewrites all imports to `@/components/expressive` and `@/lib/expressive`.",
           shadcnArgs: "add @expressive/button",
           shadcnNote:
-            "Laravel's React starter kit ships with `components.json` already configured for shadcn/ui — register the `@expressive` namespace and run `shadcn add` immediately.",
+            "Laravel's React starter kit comes set up for shadcn/ui, and the shadcn CLI knows `@expressive`, so this works right after `laravel new`.",
         },
       },
       {
@@ -510,7 +510,7 @@ export default function Welcome() {
           expressiveArgs: "init",
           shadcnArgs: "add @expressive/button",
           shadcnNote:
-            "Using shadcn/ui with React Router? Register `@expressive` in `components.json` and install with `shadcn add`.",
+            "Using shadcn/ui with React Router? Skip `init` and add any component or block by name. The shadcn CLI knows `@expressive`, so there is nothing to configure.",
         },
       },
       {
@@ -629,7 +629,7 @@ export default defineConfig({
           expressiveArgs: "init",
           shadcnArgs: "add @expressive/button",
           shadcnNote:
-            "Using shadcn/ui in Astro? Add the `@expressive` registry to `components.json` and run `shadcn add`.",
+            "Using shadcn/ui in Astro? Skip `init` and add any component or block by name. The shadcn CLI knows `@expressive`, so there is nothing to configure.",
         },
       },
       {

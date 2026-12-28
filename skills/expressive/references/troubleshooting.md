@@ -23,6 +23,7 @@ missing import or an override. In Expressive CLI projects, `npx @grenishrai/expr
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
+| `shadcn add` says `Unknown registry "@expressive"` or that the registries index may be corrupted | An older shadcn CLI (3.x) that can't read the current registry directory | Run `npx shadcn@latest`, or write the registry to `components.json` with `npx @grenishrai/expressive init --shadcn register` |
 | `shadcn add` keeps prompting to overwrite `tokens/motion.ts` | `tokens/motion.ts` was edited directly to switch engines | Revert `tokens/motion.ts` to the default CSS export and switch engines via `<MotionAdapterContext value={adapter}>` in your client `providers.tsx` |
 | `npx shadcn add @expressive/mesh-gradient` (or any shader) fails / 404 | The 26 preview shaders are `cliOnly` and excluded from `/r/shadcn/` | Install shaders with `npx @grenishrai/expressive add <shader>` or copy the source from https://expressive.grenishrai.pro/shaders |
 | Want a custom seed color in a shadcn CLI project | The shadcn `styles` item installs the default `#6750A4` theme | Add `@expressive/theme-provider` and wrap the app with `<ThemeProvider theme={createTheme({ colors: { seed: "#…" } })}>` |

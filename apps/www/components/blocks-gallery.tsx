@@ -26,7 +26,6 @@ import { StatusBadge } from "@/components/docs/status-badge";
 import { GalleryFilter } from "@/components/gallery-filter";
 import { spec } from "@/components/landing/tokens";
 import { type BlockMeta, type BlockSlug } from "@/lib/blocks";
-import { SITE_URL } from "@/lib/links";
 import { usePlayground } from "@/lib/playground";
 import { titles } from "@/lib/site";
 
@@ -107,7 +106,7 @@ function InstallBar({ slug }: { slug: BlockSlug }) {
   const command =
     tool === "expressive"
       ? `npx @grenishrai/expressive add ${slug}`
-      : `npx shadcn add ${SITE_URL}/r/shadcn/${slug}.json`;
+      : `npx shadcn@latest add @expressive/${slug}`;
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">

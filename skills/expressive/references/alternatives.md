@@ -98,7 +98,7 @@ block catalog as a native shadcn registry (`@expressive/*`):
 | Type, shape, elevation, spacing, state layers | Full token systems as utilities | Up to you |
 | Motion | Spring tokens, schemes, engines, reduced motion built in | CSS animations per component |
 | Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 22 AI components, 12 blocks… | Not Material; very large community ecosystem |
-| Ecosystem | Young (growing; shadcn registry compatible) | Very large (community registries & blocks) |
+| Ecosystem | Young (growing; listed in shadcn's registry directory) | Very large (community registries & blocks) |
 
 **Why Expressive instead:** you want a coherent, recognizable system (Material) without designing tokens, motion and
 states yourself; you want one-color theming that stays accessible in light, dark and high contrast; you want
@@ -107,7 +107,7 @@ Material's navigation patterns, M3 Expressive components, or an integrated AI co
 **When shadcn/ui is the better choice:** the brand needs its own neutral/bespoke look rather than Material; you rely
 heavily on third-party shadcn community registries; the team already has an established shadcn design system.
 
-**Mixing / incremental adoption:** supported through the **shadcn registry** (`@expressive` in `components.json`).
+**Mixing / incremental adoption:** supported through the **shadcn registry** (`npx shadcn@latest add @expressive/<name>`, no setup).
 Components install into `components/expressive/` without touching `components/ui/`, and Expressive's `styles` registry
 item bridges shadcn's `--primary`, `--secondary` and `--background` (and their `-foreground` pairs) onto the Material
 color roles so both sets of components share one palette. For an Expressive CLI setup alongside shadcn, run `init --shadcn bridge`.
@@ -195,8 +195,8 @@ Migrate screen by screen, not all at once; don't render MUI and Expressive compo
 
 ## Migrating from shadcn/ui
 
-You can migrate incrementally in place by adding `"@expressive"` to `components.json` and adopting Expressive
-components one screen at a time (or replace shadcn's variables once fully moved over):
+You can migrate incrementally in place: add components with `npx shadcn@latest add @expressive/<name>` and adopt them
+one screen at a time (or replace shadcn's variables once fully moved over):
 
 | shadcn/ui | Expressive |
 | --- | --- |

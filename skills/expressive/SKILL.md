@@ -15,8 +15,8 @@ runtime UI package to upgrade, and every component is a readable `.tsx` file you
   Styling comes from Expressive's tokens, exposed as Tailwind v4 utilities.
 - **Install methods:**
   - Expressive CLI: `npx @grenishrai/expressive <command>` (components, blocks, preview shaders, theme generation).
-  - shadcn CLI: `npx shadcn@latest add @expressive/<name>` (components and blocks in an existing shadcn/ui project;
-    preview shaders are Expressive CLI only).
+  - shadcn CLI: `npx shadcn@latest add @expressive/<name>` (components and blocks in an existing shadcn/ui project,
+    no setup needed; preview shaders are Expressive CLI only).
 - **Docs:** https://expressive.grenishrai.pro · Machine-readable docs: https://expressive.grenishrai.pro/llms.txt and
   https://expressive.grenishrai.pro/llms-full.txt.
 
@@ -43,7 +43,7 @@ Before writing UI code in a project:
 1. **Check how Expressive is installed:**
    - **`expressive.json`** at the project root → Expressive CLI setup. Read `dirs`, `aliases`, and `motion`.
    - **`components.json` with `"@expressive"`** (or an existing `components/expressive/` folder without `expressive.json`) → shadcn CLI setup. For a shared palette with the Expressive CLI, use `init --shadcn bridge` with user approval. Otherwise, add items with `npx shadcn@latest add @expressive/<name>` and switch motion engines via `MotionAdapterContext`.
-   - **Neither exists** → Expressive isn't set up yet. See `references/setup-and-cli.md` and run `init` (or register `@expressive` in `components.json` if the project already uses shadcn/ui). Ask the user before choosing a brand seed color or font.
+   - **Neither exists** → Expressive isn't set up yet. See `references/setup-and-cli.md` and run `init` (or, if the project already uses shadcn/ui, just `npx shadcn@latest add @expressive/<name>`). Ask the user before choosing a brand seed color or font.
 2. **Respect the project's folders and aliases.** Components live in `dirs.components` (default `components/expressive/`, `src/components/expressive/`, or `resources/js/components/expressive/` in Laravel) and are imported via `aliases.components` (default `@/components/expressive`, or `~/components/expressive` in React Router). If `aliases` is empty, imports are relative. Never invent a path.
 3. **List what's installed** (inspect the components folder or run `npx @grenishrai/expressive list`). Add missing components or blocks with the CLI rather than recreating them.
 4. **Check the motion engine:** `"motion"` in `expressive.json` (or `MotionAdapterContext` in shadcn projects) is `css`, `motion`, or `gsap`. Fluid motion needs `motion` or `gsap`.

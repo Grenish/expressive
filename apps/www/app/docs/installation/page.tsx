@@ -111,22 +111,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
       <H2>With the shadcn CLI</H2>
       <P>
-        Already using <TextLink href="https://ui.shadcn.com">shadcn/ui</TextLink>? Every component is also published as a shadcn
-        registry, so you can skip <C>init</C> and add components with the CLI you have. Run <C>init --shadcn register</C> to register the namespace.
-        For Expressive CLI theme controls alongside shadcn, run <C>init --shadcn bridge</C> instead. It keeps shadcn&apos;s
-        Tailwind mappings and shares the Expressive palette. To register manually, edit{" "}
-        <C>components.json</C>:
+        Already using <TextLink href="https://ui.shadcn.com">shadcn/ui</TextLink>? Expressive is listed in{" "}
+        <TextLink href="https://ui.shadcn.com/docs/directory">shadcn&apos;s registry directory</TextLink>, so the CLI you have
+        already knows <C>@expressive</C>. Skip <C>init</C> and add components and blocks by name:
       </P>
-      <Code
-        title="components.json"
-        lang="json"
-        code={`{
-  "registries": {
-    "@expressive": "https://expressive.grenishrai.pro/r/shadcn/{name}.json"
-  }
-}`}
-      />
-      <Code lang="bash" code={`npx shadcn@latest add @expressive/button @expressive/switch`} />
+      <PackageCommand tool="shadcn" args="add @expressive/button @expressive/switch" />
+      <P>
+        There is nothing to configure: the first <C>add</C> saves the registry to your <C>components.json</C>. Look around before
+        you add anything with <C>search</C>, and read an item&apos;s files with <C>view</C>:
+      </P>
+      <PackageCommand tool="shadcn" args={[`search @expressive -q "date picker"`, "view @expressive/date-picker"]} />
       <P>
         Files land next to shadcn&apos;s, never over them: components in <C>components/expressive/</C>, tokens and helpers in{" "}
         <C>lib/expressive/</C>. The first component also merges the default theme (seed <C>#6750A4</C>) and Expressive&apos;s
@@ -155,7 +149,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       </P>
       <P>
         For your own seed color, add <C>@expressive/theme-provider</C> and pass its <C>ThemeProvider</C> a theme from{" "}
-        <C>createTheme()</C>.
+        <C>createTheme()</C>. To manage the theme with the Expressive CLI instead, run <C>init --shadcn bridge</C>. It keeps
+        shadcn&apos;s Tailwind mappings and shares the Expressive palette with them.
       </P>
 
       <H2>Dark mode</H2>

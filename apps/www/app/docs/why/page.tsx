@@ -169,9 +169,9 @@ export default function Why() {
           registries.
         </li>
         <li>
-          <strong>Using both together:</strong> add Expressive through its{" "}
-          <TextLink href="/docs/installation#with-the-shadcn-cli">shadcn registry</TextLink> (<C>@expressive</C> in{" "}
-          <C>components.json</C>). Files install into <C>components/expressive/</C> and Expressive bridges shadcn&apos;s{" "}
+          <strong>Using both together:</strong> run <C>npx shadcn@latest add @expressive/button</C>. Expressive is in{" "}
+          <TextLink href="/docs/installation#with-the-shadcn-cli">shadcn&apos;s registry directory</TextLink>, so there is no setup.
+          Files install into <C>components/expressive/</C> and Expressive bridges shadcn&apos;s{" "}
           <C>--primary</C>, <C>--secondary</C> and <C>--background</C> onto Material roles so both sets share one palette. For Expressive CLI theme controls,
           use <C>init --shadcn bridge</C> to keep shadcn&apos;s existing Tailwind mappings.
         </li>

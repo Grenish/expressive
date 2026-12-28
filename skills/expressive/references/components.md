@@ -6,7 +6,7 @@
 For the **12 installable multi-component screens**, see [`references/blocks.md`](blocks.md).
 
 - Install with the Expressive CLI: `npx @grenishrai/expressive add <slug>`
-- Install with the shadcn CLI (`@expressive` configured in `components.json`): `npx shadcn@latest add @expressive/<slug>` *(components and blocks; preview shaders are Expressive CLI only)*
+- Install with the shadcn CLI (no setup in a shadcn/ui project): `npx shadcn@latest add @expressive/<slug>` *(components and blocks; preview shaders are Expressive CLI only)*
 
 ## Categories
 
