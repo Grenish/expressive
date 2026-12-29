@@ -26,6 +26,10 @@ const kindStyles: Record<ChangeKind, { label: string; className: string }> = {
     label: "Fixed",
     className: "border border-outline-variant bg-surface-container-low text-on-surface-variant",
   },
+  stopped: {
+    label: "Stop",
+    className: "bg-error-container text-on-error-container",
+  },
 };
 
 /** Client-safe inline Markdown renderer matching prose's `rich()`: `code` and [links](/path). */
@@ -53,7 +57,7 @@ function RichInline({ text }: { text: string }) {
               {link[1]}
             </a>
           ) : (
-            <Link key={i} href={href} className={cls}>
+            <Link key={i} href={href} prefetch={false} className={cls}>
               {link[1]}
             </Link>
           );
@@ -228,6 +232,7 @@ export function ChangelogFeed({ releases }: { releases: ChangelogRelease[] }) {
                       <Link
                         key={item.href}
                         href={item.href}
+                        prefetch={false}
                         className="state-layer focus-ring inline-flex h-7 items-center rounded-shape-full border border-outline-variant/75 bg-surface-container-low px-2.5 text-label-medium text-on-surface-variant transition-colors spring-effects-fast hover:border-outline hover:text-on-surface"
                       >
                         {item.label}

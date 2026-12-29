@@ -17,6 +17,7 @@ function Sample({ title, slug, colors, children }: { title: string; slug: string
       <div className="grid h-44 place-items-center sm:h-52">{children}</div>
       <Link
         href={`/docs/components/${slug}`}
+        prefetch={false}
         className="focus-ring group flex items-center justify-between rounded-shape-small font-display text-lg font-semibold tracking-tight"
       >
         {title}

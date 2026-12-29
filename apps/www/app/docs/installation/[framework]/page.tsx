@@ -64,6 +64,7 @@ export default async function FrameworkInstallationPage({
       >
         <Link
           href="/docs/installation"
+          prefetch={false}
           className="state-layer focus-ring inline-flex h-8 items-center gap-1.5 rounded-shape-full border border-outline-variant/70 bg-surface-container-low px-3 text-label-medium text-on-surface-variant hover:border-outline hover:text-on-surface"
         >
           <Icon name="back" className="size-3.5" />
@@ -75,6 +76,7 @@ export default async function FrameworkInstallationPage({
             <Link
               key={item.slug}
               href={`/docs/installation/${item.slug}`}
+              prefetch={false}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "state-layer focus-ring inline-flex h-8 items-center gap-1.5 rounded-shape-full px-3 text-label-medium transition-colors spring-effects-fast",

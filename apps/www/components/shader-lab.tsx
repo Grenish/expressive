@@ -1229,10 +1229,16 @@ const shaderSections = categories.map((title) => ({
     .map(([slug]) => ({ title: titles[slug] ?? slug, href: `/shaders/${slug}#docs` })),
 }));
 
+/** Two rows of artwork are in the first HTML. The rest, over a megabyte of SVG, is drawn as soon as the page runs. */
+const FIRST = 6;
+const never = () => () => {};
+
 export function ShaderGallery({ items, install }: { items: ShaderInfo[]; install: React.ReactNode }) {
   const [category, setCategory] = React.useState("All");
   const [paused, setPaused] = React.useState(false);
   const [showInstall, setShowInstall] = React.useState(false);
+  // False only while the first HTML hydrates. Deferred, so drawing the rest doesn't hold up the page.
+  const running = React.useDeferredValue(React.useSyncExternalStore(never, () => true, () => false));
   const reduced = useReducedMotion();
   const visible = items.filter((item) => category === "All" || genre[item.slug] === category);
   const Playback = paused ? PlayIcon : PauseIcon;
@@ -1283,13 +1289,13 @@ export function ShaderGallery({ items, install }: { items: ShaderInfo[]; install
           <span role="status" className="text-sm text-current/65">{visible.length} shaders</span>
         </div>
         <ul className="grid gap-x-5 gap-y-9 md:grid-cols-2 xl:grid-cols-3">
-          {visible.map(({ slug, title, tagline }) => {
+          {visible.map(({ slug, title, tagline }, i) => {
             const { Stage, defaults } = labs[slug];
             return (
               <li key={slug} className="min-w-0">
-                <Link href={`/shaders/${slug}`} className="focus-ring group block rounded-[1.75rem]">
+                <Link href={`/shaders/${slug}`} prefetch={false} className="focus-ring group block rounded-[1.75rem]">
                   <div className="@container aspect-[1.4] overflow-hidden rounded-[1.75rem] bg-on-surface/5 transition-[border-radius] spring-spatial-fast group-hover:rounded-[2.5rem]">
-                    <Stage settings={defaults} mode="tile" />
+                    {(running || i < FIRST) && <Stage settings={defaults} mode="tile" />}
                   </div>
                   <div className="mt-4 flex items-start justify-between gap-3 px-1">
                     <div>

@@ -72,7 +72,7 @@ export function DocsPage({
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm font-semibold">
             {href !== "/docs" && (
               <>
-                <Link href="/docs" className="focus-ring rounded-sm opacity-70 hover:opacity-100">Docs</Link>
+                <Link href="/docs" prefetch={false} className="focus-ring rounded-sm opacity-70 hover:opacity-100">Docs</Link>
                 <span aria-hidden="true" className="opacity-40">/</span>
               </>
             )}
@@ -324,6 +324,7 @@ export function LinkTiles({ items }: { items: { href: string; title: string; des
         <li key={item.href}>
           <Link
             href={item.href}
+            prefetch={false}
             className="focus-ring group flex h-full flex-col gap-1 rounded-3xl bg-on-surface/5 px-5 py-4 transition-colors hover:bg-on-surface/10"
           >
             <span className="flex items-center justify-between gap-2 font-display text-lg font-bold tracking-tight">

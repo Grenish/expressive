@@ -37,7 +37,7 @@ export function BlockDoc({ block }: { block: BlockMeta }) {
       <ul data-pagefind-ignore="all" className="flex flex-wrap gap-1.5">
         {block.components.map((slug) => (
           <li key={slug}>
-            <Link href={`/docs/components/${slug}`} className="state-layer focus-ring block rounded-full bg-on-surface/5 px-3.5 py-2 text-sm font-medium transition-colors hover:bg-on-surface/10">
+            <Link href={`/docs/components/${slug}`} prefetch={false} className="state-layer focus-ring block rounded-full bg-on-surface/5 px-3.5 py-2 text-sm font-medium transition-colors hover:bg-on-surface/10">
               {titles[slug] ?? slug}
             </Link>
           </li>

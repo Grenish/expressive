@@ -9,6 +9,9 @@ import { componentDocs } from "@/lib/component-docs";
 import { PAGES, pageMetadata } from "@/lib/seo";
 import { componentStatuses, components, groups, titles } from "@/lib/site";
 
+// Every component page is built ahead. Any other name is a 404, without rendering anything.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return components.map((item) => ({ slug: item.name }));
 }

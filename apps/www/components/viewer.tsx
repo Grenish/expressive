@@ -59,7 +59,7 @@ export function ViewerDocs({ root, title, category, status, lead, actions, previ
           <header className={cn("grid items-center gap-5 rounded-[1.75rem] p-3 sm:grid-cols-[minmax(0,1fr)_40%] sm:gap-6 sm:rounded-[2.25rem] sm:p-4", art.surface)}>
             <div className="flex min-w-0 flex-col items-start gap-4 px-3 pt-3 sm:py-5 sm:ps-5">
               <nav aria-label="Breadcrumb" data-md-skip="" data-pagefind-ignore="all" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                <Link href={root.href} className="focus-ring rounded-sm opacity-75 hover:opacity-100">{root.title}</Link>
+                <Link href={root.href} prefetch={false} className="focus-ring rounded-sm opacity-75 hover:opacity-100">{root.title}</Link>
                 <span aria-hidden className="opacity-40">/</span>
                 <Shape name={art.current} className={cn("size-4", art.color)} />
                 {category}

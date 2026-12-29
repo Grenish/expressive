@@ -99,6 +99,15 @@
   }
 }
 
+/* Token colors, in the order of `palette` in lib/highlight.ts. Block sources set --k1 and up to a light-dark() pair. */
+.shiki .k1 { --shiki-dark: #f97583; color: var(--k1, #d73a49); }
+.shiki .k2 { --shiki-dark: #79b8ff; color: var(--k2, #005cc5); }
+.shiki .k3 { --shiki-dark: #b392f0; color: var(--k3, #6f42c1); }
+.shiki .k4 { --shiki-dark: #9ecbff; color: var(--k4, #032f62); }
+.shiki .k5 { --shiki-dark: #ffab70; color: var(--k5, #e36209); }
+.shiki .k6 { --shiki-dark: #6a737d; color: var(--k6, #6a737d); }
+.shiki .k7 { --shiki-dark: #85e89d; color: var(--k7, #22863a); }
+
 /* Shiki output: let our surface show through; swap to dark token colors in dark mode. */
 .code-block .shiki {
   background-color: transparent !important;

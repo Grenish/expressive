@@ -1,16 +1,16 @@
-import Link from "next/link";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import { BlockStack } from "@/components/collection";
+import { MenuLink } from "@/components/menu-link";
 import { MeshGradient } from "@/registry/components/shaders/mesh-gradient";
 import { Shape } from "@/registry/components/shape";
 
 function Shortcut({ href, title, children, colors }: { href: string; title: string; children: React.ReactNode; colors: string }) {
   return (
-    <Link href={href} className={`focus-ring group relative isolate flex min-h-24 items-center justify-between overflow-hidden rounded-[1.5rem] px-5 sm:aspect-[1.7] sm:items-end sm:pb-4 ${colors}`}>
+    <MenuLink href={href} className={`focus-ring group relative isolate flex min-h-24 items-center justify-between overflow-hidden rounded-[1.5rem] px-5 sm:aspect-[1.7] sm:items-end sm:pb-4 ${colors}`}>
       {children}
       <span className="font-display text-lg font-bold tracking-tight md:text-2xl">{title}</span>
       <ArrowUpRightIcon aria-hidden weight="bold" className="size-5 motion-safe:transition-transform motion-safe:spring-spatial-fast motion-safe:group-hover:translate-x-0.5 group-hover:-translate-y-0.5 sm:mb-1" />
-    </Link>
+    </MenuLink>
   );
 }
 

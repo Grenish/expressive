@@ -1,7 +1,7 @@
 // Last substantive update to each page. Bump the affected entries with content changes.
 // Keep dates in source because deployment checkouts have shallow Git history.
 export const pageDates: Partial<Record<string, string>> = {
-  "/": "2026-12-14",
+  "/": "2026-12-30",
   "/blocks": "2026-12-29",
   "/blocks/sign-in": "2026-12-29",
   "/blocks/sign-up": "2026-12-29",
@@ -65,7 +65,7 @@ export const pageDates: Partial<Record<string, string>> = {
   "/docs/cli": "2026-12-28",
   "/docs/theming": "2026-12-23",
   "/docs/agent-skills": "2026-12-24",
-  "/docs/changelog": "2026-12-29",
+  "/docs/changelog": "2026-12-30",
   "/docs/color": "2026-12-15",
   "/docs/typography": "2026-10-18",
   "/docs/shape": "2026-12-15",

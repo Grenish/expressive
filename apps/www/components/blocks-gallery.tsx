@@ -65,7 +65,7 @@ export function BlocksGallery({ taglines }: { taglines: Record<string, string> }
                 <div>
                   <h2 className="flex flex-wrap items-center gap-x-2 font-display text-2xl font-bold tracking-tight">
                     {/* Covers the whole tile. It can't go around it: the block inside has links of its own. */}
-                    <Link href={`/blocks/${slug}`} className="outline-none after:absolute after:inset-0 after:rounded-[1.75rem] focus-visible:after:outline-(length:--ex-focus-ring-width) focus-visible:after:outline-offset-4 focus-visible:after:outline-(--ex-focus-ring-color) focus-visible:after:outline-solid">
+                    <Link href={`/blocks/${slug}`} prefetch={false} className="outline-none after:absolute after:inset-0 after:rounded-[1.75rem] focus-visible:after:outline-(length:--ex-focus-ring-width) focus-visible:after:outline-offset-4 focus-visible:after:outline-(--ex-focus-ring-color) focus-visible:after:outline-solid">
                       {title}
                     </Link>
                     {status && <StatusBadge status={status} data-md-skip="" />}

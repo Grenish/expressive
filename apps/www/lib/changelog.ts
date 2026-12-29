@@ -1,7 +1,7 @@
 import type { MaterialShapeName } from "@/registry/tokens/material-shapes";
 
 export type ChangeCategory = "components" | "registry" | "docs" | "fixes";
-export type ChangeKind = "added" | "improved" | "fixed";
+export type ChangeKind = "added" | "improved" | "fixed" | "stopped";
 
 export interface ChangeItem {
   kind: ChangeKind;
@@ -38,11 +38,42 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "a-pause-for-now",
+    date: "2026-12-30",
+    displayDate: "December 30, 2026",
+    title: "A pause, for now",
+    tag: "Latest",
+    shape: "ghostish",
+    summary:
+      "I didn’t want to write this one. Expressive is open source and completely free, but keeping this site running isn’t, and it takes more with everything I add. I’ve come to realize that I can’t support it for long if I keep building, and building, and building. So I’m stopping for a few days, maybe a few weeks: no development, and no updates to this site. I’ve put so much of myself into it that this makes me really sad. But it isn’t goodbye. The [December 29 update](/docs/changelog#messenger-team-chat-and-text-marker) is the last one until I’m back. Expressive is still open source and free, and everything you’ve installed is yours to keep. Thank you for being here. It means more than I can say.",
+    changes: [
+      {
+        kind: "stopped",
+        category: "components",
+        title: "New components, blocks and shaders",
+        description: "Nothing new for now. I’ll pick it up where I left off.",
+      },
+      {
+        kind: "stopped",
+        category: "docs",
+        title: "Updates to this site",
+        description: "The docs and demos stay as they are during the pause.",
+      },
+      {
+        kind: "stopped",
+        category: "fixes",
+        title: "Bug fixes",
+        description:
+          "These wait too. If something breaks, please still [open an issue](https://github.com/Grenish/expressive/issues), so I can find it when I’m back.",
+      },
+    ],
+  },
+  {
     id: "messenger-team-chat-and-text-marker",
     date: "2026-12-29",
     displayDate: "December 29, 2026",
     title: "Everything for a chat, and a pen for your words",
-    tag: "Latest",
+    tag: "New",
     shape: "heart",
     summary:
       "People can now talk to each other in your app: with message bubbles, a field that takes photos, files and voice messages, and reactions that act out what they mean. Two new blocks put it all together, a messenger and a team chat. Text marker highlights, circles and strikes out words like a pen, and every block has a page of its own with docs. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Text marker and a Scroll area without a scrollbar, and for reporting two of the bugs fixed here in [issue #45](https://github.com/Grenish/expressive/issues/45).",
