@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 92 components (25 AI), 12 installable blocks, 34 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 93 components (25 AI), 12 installable blocks, 34 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -82,7 +82,7 @@ Complete screens built from Expressive components and tokens. Full props and cal
 | Three-step onboarding with role cards, searchable chips & accent preview | `onboarding` | `OnboardingBlock` |
 | Photo gallery with Memories carousel, bento grid, lightbox & EXIF editor | `photo-gallery` | `PhotoGalleryBlock` |
 
-## Component picker (92 components)
+## Component picker (93 components)
 
 Full APIs are split by category in `references/components/*.md` (indexed in `references/components.md`).
 
@@ -107,6 +107,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | An exact number: quantity, price, measurement | `NumberField` (`format` for units and currency; `controls="split"` for a stepper) | a `TextField` with `type="number"` |
 | A short code: one-time code, PIN, invite code | `OTPField` (`status` for loading, success and error; `onValueComplete` to check it) | six separate inputs |
 | Stars, hearts or another rating; showing an average | `Rating` (`step={0.5}`, `shape`, `readOnly` for averages) | star icons with click handlers |
+| A like with more to choose from, on a post, message or photo | `ReactionButton` (your own `reactions`; `showLabel={false}` in a chat); `ReactionIcon` for one by itself | emoji in a popover |
 | Files to upload or send with a form: drop, pick or paste | `FileUpload` (`upload={uploadTo(url)}` or your own function; `layout="grid"` for photos; without `upload` it only collects) | an `<input type="file">` in a dashed box |
 | A color in a form, or an always-open color wheel | `ColorPicker` / `ColorDial` (hex strings; `alpha`, `swatches`) | a raw `<input type="color">` |
 | One or more choices in a dropdown field | `Select` (5 field styles; `multiple` for wrapping chips) | a `Menu` from a button |

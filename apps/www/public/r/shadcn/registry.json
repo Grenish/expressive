@@ -291,6 +291,36 @@
       ]
     },
     {
+      "name": "reaction-button",
+      "type": "registry:ui",
+      "title": "Reaction button",
+      "description": "React with a like, or hover or hold for a tray of animated faces. The icon melts into the one you choose and acts it out.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/morphing.json",
+        "https://expressive.grenishrai.pro/r/shadcn/rolling-number.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/reaction-button.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/reaction-button.tsx"
+        },
+        {
+          "path": "registry/expressive/lib/reaction.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/reaction.ts"
+        }
+      ]
+    },
+    {
       "name": "file-upload",
       "type": "registry:ui",
       "title": "File upload",

@@ -5,6 +5,7 @@ import type { ColorRoles, generateScheme } from "@/registry/tokens/colors";
 import { type MaterialShapeName, shapePaths } from "@/registry/tokens/material-shapes";
 import { springAt } from "@/registry/lib/spring";
 import { reachSurface } from "@/registry/lib/reach";
+import { RIM, bodyTransform, drawFace, faces, reactionPath, tearPath } from "@/registry/lib/reaction";
 import { changelog } from "@/lib/changelog";
 import type { OgArt } from "@/lib/seo";
 
@@ -59,6 +60,23 @@ export function Shape({ name, size, color, x, y, rotate = 0, opacity = 1 }: { na
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute", left: x, top: y, transform: `rotate(${rotate}deg)`, opacity }}>
       <path d={shapePaths[name]} fill={color} />
+    </svg>
+  );
+}
+
+/** A reaction at rest, drawn from the same numbers as the component's. */
+function Reacting({ name, size, body: fill, ink }: { name: "like" | "love" | "laugh" | "wow" | "sad"; size: number; body: string; ink: string }) {
+  const look = { like: ["thumb", "cuff"], love: ["heart", "none"], laugh: ["sunny", "laugh"], wow: ["circle", "wow"], sad: ["ghostish", "sad"] } as const;
+  const [shape, face] = look[name];
+  const { tear, tongue, mouth, ...lines } = drawFace(faces[face]);
+  const line = { stroke: ink, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100">
+      <path d={reactionPath(shape)} transform={bodyTransform} fill={fill} stroke={fill} strokeWidth={RIM} strokeLinejoin="round" />
+      {Object.entries(lines).map(([part, { "stroke-width": width, ...rest }]) => (width ? <path key={part} {...rest} {...line} strokeWidth={width} fill="none" /> : null))}
+      {mouth["stroke-width"] ? <path d={mouth.d} transform={mouth.transform} {...line} strokeWidth={mouth["stroke-width"]} fill={ink} /> : null}
+      {tongue["stroke-width"] ? <path d={tongue.d} transform={tongue.transform} {...line} stroke={fill} strokeOpacity={0.55} strokeWidth={tongue["stroke-width"]} fill="none" /> : null}
+      {faces[face].tear ? <path d={tearPath} transform={tear.transform} fill={ink} fillOpacity={0.6} /> : null}
     </svg>
   );
 }
@@ -1366,6 +1384,24 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
             )}
           </div>
           <span style={{ ...body(30), color: c.onSurfaceVariant }}>Really good</span>
+        </div>
+      );
+    case "reaction-button":
+      return (
+        <div style={col({ gap: 30, alignItems: "flex-start" })}>
+          <div style={row({ gap: 10, padding: "16px 20px", borderRadius: 60, backgroundColor: c.surfaceContainerHigh, boxShadow: "0 12px 30px rgba(0,0,0,0.14)" })}>
+            <Reacting name="like" size={70} body={c.primary} ink={c.onPrimary} />
+            <Reacting name="love" size={70} body={c.error} ink={c.onError} />
+            <div style={{ display: "flex", marginTop: -54 }}>
+              <Reacting name="laugh" size={118} body={c.tertiaryFixedDim} ink={c.onTertiaryFixed} />
+            </div>
+            <Reacting name="wow" size={70} body={c.secondaryFixedDim} ink={c.onSecondaryFixed} />
+            <Reacting name="sad" size={70} body={c.primaryFixedDim} ink={c.onPrimaryFixed} />
+          </div>
+          <div style={row({ gap: 18, height: 104, padding: "0 40px 0 26px", borderRadius: 32, backgroundColor: c.surfaceContainerHighest, color: c.onSurface })}>
+            <Reacting name="laugh" size={64} body={c.tertiaryFixedDim} ink={c.onTertiaryFixed} />
+            <span style={display(38, 600)}>Haha</span>
+          </div>
         </div>
       );
     case "mentions":

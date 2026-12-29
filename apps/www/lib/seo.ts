@@ -273,6 +273,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React star rating with half steps and custom shapes",
     description: "Rate by pressing, dragging or typing a number. A Material 3 React rating with stars, hearts or 35 other shapes, half steps and read-only averages.",
   },
+  "reaction-button": {
+    title: "React reaction button with animated faces",
+    description: "Like, or hover and hold for more, as on Facebook. A Material 3 reaction button whose icon morphs into the laugh, heart or tear you choose.",
+  },
   "number-field": {
     title: "React number input with plus and minus buttons",
     description: "Enter a quantity, price or temperature, or step it with buttons and arrow keys. A Material 3 number field with units, limits and hold to repeat.",
@@ -781,6 +785,7 @@ const componentTaglines: Record<string, string> = {
   "number-field": "Type a number, or step it with − and +.",
   "otp-field": "One slot per character for codes and PINs.",
   rating: "Dots that turn into stars, hearts or any shape.",
+  "reaction-button": "A like that melts into a laugh, a heart or a tear.",
   select: "Pick one option or choose several with chips.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",

@@ -235,6 +235,17 @@ export const manifest: ManifestItem[] = [
     registryDependencies: ["utils", "motion", "dial", "material-shapes", "styles"],
   },
   {
+    name: "reaction-button",
+    type: "component",
+    description: "React with a like, or hover or hold for a tray of animated faces. The icon melts into the one you choose and acts it out.",
+    files: [
+      { path: "components/reaction-button.tsx", target: "components" },
+      { path: "lib/reaction.ts", target: "lib" },
+    ],
+    dependencies: [BASE_UI],
+    registryDependencies: ["utils", "motion", "button", "morphing", "rolling-number", "material-shapes", "styles"],
+  },
+  {
     name: "file-upload",
     type: "component",
     description: "Drop, paste or pick files: a zone that swells toward them, and rows or photo tiles that fill as they upload, with cancel and retry.",

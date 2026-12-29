@@ -69,6 +69,7 @@ export const titles: Record<string, string> = {
   stepper: "Stepper",
   "swipe-actions": "Swipe actions",
   rating: "Rating",
+  "reaction-button": "Reaction button",
   select: "Select",
   pagination: "Pagination",
   sidebar: "Sidebar",
@@ -142,7 +143,7 @@ export const titles: Record<string, string> = {
  * New, Updated and Fixed tags cover the latest release only, or the next one
  * while it's being made. Replace all three lists with each release.
  */
-export const newComponents = new Set(["color-picker", "command-palette", "empty-state", "file-upload", "mentions", "otp-field", "questionnaire", "rating", "rolling-number", "search", "stepper", "swipe-actions", "task-queue"]);
+export const newComponents = new Set(["color-picker", "command-palette", "empty-state", "file-upload", "mentions", "otp-field", "questionnaire", "rating", "reaction-button", "rolling-number", "search", "stepper", "swipe-actions", "task-queue"]);
 export const updatedComponents = new Set(["prompt-input", "scroll-area"]);
 const fixedComponents = new Set<string>();
 
@@ -175,7 +176,7 @@ export function componentStatuses(name: string): DocStatus[] {
 }
 
 export const groups: Array<{ title: string; items: string[] }> = [
-  { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip"] },
+  { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip", "reaction-button"] },
   { title: "Selection & input", items: ["calendar", "checkbox", "color-picker", "combobox", "date-picker", "file-upload", "menu", "number-field", "otp-field", "radio-group", "rating", "search", "select", "slider", "switch", "text-field", "time-picker"] },
   { title: "Navigation", items: ["breadcrumb", "command-palette", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "stepper", "tabs", "toolbar", "top-app-bar"] },
   { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "morphing", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "swipe-actions", "table"] },

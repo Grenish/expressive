@@ -3004,6 +3004,89 @@ export function RateRecipe() {
     ],
     notes: ["Dragging up or down on a phone still scrolls the page. Only dragging sideways changes the rating."],
   },
+  "reaction-button": {
+    overview:
+      "A Reaction button lets people answer a post, a message or a photo with more than a like. Press it for a like. Hover, or hold it on a phone, and a tray opens with the rest. The icon melts into the one you choose and acts it out: the laugh laughs, the heart beats, the sad one cries. For a score, use [Rating](/docs/components/rating).",
+    usage: `import { useState } from "react";
+import { ReactionButton, ReactionIcon } from "@/components/expressive/reaction-button";
+
+export function PostActions({ others }: { others: number }) {
+  const [reaction, setReaction] = useState<string | null>(null);
+  return (
+    <ReactionButton
+      value={reaction}
+      onValueChange={setReaction}
+      count={others + (reaction ? 1 : 0)}
+    />
+  );
+}
+
+// Small and without words, for a chat message.
+<ReactionButton size="xs" showLabel={false} align="end" />
+
+// One reaction by itself, such as in a list of who reacted.
+<ReactionIcon reaction="laugh" className="size-5" />`,
+    guides: [
+      {
+        title: "Your own reactions",
+        intro: [
+          "A reaction is a shape, a face and a color, so yours morph into each other just like the built-in ones. Pick any [Material shape](/docs/components/shape), one of the faces, and a color role.",
+          "To translate the built-in ones or change a word, spread one and give it a new `label`.",
+        ],
+        code: `import { ReactionButton, reactions } from "@/components/expressive/reaction-button";
+
+<ReactionButton
+  reactions={[
+    "like",
+    { ...reactions.laugh, label: "Too funny" },
+    { name: "yum", label: "Yum", shape: "cookie-7", face: "smile", color: "tertiary" },
+    { name: "hot", label: "Too hot", shape: "very-sunny", face: "wow", color: "error" },
+  ]}
+/>`,
+        tips: ["A press gives the first one, and its outline is what the button shows before anything is chosen.", "Six fit across a small phone."],
+      },
+    ],
+    props: {
+      ReactionButton: [
+        { name: "value / defaultValue", type: "string | null", default: "null", description: "Name of the chosen reaction (controlled / uncontrolled), or null for none." },
+        { name: "onValueChange", type: "(value: string | null) => void", description: "Called when someone reacts, changes their mind or takes it back." },
+        { name: "reactions", type: "(ReactionName | Reaction)[]", default: "all six", description: "What there is to choose from: built-in names, your own, or both. A press gives the first." },
+        { name: "count", type: "number", description: "How many people reacted, theirs included. It rolls when it changes." },
+        { name: "countFormat", type: "Intl.NumberFormatOptions", description: 'How to print the count, like `{ notation: "compact" }`.' },
+        { name: "showLabel", type: "boolean", default: "true", description: "Show the word beside the icon. Without it, screen readers still get it." },
+        { name: "variant", type: '"tonal" | "outlined" | "text"', default: '"tonal"', description: "The container before anything is chosen. After that, tonal and outlined take the reaction’s color." },
+        { name: "size", type: '"xs" | "sm" | "md" | "lg"', default: '"sm"', description: "32, 40, 56 or 96px high, like a [Button](/docs/components/button)." },
+        { name: "side / align", type: '"top" | "bottom" / "start" | "center" | "end"', default: '"top" / "start"', description: "Where the tray opens. It moves when there’s no room." },
+        { name: "trayLabel", type: "string", default: '"Choose a reaction"', description: "Accessible name of the tray and of the button that opens it from the keyboard." },
+        { name: "disabled", type: "boolean", default: "false", description: "No reacting, and no tray." },
+        motionProp,
+        className,
+      ],
+      ReactionIcon: [
+        { name: "reaction", type: "ReactionName | Reaction", description: "Which one. Change it and the icon melts into the new one." },
+        { name: "outlined", type: "boolean", default: "false", description: "Only the outline, in the color of the text around it." },
+        { name: "energy", type: "number", default: "0", description: "How lively it is by itself, from 0 (still) to 1. It acts out a change either way." },
+        motionProp,
+        className,
+      ],
+      Reaction: [
+        { name: "name", type: "string", description: "What `value` is when it’s chosen." },
+        { name: "label", type: "string", description: "The word on the button and above the tray." },
+        { name: "shape", type: '"thumb" | MaterialShapeName', description: "Its body." },
+        { name: "face", type: '"none" | "cuff" | "smile" | "laugh" | "wow" | "sad" | "angry"', default: '"none"', description: "Its face. `cuff` is the line across the thumb." },
+        { name: "move", type: '"cheer" | "beat" | "laugh" | "gasp" | "weep" | "fume"', default: "goes with the face", description: "What it does when it’s chosen or pointed at." },
+        { name: "color", type: '"primary" | "secondary" | "tertiary" | "error"', default: '"primary"', description: "Its color role." },
+      ],
+    },
+    accessibility: [
+      "The button is a toggle: Enter or Space likes, and pressing again takes it back. Screen readers hear the reaction’s word and whether it’s pressed.",
+      "Arrow up or down opens the tray and moves focus into it. The arrow keys go along it, Enter chooses and Escape closes.",
+      "Next to it is a small button that opens the tray, hidden until it has focus. That’s how people find the tray with a screen reader.",
+      "On a phone, hold the button, slide to a reaction and let go. Or let go first and then tap one.",
+      "With reduced motion, reactions change at once and stand still.",
+    ],
+    notes: ["`count` is yours to add up. Include the person’s own reaction, and it rolls when they react."],
+  },
   select: {
     overview:
       "Use Select for a short, fixed list of choices. When people would have to scroll to find theirs, use [Combobox](/docs/components/combobox) instead. Pass `multiple` to keep the menu open while people toggle options. Selected labels wrap onto a new line as the field fills up.",
