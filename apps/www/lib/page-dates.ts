@@ -118,7 +118,7 @@ export const pageDates: Partial<Record<string, string>> = {
   "/docs/components/morphing": "2026-12-26",
   "/docs/components/popover": "2026-12-20",
   "/docs/components/preview-card": "2026-12-20",
-  "/docs/components/scroll-area": "2026-12-08",
+  "/docs/components/scroll-area": "2026-12-29",
   "/docs/components/shape": "2026-12-15",
   "/docs/components/side-sheet": "2026-12-10",
   "/docs/components/table": "2026-12-20",

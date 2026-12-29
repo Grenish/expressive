@@ -76,7 +76,7 @@ export function Ripple({ motion, disabled }: RippleProps) {
     <span
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] [corner-shape:inherit]"
     />
   );
 }

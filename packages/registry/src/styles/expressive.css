@@ -230,6 +230,7 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
+    corner-shape: inherit; /* or the layer stays round on squircle and cut corners */
     background-color: currentColor;
     opacity: 0;
     pointer-events: none;

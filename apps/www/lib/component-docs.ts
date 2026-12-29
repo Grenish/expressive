@@ -3202,10 +3202,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 <ScrollArea orientation="horizontal" fade>
   <div className="flex w-max gap-3">{cards}</div>
+</ScrollArea>
+
+// No scrollbar: the faded edge shows there's more.
+<ScrollArea orientation="horizontal" fade scrollbar={false}>
+  <div className="flex w-max gap-3">{cards}</div>
 </ScrollArea>`,
     props: {
       ScrollArea: [
-        { name: "orientation", type: '"vertical" | "horizontal" | "both"', default: '"vertical"', description: "Which scrollbars to show." },
+        { name: "orientation", type: '"vertical" | "horizontal" | "both"', default: '"vertical"', description: "Which way it scrolls." },
+        { name: "scrollbar", type: "boolean", default: "true", description: "Show the scrollbar while scrolling or hovering. Without it, touch, wheel and keyboard still scroll." },
         { name: "fade", type: "boolean", default: "false", description: "Fade the content out at edges with more to scroll to." },
         { name: "viewportRef", type: "Ref<HTMLDivElement>", description: "The element that scrolls, for `scrollTo()` or scroll listeners." },
         { name: "contentRef", type: "Ref<HTMLDivElement>", description: "The element wrapping the content, e.g. to observe its size." },
@@ -3218,7 +3224,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       "Scrolling is native, so keyboard scrolling, screen reader navigation and find-in-page work as usual.",
       "The viewport is focusable when it overflows, and the whole area shows the focus ring while it has keyboard focus.",
       "Name the viewport through `viewportProps` (`aria-label`) when the scrolling region needs a name of its own.",
+      "With `scrollbar={false}` there is nothing to drag, and a plain mouse wheel only scrolls up and down. Keep `fade` on, and give sideways content another way through, like buttons.",
     ],
+    notes: ["Right-to-left works by itself: the scrollbar and the fade follow `dir` on the page or on any element around the area."],
   },
   popover: {
     overview:

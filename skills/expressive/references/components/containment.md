@@ -1150,6 +1150,11 @@ import { ScrollArea } from "@/components/expressive/scroll-area";
 <ScrollArea orientation="horizontal" fade>
   <div className="flex w-max gap-3">{cards}</div>
 </ScrollArea>
+
+// No scrollbar: the faded edge shows there's more.
+<ScrollArea orientation="horizontal" fade scrollbar={false}>
+  <div className="flex w-max gap-3">{cards}</div>
+</ScrollArea>
 ```
 
 ### Props
@@ -1158,7 +1163,8 @@ import { ScrollArea } from "@/components/expressive/scroll-area";
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `orientation` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | Which scrollbars to show. |
+| `orientation` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | Which way it scrolls. |
+| `scrollbar` | `boolean` | `true` | Show the scrollbar while scrolling or hovering. Without it, touch, wheel and keyboard still scroll. |
 | `fade` | `boolean` | `false` | Fade the content out at edges with more to scroll to. |
 | `viewportRef` | `Ref<HTMLDivElement>` |  | The element that scrolls, for `scrollTo()` or scroll listeners. |
 | `contentRef` | `Ref<HTMLDivElement>` |  | The element wrapping the content, e.g. to observe its size. |
@@ -1176,6 +1182,11 @@ import { ScrollArea } from "@/components/expressive/scroll-area";
 - Scrolling is native, so keyboard scrolling, screen reader navigation and find-in-page work as usual.
 - The viewport is focusable when it overflows, and the whole area shows the focus ring while it has keyboard focus.
 - Name the viewport through `viewportProps` (`aria-label`) when the scrolling region needs a name of its own.
+- With `scrollbar={false}` there is nothing to drag, and a plain mouse wheel only scrolls up and down. Keep `fade` on, and give sideways content another way through, like buttons.
+
+### Notes
+
+- Right-to-left works by itself: the scrollbar and the fade follow `dir` on the page or on any element around the area.
 
 <a id="shape"></a>
 
