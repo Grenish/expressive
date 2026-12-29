@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 92 components (25 AI), 12 installable blocks, 34 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 96 components (25 AI), 14 installable blocks, 34 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -63,7 +63,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 9. **Next.js App Router:** component files start with `"use client"` (when `rsc` is true). They can be rendered from Server Components; hooks like `useSnackbar()` and `useToast()` must be called from Client Components.
 10. **Owned code, so edit with care.** Users customize these files. Prefer `update --dry-run --json` before merging. Commit `.expressive-lock.json` alongside installed files. Before replacing a component with `add --overwrite`, run `npx @grenishrai/expressive diff <name>` and tell the user what local changes would be lost.
 
-## Blocks picker (12 installable screens)
+## Blocks picker (14 installable screens)
 
 Complete screens built from Expressive components and tokens. Full props and callbacks are in `references/blocks.md`. Install with `npx @grenishrai/expressive add <slug>` or `npx shadcn@latest add @expressive/<slug>`.
 
@@ -81,8 +81,10 @@ Complete screens built from Expressive components and tokens. Full props and cal
 | Month/week/day/agenda calendar & event scheduler | `calendar-scheduler` | `CalendarSchedulerBlock` |
 | Three-step onboarding with role cards, searchable chips & accent preview | `onboarding` | `OnboardingBlock` |
 | Photo gallery with Memories carousel, bento grid, lightbox & EXIF editor | `photo-gallery` | `PhotoGalleryBlock` |
+| Messenger with chats, groups, calls, contacts, polls & voice messages, each chat in its own color | `messenger` | `MessengerBlock` |
+| Team or community chat with spaces, channels, threads, voice rooms & quick switcher | `team-chat` | `TeamChatBlock` |
 
-## Component picker (92 components)
+## Component picker (96 components)
 
 Full APIs are split by category in `references/components/*.md` (indexed in `references/components.md`).
 
@@ -107,6 +109,10 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | An exact number: quantity, price, measurement | `NumberField` (`format` for units and currency; `controls="split"` for a stepper) | a `TextField` with `type="number"` |
 | A short code: one-time code, PIN, invite code | `OTPField` (`status` for loading, success and error; `onValueComplete` to check it) | six separate inputs |
 | Stars, hearts or another rating; showing an average | `Rating` (`step={0.5}`, `shape`, `readOnly` for averages) | star icons with click handlers |
+| A like with more to choose from, on a post, message or photo | `ReactionButton` (your own `reactions`; `showLabel={false}` in a chat); `ReactionIcon` for one by itself | emoji in a popover |
+| A chat between people: messages, groups, avatars, reactions, typing, sent and seen | `BubbleThread` with `BubbleGroup` and `Bubble` (inside a `Conversation` when it scrolls; `BubbleGallery` for photos in a grid that open in full screen, `BubbleReactions`, `BubbleActions`, `BubbleStatus`) | `Message` (that's for an assistant's answers) |
+| Writing in that chat, or a comment: text that grows, mentions, photos, videos, files, voice messages, replies | `MessageInput` (one `onSend`; `mentions`, `accept`, `voice`, `reply`; `tools` and `menu` for your own buttons) | `PromptInput` (that's for writing to an assistant) |
+| Words in a sentence to point out or cross off: highlight, underline, circle, strike | `TextMarker` (`variant`, `drawn` to decide when; one or two per screen) | a `<span>` with a background color |
 | Files to upload or send with a form: drop, pick or paste | `FileUpload` (`upload={uploadTo(url)}` or your own function; `layout="grid"` for photos; without `upload` it only collects) | an `<input type="file">` in a dashed box |
 | A color in a form, or an always-open color wheel | `ColorPicker` / `ColorDial` (hex strings; `alpha`, `swatches`) | a raw `<input type="color">` |
 | One or more choices in a dropdown field | `Select` (5 field styles; `multiple` for wrapping chips) | a `Menu` from a button |

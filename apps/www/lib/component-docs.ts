@@ -695,6 +695,7 @@ snackbar.show({ message: "Photo deleted", action: { label: "Undo", onClick: rest
         { name: "action", type: "{ label: string; onClick: () => void }", description: "One action. Using it also dismisses the snackbar." },
         { name: "closable", type: "boolean", default: "false", description: "Show a close button." },
         { name: "timeout", type: "number", default: "4000 (8000 with an action)", description: "Milliseconds before it hides. `0` keeps it open." },
+        { name: "onClose", type: "() => void", description: "Called when it’s gone, however it went. After “Undo” wasn’t used, this is the moment to delete for real." },
       ],
       SnackbarProvider: [className],
     },
@@ -2794,6 +2795,50 @@ export function ThemeEditor() {
       "On a page rendered on a server, set `locale`. Server and browser may not agree on the reader’s language otherwise.",
     ],
   },
+  "text-marker": {
+    overview:
+      "Text marker marks up words the way you would with a pen: highlight them, underline them, circle them or strike them out. The mark draws itself when it scrolls into view. It’s drawn around the real text, so it fits any length, follows words that wrap onto the next line, and starts from the right in right-to-left. Change the `variant`, and the ink melts into the new mark.",
+    usage: `import { TextMarker } from "@/components/expressive/text-marker";
+
+<p>
+  Water him <TextMarker variant="circle">on Sundays</TextMarker>, and only when{" "}
+  <TextMarker>the soil feels dry</TextMarker>.
+</p>
+
+// You decide when it's there: ticking the task strikes it out.
+<TextMarker variant="strike" drawn={done}>Book the train</TextMarker>
+
+// One after the other.
+<TextMarker variant="scribble" color="error" render={<s />}>$48</TextMarker>
+<TextMarker variant="burst" delay={500}>$36</TextMarker>`,
+    props: {
+      TextMarker: [
+        {
+          name: "variant",
+          type: '"highlight" | "underline" | "double" | "wavy" | "dotted" | "circle" | "box" | "brackets" | "burst" | "strike" | "scribble"',
+          default: '"highlight"',
+          description: "The mark. Change it and the ink moves into the new one.",
+        },
+        { name: "color", type: '"primary" | "secondary" | "tertiary" | "error"', default: '"tertiary"', description: "The ink. A highlight uses the role’s container color, and its text the color that goes on it." },
+        { name: "drawn", type: "boolean", description: "Draw the mark, or take it back. Without it, the mark is drawn once, when it scrolls into view." },
+        { name: "delay", type: "number", default: "0", description: "Milliseconds to wait before drawing, so several marks can follow each other." },
+        { name: "render", type: "ReactElement", default: "<mark>", description: "Another element, like `<s />` for a price that no longer counts, or a link." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The text is a real `<mark>` and the ink is hidden from screen readers, which rarely announce either. If the mark carries meaning, say it in words too: put a hidden “Was” in front of a price you strike out.",
+      "Under reduced motion the marks are simply there.",
+      "A highlight changes the text to the color made for its background, so it stays readable in light and dark themes.",
+    ],
+    notes: [
+      "Marks don’t take up space. A circle or a box reaches about a third of a letter’s height past the words, so leave some room around them in tight layouts, and don’t cut off what overflows.",
+      "A comma or a full stop right after the words stays readable: a highlight and brackets stop before it, a circle and a box go around it.",
+      "Its thickness goes with the font size. The hand is a little different for every mark, but the same each time the page loads.",
+      "One or two marks per screen say “look here”. Ten say nothing.",
+    ],
+  },
   "empty-state": {
     overview:
       "Empty state fills a place where there is nothing to show yet: an empty list, a search without results, a page that didn’t load. A small character says at a glance what happened. It looks at the pointer, blinks a few times and then keeps still. Change the `scene`, and the same shapes morph into the next one.",
@@ -3004,6 +3049,432 @@ export function RateRecipe() {
     ],
     notes: ["Dragging up or down on a phone still scrolls the page. Only dragging sideways changes the rating."],
   },
+  "reaction-button": {
+    overview:
+      "A Reaction button lets people answer a post, a message or a photo with more than a like. Press it for a like. Hover, or hold it on a phone, and a tray opens with the rest. The icon melts into the one you choose and acts it out: the laugh laughs, the heart beats, the sad one cries. For a score, use [Rating](/docs/components/rating).",
+    usage: `import { useState } from "react";
+import { ReactionButton, ReactionIcon } from "@/components/expressive/reaction-button";
+
+export function PostActions({ others }: { others: number }) {
+  const [reaction, setReaction] = useState<string | null>(null);
+  return (
+    <ReactionButton
+      value={reaction}
+      onValueChange={setReaction}
+      count={others + (reaction ? 1 : 0)}
+    />
+  );
+}
+
+// Small and without words, for a chat message.
+<ReactionButton size="xs" showLabel={false} align="end" />
+
+// One reaction by itself, such as in a list of who reacted.
+<ReactionIcon reaction="laugh" className="size-5" />`,
+    guides: [
+      {
+        title: "Your own reactions",
+        intro: [
+          "A reaction is a shape, a face and a color, so yours morph into each other just like the built-in ones. Pick any [Material shape](/docs/components/shape), one of the faces, and a color role.",
+          "To translate the built-in ones or change a word, spread one and give it a new `label`.",
+        ],
+        code: `import { ReactionButton, reactions } from "@/components/expressive/reaction-button";
+
+<ReactionButton
+  reactions={[
+    "like",
+    { ...reactions.laugh, label: "Too funny" },
+    { name: "yum", label: "Yum", shape: "cookie-7", face: "smile", color: "tertiary" },
+    { name: "hot", label: "Too hot", shape: "very-sunny", face: "wow", color: "error" },
+  ]}
+/>`,
+        tips: ["A press gives the first one, and its outline is what the button shows before anything is chosen.", "Six fit across a small phone."],
+      },
+    ],
+    props: {
+      ReactionButton: [
+        { name: "value / defaultValue", type: "string | null", default: "null", description: "Name of the chosen reaction (controlled / uncontrolled), or null for none." },
+        { name: "onValueChange", type: "(value: string | null) => void", description: "Called when someone reacts, changes their mind or takes it back." },
+        { name: "reactions", type: "(ReactionName | Reaction)[]", default: "all six", description: "What there is to choose from: built-in names, your own, or both. A press gives the first." },
+        { name: "count", type: "number", description: "How many people reacted, theirs included. It rolls when it changes." },
+        { name: "countFormat", type: "Intl.NumberFormatOptions", description: 'How to print the count, like `{ notation: "compact" }`.' },
+        { name: "others", type: "Record<string, number>", description: "What other people chose, like `{ laugh: 2, love: 1 }`, for the count. Without the word their icons show too, and a press joins the most popular one." },
+        { name: "showLabel", type: "boolean", default: "true", description: "Show the word beside the icon. Without it, screen readers still get it." },
+        { name: "variant", type: '"tonal" | "outlined" | "text"', default: '"tonal"', description: "The container before anything is chosen. After that, tonal and outlined take the reaction’s color." },
+        { name: "size", type: '"xs" | "sm" | "md" | "lg"', default: '"sm"', description: "32, 40, 56 or 96px high, like a [Button](/docs/components/button)." },
+        { name: "side / align", type: '"top" | "bottom" / "start" | "center" | "end"', default: '"top" / "start"', description: "Where the tray opens. It moves when there’s no room." },
+        { name: "holdTarget", type: "RefObject<HTMLElement>", description: "Holding this with a finger opens the tray too, such as the photo the button belongs to." },
+        { name: "trayLabel", type: "string", default: '"Choose a reaction"', description: "Accessible name of the tray and of the button that opens it from the keyboard." },
+        { name: "disabled", type: "boolean", default: "false", description: "No reacting, and no tray." },
+        motionProp,
+        className,
+      ],
+      ReactionIcon: [
+        { name: "reaction", type: "ReactionName | Reaction", description: "Which one. Change it and the icon melts into the new one." },
+        { name: "outlined", type: "boolean", default: "false", description: "Only the outline, in the color of the text around it." },
+        { name: "energy", type: "number", default: "0", description: "How lively it is by itself, from 0 (still) to 1. It acts out a change either way." },
+        motionProp,
+        className,
+      ],
+      Reaction: [
+        { name: "name", type: "string", description: "What `value` is when it’s chosen." },
+        { name: "label", type: "string", description: "The word on the button and above the tray." },
+        { name: "shape", type: '"thumb" | MaterialShapeName', description: "Its body." },
+        { name: "face", type: '"none" | "cuff" | "smile" | "laugh" | "wow" | "sad" | "angry"', default: '"none"', description: "Its face. `cuff` is the line across the thumb." },
+        { name: "move", type: '"cheer" | "beat" | "laugh" | "gasp" | "weep" | "fume"', default: "goes with the face", description: "What it does when it’s chosen or pointed at." },
+        { name: "color", type: '"primary" | "secondary" | "tertiary" | "error"', default: '"primary"', description: "Its color role." },
+      ],
+    },
+    accessibility: [
+      "The button is a toggle: Enter or Space likes, and pressing again takes it back. Screen readers hear the reaction’s word and whether it’s pressed.",
+      "Arrow up or down opens the tray and moves focus into it. The arrow keys go along it, Enter chooses and Escape closes.",
+      "Next to it is a small button that opens the tray, hidden until it has focus. That’s how people find the tray with a screen reader.",
+      "On a phone, hold the button, slide to a reaction and let go. Or let go first and then tap one.",
+      "With reduced motion, reactions change at once and stand still.",
+    ],
+    notes: ["`count` is yours to add up. Include the person’s own reaction, and it rolls when they react."],
+  },
+  "message-bubble": {
+    overview:
+      "Message bubbles show what people say to each other: a group chat, a shop answering a question, comments beside a document. Bubbles from one person sit together, with small corners where they meet. Hover a message, or hold it on a phone, to react to it. For a chat with an assistant, use [Message](/docs/components/message), which is made for long, streamed replies.",
+    usage: `import { Avatar } from "@/components/expressive/avatar";
+import { Bubble, BubbleContent, BubbleGroup, BubbleReactions, BubbleStatus, BubbleThread } from "@/components/expressive/message-bubble";
+
+<BubbleThread aria-label="Chat with Maya">
+  <BubbleGroup name="Maya Chen" time="18:20" avatar={<Avatar size="sm" alt="Maya Chen" />}>
+    <Bubble>
+      <BubbleContent>He’s at the door again.</BubbleContent>
+      <BubbleReactions value={reaction} onValueChange={setReaction} others={{ laugh: 2 }} />
+    </Bubble>
+  </BubbleGroup>
+
+  <BubbleGroup align="end" name="You" footer={<BubbleStatus status="seen" />}>
+    <Bubble>
+      <BubbleContent>That’s the pizza. I think.</BubbleContent>
+    </Bubble>
+  </BubbleGroup>
+</BubbleThread>`,
+    guides: [
+      {
+        title: "A chat that scrolls",
+        intro: [
+          "The thread doesn’t scroll by itself. Put it in a [Conversation](/docs/components/conversation), which opens at the latest message, keeps to it, and lets go when someone scrolls up.",
+          "Put what one person says in a row in one group. A new bubble then springs up at the end, and the ones above make room. Older messages that you load at the top just appear.",
+        ],
+        code: `<Conversation labels={{ log: "Cabin weekend" }}>
+  <BubbleThread className="mt-auto p-4">
+    <BubbleNotice>Friday</BubbleNotice>
+    {runs.map((run) => (
+      <BubbleGroup key={run[0].id} name={run[0].author} avatar={…}>
+        {run.map((message) => (
+          <Bubble key={message.id}>
+            <BubbleContent>{message.text}</BubbleContent>
+          </Bubble>
+        ))}
+      </BubbleGroup>
+    ))}
+  </BubbleThread>
+  <ConversationScrollButton />
+</Conversation>`,
+        tips: ["Leave out the thread’s own `aria-label` here: the Conversation already has the name."],
+      },
+      {
+        title: "Typing",
+        intro: ["Show the dots with `typing`. When the message arrives, turn it off in the same bubble, and the dots grow into the text."],
+        code: `<Bubble key={message.id}>
+  <BubbleContent typing={!message.text} typingLabel="Maya is typing">
+    {message.text}
+  </BubbleContent>
+</Bubble>`,
+        tips: ["Keep the same `key`. With another one it’s a new bubble, and the dots disappear instead."],
+      },
+      {
+        title: "Photos and videos",
+        intro: [
+          "BubbleGallery shows one photo as it is and up to four in a grid. With more than four, the last one says how many are left.",
+          "Pressing one opens it in full screen: the photo grows out of the chat, with the others beside it. Swipe, use the arrow keys or press a small picture for another one. Pull it down, press Escape or press beside it, and it shrinks back into the chat.",
+        ],
+        code: `<Bubble>
+  <BubbleGallery
+    items={[
+      { src: "/porch.jpg", alt: "The view from the porch" },
+      { src: "/lake.jpg", alt: "The lake at dawn", thumbnail: "/lake-small.jpg" },
+      { src: "/arrival.mp4", alt: "Driving up to the cabin", type: "video" },
+    ]}
+  />
+  <BubbleContent>This is what you see from the porch.</BubbleContent>
+</Bubble>`,
+        tips: [
+          "Give large photos a `thumbnail`. The chat loads that one, and the full photo comes when it’s opened.",
+          "Do you have a viewer already? `onOpen` gets the index of the pressed photo and opens yours instead.",
+          "BubbleMedia is for anything else edge to edge, like a map.",
+        ],
+      },
+      {
+        title: "Replies and actions",
+        intro: [
+          "Everything in a message is optional, and goes in this order.",
+          "`to` is the `id` of the Bubble being answered. Pressing the quote goes there and lights that message up for a moment.",
+        ],
+        code: `<Bubble>
+  <BubbleGallery items={[{ src: photo, alt: "The view from the porch" }]} />
+  <BubbleContent>
+    <BubbleReply name="You" to="message-12">Send a photo!</BubbleReply>
+    This is what you see from the porch.
+  </BubbleContent>
+  <BubbleReactions others={{ love: 2, wow: 1 }} />
+  <BubbleActions>
+    <BubbleAction label="Reply" onClick={reply}><ReplyIcon /></BubbleAction>
+  </BubbleActions>
+</Bubble>`,
+        tips: [
+          "Answering a photo? Show it beside the quoted text with `media`, or put an icon there for a file or a voice message.",
+          "Is the answered message not loaded yet? Give BubbleReply an `onClick` that loads it and then calls `goToBubble(id)`, which is also handy for search results.",
+          "There’s room for two actions on a phone. Put more of them in a [Menu](/docs/components/menu).",
+          "A few emoji by themselves are shown large, without a bubble.",
+        ],
+      },
+      {
+        title: "Suggested answers",
+        intro: ["Give the content a `render` and it’s a link or a button that looks like a bubble."],
+        code: `<Bubble align="end" variant="outlined">
+  <BubbleContent render={<button type="button" onClick={accept} />}>
+    Yes, until Saturday
+  </BubbleContent>
+</Bubble>`,
+      },
+    ],
+    props: {
+      BubbleThread: [{ name: "aria-label", type: "string", description: "Names the chat and makes it a log. Leave it out inside a Conversation." }, className],
+      BubbleGroup: [
+        { name: "align", type: '"start" | "end"', default: '"start"', description: "`end` for the person using your app, `start` for everyone else." },
+        { name: "name", type: "string", description: "Who wrote it. On the `end` side it’s only read out." },
+        { name: "time", type: "ReactNode", description: "Beside the name." },
+        { name: "avatar", type: "ReactNode", description: 'Usually an [Avatar](/docs/components/avatar) with `size="sm"`. It keeps to the last bubble, also while a long group scrolls by.' },
+        { name: "footer", type: "ReactNode", description: "Under the last bubble, like a BubbleStatus or the avatars of who has seen it." },
+        motionProp,
+        className,
+      ],
+      Bubble: [
+        { name: "variant", type: '"filled" | "tonal" | "surface" | "outlined" | "plain"', default: '"filled" / "surface"', description: "Filled at the end, surface at the start." },
+        { name: "align", type: '"start" | "end"', default: "the group’s", description: "For a bubble outside a group." },
+        motionProp,
+        className,
+      ],
+      BubbleContent: [
+        { name: "typing", type: "boolean", description: "Shows three dots. Turn it off and they grow into the message." },
+        { name: "typingLabel", type: "string", default: '"Typing"', description: "What screen readers say for the dots." },
+        { name: "render", type: "ReactElement", description: "Makes the bubble a link or a button." },
+        className,
+      ],
+      BubbleGallery: [
+        { name: "items", type: "MediaItem[]", description: "The photos and videos of one message: `src`, `alt`, and if you like `type: \"video\"` and a smaller `thumbnail`." },
+        { name: "onOpen", type: "(index: number) => void", description: "Opens them yourself, instead of in the full-screen viewer that comes with it." },
+        { name: "labels", type: "Partial<BubbleGalleryLabels>", description: "The words in the viewer, for translation." },
+        motionProp,
+        className,
+      ],
+      BubbleMedia: [{ name: "children", type: "ReactNode", description: "Anything edge to edge, like a map." }, className],
+      BubbleReply: [
+        { name: "name", type: "string", description: "Who is being answered." },
+        { name: "media", type: "ReactNode", description: "What that message shows, in small: an `<img>`, a `<video>` or an icon." },
+        { name: "to", type: "string", description: "The `id` of the Bubble being answered. Makes this a button that goes there and lights it up." },
+        { name: "onClick", type: "(event) => void", description: "Do something else, such as loading that message first. Makes it a button too." },
+        className,
+      ],
+      BubbleReactions: [
+        { name: "value / defaultValue", type: "string | null", default: "null", description: "The person’s own reaction." },
+        { name: "onValueChange", type: "(value: string | null) => void", description: "Called when they react, change their mind or take it back." },
+        { name: "others", type: "Record<string, number>", description: "What everyone else chose, like `{ laugh: 2, love: 1 }`." },
+        { name: "reactions", type: "(ReactionName | Reaction)[]", default: "all six", description: "What there is to choose from. See [Reaction button](/docs/components/reaction-button)." },
+        { name: "children", type: "ReactNode", description: "Your own content instead, such as emoji. Give it an `aria-label`." },
+        className,
+      ],
+      BubbleAction: [
+        { name: "label", type: "string", description: "Accessible name, also shown as a tooltip." },
+        { name: "onClick", type: "(event) => void", description: "Does it. Other [Button](/docs/components/button) props work too." },
+        motionProp,
+      ],
+      BubbleStatus: [
+        { name: "status", type: '"sending" | "sent" | "delivered" | "seen" | "failed"', description: "Where the message is. The ticks draw themselves as it changes." },
+        { name: "label", type: "string", description: "Your own word, like “Seen at 18:24”." },
+        { name: "showLabel", type: "boolean", default: "true", description: "Show the word beside the ticks. Without it, screen readers still get it." },
+        { name: "onRetry", type: "() => void", description: "Offers to send a failed message again." },
+        { name: "retryLabel", type: "string", default: '"Try again"', description: "The word on that button." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Each group is named after who wrote it, and the person’s own as well. Avatars beside a name are skipped, so nobody is announced twice.",
+      "New messages are read out as they arrive. Typing isn’t: the message is marked as busy until it’s there.",
+      "Reactions and actions show up when they get focus, so Tab reaches them without hovering. Arrow up or down opens the tray.",
+      "On a phone, hold a message to react to it, and tap it to see its actions.",
+      "Every photo is a button named by its `alt`. The full-screen viewer is a dialog named after who sent them. It says which photo you’re at, and gives the focus back to the photo you closed.",
+      "Going to an answered message moves focus there too, so Tab and screen readers go on from it.",
+      "A failed message is announced right away. Other changes of status stay quiet.",
+      "With reduced motion, new messages, reactions and opened photos are simply there.",
+    ],
+    notes: ["BubbleNotice is for what isn’t a message: a date, or that someone joined."],
+  },
+  "message-input": {
+    overview:
+      "Message input is where people write to each other: in a chat, under a document, to a shop. The field grows with the text and takes photos, videos and files. It can also mention people, answer a message and record a voice message. It goes with [Message bubble](/docs/components/message-bubble). For writing to an assistant, use [Prompt input](/docs/components/prompt-input).",
+    usage: `import { MessageInput } from "@/components/expressive/message-input";
+
+<MessageInput
+  onSend={({ text, files, mentions, voice }) => send({ text, files, mentions, voice })}
+  mentions={[{ trigger: "@", label: "People", items: [{ value: "maya", label: "Maya Chen" }] }]}
+  maxSize={25e6}
+  voice
+/>`,
+    guides: [
+      {
+        title: "What you can attach",
+        intro: [
+          "People add files with the plus button, paste them or drop them. The plus opens a menu with “Photos and videos” and “File”, because phones have a gallery for one and a file browser for the other.",
+          "`accept` works like the one on an input. With only one kind left, the plus goes straight there. `accept={false}` leaves attachments out.",
+        ],
+        code: `<MessageInput accept="image/*" maxFiles={3} maxSize={10e6} onSend={send} />
+<MessageInput accept={false} label="Comment" onSend={comment} />
+
+// Take files that are dropped anywhere in the chat.
+<section ref={chat}>
+  …
+  <MessageInput dropTarget={chat} onSend={send} />
+</section>`,
+        tips: [
+          "Files that are too large or of the wrong kind are refused by name, under the field.",
+          "Check files again on your server. `accept` and `maxSize` only help people, and anyone can get around them.",
+        ],
+      },
+      {
+        title: "Sending",
+        intro: [
+          "`onSend` gets everything at once, and the field is empty again right away. Show the message immediately and upload its files from there, with a [BubbleStatus](/docs/components/message-bubble) that says how it’s going.",
+          "To save time, start uploading as soon as a file is attached, with `onFilesChange`.",
+        ],
+        code: `async function send(message: OutgoingMessage) {
+  const id = show({ ...message, status: "sending" });
+  try {
+    await Promise.all(message.files.map(upload));
+    update(id, { status: "sent" });
+  } catch {
+    update(id, { status: "failed" });
+  }
+}`,
+        tips: ["Hand the photos and videos to [BubbleGallery](/docs/components/message-bubble), which shows them in a grid and opens them in full screen.", "For a draft per chat, use `value` and `onValueChange` with a `key` per chat. The new `key` also clears the attachments."],
+      },
+      {
+        title: "Mentions",
+        intro: [
+          "Give every character its own list: people for @, channels for #. The message arrives as plain text, and `mentions` says who is in it and where, so you know who to notify and what to make bold.",
+          "It takes the same `sources` as [Mentions](/docs/components/mentions), so it can also search on your server.",
+        ],
+        code: `<MessageInput
+  mentions={[
+    { trigger: "@", label: "People", items: people },
+    { trigger: "#", label: "Channels", items: channels },
+  ]}
+  onSend={({ text, mentions }) => {
+    // "Thanks @Maya Chen!" → [{ trigger: "@", item: { value: "maya", … }, start: 7, end: 17 }]
+    notify(mentions.map(({ item }) => item.value));
+  }}
+/>`,
+      },
+      {
+        title: "Answering a message",
+        intro: [
+          "Pass the message that’s being answered as `reply`. It opens above the text and the field gets the focus. Escape or its close button calls `onReplyDismiss`.",
+          "`media` shows what was in that message: its photo, a frame of its video, or an icon for a file or a voice message. BubbleReply takes the same, for the quote in the chat.",
+        ],
+        code: `const [answering, setAnswering] = useState<Message | null>(null);
+
+<BubbleAction label="Reply" onClick={() => setAnswering(message)}>…</BubbleAction>
+
+<MessageInput
+  reply={answering && {
+    name: answering.author,
+    text: answering.text ?? "Photo",
+    media: answering.photo && <img src={answering.photo} alt="" />,
+  }}
+  onReplyDismiss={() => setAnswering(null)}
+  onSend={(message) => {
+    send({ ...message, replyTo: answering?.id });
+    setAnswering(null);
+  }}
+/>`,
+      },
+      {
+        title: "Voice messages",
+        intro: [
+          "With `voice`, the button is a microphone while there’s nothing to send. Press it to record, and again to send. The recording goes out on its own, as `voice` with the file, its length and how loud it was over time, to draw a waveform with.",
+        ],
+        code: `<MessageInput
+  voice
+  onSend={({ voice }) => {
+    if (voice) upload(voice.file); // voice.duration, voice.levels
+  }}
+/>`,
+        tips: ["The browser asks for permission the first time. The microphone only works over HTTPS and on localhost.", "Chrome and Firefox record WebM or Ogg, and Safari records MP4. Convert them on your server if you need one format."],
+      },
+      {
+        title: "Buttons of your own",
+        intro: ["`tools` go at the end of the field and `menu` items under the plus. Inside them, `useMessageInput` reaches the text and the files."],
+        code: `function EmojiButton() {
+  const { insert } = useMessageInput();
+  return <EmojiPicker onPick={(emoji) => insert(emoji)} />;
+}
+
+<MessageInput
+  tools={<EmojiButton />}
+  menu={<MenuItem icon={<PinIcon />} onClick={shareLocation}>Location</MenuItem>}
+  onSend={send}
+/>`,
+      },
+    ],
+    props: {
+      MessageInput: [
+        { name: "onSend", type: "(message: OutgoingMessage) => void", description: "Gets `text`, `files`, `mentions` and, for a recording, `voice`. The field empties itself afterwards." },
+        { name: "value / defaultValue", type: "string", description: "The text. Leave both out and the field looks after itself." },
+        { name: "onValueChange", type: "(value: string) => void", description: "Called while typing, and with an empty string after sending. A good place to tell others that someone is typing." },
+        { name: "label", type: "string", default: '"Message"', description: "The name for screen readers, and the placeholder unless you give another." },
+        { name: "maxRows", type: "number", default: "6", description: "How many lines it grows to before it scrolls." },
+        { name: "accept", type: "string | false", default: '"*"', description: "What can be attached, like an input’s `accept`. `false` leaves attachments out." },
+        { name: "maxSize", type: "number", description: "The largest file, in bytes." },
+        { name: "maxFiles", type: "number", description: "How many files fit in one message." },
+        { name: "onFilesChange", type: "(files: File[]) => void", description: "Called when files are attached or removed, to start uploading early." },
+        { name: "dropTarget", type: "RefObject<HTMLElement>", default: "the input", description: "Take files dropped anywhere in this element." },
+        { name: "mentions", type: "MentionSource[]", description: "What can be mentioned, one entry per character. See [Mentions](/docs/components/mentions)." },
+        { name: "reply", type: "{ name: string; text?: ReactNode; media?: ReactNode } | null", description: "The message being answered, above the text. `media` is its photo in small, or an icon." },
+        { name: "onReplyDismiss", type: "() => void", description: "Called by the reply’s close button and by Escape." },
+        { name: "voice", type: "boolean", default: "false", description: "Offer to record a voice message while there’s nothing else to send." },
+        { name: "menu", type: "ReactNode", description: "More MenuItems under the plus." },
+        { name: "tools", type: "ReactNode", description: "Buttons at the end of the field, like emoji." },
+        { name: "enterSends", type: "boolean", default: "not on touch screens", description: "What a plain Enter does. Ctrl or ⌘ with Enter always sends, and Shift+Enter is always a new line." },
+        { name: "labels", type: "Partial<MessageInputLabels>", description: "Every word in it, for translation." },
+        motionProp,
+        className,
+      ],
+      "useMessageInput()": [
+        { name: "insert", type: "(text: string) => void", description: "Puts text where the caret is. Undo works." },
+        { name: "addFiles", type: "(files: Iterable<File>) => void", description: "Attaches files, with the same checks as any other." },
+        { name: "openFileDialog", type: "(accept?: string) => void", description: "Opens the file picker, for one kind of file if you like." },
+        { name: "focus", type: "() => void", description: "Moves the focus to the text." },
+        { name: "disabled", type: "boolean", description: "Whether the input is disabled." },
+      ],
+    },
+    accessibility: [
+      "It’s a real textarea in a form. Other props, like `autoFocus`, `maxLength` or a `ref`, go to the textarea.",
+      "Enter never sends in the middle of writing Japanese, Chinese or Korean, where it confirms a word.",
+      "On a touch screen Enter starts a new line, and the send button keeps the keyboard open.",
+      "Attached files are a list with their names. Each has its own button to remove it, and the focus moves on to the next one.",
+      "Added files, refused files and the start of a recording are announced.",
+      "Escape stops a recording or a reply, and leaves a dialog around it open.",
+      "With reduced motion, the field changes size at once and the plane stays on the ground.",
+    ],
+    notes: ["It’s a `<form>`, so don’t put it inside another one."],
+  },
   select: {
     overview:
       "Use Select for a short, fixed list of choices. When people would have to scroll to find theirs, use [Combobox](/docs/components/combobox) instead. Pass `multiple` to keep the menu open while people toggle options. Selected labels wrap onto a new line as the field fills up.",
@@ -3202,10 +3673,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
 <ScrollArea orientation="horizontal" fade>
   <div className="flex w-max gap-3">{cards}</div>
+</ScrollArea>
+
+// No scrollbar: the faded edge shows there's more.
+<ScrollArea orientation="horizontal" fade scrollbar={false}>
+  <div className="flex w-max gap-3">{cards}</div>
 </ScrollArea>`,
     props: {
       ScrollArea: [
-        { name: "orientation", type: '"vertical" | "horizontal" | "both"', default: '"vertical"', description: "Which scrollbars to show." },
+        { name: "orientation", type: '"vertical" | "horizontal" | "both"', default: '"vertical"', description: "Which way it scrolls." },
+        { name: "scrollbar", type: "boolean", default: "true", description: "Show the scrollbar while scrolling or hovering. Without it, touch, wheel and keyboard still scroll." },
         { name: "fade", type: "boolean", default: "false", description: "Fade the content out at edges with more to scroll to." },
         { name: "viewportRef", type: "Ref<HTMLDivElement>", description: "The element that scrolls, for `scrollTo()` or scroll listeners." },
         { name: "contentRef", type: "Ref<HTMLDivElement>", description: "The element wrapping the content, e.g. to observe its size." },
@@ -3218,7 +3695,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       "Scrolling is native, so keyboard scrolling, screen reader navigation and find-in-page work as usual.",
       "The viewport is focusable when it overflows, and the whole area shows the focus ring while it has keyboard focus.",
       "Name the viewport through `viewportProps` (`aria-label`) when the scrolling region needs a name of its own.",
+      "With `scrollbar={false}` there is nothing to drag, and a plain mouse wheel only scrolls up and down. Keep `fade` on, and give sideways content another way through, like buttons.",
     ],
+    notes: ["Right-to-left works by itself: the scrollbar and the fade follow `dir` on the page or on any element around the area."],
   },
   popover: {
     overview:

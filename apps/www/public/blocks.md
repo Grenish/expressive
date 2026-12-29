@@ -2,153 +2,62 @@
 
 Source: https://expressive.grenishrai.pro/blocks
 
-Ready-to-use screens built with Expressive. Try each layout, change its theme, and copy the source.
+Whole app screens built with Expressive. Open one to use it at full size, change its theme and read its docs.
 
-[Get started](https://expressive.grenishrai.pro/docs/installation) [Request a block](https://github.com/Grenish/expressive/issues/new?template=block_request.yml)
+[Try Messenger](https://expressive.grenishrai.pro/blocks/messenger) [Request a block](https://github.com/Grenish/expressive/issues/new?template=block_request.yml)
 
-## All blocks
-
--   [Sign in](#sign-in)
+-   ## [Team chat](https://expressive.grenishrai.pro/blocks/team-chat)
     
-    Authentication · 8 components
+    Channels, threads and voice rooms.
     
--   [Sign up](#sign-up)
+-   ## [Messenger](https://expressive.grenishrai.pro/blocks/messenger)
     
-    Authentication · 8 components
+    Chats, groups, calls and contacts in one app.
     
--   [AI chatbox](#ai-chatbox)
+-   ## [Photo gallery](https://expressive.grenishrai.pro/blocks/photo-gallery)
     
-    AI · 9 components
+    Photo grids, albums and a fullscreen viewer.
     
--   [AI copilot panel](#ai-copilot)
+-   ## [Onboarding](https://expressive.grenishrai.pro/blocks/onboarding)
     
-    AI · 9 components
+    Roles, interests and a live profile preview.
     
--   [Voice assistant](#voice-assistant)
+-   ## [Calendar & scheduler](https://expressive.grenishrai.pro/blocks/calendar-scheduler)
     
-    AI · 5 components
+    Plan events across four calendar views.
     
--   [Analytics dashboard](#analytics-dashboard)
+-   ## [File manager](https://expressive.grenishrai.pro/blocks/file-manager)
     
-    Dashboard · 11 components
+    Folder navigation, uploads and bulk actions.
     
--   [Music player](#music-player)
+-   ## [Settings](https://expressive.grenishrai.pro/blocks/settings)
     
-    Media · 10 components
+    Appearance, privacy and account preferences.
     
--   [Settings](#settings)
+-   ## [Music player](https://expressive.grenishrai.pro/blocks/music-player)
     
-    Application · 5 components
+    A waveform, live equalizer and synced lyrics.
     
--   [File manager](#file-manager)
+-   ## [Analytics dashboard](https://expressive.grenishrai.pro/blocks/analytics-dashboard)
     
-    Productivity · 17 components
+    Revenue trends and a sortable orders table.
     
--   [Calendar & scheduler](#calendar-scheduler)
+-   ## [Voice assistant](https://expressive.grenishrai.pro/blocks/voice-assistant)
     
-    Productivity · 14 components
+    Voice playback, captions and conversation history.
     
--   [Onboarding](#onboarding)
+-   ## [AI copilot panel](https://expressive.grenishrai.pro/blocks/ai-copilot)
     
-    Application · 7 components
+    File context, agent plans and tool approvals.
     
--   [Photo gallery](#photo-gallery)
+-   ## [AI chatbox](https://expressive.grenishrai.pro/blocks/ai-chatbox)
     
-    Media · 15 components
+    Prompts, models and citations in one chat.
     
-
-## Sign in
-
-A split sign-in screen with password and magic-link modes, Google and GitHub sign-in, passkeys, inline validation and a brand panel in your seed color.
-
-`npx @grenishrai/expressive add sign-in`
-
-Built with [Text field](https://expressive.grenishrai.pro/docs/components/text-field) [Button](https://expressive.grenishrai.pro/docs/components/button) [Button group](https://expressive.grenishrai.pro/docs/components/button-group) [Checkbox](https://expressive.grenishrai.pro/docs/components/checkbox) [Alert](https://expressive.grenishrai.pro/docs/components/alert) [Divider](https://expressive.grenishrai.pro/docs/components/divider) [Progress](https://expressive.grenishrai.pro/docs/components/progress) [Shape](https://expressive.grenishrai.pro/docs/components/shape)
-
-## Sign up
-
-Account creation for a person or a team, with a live password strength meter and checklist, Google and GitHub sign-up, inline validation and a check-your-inbox step.
-
-`npx @grenishrai/expressive add sign-up`
-
-Built with [Text field](https://expressive.grenishrai.pro/docs/components/text-field) [Button](https://expressive.grenishrai.pro/docs/components/button) [Button group](https://expressive.grenishrai.pro/docs/components/button-group) [Checkbox](https://expressive.grenishrai.pro/docs/components/checkbox) [Alert](https://expressive.grenishrai.pro/docs/components/alert) [Divider](https://expressive.grenishrai.pro/docs/components/divider) [Progress](https://expressive.grenishrai.pro/docs/components/progress) [Shape](https://expressive.grenishrai.pro/docs/components/shape)
-
-## AI chatbox
-
-A chat workspace with model switching, starter prompts, reasoning traces, inline citations, file attachments and voice dictation.
-
-`npx @grenishrai/expressive add ai-chatbox`
-
-Built with [Conversation](https://expressive.grenishrai.pro/docs/components/conversation) [Message](https://expressive.grenishrai.pro/docs/components/message) [Prompt input](https://expressive.grenishrai.pro/docs/components/prompt-input) [Model selector](https://expressive.grenishrai.pro/docs/components/model-selector) [Reasoning](https://expressive.grenishrai.pro/docs/components/reasoning) [Sources](https://expressive.grenishrai.pro/docs/components/sources) [Voice input](https://expressive.grenishrai.pro/docs/components/voice-input) [Button](https://expressive.grenishrai.pro/docs/components/button) [Shape](https://expressive.grenishrai.pro/docs/components/shape)
-
-## AI copilot panel
-
-An agent panel for a sidebar or drawer: removable file context chips, an Ask / Agent toggle, step-by-step plan progress and tool calls that wait for approval.
-
-`npx @grenishrai/expressive add ai-copilot`
-
-Built with [Conversation](https://expressive.grenishrai.pro/docs/components/conversation) [Message](https://expressive.grenishrai.pro/docs/components/message) [Prompt input](https://expressive.grenishrai.pro/docs/components/prompt-input) [Model selector](https://expressive.grenishrai.pro/docs/components/model-selector) [Plan](https://expressive.grenishrai.pro/docs/components/plan) [Reasoning](https://expressive.grenishrai.pro/docs/components/reasoning) [Tool call](https://expressive.grenishrai.pro/docs/components/tool-call) [Chips](https://expressive.grenishrai.pro/docs/components/chip) [Button group](https://expressive.grenishrai.pro/docs/components/button-group)
-
-## Voice assistant
-
-Speak or type to Sona. Follow live captions, interrupt spoken replies and replay or copy the conversation. The demo plays prerecorded replies. Connect onRequest to return text or a recording of your own.
-
-`npx @grenishrai/expressive add voice-assistant`
-
-Built with [Voice orb](https://expressive.grenishrai.pro/docs/components/voice-orb) [Voice input](https://expressive.grenishrai.pro/docs/components/voice-input) [Message](https://expressive.grenishrai.pro/docs/components/message) [Chips](https://expressive.grenishrai.pro/docs/components/chip) [Button](https://expressive.grenishrai.pro/docs/components/button)
-
-## Analytics dashboard
-
-An app shell that swaps its navigation bar, rail and expanded rail by its own width. KPI sparklines, revenue against the last period, device and channel breakdowns, and a searchable, sortable orders table with CSV export.
-
-`npx @grenishrai/expressive add analytics-dashboard`
-
-Built with [Navigation rail](https://expressive.grenishrai.pro/docs/components/navigation-rail) [Navigation bar](https://expressive.grenishrai.pro/docs/components/navigation-bar) [FAB](https://expressive.grenishrai.pro/docs/components/fab) [Chart](https://expressive.grenishrai.pro/docs/components/chart) [Table](https://expressive.grenishrai.pro/docs/components/table) [Text field](https://expressive.grenishrai.pro/docs/components/text-field) [Button group](https://expressive.grenishrai.pro/docs/components/button-group) [Menu](https://expressive.grenishrai.pro/docs/components/menu) [Badge](https://expressive.grenishrai.pro/docs/components/badge) [Avatar](https://expressive.grenishrai.pro/docs/components/avatar) [Shape](https://expressive.grenishrai.pro/docs/components/shape)
-
-## Music player
-
-An audio player with morphing artwork, a scrubbable waveform, a live five-band Web Audio equalizer, a sleep timer, a filterable queue and synced lyrics.
-
-`npx @grenishrai/expressive add music-player`
-
-Built with [Slider](https://expressive.grenishrai.pro/docs/components/slider) [Button](https://expressive.grenishrai.pro/docs/components/button) [Button group](https://expressive.grenishrai.pro/docs/components/button-group) [Chips](https://expressive.grenishrai.pro/docs/components/chip) [Shape](https://expressive.grenishrai.pro/docs/components/shape) [Tabs](https://expressive.grenishrai.pro/docs/components/tabs) [List](https://expressive.grenishrai.pro/docs/components/list) [Scroll area](https://expressive.grenishrai.pro/docs/components/scroll-area) [Menu](https://expressive.grenishrai.pro/docs/components/menu) [Tooltip](https://expressive.grenishrai.pro/docs/components/tooltip)
-
-## Settings
-
-Preview color palettes, light and dark modes, text size and contrast. Edit your profile, notifications, privacy and connected accounts in one draft. The demo saves until you leave the preview. Supply onSave to persist changes and authorize connections.
-
-`npx @grenishrai/expressive add settings`
-
-Built with [Button](https://expressive.grenishrai.pro/docs/components/button) [Shape](https://expressive.grenishrai.pro/docs/components/shape) [Slider](https://expressive.grenishrai.pro/docs/components/slider) [Switch](https://expressive.grenishrai.pro/docs/components/switch) [Text field](https://expressive.grenishrai.pro/docs/components/text-field)
-
-## File manager
-
-Navigate nested folders with breadcrumbs, switch between grid and sortable list views, filter by file kind, upload files with inline retry, act on multiple selections from a floating toolbar, and inspect metadata in a side sheet. Supply onUpload and mutation callbacks to connect your storage backend.
-
-`npx @grenishrai/expressive add file-manager`
-
-Built with [Navigation rail](https://expressive.grenishrai.pro/docs/components/navigation-rail) [Navigation bar](https://expressive.grenishrai.pro/docs/components/navigation-bar) [FAB](https://expressive.grenishrai.pro/docs/components/fab) [Breadcrumb](https://expressive.grenishrai.pro/docs/components/breadcrumb) [Toolbar](https://expressive.grenishrai.pro/docs/components/toolbar) [Table](https://expressive.grenishrai.pro/docs/components/table) [Side sheet](https://expressive.grenishrai.pro/docs/components/side-sheet) [Dialog](https://expressive.grenishrai.pro/docs/components/dialog) [Alert dialog](https://expressive.grenishrai.pro/docs/components/alert-dialog) [Checkbox](https://expressive.grenishrai.pro/docs/components/checkbox) [Chips](https://expressive.grenishrai.pro/docs/components/chip) [Menu](https://expressive.grenishrai.pro/docs/components/menu) [Progress](https://expressive.grenishrai.pro/docs/components/progress) [Text field](https://expressive.grenishrai.pro/docs/components/text-field) [Button group](https://expressive.grenishrai.pro/docs/components/button-group) [Shape](https://expressive.grenishrai.pro/docs/components/shape) [Avatar](https://expressive.grenishrai.pro/docs/components/avatar)
-
-## Calendar & scheduler
-
-Switch between month, week, day and agenda views, jump dates with a synced mini calendar, filter multiple calendars, click time slots to create events, and inspect, edit or delete them. Supply onSaveEvent and onDeleteEvent to persist changes.
-
-`npx @grenishrai/expressive add calendar-scheduler`
-
-Built with [Calendar](https://expressive.grenishrai.pro/docs/components/calendar) [Date picker](https://expressive.grenishrai.pro/docs/components/date-picker) [Button group](https://expressive.grenishrai.pro/docs/components/button-group) [FAB](https://expressive.grenishrai.pro/docs/components/fab) [Side sheet](https://expressive.grenishrai.pro/docs/components/side-sheet) [Dialog](https://expressive.grenishrai.pro/docs/components/dialog) [Alert dialog](https://expressive.grenishrai.pro/docs/components/alert-dialog) [Select](https://expressive.grenishrai.pro/docs/components/select) [Switch](https://expressive.grenishrai.pro/docs/components/switch) [Checkbox](https://expressive.grenishrai.pro/docs/components/checkbox) [Chips](https://expressive.grenishrai.pro/docs/components/chip) [Text field](https://expressive.grenishrai.pro/docs/components/text-field) [Avatar](https://expressive.grenishrai.pro/docs/components/avatar) [Shape](https://expressive.grenishrai.pro/docs/components/shape)
-
-## Onboarding
-
-Pick a role, choose topics from searchable chips or add your own, and preview an accent color across the whole flow. A profile preview morphs with each answer, Back keeps every choice, and the summary reopens any step. Supply onComplete to save the answers.
-
-`npx @grenishrai/expressive add onboarding`
-
-Built with [Text field](https://expressive.grenishrai.pro/docs/components/text-field) [Chips](https://expressive.grenishrai.pro/docs/components/chip) [Progress](https://expressive.grenishrai.pro/docs/components/progress) [Button](https://expressive.grenishrai.pro/docs/components/button) [Switch](https://expressive.grenishrai.pro/docs/components/switch) [Alert](https://expressive.grenishrai.pro/docs/components/alert) [Shape](https://expressive.grenishrai.pro/docs/components/shape)
-
-## Photo gallery
-
-Explore a Material 3 Memories carousel and asymmetric editorial bento or compact contact-sheet grids, multi-select photos with Shift+click and a floating toolbar, inspect shots in an ambient fullscreen slideshow viewer with pan, zoom, rotate and editable EXIF/tags, and organize albums, favorites and archived photos.
-
-`npx @grenishrai/expressive add photo-gallery`
-
-Built with [Carousel](https://expressive.grenishrai.pro/docs/components/carousel) [Navigation rail](https://expressive.grenishrai.pro/docs/components/navigation-rail) [Navigation bar](https://expressive.grenishrai.pro/docs/components/navigation-bar) [FAB](https://expressive.grenishrai.pro/docs/components/fab) [Toolbar](https://expressive.grenishrai.pro/docs/components/toolbar) [Dialog](https://expressive.grenishrai.pro/docs/components/dialog) [Alert dialog](https://expressive.grenishrai.pro/docs/components/alert-dialog) [Slider](https://expressive.grenishrai.pro/docs/components/slider) [Progress](https://expressive.grenishrai.pro/docs/components/progress) [Checkbox](https://expressive.grenishrai.pro/docs/components/checkbox) [Chips](https://expressive.grenishrai.pro/docs/components/chip) [Menu](https://expressive.grenishrai.pro/docs/components/menu) [Text field](https://expressive.grenishrai.pro/docs/components/text-field) [Button group](https://expressive.grenishrai.pro/docs/components/button-group) [Shape](https://expressive.grenishrai.pro/docs/components/shape)
+-   ## [Sign up](https://expressive.grenishrai.pro/blocks/sign-up)
+    
+    Account creation with live password checks.
+    
+-   ## [Sign in](https://expressive.grenishrai.pro/blocks/sign-in)
+    
+    Passwords, magic links and passkeys.

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { DirectionProvider, type TextDirection, useDirection } from "@base-ui/react/direction-provider";
 import { ScrollArea as BaseScrollArea } from "@base-ui/react/scroll-area";
 import { cn } from "@/registry/lib/utils";
 
@@ -13,13 +14,17 @@ import { cn } from "@/registry/lib/utils";
  *
  * Give it a height (or let a flex parent size it). `fade` softens the edges
  * where more content is hidden, which suits chat logs and long lists.
+ * `scrollbar={false}` leaves the scrollbar out; keep `fade` on then, so people
+ * can still tell there's more.
  * `viewportRef` reaches the element that actually scrolls, for scrollTo() or
  * scroll listeners.
  */
 
 export interface ScrollAreaProps extends Omit<BaseScrollArea.Root.Props, "className"> {
-  /** Which scrollbars to show. */
+  /** Which way it scrolls. */
   orientation?: "vertical" | "horizontal" | "both";
+  /** Show the scrollbar while scrolling or hovering. It scrolls the same without one. */
+  scrollbar?: boolean;
   /** Fade the content out at edges that have more to scroll to. */
   fade?: boolean;
   /** The scrolling element. */
@@ -32,12 +37,37 @@ export interface ScrollAreaProps extends Omit<BaseScrollArea.Root.Props, "classN
 
 const fadeY =
   "[mask-image:linear-gradient(to_bottom,transparent_0,black_min(2rem,var(--scroll-area-overflow-y-start,0px)),black_calc(100%-min(2rem,var(--scroll-area-overflow-y-end,0px))),transparent_100%)]";
-const fadeX =
-  "[mask-image:linear-gradient(to_right,transparent_0,black_min(2rem,var(--scroll-area-overflow-x-start,0px)),black_calc(100%-min(2rem,var(--scroll-area-overflow-x-end,0px))),transparent_100%)]";
+// Base UI's start and end follow the text direction, so the gradient does too.
+const fadeX = {
+  ltr: "[mask-image:linear-gradient(to_right,transparent_0,black_min(2rem,var(--scroll-area-overflow-x-start,0px)),black_calc(100%-min(2rem,var(--scroll-area-overflow-x-end,0px))),transparent_100%)]",
+  rtl: "[mask-image:linear-gradient(to_left,transparent_0,black_min(2rem,var(--scroll-area-overflow-x-start,0px)),black_calc(100%-min(2rem,var(--scroll-area-overflow-x-end,0px))),transparent_100%)]",
+};
+
+/**
+ * Base UI takes the direction from a provider and ignores `dir` on the page. In
+ * right-to-left it would then read every scroll as an overscroll: the thumb
+ * shrinks in place and the fade never moves. So read it off the element.
+ */
+function usePageDirection(element: React.RefObject<HTMLElement | null>) {
+  const [direction, setDirection] = React.useState<TextDirection>(useDirection());
+  React.useLayoutEffect(() => {
+    const read = () => {
+      if (element.current) setDirection(getComputedStyle(element.current).direction === "rtl" ? "rtl" : "ltr");
+    };
+    read();
+    // `dir` can sit on any ancestor, and change while the page is open.
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { subtree: true, attributeFilter: ["dir"] });
+    return () => observer.disconnect();
+  }, [element]);
+  return direction;
+}
 
 export function ScrollArea({
+  ref,
   className,
   orientation = "vertical",
+  scrollbar = true,
   fade = false,
   viewportRef,
   contentRef,
@@ -46,36 +76,42 @@ export function ScrollArea({
   ...props
 }: ScrollAreaProps) {
   const { className: viewportClassName, ...viewport } = viewportProps ?? {};
+  const root = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => root.current!, []);
+  const direction = usePageDirection(root);
   return (
-    <BaseScrollArea.Root
-      data-slot="scroll-area"
-      className={cn(
-        "relative flex min-h-0 overflow-hidden",
-        // The viewport is the focusable part; ring the whole area when it has keyboard focus.
-        "has-[>[data-slot=scroll-area-viewport]:focus-visible]:[outline:var(--ex-focus-ring-width)_solid_var(--ex-focus-ring-color)]",
-        className,
-      )}
-      {...props}
-    >
-      <BaseScrollArea.Viewport
-        ref={viewportRef}
-        data-slot="scroll-area-viewport"
+    <DirectionProvider direction={direction}>
+      <BaseScrollArea.Root
+        ref={root}
+        data-slot="scroll-area"
         className={cn(
-          "min-h-0 w-full flex-1 overscroll-contain rounded-[inherit] outline-none",
-          fade && orientation !== "horizontal" && fadeY,
-          fade && orientation === "horizontal" && fadeX,
-          viewportClassName,
+          "relative flex min-h-0 overflow-hidden",
+          // The viewport is the focusable part; ring the whole area when it has keyboard focus.
+          "has-[>[data-slot=scroll-area-viewport]:focus-visible]:[outline:var(--ex-focus-ring-width)_solid_var(--ex-focus-ring-color)]",
+          className,
         )}
-        {...viewport}
+        {...props}
       >
-        <BaseScrollArea.Content ref={contentRef} data-slot="scroll-area-content" className={cn(orientation !== "vertical" && "min-w-fit")}>
-          {children}
-        </BaseScrollArea.Content>
-      </BaseScrollArea.Viewport>
-      {orientation !== "horizontal" && <ScrollBar orientation="vertical" />}
-      {orientation !== "vertical" && <ScrollBar orientation="horizontal" />}
-      {orientation === "both" && <BaseScrollArea.Corner />}
-    </BaseScrollArea.Root>
+        <BaseScrollArea.Viewport
+          ref={viewportRef}
+          data-slot="scroll-area-viewport"
+          className={cn(
+            "min-h-0 w-full flex-1 overscroll-contain rounded-[inherit] outline-none",
+            fade && orientation !== "horizontal" && fadeY,
+            fade && orientation === "horizontal" && fadeX[direction],
+            viewportClassName,
+          )}
+          {...viewport}
+        >
+          <BaseScrollArea.Content ref={contentRef} data-slot="scroll-area-content" className={cn(orientation !== "vertical" && "min-w-fit")}>
+            {children}
+          </BaseScrollArea.Content>
+        </BaseScrollArea.Viewport>
+        {scrollbar && orientation !== "horizontal" && <ScrollBar orientation="vertical" />}
+        {scrollbar && orientation !== "vertical" && <ScrollBar orientation="horizontal" />}
+        {scrollbar && orientation === "both" && <BaseScrollArea.Corner />}
+      </BaseScrollArea.Root>
+    </DirectionProvider>
   );
 }
 

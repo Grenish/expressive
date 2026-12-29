@@ -467,7 +467,6 @@
     "description": "One slot per character for one-time codes and PINs: paste, autofill, and loading, success and error states.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -489,7 +488,6 @@
     "description": "Rate with stars, hearts or any Material shape: press, drag or use the keyboard, in whole or half steps.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -508,12 +506,97 @@
     ]
   },
   {
+    "name": "reaction-button",
+    "type": "component",
+    "description": "React with a like, or hover or hold for a tray of animated faces. The icon melts into the one you choose and acts it out.",
+    "internal": false,
+    "group": "Actions",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "morphing",
+      "rolling-number",
+      "material-shapes",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "reaction-button.tsx",
+        "target": "components"
+      },
+      {
+        "path": "reaction.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "message-bubble",
+    "type": "component",
+    "description": "Chat bubbles for people: grouped by sender, with avatars, reactions, replies, photos that open in full screen, typing that grows into the message, and delivery status.",
+    "internal": false,
+    "group": "Communication",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "media-viewer",
+      "morphing",
+      "reaction-button",
+      "tooltip",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "message-bubble.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "message-input",
+    "type": "component",
+    "description": "Where a chat is written: a growing field for text, mentions, photos, videos, files and voice messages, with replies and a send button that takes off.",
+    "internal": false,
+    "group": "Communication",
+    "status": "new",
+    "dependencies": [],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "files",
+      "mentions",
+      "menu",
+      "prompt-input",
+      "scroll-area",
+      "use-autosize",
+      "use-leaving",
+      "voice-input",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "message-input.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "file-upload",
     "type": "component",
     "description": "Drop, paste or pick files: a zone that swells toward them, and rows or photo tiles that fill as they upload, with cancel and retry.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -521,6 +604,7 @@
       "button",
       "shape",
       "dial",
+      "files",
       "use-leaving",
       "styles"
     ],
@@ -663,7 +747,6 @@
     "description": "A number that rolls to its next value digit by digit: prices, counters and stats, in any currency, unit or language.",
     "internal": false,
     "group": "Communication",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -683,7 +766,6 @@
     "description": "For when there's nothing to show: a little character made of Material shapes that changes its mood, a message and a way on.",
     "internal": false,
     "group": "Communication",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -1001,7 +1083,6 @@
     "description": "Steps of a checkout, a setup or a long form: a blob runs from step to step and takes the shape of its number.",
     "internal": false,
     "group": "Navigation",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -1023,7 +1104,6 @@
     "description": "Swipe a row aside for its actions, or all the way to do the first one. Rows in a list hold on to each other until one snaps free.",
     "internal": false,
     "group": "Containment",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -1322,6 +1402,43 @@
     ]
   },
   {
+    "name": "files",
+    "type": "lib",
+    "description": "Helpers for files people pick: accept lists, sizes in words, names that keep their end, and previews.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [],
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "files.tsx",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "media-viewer",
+    "type": "lib",
+    "description": "Photos and videos in full screen. They grow out of their thumbnail and shrink back into it.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "media-viewer.tsx",
+        "target": "lib"
+      }
+    ]
+  },
+  {
     "name": "use-leaving",
     "type": "lib",
     "description": "Keeps removed items of a list on screen until their way out has finished.",
@@ -1485,7 +1602,6 @@
     "description": "A field that opens a soft color wheel, and the wheel on its own: hex, brightness, opacity, swatches and the screen eyedropper.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -1590,7 +1706,6 @@
     "description": "A search bar that opens into results: docked under the bar on large screens, full-screen on phones.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -1614,7 +1729,6 @@
     "description": "Every action and page of an app behind one shortcut, with groups, nested pages and matching by any word or initials.",
     "internal": false,
     "group": "Navigation",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -1691,6 +1805,32 @@
       {
         "path": "sidebar.tsx",
         "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "text-marker",
+    "type": "component",
+    "description": "Highlights, underlines, circles and strikes out words like a pen would. It follows text that wraps, and one mark melts into another.",
+    "internal": false,
+    "group": "Communication",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "text-marker.tsx",
+        "target": "components"
+      },
+      {
+        "path": "ink.ts",
+        "target": "lib"
       }
     ]
   },
@@ -2029,7 +2169,6 @@
     "description": "Type @ to bring files and people into a prompt, or / to run a command, in any textarea.",
     "internal": false,
     "group": "AI",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -2054,7 +2193,6 @@
     "description": "Let an assistant ask before it starts: one question at a time, answered with choices, cards or text.",
     "internal": false,
     "group": "AI",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -2284,7 +2422,6 @@
     "description": "Messages waiting for the agent: edit, reorder, remove or send them now, right above the composer.",
     "internal": false,
     "group": "AI",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -3603,6 +3740,68 @@
     ]
   },
   {
+    "name": "messenger",
+    "type": "block",
+    "description": "Messaging app with chats, groups, calls and contacts: photos, files, voice messages, polls, reactions, replies and forwarding, a color of its own for every chat, and search across everything. A sample writes back until you connect a server.",
+    "internal": false,
+    "group": "Blocks",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "alert-dialog",
+      "avatar",
+      "badge",
+      "button",
+      "button-group",
+      "checkbox",
+      "chip",
+      "color-picker",
+      "command-palette",
+      "conversation",
+      "dialog",
+      "empty-state",
+      "fab",
+      "files",
+      "list",
+      "material-shapes",
+      "media-viewer",
+      "mentions",
+      "menu",
+      "message-bubble",
+      "message-input",
+      "motion",
+      "navigation-bar",
+      "navigation-rail",
+      "popover",
+      "radio-group",
+      "rolling-number",
+      "scroll-area",
+      "search",
+      "shape",
+      "side-sheet",
+      "snackbar",
+      "swipe-actions",
+      "switch",
+      "text-field",
+      "tokens",
+      "tooltip",
+      "use-leaving",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/messenger.tsx",
+        "target": "components"
+      },
+      {
+        "path": "blocks/messenger-demo.ts",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "photo-gallery",
     "type": "block",
     "description": "Adaptive photo gallery with a Memories carousel, asymmetric editorial bento and compact grids, multi-selection floating toolbar, cinematic fullscreen lightbox with ambient glow, slideshow, pan/zoom/rotate, filmstrip and editable EXIF/tags, albums, favorites, archive and photo uploads.",
@@ -3634,6 +3833,61 @@
     "files": [
       {
         "path": "blocks/photo-gallery.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "team-chat",
+    "type": "block",
+    "description": "Team chat with spaces, channels and direct messages, threads, mentions, reactions, polls, photos and files, voice rooms that show who talks, a member list, an activity view and a quick switcher.",
+    "internal": false,
+    "group": "Blocks",
+    "dependencies": [],
+    "registryDependencies": [
+      "avatar",
+      "badge",
+      "bottom-sheet",
+      "button",
+      "button-group",
+      "checkbox",
+      "code-block",
+      "collapsible",
+      "command-palette",
+      "conversation",
+      "dialog",
+      "divider",
+      "empty-state",
+      "files",
+      "loading",
+      "material-shapes",
+      "mentions",
+      "menu",
+      "message-bubble",
+      "message-input",
+      "motion",
+      "navigation-drawer",
+      "popover",
+      "reaction-button",
+      "rolling-number",
+      "scroll-area",
+      "shape",
+      "snackbar",
+      "switch",
+      "text-field",
+      "toolbar",
+      "tooltip",
+      "use-leaving",
+      "utils",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "blocks/team-chat.tsx",
+        "target": "components"
+      },
+      {
+        "path": "blocks/team-chat-sample.tsx",
         "target": "components"
       }
     ]

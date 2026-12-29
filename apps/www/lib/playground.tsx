@@ -49,6 +49,8 @@ const withEngine = (state: PlaygroundState): PlaygroundState =>
   isSoftScheme(state.motion) && state.engine === "css" ? { ...state, engine: "motion" } : state;
 
 const STORAGE_KEY = "expressive-playground";
+/** A block in its page's frame. It follows the page's theme and never saves one. */
+const framed = () => window.parent !== window;
 const SEASON_KEY = `expressive-season-${SEASON.name}`;
 
 const PlaygroundContext = React.createContext<{
@@ -137,6 +139,18 @@ export function Playground({ children, season }: { children: React.ReactNode; se
     } catch {}
   }, [season.forced]);
 
+  // Browsers tell every other document of the site when one of them saves something.
+  React.useEffect(() => {
+    if (!framed()) return;
+    const follow = ({ key, newValue }: StorageEvent) => {
+      if (!newValue) return;
+      if (key === STORAGE_KEY) setState(withEngine({ ...initial, ...JSON.parse(newValue) }));
+      if (key === SEASON_KEY) setChoices(JSON.parse(newValue));
+    };
+    window.addEventListener("storage", follow);
+    return () => window.removeEventListener("storage", follow);
+  }, []);
+
   React.useEffect(() => {
     const root = document.documentElement;
     root.toggleAttribute("data-season-color", seasonActive && !choices.seed);
@@ -180,7 +194,7 @@ export function Playground({ children, season }: { children: React.ReactNode; se
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", saved.dark);
     // Still the defaults: the saved theme hasn't been read yet, so don't write over it.
-    if (saved === initial) return;
+    if (saved === initial || framed()) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     } catch {}

@@ -83,6 +83,62 @@ describe("ScrollArea", () => {
     expect(viewportRef.current).toHaveAttribute("data-slot", "scroll-area-viewport");
     await expectNoAxeViolations(container);
   });
+
+  describe("sideways, with more to scroll to", () => {
+    // jsdom has no layout, so give the viewport 100px of a 400px row.
+    beforeEach(() => {
+      const size = (name: "clientWidth" | "scrollWidth" | "clientHeight" | "scrollHeight", px: number) =>
+        vi.spyOn(Element.prototype, name, "get").mockReturnValue(px);
+      size("clientWidth", 100);
+      size("scrollWidth", 400);
+      size("clientHeight", 50);
+      size("scrollHeight", 50);
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    const Row = (props: React.ComponentProps<typeof ScrollArea>) => (
+      <ScrollArea orientation="horizontal" fade {...props}>
+        <p>Row</p>
+      </ScrollArea>
+    );
+    // jsdom doesn't work out the direction from `dir`, so say it in CSS too.
+    const rtl = { dir: "rtl", style: { direction: "rtl" } } as const;
+    const viewport = () => document.querySelector<HTMLElement>("[data-slot=scroll-area-viewport]")!;
+    const hidden = () => ["start", "end"].map((edge) => viewport().style.getPropertyValue(`--scroll-area-overflow-x-${edge}`));
+
+    it("measures and fades from the right in right-to-left", async () => {
+      render(<Row {...rtl} />);
+      await waitFor(() => expect(hidden()).toEqual(["0px", "300px"]));
+      expect(viewport().className).toContain("to_left");
+      viewport().scrollLeft = -300;
+      fireEvent.scroll(viewport());
+      expect(hidden()).toEqual(["300px", "0px"]);
+    });
+
+    it("follows `dir` when it changes", async () => {
+      const { rerender } = render(<Row dir="ltr" />);
+      expect(viewport().className).toContain("to_right");
+      rerender(<Row {...rtl} />);
+      await waitFor(() => expect(viewport().className).toContain("to_left"));
+    });
+
+    it("leaves the scrollbar out when asked, and still knows what's hidden", async () => {
+      const { rerender } = render(<Row />);
+      await waitFor(() => expect(document.querySelector("[data-slot=scroll-bar]")).toBeInTheDocument());
+      rerender(<Row scrollbar={false} />);
+      expect(document.querySelector("[data-slot=scroll-bar]")).not.toBeInTheDocument();
+      viewport().scrollLeft = 120;
+      fireEvent.scroll(viewport());
+      expect(hidden()).toEqual(["120px", "180px"]);
+      expect(viewport()).toHaveAttribute("tabindex", "0");
+    });
+
+    it("hands its element to the caller's ref", () => {
+      const ref = React.createRef<HTMLDivElement>();
+      render(<Row ref={ref} />);
+      expect(ref.current).toHaveAttribute("data-slot", "scroll-area");
+    });
+  });
 });
 
 describe("Popover", () => {
@@ -137,6 +193,45 @@ describe("Conversation", () => {
     render(<Chat status="ready" />);
     const wrapper = document.querySelector('[data-slot="conversation-scroll-button"]')!;
     expect(wrapper).toHaveAttribute("inert");
+  });
+
+  it("lets go when someone jumps to an older message, however slowly they press", () => {
+    vi.useFakeTimers();
+    const resized: (() => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized.push(callback);
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    // Base UI's scroll area asks for them when it's resized, and jsdom has none.
+    Element.prototype.getAnimations = () => [];
+    try {
+      render(<Chat status="ready" />);
+      const log = screen.getByRole("log");
+      Object.defineProperties(log, { scrollHeight: { value: 1000 }, clientHeight: { value: 200 } });
+      const jump = () => {
+        log.scrollTop = 100;
+        fireEvent.scroll(log);
+        act(() => resized.forEach((callback) => callback()));
+        return log.scrollTop;
+      };
+      vi.advanceTimersByTime(1000);
+      expect(jump()).toBe(1000);
+      fireEvent.pointerDown(screen.getByText("Hi"));
+      vi.advanceTimersByTime(400);
+      fireEvent.click(screen.getByText("Hi"));
+      expect(jump()).toBe(100);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+      delete (Element.prototype as Partial<Element>).getAnimations;
+    }
   });
 });
 

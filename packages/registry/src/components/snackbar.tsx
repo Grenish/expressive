@@ -19,6 +19,8 @@ export interface SnackbarOptions {
   closable?: boolean;
   /** ms before auto-dismiss; 0 keeps it open. Defaults to 4000, or 8000 with an action. */
   timeout?: number;
+  /** Called when it's gone: by itself, dismissed, or after its action. The moment to do for real what it offered to undo. */
+  onClose?: () => void;
 }
 
 interface SnackbarData {
@@ -29,12 +31,13 @@ export function useSnackbar() {
   const manager = Toast.useToastManager<SnackbarData>();
   return React.useMemo(
     () => ({
-      show: ({ message, action, closable, timeout }: SnackbarOptions) => {
+      show: ({ message, action, closable, timeout, onClose }: SnackbarOptions) => {
         // Using the action also dismisses the snackbar.
         let id = "";
         id = manager.add({
           description: message,
           timeout: timeout ?? (action ? 8000 : 4000),
+          onClose,
           // Default (polite) priority: "high" hides the toast from assistive tech
           // until focused, which would make the action hard to reach.
           actionProps: action

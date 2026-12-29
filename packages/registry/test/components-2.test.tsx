@@ -447,6 +447,26 @@ describe("Snackbar", () => {
     );
   }
 
+  it("closes once after an action and once after a timeout", async () => {
+    const onClose = vi.fn();
+    function Show() {
+      const snackbar = useSnackbar();
+      return (
+        <button onClick={() => snackbar.show({ message: "Saved", onClose, timeout: 250, action: { label: "Undo", onClick: vi.fn() } })}>
+          Save
+        </button>
+      );
+    }
+
+    render(<SnackbarProvider><Show /></SnackbarProvider>);
+    const save = screen.getByRole("button", { name: "Save" });
+    await userEvent.click(save);
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await userEvent.click(save);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2));
+  });
+
   it("shows a message with a working action", async () => {
     const onUndo = vi.fn();
     render(

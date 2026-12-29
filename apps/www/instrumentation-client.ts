@@ -4,7 +4,10 @@ import { track, trackSelectionCopy } from "@/lib/analytics";
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
 
-if (token && host) {
+// A block in its page's frame isn't another visit.
+if (window.parent !== window) {
+  // Nothing is sent from there.
+} else if (token && host) {
   posthog.init(token, {
     // Proxied to NEXT_PUBLIC_POSTHOG_HOST by the rewrites in next.config.ts.
     api_host: "/ingest",

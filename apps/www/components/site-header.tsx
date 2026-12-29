@@ -49,7 +49,7 @@ export function CustomizeDialog({ children }: { children: React.ReactElement }) 
 export function SiteHeader({ menu }: { menu?: React.ReactNode }) {
   const pathname = usePathname();
   const docs = pathname.startsWith("/docs");
-  const wide = pathname === "/" || docs || pathname === "/blocks" || pathname.startsWith("/shaders");
+  const wide = pathname === "/" || docs || pathname.startsWith("/blocks") || pathname.startsWith("/shaders");
   const { state, update, season } = usePlayground();
   const link = (href: string, label: string, active: boolean) => (
     <Link

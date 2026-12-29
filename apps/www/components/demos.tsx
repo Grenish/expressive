@@ -24,6 +24,10 @@ import { SearchDemo } from "@/components/demos-search";
 import { CommandPaletteDemo } from "@/components/demos-command-palette";
 import { OTPFieldDemo } from "@/components/demos-otp-field";
 import { RatingDemo } from "@/components/demos-rating";
+import { ReactionButtonDemo } from "@/components/demos-reaction-button";
+import { TextMarkerDemo } from "@/components/demos-text-marker";
+import { MessageBubbleDemo } from "@/components/demos-message-bubble";
+import { MessageInputDemo } from "@/components/demos-message-input";
 import { RollingNumberDemo } from "@/components/demos-rolling-number";
 import { EmptyStateDemo } from "@/components/demos-empty-state";
 import { StepperDemo } from "@/components/demos-stepper";
@@ -542,6 +546,10 @@ export const demos = {
   "number-field": NumberFieldDemo,
   "otp-field": OTPFieldDemo,
   rating: RatingDemo,
+  "reaction-button": ReactionButtonDemo,
+  "text-marker": TextMarkerDemo,
+  "message-bubble": MessageBubbleDemo,
+  "message-input": MessageInputDemo,
   select: SelectDemo,
   pagination: PaginationDemo,
   sidebar: SidebarDemo,

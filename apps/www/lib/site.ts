@@ -65,10 +65,14 @@ export const titles: Record<string, string> = {
   "file-upload": "File upload",
   "color-picker": "Color picker",
   "rolling-number": "Rolling number",
+  "text-marker": "Text marker",
   "empty-state": "Empty state",
   stepper: "Stepper",
   "swipe-actions": "Swipe actions",
   rating: "Rating",
+  "reaction-button": "Reaction button",
+  "message-bubble": "Message bubble",
+  "message-input": "Message input",
   select: "Select",
   pagination: "Pagination",
   sidebar: "Sidebar",
@@ -139,16 +143,22 @@ export const titles: Record<string, string> = {
 };
 
 /*
- * New, Updated and Fixed tags cover the latest release only, or the next one
- * while it's being made. Replace all three lists with each release.
+ * Status tags (the full rule is under "Status tags" in CONTRIBUTING.md):
+ *   New      the component was added
+ *   Updated  it has new options, or looks or behaves differently on purpose
+ *   Fixed    a bug in it was fixed, whoever found it
+ *
+ * They cover the latest PR that added, updated or fixed a component or block. A PR that tags one
+ * clears every older tag from these three lists and from `blockStatuses` in lib/blocks.ts.
  */
-export const newComponents = new Set(["color-picker", "command-palette", "empty-state", "file-upload", "mentions", "otp-field", "questionnaire", "rating", "rolling-number", "search", "stepper", "swipe-actions", "task-queue"]);
-export const updatedComponents = new Set(["prompt-input"]);
-const fixedComponents = new Set<string>();
+export const newComponents = new Set(["message-bubble", "message-input", "reaction-button", "text-marker"]);
+export const updatedComponents = new Set(["scroll-area", "snackbar"]);
+const fixedComponents = new Set(["conversation", "file-upload", "scroll-area"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
- * (inline Markdown: `code` and [links](/docs/…)). They still install and work.
+ * (inline Markdown: `code` and [links](/docs/…)). They still install and work, and keep the tag
+ * when the others are cleared.
  */
 export const deprecatedComponents: Record<string, string> = {
   "icon-button":
@@ -175,10 +185,10 @@ export function componentStatuses(name: string): DocStatus[] {
 }
 
 export const groups: Array<{ title: string; items: string[] }> = [
-  { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip"] },
+  { title: "Actions", items: ["button", "icon-button", "button-group", "split-button", "fab", "fab-menu", "chip", "reaction-button"] },
   { title: "Selection & input", items: ["calendar", "checkbox", "color-picker", "combobox", "date-picker", "file-upload", "menu", "number-field", "otp-field", "radio-group", "rating", "search", "select", "slider", "switch", "text-field", "time-picker"] },
   { title: "Navigation", items: ["breadcrumb", "command-palette", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "stepper", "tabs", "toolbar", "top-app-bar"] },
   { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "morphing", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "swipe-actions", "table"] },
-  { title: "Communication", items: ["alert", "alert-dialog", "badge", "empty-state", "gauge", "loading", "progress", "rolling-number", "skeleton", "snackbar", "toast", "tooltip"] },
+  { title: "Communication", items: ["alert", "alert-dialog", "badge", "empty-state", "gauge", "loading", "message-bubble", "message-input", "progress", "rolling-number", "skeleton", "snackbar", "text-marker", "toast", "tooltip"] },
   { title: "AI", items: ["agent-swarm", "ai-memory", "artifact", "chain-of-thought", "checkpoint", "context-meter", "conversation", "conversation-branch", "generative-diff", "image-generation", "inline-assistant", "live-transcript", "mentions", "message", "model-arena", "model-selector", "plan", "prompt-input", "questionnaire", "reasoning", "sources", "task-queue", "tool-call", "voice-input", "voice-orb"] },
 ];

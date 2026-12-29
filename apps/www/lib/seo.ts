@@ -66,7 +66,7 @@ export interface PageSeo {
   /** Short name for breadcrumbs and cards. */
   name: string;
   description: string;
-  /** Docs section the page belongs to (from the docs navigation). */
+  /** Search section for a docs or block page. */
   section?: string;
   /** `subtitle` overrides the card line derived from the description. */
   og: { seed: Seed; art: OgArt; eyebrow: string; headline: string; subtitle?: string; command?: string };
@@ -272,6 +272,18 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   "rating": {
     title: "React star rating with half steps and custom shapes",
     description: "Rate by pressing, dragging or typing a number. A Material 3 React rating with stars, hearts or 35 other shapes, half steps and read-only averages.",
+  },
+  "message-bubble": {
+    title: "React chat message bubbles with reactions",
+    description: "Material 3 chat bubbles for React: grouped by sender, with avatars, animated reactions, replies, photos, a typing indicator and delivery status.",
+  },
+  "message-input": {
+    title: "React chat input with mentions and files",
+    description: "A message composer for React chats: text that grows, @mentions, photos, videos, files, voice messages and replies. Paste or drop files, Enter sends.",
+  },
+  "reaction-button": {
+    title: "React reaction button with animated faces",
+    description: "Like, or hover and hold for more, as on Facebook. A Material 3 reaction button whose icon morphs into the laugh, heart or tear you choose.",
   },
   "number-field": {
     title: "React number input with plus and minus buttons",
@@ -520,6 +532,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   "rolling-number": {
     title: "React rolling number counter animation",
     description: "Roll prices, totals and stats to their next value digit by digit in React. Springs, currencies, percents and any language, with plain text at rest.",
+  },
+  "text-marker": {
+    title: "React text highlighter with hand-drawn marks",
+    description: "Highlight, underline, circle or strike out words in React with ink that draws itself. 11 hand-drawn marks that follow wrapped text and your theme.",
   },
   "empty-state": {
     title: "React empty state with an animated character",
@@ -781,6 +797,9 @@ const componentTaglines: Record<string, string> = {
   "number-field": "Type a number, or step it with − and +.",
   "otp-field": "One slot per character for codes and PINs.",
   rating: "Dots that turn into stars, hearts or any shape.",
+  "reaction-button": "A like that melts into a laugh, a heart or a tear.",
+  "message-bubble": "Chat bubbles that knit together, react and grow out of typing dots.",
+  "message-input": "One field for text, mentions, photos, files and your voice.",
   select: "Pick one option or choose several with chips.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",
@@ -792,6 +811,7 @@ const componentTaglines: Record<string, string> = {
   "file-upload": "Drop files on a soft edge and watch them go up.",
   "color-picker": "A soft wheel that turns with your finger.",
   "rolling-number": "Prices and counts that roll digit by digit.",
+  "text-marker": "Highlight, circle and strike out words like a pen would.",
   "empty-state": "A small character for places with nothing in them.",
   stepper: "One blob that runs from step to step.",
   "swipe-actions": "Actions behind a row, with neighbors that come along.",
@@ -983,12 +1003,22 @@ const blockCopy: Record<BlockSlug, { title: string; description: string; subtitl
     description: "Browse photos in a carousel or grid. Try multi-select, fullscreen zoom, rotation and metadata editing in a React gallery with source code.",
     subtitle: "Photo grids, albums and a fullscreen viewer.", component: "carousel", seed: "coral",
   },
+  "messenger": {
+    title: "React messenger with chats, groups and calls",
+    description: "A React chat app with groups, contacts, calls, voice messages, polls and photos. Copy the source and connect it to your own server with two functions.",
+    subtitle: "Chats, groups, calls and contacts in one app.", component: "message-bubble", seed: "green",
+  },
+  "team-chat": {
+    title: "React team chat with threads and voice rooms",
+    description: "A React chat UI for teams and communities, like Slack or Discord. Spaces, channels, threads, mentions, polls and voice rooms, with the source to copy.",
+    subtitle: "Channels, threads and voice rooms.", component: "team-chat", seed: "blue",
+  },
 };
 
 const blockPages: PageSeo[] = BLOCKS.map(({ slug, title: name, categoryLabel }) => {
   const { title, description, subtitle, component, seed } = blockCopy[slug];
   return {
-    path: `/blocks/${slug}`, name, title, description,
+    path: `/blocks/${slug}`, name, title, description, section: "Blocks",
     og: {
       seed, art: { component }, eyebrow: `Block · ${categoryLabel}`, headline: name, subtitle,
       command: `npx @grenishrai/expressive add ${slug}`,
@@ -1080,7 +1110,7 @@ export function pageMetadata(path: string): Metadata {
       alt: `${page.og.headline} · ${page.og.eyebrow} · Expressive`,
     },
   ];
-  const markdown = path === "/" || path === "/blocks" || path.startsWith("/docs");
+  const markdown = path === "/" || path === "/blocks" || path.startsWith("/blocks/") || path.startsWith("/docs");
   return {
     title: path === "/" ? { absolute: page.title } : page.title,
     description: page.description,

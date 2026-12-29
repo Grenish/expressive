@@ -32,7 +32,10 @@ interface Events {
   /** First use of a live example, once per page. */
   demo_used: { demo: string };
   demo_code_viewed: { demo: string };
-  block_code_viewed: { block_slug: string; surface: "gallery" | "full_screen" };
+  /** Scrolled or jumped from a full-screen block to its docs, once per block. */
+  block_docs_viewed: { block_slug: string };
+  /** Got as far as the source, once per block. */
+  block_code_viewed: { block_slug: string; surface: "full_screen" };
   /** `value` is left out for text controls: that's whatever someone typed. */
   shader_customized: { shader: string; control: string; value?: string };
   /** Scrolled or jumped from a full-screen shader to its docs, once per shader. */

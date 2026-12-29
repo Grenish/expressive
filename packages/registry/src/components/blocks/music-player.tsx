@@ -1013,13 +1013,16 @@ export function MusicPlayerBlock({
 
   const activeLyric = activeLyricIndex >= 0 ? track.lyrics?.[activeLyricIndex] : undefined;
 
-  // Gently center the active lyric line while playing in the Lyrics tab
+  // Keep the active lyric line in view while playing in the Lyrics tab. Only its own
+  // list scrolls: `scrollIntoView` would also move the page someone is reading.
   React.useEffect(() => {
     if (panelTab !== "lyrics" || !playing) return;
-    const el = activeLyricRef.current;
-    if (el && typeof el.scrollIntoView === "function") {
-      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    const line = activeLyricRef.current;
+    const list = line?.closest<HTMLElement>("[data-slot=scroll-area-viewport]");
+    if (!line || !list) return;
+    const [at, box] = [line.getBoundingClientRect(), list.getBoundingClientRect()];
+    const by = at.top < box.top ? at.top - box.top : Math.max(at.bottom - box.bottom, 0);
+    if (by) list.scrollBy?.({ top: by, behavior: "smooth" });
   }, [activeLyricIndex, panelTab, playing]);
 
   const repeatLabel =
@@ -1213,7 +1216,8 @@ export function MusicPlayerBlock({
                   onClick={(event) => {
                     const rect = event.currentTarget.getBoundingClientRect();
                     if (rect.width <= 0) return;
-                    const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+                    const from = getComputedStyle(event.currentTarget).direction === "rtl" ? rect.right - event.clientX : event.clientX - rect.left;
+                    const ratio = Math.min(1, Math.max(0, from / rect.width));
                     seekTo(Math.round(ratio * track.duration));
                   }}
                   className="flex h-8 cursor-pointer items-end gap-[3px] px-1 pt-1"

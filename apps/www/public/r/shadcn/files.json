@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "files",
+  "type": "registry:lib",
+  "description": "Helpers for files people pick: accept lists, sizes in words, names that keep their end, and previews.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/expressive/lib/files.tsx",
+      "type": "registry:lib",
+      "target": "@lib/expressive/files.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\n\n/* Small helpers for files that people pick, drop or paste. */\n\n/** Whether a type (and a name, unless it's still being dragged) fits an input's `accept` list. No list, or \"*\", takes everything. */\nexport function fitsAccept(accept: string | undefined, type: string, name?: string) {\n  const wanted = accept?.split(\",\").map((part) => part.trim().toLowerCase()).filter(Boolean) ?? [];\n  if (!wanted.length) return true;\n  return wanted.some((part) => {\n    if (part === \"*\" || part === \"*/*\") return true;\n    if (part.startsWith(\".\")) return name === undefined || name.toLowerCase().endsWith(part);\n    if (part.endsWith(\"/*\")) return type.startsWith(part.slice(0, -1));\n    return type === part;\n  });\n}\n\nconst units = [\"byte\", \"kilobyte\", \"megabyte\", \"gigabyte\"] as const;\n\n/** \"2.4 MB\", in the reader's language. */\nexport function formatSize(bytes: number) {\n  const step = Math.min(Math.floor(Math.log10(Math.max(bytes, 1)) / 3), 3);\n  return new Intl.NumberFormat(undefined, { style: \"unit\", unit: units[step], unitDisplay: \"short\", maximumFractionDigits: step > 1 ? 1 : 0 }).format(bytes / 1000 ** step);\n}\n\n/** \"PDF\" for \"tickets.pdf\". */\nexport const extension = (name: string) => (/\\.([a-z0-9]{1,5})$/i.exec(name)?.[1] ?? \"file\").toUpperCase();\n\n/** Pictures every browser can show. */\nexport const isPicture = (file: File) => /^image\\/(?!svg|hei|tiff)/.test(file.type);\n\n/** An address for a file's own data, to show it before it's uploaded. Let go again when the file or the component leaves. */\nexport function useObjectUrl(file: File, enabled = true) {\n  const [url, setUrl] = React.useState<string>();\n  React.useEffect(() => {\n    if (!enabled || typeof URL.createObjectURL !== \"function\") return;\n    const made = URL.createObjectURL(file);\n    setUrl(made);\n    return () => URL.revokeObjectURL(made);\n  }, [file, enabled]);\n  return url;\n}\n\n/** Keeps the end of a long name in sight: \"quarterly-rep…2026.pdf\". `dir` keeps the halves in order on a right-to-left page. */\nexport function FileName({ children }: { children: string }) {\n  const tail = children.length > 24 ? children.slice(-10) : \"\";\n  return (\n    <span dir=\"auto\" title={children} className=\"flex w-fit max-w-full min-w-0\">\n      <span className=\"truncate\">{tail ? children.slice(0, -10) : children}</span>\n      <span className=\"shrink-0 whitespace-pre\">{tail}</span>\n    </span>\n  );\n}\n"
+    }
+  ]
+}

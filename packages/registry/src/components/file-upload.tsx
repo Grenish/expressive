@@ -4,6 +4,7 @@ import * as React from "react";
 import { Button } from "@/registry/components/button";
 import { Shape } from "@/registry/components/shape";
 import { clamp, n, useSprings } from "@/registry/lib/dial";
+import { FileName, extension, fitsAccept, formatSize, isPicture, useObjectUrl } from "@/registry/lib/files";
 import { useLeaving } from "@/registry/lib/use-leaving";
 import type { MotionProp } from "@/registry/lib/use-motion";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
@@ -117,26 +118,7 @@ export function uploadTo(url: string, { method = "POST", field = "file", headers
 
 /* --------------------------------------------------------------- helpers -- */
 
-/** Whether a type (and a name, unless it's still being dragged) fits an `accept` list. */
-function fits(accept: string | undefined, type: string, name?: string) {
-  const wanted = accept?.split(",").map((part) => part.trim().toLowerCase()).filter(Boolean) ?? [];
-  if (!wanted.length) return true;
-  return wanted.some((part) => {
-    if (part.startsWith(".")) return name === undefined || name.toLowerCase().endsWith(part);
-    if (part.endsWith("/*")) return type.startsWith(part.slice(0, -1));
-    return type === part;
-  });
-}
-
-const units = ["byte", "kilobyte", "megabyte", "gigabyte"] as const;
-function formatSize(bytes: number) {
-  const step = clamp(Math.floor(Math.log10(Math.max(bytes, 1)) / 3), 0, 3);
-  return new Intl.NumberFormat(undefined, { style: "unit", unit: units[step], unitDisplay: "short", maximumFractionDigits: step > 1 ? 1 : 0 }).format(bytes / 1000 ** step);
-}
-
 const formatPercent = (part: number) => new Intl.NumberFormat(undefined, { style: "percent" }).format(part);
-const extension = (name: string) => (/\.([a-z0-9]{1,5})$/i.exec(name)?.[1] ?? "file").toUpperCase();
-const isPicture = (file: File) => /^image\/(?!svg|hei|tiff)/.test(file.type);
 let count = 0;
 
 function Icon({ d, className }: { d: string; className?: string }) {
@@ -230,7 +212,7 @@ export function FileUpload<Result = unknown>({
     const refused: string[] = [];
     const good: File[] = [];
     for (const file of files) {
-      if (!fits(accept, file.type, file.name)) refused.push(labels.notAccepted(file.name));
+      if (!fitsAccept(accept, file.type, file.name)) refused.push(labels.notAccepted(file.name));
       else if (maxSize !== undefined && file.size > maxSize) refused.push(labels.tooLarge(file.name, formatSize(maxSize)));
       else good.push(file);
     }
@@ -367,7 +349,7 @@ function useFileDrag(root: React.RefObject<HTMLElement | null>, accept: string |
       if (!depth++) {
         // Safari doesn't tell what is held until it's dropped.
         const files = [...event.dataTransfer!.items].filter((item) => item.kind === "file");
-        setDrag({ held: Math.max(files.length, 1), wrong: files.length > 0 && files.every((item) => item.type && !fits(accept, item.type)) });
+        setDrag({ held: Math.max(files.length, 1), wrong: files.length > 0 && files.every((item) => item.type && !fitsAccept(accept, item.type)) });
       }
       setNear(true);
     };
@@ -476,18 +458,6 @@ interface RowProps {
   onRetry: () => void;
 }
 
-/** A picture's own pixels, for as long as it's on screen. */
-function usePicture(file: File) {
-  const [url, setUrl] = React.useState<string>();
-  React.useEffect(() => {
-    if (!isPicture(file) || typeof URL.createObjectURL !== "function") return;
-    const made = URL.createObjectURL(file);
-    setUrl(made);
-    return () => URL.revokeObjectURL(made);
-  }, [file]);
-  return url;
-}
-
 const tile = (width: number, height: number, d: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'><path d='${d}'/></svg>`)}")`;
 const waves = {
@@ -519,17 +489,6 @@ function Tide({ axis, amount, className }: { axis: keyof typeof waves; amount: n
   );
 }
 
-/** Keeps the end of a long name in sight: "quarterly-rep…2026.pdf". */
-function Name({ children }: { children: string }) {
-  const tail = children.length > 24 ? children.slice(-10) : "";
-  return (
-    <span className="flex min-w-0" title={children}>
-      <span className="truncate">{tail ? children.slice(0, -10) : children}</span>
-      <span className="shrink-0 whitespace-pre">{tail}</span>
-    </span>
-  );
-}
-
 function statusText({ status, progress, error }: UploadItem, labels: FileUploadLabels) {
   if (status === "uploading") return progress === null ? labels.uploading : formatPercent(progress);
   return status === "waiting" ? labels.waiting : status === "done" ? labels.uploaded : status === "error" ? error : undefined;
@@ -540,7 +499,7 @@ const again = "M19.5 12a7.5 7.5 0 1 1-2.2-5.300L20 9.400M20 4.500v4.900h-4.9";
 
 function Line({ ref, item, leaving, labels, disabled, motion, onRemove, onRetry }: RowProps) {
   const { file, status, progress } = item;
-  const picture = usePicture(file);
+  const picture = useObjectUrl(file, isPicture(file));
   const text = statusText(item, labels);
   const busy = status === "uploading" || status === "waiting";
   return (
@@ -562,7 +521,7 @@ function Line({ ref, item, leaving, labels, disabled, motion, onRemove, onRetry 
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-body-large">
-              <Name>{file.name}</Name>
+              <FileName>{file.name}</FileName>
             </span>
             <span className={cn("text-body-small tabular-nums", status === "error" ? "line-clamp-2 text-on-error-container" : "truncate text-on-surface-variant")}>
               {status !== "error" && formatSize(file.size)}
@@ -587,7 +546,7 @@ function Line({ ref, item, leaving, labels, disabled, motion, onRemove, onRetry 
 
 function Tile({ ref, item, leaving, labels, disabled, motion, onRemove, onRetry }: RowProps) {
   const { file, status, progress } = item;
-  const picture = usePicture(file);
+  const picture = useObjectUrl(file, isPicture(file));
   const text = statusText(item, labels);
   const busy = status === "uploading" || status === "waiting";
   return (

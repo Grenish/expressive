@@ -5,6 +5,8 @@ import type { ColorRoles, generateScheme } from "@/registry/tokens/colors";
 import { type MaterialShapeName, shapePaths } from "@/registry/tokens/material-shapes";
 import { springAt } from "@/registry/lib/spring";
 import { reachSurface } from "@/registry/lib/reach";
+import { type MarkName, markPath } from "@/registry/lib/ink";
+import { RIM, bodyTransform, drawFace, faces, reactionPath, tearPath } from "@/registry/lib/reaction";
 import { changelog } from "@/lib/changelog";
 import type { OgArt } from "@/lib/seo";
 
@@ -59,6 +61,23 @@ export function Shape({ name, size, color, x, y, rotate = 0, opacity = 1 }: { na
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute", left: x, top: y, transform: `rotate(${rotate}deg)`, opacity }}>
       <path d={shapePaths[name]} fill={color} />
+    </svg>
+  );
+}
+
+/** A reaction at rest, drawn from the same numbers as the component's. */
+function Reacting({ name, size, body: fill, ink }: { name: "like" | "love" | "laugh" | "wow" | "sad"; size: number; body: string; ink: string }) {
+  const look = { like: ["thumb", "cuff"], love: ["heart", "none"], laugh: ["sunny", "laugh"], wow: ["circle", "wow"], sad: ["ghostish", "sad"] } as const;
+  const [shape, face] = look[name];
+  const { tear, tongue, mouth, ...lines } = drawFace(faces[face]);
+  const line = { stroke: ink, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100">
+      <path d={reactionPath(shape)} transform={bodyTransform} fill={fill} stroke={fill} strokeWidth={RIM} strokeLinejoin="round" />
+      {Object.entries(lines).map(([part, { "stroke-width": width, ...rest }]) => (width ? <path key={part} {...rest} {...line} strokeWidth={width} fill="none" /> : null))}
+      {mouth["stroke-width"] ? <path d={mouth.d} transform={mouth.transform} {...line} strokeWidth={mouth["stroke-width"]} fill={ink} /> : null}
+      {tongue["stroke-width"] ? <path d={tongue.d} transform={tongue.transform} {...line} stroke={fill} strokeOpacity={0.55} strokeWidth={tongue["stroke-width"]} fill="none" /> : null}
+      {faces[face].tear ? <path d={tearPath} transform={tear.transform} fill={ink} fillOpacity={0.6} /> : null}
     </svg>
   );
 }
@@ -222,6 +241,46 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
+    case "team-chat": {
+      const channel = (label: string, active: boolean) => (
+        <div style={row({ gap: 14, height: 62, padding: "0 22px", borderRadius: 31, backgroundColor: active ? c.secondaryContainer : "transparent", color: active ? c.onSecondaryContainer : c.onSurfaceVariant, ...body(27) })}>
+          <span style={{ opacity: 0.7 }}>#</span>
+          <span>{label}</span>
+        </div>
+      );
+      const person = (letters: string, bg: string, fg: string, talking: boolean) => (
+        <div style={row({ justifyContent: "center", position: "relative", width: 92, height: 92 })}>
+          {talking ? (
+            <div style={{ display: "flex", position: "absolute", left: 0, top: 0 }}>
+              <Glyph name="cookie-9" size={92} color={c.primary} />
+            </div>
+          ) : null}
+          <div style={row({ justifyContent: "center", width: 68, height: 68, borderRadius: 34, backgroundColor: bg, color: fg, ...body(25) })}>{letters}</div>
+        </div>
+      );
+      return (
+        <div style={row({ width: 476, gap: 14, padding: 20, borderRadius: 48, alignItems: "stretch", backgroundColor: c.surfaceContainer })}>
+          <div style={col({ width: 76, gap: 16, alignItems: "center" })}>
+            <Glyph name="cookie-9" size={76} color={c.primary} />
+            <Glyph name="circle" size={66} color={c.surfaceContainerHighest} />
+            <Glyph name="circle" size={66} color={c.surfaceContainerHighest} />
+          </div>
+          <div style={col({ flex: 1, gap: 4, color: c.onSurface })}>
+            <span style={{ ...display(33, 600), padding: "8px 20px 12px" }}>Harbor Radio</span>
+            {channel("morning-show", true)}
+            {channel("gear", false)}
+            <div style={col({ marginTop: 12, padding: "16px 20px", gap: 8, borderRadius: 32, backgroundColor: c.primaryContainer, color: c.onPrimaryContainer })}>
+              <span style={body(24)}>On air</span>
+              <div style={row({ gap: 6 })}>
+                {person("ID", c.tertiaryContainer, c.onTertiaryContainer, true)}
+                {person("TR", c.surface, c.onSurface, false)}
+                {person("KM", c.secondaryContainer, c.onSecondaryContainer, false)}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
     case "file-manager":
       return (
         <div style={col({ width: 450, gap: 12, padding: 28, borderRadius: 36, backgroundColor: c.surfaceContainerLowest })}>
@@ -1267,6 +1326,23 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           ))}
         </div>
       );
+    case "text-marker": {
+      const word = (text: string, mark: MarkName, width: number, ink: string, seed: number) => (
+        <div style={row({ position: "relative", justifyContent: "center", width, height: 96, color: mark === "highlight" ? c.onTertiaryContainer : c.onSurface, ...display(84, 600) })}>
+          <svg width={width + 120} height={176} viewBox={`-60 -112 ${width + 120} 176`} style={{ position: "absolute", left: -60, top: -34 }}>
+            <path d={markPath(mark, { width, em: 84 }, seed)} fill={ink} />
+          </svg>
+          {text}
+        </div>
+      );
+      return (
+        <div style={col({ gap: 44, alignItems: "flex-start" })}>
+          {word("Marked", "highlight", 300, c.tertiaryContainer, 4)}
+          {word("by hand", "circle", 316, c.primary, 2)}
+          {word("with ink", "wavy", 312, c.error, 3)}
+        </div>
+      );
+    }
     case "empty-state":
       return (
         <div style={col({ width: 460, alignItems: "center", gap: 26 })}>
@@ -1366,6 +1442,81 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
             )}
           </div>
           <span style={{ ...body(30), color: c.onSurfaceVariant }}>Really good</span>
+        </div>
+      );
+    case "reaction-button":
+      return (
+        <div style={col({ gap: 30, alignItems: "flex-start" })}>
+          <div style={row({ gap: 10, padding: "16px 20px", borderRadius: 60, backgroundColor: c.surfaceContainerHigh, boxShadow: "0 12px 30px rgba(0,0,0,0.14)" })}>
+            <Reacting name="like" size={70} body={c.primary} ink={c.onPrimary} />
+            <Reacting name="love" size={70} body={c.error} ink={c.onError} />
+            <div style={{ display: "flex", marginTop: -54 }}>
+              <Reacting name="laugh" size={118} body={c.tertiaryFixedDim} ink={c.onTertiaryFixed} />
+            </div>
+            <Reacting name="wow" size={70} body={c.secondaryFixedDim} ink={c.onSecondaryFixed} />
+            <Reacting name="sad" size={70} body={c.primaryFixedDim} ink={c.onPrimaryFixed} />
+          </div>
+          <div style={row({ gap: 18, height: 104, padding: "0 40px 0 26px", borderRadius: 32, backgroundColor: c.surfaceContainerHighest, color: c.onSurface })}>
+            <Reacting name="laugh" size={64} body={c.tertiaryFixedDim} ink={c.onTertiaryFixed} />
+            <span style={display(38, 600)}>Haha</span>
+          </div>
+        </div>
+      );
+    case "message-bubble": {
+      const said = (text: string, radius: string, mine = false) => (
+        <div style={row({ height: 84, padding: "0 32px", borderRadius: radius, backgroundColor: mine ? c.primary : c.surfaceContainerHighest, color: mine ? c.onPrimary : c.onSurface, ...body(30) })}>{text}</div>
+      );
+      return (
+        <div style={col({ width: 470, gap: 34 })}>
+          <div style={row({ gap: 16, alignItems: "flex-end" })}>
+            <div style={row({ justifyContent: "center", width: 64, height: 64, marginBottom: 44, borderRadius: 32, backgroundColor: c.tertiaryContainer, color: c.onTertiaryContainer, ...body(24) })}>MC</div>
+            <div style={col({ alignItems: "flex-start", gap: 6 })}>
+              {said("He’s at the door again.", "36px 36px 36px 10px")}
+              {said("With flowers.", "10px 36px 36px 36px")}
+              <div style={row({ gap: 6, height: 62, marginTop: -24, marginLeft: 22, padding: "0 20px 0 12px", borderRadius: 34, border: `6px solid ${c.surface}`, backgroundColor: c.secondaryContainer, color: c.onSecondaryContainer, ...body(26) })}>
+                <Reacting name="love" size={40} body={c.error} ink={c.onError} />
+                <Reacting name="laugh" size={40} body={c.tertiaryFixedDim} ink={c.onTertiaryFixed} />
+                <span style={{ marginLeft: 4 }}>3</span>
+              </div>
+            </div>
+          </div>
+          <div style={col({ alignItems: "flex-end" })}>{said("That’s the pizza.", "36px 36px 36px 36px", true)}</div>
+        </div>
+      );
+    }
+    case "message-input":
+      return (
+        <div style={row({ width: 464, gap: 12, alignItems: "flex-end" })}>
+          <div style={col({ flex: 1, padding: 14, gap: 6, borderRadius: 54, backgroundColor: c.surfaceContainerHighest, color: c.onSurface })}>
+            <div style={row({ gap: 12 })}>
+              <div style={row({ width: 148, height: 148, justifyContent: "center", borderRadius: 40, backgroundColor: c.primaryContainer })}>
+                <svg width={110} height={110} viewBox="0 0 100 100">
+                  <path d="M50 24C76 14 96 32 94 58C92 82 72 94 50 94C28 94 8 82 6 58C4 32 24 14 50 24Z" fill={c.error} />
+                  <path d="M50 30C38 36 28 34 22 26C32 26 38 22 42 16C38 12 36 8 36 4C44 6 48 10 50 14C52 8 58 2 66 2C64 8 60 12 58 16C64 22 70 24 78 24C74 34 62 36 50 30Z" fill={c.primary} />
+                </svg>
+              </div>
+              <div style={col({ flex: 1, height: 148, padding: 18, justifyContent: "space-between", alignItems: "flex-start", borderRadius: 40, backgroundColor: c.surface })}>
+                <div style={row({ height: 42, padding: "0 14px", borderRadius: 13, backgroundColor: c.tertiaryContainer, color: c.onTertiaryContainer, ...body(21) })}>PDF</div>
+                <div style={col({})}>
+                  <span style={body(24)}>plan.pdf</span>
+                  <span style={{ ...body(20), color: c.onSurfaceVariant }}>184 kB</span>
+                </div>
+              </div>
+            </div>
+            <div style={row({ height: 70, gap: 14, paddingLeft: 8 })}>
+              <Icon name="add" size={32} color={c.onSurfaceVariant} />
+              <div style={row({ gap: 8, ...body(28) })}>
+                <span>Ripe,</span>
+                <span style={{ padding: "2px 10px", borderRadius: 10, backgroundColor: c.primaryContainer, color: c.onPrimaryContainer }}>@Nora</span>
+                <span style={{ marginLeft: -6 }}>?</span>
+              </div>
+            </div>
+          </div>
+          <div style={row({ width: 104, height: 84, justifyContent: "center", borderRadius: 42, backgroundColor: c.primary })}>
+            <svg width={46} height={46} viewBox="0 0 24 24">
+              <path d="M3.73 5.23A0.8 0.8 0 0 1 4.83 4.27L20.33 11.27A0.8 0.8 0 0 1 20.33 12.73L4.83 19.73A0.8 0.8 0 0 1 3.73 18.77L5.43 13.07A0.8 0.8 0 0 1 6.05 12.51L8.74 12L6.05 11.49A0.8 0.8 0 0 1 5.43 10.93Z" fill={c.onPrimary} />
+            </svg>
+          </div>
         </div>
       );
     case "mentions":

@@ -91,7 +91,7 @@ function findQuery(text: string, caret: number, sources: readonly MentionSource[
 }
 
 /** Replaces part of the text as if it were typed, so undo works and React hears about it. */
-function type(textarea: HTMLTextAreaElement, start: number, end: number, text: string) {
+export function typeText(textarea: HTMLTextAreaElement, start: number, end: number, text: string) {
   textarea.focus();
   textarea.setSelectionRange(start, end);
   const done = text ? document.execCommand?.("insertText", false, text) : document.execCommand?.("delete");
@@ -217,7 +217,7 @@ export function Mentions({
     // The rest of a word the caret was in the middle of goes too.
     const rest = text.slice(caret).match(/^[\p{L}\p{N}_.-]*/u)?.[0].length ?? 0;
     const spaced = /^\s/.test(text.slice(caret + rest));
-    type(textarea.current, query.start, caret + rest, item.onSelect ? "" : `${query.source.trigger}${item.label}${spaced ? "" : " "}`);
+    typeText(textarea.current, query.start, caret + rest, item.onSelect ? "" : `${query.source.trigger}${item.label}${spaced ? "" : " "}`);
     item.onSelect?.();
   };
 
@@ -252,7 +252,7 @@ export function Mentions({
       const mention = mentions.find(({ end }) => end === field.selectionStart);
       if (!mention) return;
       handled();
-      type(field, mention.start, mention.end, "");
+      typeText(field, mention.start, mention.end, "");
     }
   };
 
@@ -480,7 +480,7 @@ export function MentionButton({ trigger, label, disabled, children, ...props }: 
         // Browsers put the caret of a field nobody has been in yet at the start. People expect the end.
         const at = field.selectionEnd || field.value.length;
         const before = field.value[at - 1];
-        type(field, at, at, before && !/\s/.test(before) ? ` ${trigger}` : trigger);
+        typeText(field, at, at, before && !/\s/.test(before) ? ` ${trigger}` : trigger);
       }}
       {...props}
     >
