@@ -538,7 +538,7 @@
   {
     "name": "message-bubble",
     "type": "component",
-    "description": "Chat bubbles for people: grouped by sender, with pictures, reactions, replies, photos, typing that grows into the message, and delivery status.",
+    "description": "Chat bubbles for people: grouped by sender, with avatars, reactions, replies, photos that open in full screen, typing that grows into the message, and delivery status.",
     "internal": false,
     "group": "Communication",
     "status": "new",
@@ -549,6 +549,7 @@
       "utils",
       "motion",
       "button",
+      "media-viewer",
       "morphing",
       "reaction-button",
       "tooltip",
@@ -557,6 +558,35 @@
     "files": [
       {
         "path": "message-bubble.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "message-input",
+    "type": "component",
+    "description": "Where a chat is written: a growing field for text, mentions, photos, videos, files and voice messages, with replies and a send button that takes off.",
+    "internal": false,
+    "group": "Communication",
+    "status": "new",
+    "dependencies": [],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "files",
+      "mentions",
+      "menu",
+      "prompt-input",
+      "scroll-area",
+      "use-autosize",
+      "use-leaving",
+      "voice-input",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "message-input.tsx",
         "target": "components"
       }
     ]
@@ -574,6 +604,7 @@
       "button",
       "shape",
       "dial",
+      "files",
       "use-leaving",
       "styles"
     ],
@@ -1367,6 +1398,43 @@
       {
         "path": "breadcrumb.tsx",
         "target": "components"
+      }
+    ]
+  },
+  {
+    "name": "files",
+    "type": "lib",
+    "description": "Helpers for files people pick: accept lists, sizes in words, names that keep their end, and previews.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [],
+    "registryDependencies": [],
+    "files": [
+      {
+        "path": "files.tsx",
+        "target": "lib"
+      }
+    ]
+  },
+  {
+    "name": "media-viewer",
+    "type": "lib",
+    "description": "Photos and videos in full screen. They grow out of their thumbnail and shrink back into it.",
+    "internal": true,
+    "group": "Libraries",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "media-viewer.tsx",
+        "target": "lib"
       }
     ]
   },

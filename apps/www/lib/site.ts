@@ -72,6 +72,7 @@ export const titles: Record<string, string> = {
   rating: "Rating",
   "reaction-button": "Reaction button",
   "message-bubble": "Message bubble",
+  "message-input": "Message input",
   select: "Select",
   pagination: "Pagination",
   sidebar: "Sidebar",
@@ -150,9 +151,9 @@ export const titles: Record<string, string> = {
  * They cover the latest PR that added, updated or fixed a component or block. A PR that tags one
  * clears every older tag from these three lists and from `blockStatuses` in blocks-gallery.tsx.
  */
-export const newComponents = new Set(["message-bubble", "reaction-button", "text-marker"]);
+export const newComponents = new Set(["message-bubble", "message-input", "reaction-button", "text-marker"]);
 export const updatedComponents = new Set(["scroll-area"]);
-const fixedComponents = new Set(["conversation", "scroll-area"]);
+const fixedComponents = new Set(["conversation", "file-upload", "scroll-area"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
@@ -188,6 +189,6 @@ export const groups: Array<{ title: string; items: string[] }> = [
   { title: "Selection & input", items: ["calendar", "checkbox", "color-picker", "combobox", "date-picker", "file-upload", "menu", "number-field", "otp-field", "radio-group", "rating", "search", "select", "slider", "switch", "text-field", "time-picker"] },
   { title: "Navigation", items: ["breadcrumb", "command-palette", "file-tree", "navigation-bar", "navigation-drawer", "navigation-rail", "pagination", "sidebar", "stepper", "tabs", "toolbar", "top-app-bar"] },
   { title: "Containment", items: ["accordion", "avatar", "bottom-sheet", "card", "carousel", "chart", "code-block", "collapsible", "dialog", "divider", "list", "morphing", "popover", "preview-card", "scroll-area", "shape", "side-sheet", "swipe-actions", "table"] },
-  { title: "Communication", items: ["alert", "alert-dialog", "badge", "empty-state", "gauge", "loading", "message-bubble", "progress", "rolling-number", "skeleton", "snackbar", "text-marker", "toast", "tooltip"] },
+  { title: "Communication", items: ["alert", "alert-dialog", "badge", "empty-state", "gauge", "loading", "message-bubble", "message-input", "progress", "rolling-number", "skeleton", "snackbar", "text-marker", "toast", "tooltip"] },
   { title: "AI", items: ["agent-swarm", "ai-memory", "artifact", "chain-of-thought", "checkpoint", "context-meter", "conversation", "conversation-branch", "generative-diff", "image-generation", "inline-assistant", "live-transcript", "mentions", "message", "model-arena", "model-selector", "plan", "prompt-input", "questionnaire", "reasoning", "sources", "task-queue", "tool-call", "voice-input", "voice-orb"] },
 ];

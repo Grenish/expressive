@@ -3188,15 +3188,35 @@ import { Bubble, BubbleContent, BubbleGroup, BubbleReactions, BubbleStatus, Bubb
         tips: ["Keep the same `key`. With another one it’s a new bubble, and the dots disappear instead."],
       },
       {
-        title: "Replies, photos and actions",
+        title: "Photos and videos",
+        intro: [
+          "BubbleGallery shows one photo as it is and up to four in a grid. With more than four, the last one says how many are left.",
+          "Pressing one opens it in full screen: the photo grows out of the chat, with the others beside it. Swipe, use the arrow keys or press a small picture for another one. Pull it down, press Escape or press beside it, and it shrinks back into the chat.",
+        ],
+        code: `<Bubble>
+  <BubbleGallery
+    items={[
+      { src: "/porch.jpg", alt: "The view from the porch" },
+      { src: "/lake.jpg", alt: "The lake at dawn", thumbnail: "/lake-small.jpg" },
+      { src: "/arrival.mp4", alt: "Driving up to the cabin", type: "video" },
+    ]}
+  />
+  <BubbleContent>This is what you see from the porch.</BubbleContent>
+</Bubble>`,
+        tips: [
+          "Give large photos a `thumbnail`. The chat loads that one, and the full photo comes when it’s opened.",
+          "Do you have a viewer already? `onOpen` gets the index of the pressed photo and opens yours instead.",
+          "BubbleMedia is for anything else edge to edge, like a map.",
+        ],
+      },
+      {
+        title: "Replies and actions",
         intro: [
           "Everything in a message is optional, and goes in this order.",
           "`to` is the `id` of the Bubble being answered. Pressing the quote goes there and lights that message up for a moment.",
         ],
         code: `<Bubble>
-  <BubbleMedia>
-    <img src={photo} alt="The view from the porch" />
-  </BubbleMedia>
+  <BubbleGallery items={[{ src: photo, alt: "The view from the porch" }]} />
   <BubbleContent>
     <BubbleReply name="You" to="message-12">Send a photo!</BubbleReply>
     This is what you see from the porch.
@@ -3207,6 +3227,7 @@ import { Bubble, BubbleContent, BubbleGroup, BubbleReactions, BubbleStatus, Bubb
   </BubbleActions>
 </Bubble>`,
         tips: [
+          "Answering a photo? Show it beside the quoted text with `media`, or put an icon there for a file or a voice message.",
           "Is the answered message not loaded yet? Give BubbleReply an `onClick` that loads it and then calls `goToBubble(id)`, which is also handy for search results.",
           "There’s room for two actions on a phone. Put more of them in a [Menu](/docs/components/menu).",
           "A few emoji by themselves are shown large, without a bubble.",
@@ -3245,8 +3266,17 @@ import { Bubble, BubbleContent, BubbleGroup, BubbleReactions, BubbleStatus, Bubb
         { name: "render", type: "ReactElement", description: "Makes the bubble a link or a button." },
         className,
       ],
+      BubbleGallery: [
+        { name: "items", type: "MediaItem[]", description: "The photos and videos of one message: `src`, `alt`, and if you like `type: \"video\"` and a smaller `thumbnail`." },
+        { name: "onOpen", type: "(index: number) => void", description: "Opens them yourself, instead of in the full-screen viewer that comes with it." },
+        { name: "labels", type: "Partial<BubbleGalleryLabels>", description: "The words in the viewer, for translation." },
+        motionProp,
+        className,
+      ],
+      BubbleMedia: [{ name: "children", type: "ReactNode", description: "Anything edge to edge, like a map." }, className],
       BubbleReply: [
         { name: "name", type: "string", description: "Who is being answered." },
+        { name: "media", type: "ReactNode", description: "What that message shows, in small: an `<img>`, a `<video>` or an icon." },
         { name: "to", type: "string", description: "The `id` of the Bubble being answered. Makes this a button that goes there and lights it up." },
         { name: "onClick", type: "(event) => void", description: "Do something else, such as loading that message first. Makes it a button too." },
         className,
@@ -3279,11 +3309,170 @@ import { Bubble, BubbleContent, BubbleGroup, BubbleReactions, BubbleStatus, Bubb
       "New messages are read out as they arrive. Typing isn’t: the message is marked as busy until it’s there.",
       "Reactions and actions show up when they get focus, so Tab reaches them without hovering. Arrow up or down opens the tray.",
       "On a phone, hold a message to react to it, and tap it to see its actions.",
+      "Every photo is a button named by its `alt`. The full-screen viewer is a dialog named after who sent them. It says which photo you’re at, and gives the focus back to the photo you closed.",
       "Going to an answered message moves focus there too, so Tab and screen readers go on from it.",
       "A failed message is announced right away. Other changes of status stay quiet.",
-      "With reduced motion, new messages and reactions are simply there.",
+      "With reduced motion, new messages, reactions and opened photos are simply there.",
     ],
     notes: ["BubbleNotice is for what isn’t a message: a date, or that someone joined."],
+  },
+  "message-input": {
+    overview:
+      "Message input is where people write to each other: in a chat, under a document, to a shop. The field grows with the text and takes photos, videos and files. It can also mention people, answer a message and record a voice message. It goes with [Message bubble](/docs/components/message-bubble). For writing to an assistant, use [Prompt input](/docs/components/prompt-input).",
+    usage: `import { MessageInput } from "@/components/expressive/message-input";
+
+<MessageInput
+  onSend={({ text, files, mentions, voice }) => send({ text, files, mentions, voice })}
+  mentions={[{ trigger: "@", label: "People", items: [{ value: "maya", label: "Maya Chen" }] }]}
+  maxSize={25e6}
+  voice
+/>`,
+    guides: [
+      {
+        title: "What you can attach",
+        intro: [
+          "People add files with the plus button, paste them or drop them. The plus opens a menu with “Photos and videos” and “File”, because phones have a gallery for one and a file browser for the other.",
+          "`accept` works like the one on an input. With only one kind left, the plus goes straight there. `accept={false}` leaves attachments out.",
+        ],
+        code: `<MessageInput accept="image/*" maxFiles={3} maxSize={10e6} onSend={send} />
+<MessageInput accept={false} label="Comment" onSend={comment} />
+
+// Take files that are dropped anywhere in the chat.
+<section ref={chat}>
+  …
+  <MessageInput dropTarget={chat} onSend={send} />
+</section>`,
+        tips: [
+          "Files that are too large or of the wrong kind are refused by name, under the field.",
+          "Check files again on your server. `accept` and `maxSize` only help people, and anyone can get around them.",
+        ],
+      },
+      {
+        title: "Sending",
+        intro: [
+          "`onSend` gets everything at once, and the field is empty again right away. Show the message immediately and upload its files from there, with a [BubbleStatus](/docs/components/message-bubble) that says how it’s going.",
+          "To save time, start uploading as soon as a file is attached, with `onFilesChange`.",
+        ],
+        code: `async function send(message: OutgoingMessage) {
+  const id = show({ ...message, status: "sending" });
+  try {
+    await Promise.all(message.files.map(upload));
+    update(id, { status: "sent" });
+  } catch {
+    update(id, { status: "failed" });
+  }
+}`,
+        tips: ["Hand the photos and videos to [BubbleGallery](/docs/components/message-bubble), which shows them in a grid and opens them in full screen.", "For a draft per chat, use `value` and `onValueChange` with a `key` per chat. The new `key` also clears the attachments."],
+      },
+      {
+        title: "Mentions",
+        intro: [
+          "Give every character its own list: people for @, channels for #. The message arrives as plain text, and `mentions` says who is in it and where, so you know who to notify and what to make bold.",
+          "It takes the same `sources` as [Mentions](/docs/components/mentions), so it can also search on your server.",
+        ],
+        code: `<MessageInput
+  mentions={[
+    { trigger: "@", label: "People", items: people },
+    { trigger: "#", label: "Channels", items: channels },
+  ]}
+  onSend={({ text, mentions }) => {
+    // "Thanks @Maya Chen!" → [{ trigger: "@", item: { value: "maya", … }, start: 7, end: 17 }]
+    notify(mentions.map(({ item }) => item.value));
+  }}
+/>`,
+      },
+      {
+        title: "Answering a message",
+        intro: [
+          "Pass the message that’s being answered as `reply`. It opens above the text and the field gets the focus. Escape or its close button calls `onReplyDismiss`.",
+          "`media` shows what was in that message: its photo, a frame of its video, or an icon for a file or a voice message. BubbleReply takes the same, for the quote in the chat.",
+        ],
+        code: `const [answering, setAnswering] = useState<Message | null>(null);
+
+<BubbleAction label="Reply" onClick={() => setAnswering(message)}>…</BubbleAction>
+
+<MessageInput
+  reply={answering && {
+    name: answering.author,
+    text: answering.text ?? "Photo",
+    media: answering.photo && <img src={answering.photo} alt="" />,
+  }}
+  onReplyDismiss={() => setAnswering(null)}
+  onSend={(message) => {
+    send({ ...message, replyTo: answering?.id });
+    setAnswering(null);
+  }}
+/>`,
+      },
+      {
+        title: "Voice messages",
+        intro: [
+          "With `voice`, the button is a microphone while there’s nothing to send. Press it to record, and again to send. The recording goes out on its own, as `voice` with the file, its length and how loud it was over time, to draw a waveform with.",
+        ],
+        code: `<MessageInput
+  voice
+  onSend={({ voice }) => {
+    if (voice) upload(voice.file); // voice.duration, voice.levels
+  }}
+/>`,
+        tips: ["The browser asks for permission the first time. The microphone only works over HTTPS and on localhost.", "Chrome and Firefox record WebM or Ogg, and Safari records MP4. Convert them on your server if you need one format."],
+      },
+      {
+        title: "Buttons of your own",
+        intro: ["`tools` go at the end of the field and `menu` items under the plus. Inside them, `useMessageInput` reaches the text and the files."],
+        code: `function EmojiButton() {
+  const { insert } = useMessageInput();
+  return <EmojiPicker onPick={(emoji) => insert(emoji)} />;
+}
+
+<MessageInput
+  tools={<EmojiButton />}
+  menu={<MenuItem icon={<PinIcon />} onClick={shareLocation}>Location</MenuItem>}
+  onSend={send}
+/>`,
+      },
+    ],
+    props: {
+      MessageInput: [
+        { name: "onSend", type: "(message: OutgoingMessage) => void", description: "Gets `text`, `files`, `mentions` and, for a recording, `voice`. The field empties itself afterwards." },
+        { name: "value / defaultValue", type: "string", description: "The text. Leave both out and the field looks after itself." },
+        { name: "onValueChange", type: "(value: string) => void", description: "Called while typing, and with an empty string after sending. A good place to tell others that someone is typing." },
+        { name: "label", type: "string", default: '"Message"', description: "The name for screen readers, and the placeholder unless you give another." },
+        { name: "maxRows", type: "number", default: "6", description: "How many lines it grows to before it scrolls." },
+        { name: "accept", type: "string | false", default: '"*"', description: "What can be attached, like an input’s `accept`. `false` leaves attachments out." },
+        { name: "maxSize", type: "number", description: "The largest file, in bytes." },
+        { name: "maxFiles", type: "number", description: "How many files fit in one message." },
+        { name: "onFilesChange", type: "(files: File[]) => void", description: "Called when files are attached or removed, to start uploading early." },
+        { name: "dropTarget", type: "RefObject<HTMLElement>", default: "the input", description: "Take files dropped anywhere in this element." },
+        { name: "mentions", type: "MentionSource[]", description: "What can be mentioned, one entry per character. See [Mentions](/docs/components/mentions)." },
+        { name: "reply", type: "{ name: string; text?: ReactNode; media?: ReactNode } | null", description: "The message being answered, above the text. `media` is its photo in small, or an icon." },
+        { name: "onReplyDismiss", type: "() => void", description: "Called by the reply’s close button and by Escape." },
+        { name: "voice", type: "boolean", default: "false", description: "Offer to record a voice message while there’s nothing else to send." },
+        { name: "menu", type: "ReactNode", description: "More MenuItems under the plus." },
+        { name: "tools", type: "ReactNode", description: "Buttons at the end of the field, like emoji." },
+        { name: "enterSends", type: "boolean", default: "not on touch screens", description: "What a plain Enter does. Ctrl or ⌘ with Enter always sends, and Shift+Enter is always a new line." },
+        { name: "labels", type: "Partial<MessageInputLabels>", description: "Every word in it, for translation." },
+        motionProp,
+        className,
+      ],
+      "useMessageInput()": [
+        { name: "insert", type: "(text: string) => void", description: "Puts text where the caret is. Undo works." },
+        { name: "addFiles", type: "(files: Iterable<File>) => void", description: "Attaches files, with the same checks as any other." },
+        { name: "openFileDialog", type: "(accept?: string) => void", description: "Opens the file picker, for one kind of file if you like." },
+        { name: "focus", type: "() => void", description: "Moves the focus to the text." },
+        { name: "disabled", type: "boolean", description: "Whether the input is disabled." },
+      ],
+    },
+    accessibility: [
+      "It’s a real textarea in a form. Other props, like `autoFocus`, `maxLength` or a `ref`, go to the textarea.",
+      "Enter never sends in the middle of writing Japanese, Chinese or Korean, where it confirms a word.",
+      "On a touch screen Enter starts a new line, and the send button keeps the keyboard open.",
+      "Attached files are a list with their names. Each has its own button to remove it, and the focus moves on to the next one.",
+      "Added files, refused files and the start of a recording are announced.",
+      "Escape stops a recording or a reply, and leaves a dialog around it open.",
+      "With reduced motion, the field changes size at once and the plane stays on the ground.",
+    ],
+    notes: ["It’s a `<form>`, so don’t put it inside another one."],
   },
   select: {
     overview:

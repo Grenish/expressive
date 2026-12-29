@@ -1444,6 +1444,41 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
         </div>
       );
     }
+    case "message-input":
+      return (
+        <div style={row({ width: 464, gap: 12, alignItems: "flex-end" })}>
+          <div style={col({ flex: 1, padding: 14, gap: 6, borderRadius: 54, backgroundColor: c.surfaceContainerHighest, color: c.onSurface })}>
+            <div style={row({ gap: 12 })}>
+              <div style={row({ width: 148, height: 148, justifyContent: "center", borderRadius: 40, backgroundColor: c.primaryContainer })}>
+                <svg width={110} height={110} viewBox="0 0 100 100">
+                  <path d="M50 24C76 14 96 32 94 58C92 82 72 94 50 94C28 94 8 82 6 58C4 32 24 14 50 24Z" fill={c.error} />
+                  <path d="M50 30C38 36 28 34 22 26C32 26 38 22 42 16C38 12 36 8 36 4C44 6 48 10 50 14C52 8 58 2 66 2C64 8 60 12 58 16C64 22 70 24 78 24C74 34 62 36 50 30Z" fill={c.primary} />
+                </svg>
+              </div>
+              <div style={col({ flex: 1, height: 148, padding: 18, justifyContent: "space-between", alignItems: "flex-start", borderRadius: 40, backgroundColor: c.surface })}>
+                <div style={row({ height: 42, padding: "0 14px", borderRadius: 13, backgroundColor: c.tertiaryContainer, color: c.onTertiaryContainer, ...body(21) })}>PDF</div>
+                <div style={col({})}>
+                  <span style={body(24)}>plan.pdf</span>
+                  <span style={{ ...body(20), color: c.onSurfaceVariant }}>184 kB</span>
+                </div>
+              </div>
+            </div>
+            <div style={row({ height: 70, gap: 14, paddingLeft: 8 })}>
+              <Icon name="add" size={32} color={c.onSurfaceVariant} />
+              <div style={row({ gap: 8, ...body(28) })}>
+                <span>Ripe,</span>
+                <span style={{ padding: "2px 10px", borderRadius: 10, backgroundColor: c.primaryContainer, color: c.onPrimaryContainer }}>@Nora</span>
+                <span style={{ marginLeft: -6 }}>?</span>
+              </div>
+            </div>
+          </div>
+          <div style={row({ width: 104, height: 84, justifyContent: "center", borderRadius: 42, backgroundColor: c.primary })}>
+            <svg width={46} height={46} viewBox="0 0 24 24">
+              <path d="M3.73 5.23A0.8 0.8 0 0 1 4.83 4.27L20.33 11.27A0.8 0.8 0 0 1 20.33 12.73L4.83 19.73A0.8 0.8 0 0 1 3.73 18.77L5.43 13.07A0.8 0.8 0 0 1 6.05 12.51L8.74 12L6.05 11.49A0.8 0.8 0 0 1 5.43 10.93Z" fill={c.onPrimary} />
+            </svg>
+          </div>
+        </div>
+      );
     case "mentions":
       return (
         <div style={col({ width: 480, gap: 16, color: c.onSurface })}>

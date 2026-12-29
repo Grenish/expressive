@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowBendUpLeftIcon, ArrowUpIcon, XIcon } from "@phosphor-icons/react/ssr";
+import { ArrowBendUpLeftIcon, ArrowUpIcon, ImageIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { Avatar, AvatarGroup, type AvatarProps } from "@/registry/components/avatar";
 import { Button } from "@/registry/components/button";
 import { Conversation, ConversationScrollButton } from "@/registry/components/conversation";
@@ -70,8 +70,8 @@ const answers: { from: "maya" | "jonas"; text: string; reaction?: string }[] = [
 ];
 
 /** What one person says in a row goes together. */
-const inRuns = (chats: Chat[]) =>
-  chats.reduce<Chat[][]>((runs, chat) => {
+export const inRuns = <Message extends { from: string }>(chats: Message[]) =>
+  chats.reduce<Message[][]>((runs, chat) => {
     const last = runs.at(-1);
     if (last?.[0]?.from === chat.from) last.push(chat);
     else runs.push([chat]);
@@ -152,7 +152,7 @@ function GroupChat() {
                       )}
                       <BubbleContent typing={mine ? undefined : !!chat.typing} typingLabel={`${people[from].name} is typing`}>
                         {answered && (
-                          <BubbleReply name={people[answered.from].name} to={`cabin-${answered.id}`}>
+                          <BubbleReply name={people[answered.from].name} media={answered.photo && <ImageIcon weight="fill" />} to={`cabin-${answered.id}`}>
                             {answered.text}
                           </BubbleReply>
                         )}
@@ -189,7 +189,10 @@ function GroupChat() {
           <div className="flex animate-fade-in items-center gap-2 rounded-shape-large bg-surface-container-high py-2 ps-4 pe-2">
             <span className="min-w-0 flex-1">
               <span className="block truncate text-label-large">Replying to {people[answering.from].name}</span>
-              <span className="block truncate text-body-medium text-on-surface-variant">{answering.text}</span>
+              <span className="flex items-center gap-1.5 text-body-medium text-on-surface-variant">
+                {answering.photo && <ImageIcon weight="fill" className="size-4 shrink-0" />}
+                <span className="truncate">{answering.text}</span>
+              </span>
             </span>
             <Button size="icon-xs" variant="standard" aria-label="Stop replying" onClick={() => setAnswering(null)}>
               <XIcon weight="bold" />

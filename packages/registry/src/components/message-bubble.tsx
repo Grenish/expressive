@@ -8,6 +8,7 @@ import { Button } from "@/registry/components/button";
 import { Morphing } from "@/registry/components/morphing";
 import { ReactionButton, type ReactionButtonProps } from "@/registry/components/reaction-button";
 import { Tooltip } from "@/registry/components/tooltip";
+import { type MediaItem, MediaPicture, MediaViewer, type MediaViewerLabels } from "@/registry/lib/media-viewer";
 import { useComposedRef } from "@/registry/lib/use-fluid";
 import { type MotionProp, useMotion } from "@/registry/lib/use-motion";
 import { cn } from "@/registry/lib/utils";
@@ -39,7 +40,7 @@ type Align = "start" | "end";
 
 /** Whether the thread had bubbles before this one. Only what comes after moves. */
 const ThreadContext = React.createContext<React.RefObject<boolean> | null>(null);
-const GroupContext = React.createContext<{ align: Align; mounted: React.RefObject<boolean> } | null>(null);
+const GroupContext = React.createContext<{ align: Align; name?: string; mounted: React.RefObject<boolean> } | null>(null);
 const BubbleContext = React.createContext<{ align: Align; variant: BubbleVariant; bubble: React.RefObject<HTMLDivElement | null> }>({
   align: "start",
   variant: "surface",
@@ -109,7 +110,7 @@ export function BubbleGroup({ align = "start", name, time, avatar, footer, motio
   // Read while rendering: once effects run, the thread counts this one too.
   const [arriving] = React.useState(() => !!live?.current);
   const { animate } = useMotion(motion);
-  const value = React.useMemo(() => ({ align, mounted }), [align]);
+  const value = React.useMemo(() => ({ align, name, mounted }), [align, name]);
   const mine = align === "end";
 
   React.useLayoutEffect(() => {
@@ -181,7 +182,7 @@ export interface BubbleProps extends React.ComponentProps<"div"> {
   motion?: MotionProp;
 }
 
-/** One message: a <BubbleContent> or <BubbleMedia>, or both, with what belongs to it. */
+/** One message: a <BubbleContent> or a <BubbleGallery>, or both, with what belongs to it. */
 export function Bubble({ align: alignProp, variant, motion, className, ref, ...props }: BubbleProps) {
   const group = React.use(GroupContext);
   const live = React.use(ThreadContext);
@@ -278,7 +279,9 @@ export function BubbleContent({ typing, typingLabel = "Typing", motion, classNam
   /** The dots stay while the message grows, and fade. */
   const [dotted, setDotted] = React.useState(false);
   const { animate } = useMotion(motion);
-  const large = !typing && typeof children === "string" && emoji.test(children);
+  // Without what a condition left out, like a reply that isn't there.
+  const parts = React.Children.toArray(children);
+  const large = !typing && parts.length === 1 && typeof parts[0] === "string" && emoji.test(parts[0]);
 
   React.useLayoutEffect(() => {
     const element = root.current!;
@@ -315,8 +318,8 @@ export function BubbleContent({ typing, typingLabel = "Typing", motion, classNam
         "aria-busy": typing || undefined,
         className: cn(
           surface(align),
-          // A caption is as wide as its photo.
-          "[[data-slot=bubble-media]+&]:self-stretch",
+          // Everything stacked in one message is equally wide: a photo, files and their caption.
+          !large && "has-[+[data-surface]]:self-stretch [[data-surface]+&]:self-stretch",
           "group-data-highlighted/bubble:border-transparent group-data-highlighted/bubble:bg-tertiary-container group-data-highlighted/bubble:text-on-tertiary-container",
           large ? "text-display-medium" : cn("px-4 py-2.5 text-body-large wrap-anywhere whitespace-pre-wrap data-growing:overflow-hidden", variants[variant]),
           "[&_a]:underline [&_a]:underline-offset-2",
@@ -357,16 +360,101 @@ function Dots({ label }: { label?: string }) {
   );
 }
 
-/** A photo, a video or a map, edge to edge. Put a <BubbleContent> after it for a caption. */
+const edgeToEdge = "w-72 min-w-full overflow-hidden outline-0 outline-tertiary outline-solid group-data-highlighted/bubble:outline-4";
+
+/** Anything edge to edge, such as a map. Put a <BubbleContent> after it for a caption. For photos and videos there's <BubbleGallery>. */
 export function BubbleMedia({ className, ...props }: React.ComponentProps<"div">) {
   const { align } = React.use(BubbleContext);
   return (
     <div
       data-slot="bubble-media"
       data-surface=""
-      className={cn(surface(align), "w-72 min-w-full overflow-hidden bg-surface-container-highest outline-0 outline-tertiary outline-solid group-data-highlighted/bubble:outline-4 [&>:is(img,video,svg)]:block [&>:is(img,video,svg)]:h-auto [&>:is(img,video,svg)]:w-full", className)}
+      className={cn(surface(align), edgeToEdge, "bg-surface-container-highest [&>:is(img,video,svg)]:block [&>:is(img,video,svg)]:h-auto [&>:is(img,video,svg)]:w-full [&>:is(img,video)]:object-cover", className)}
       {...props}
     />
+  );
+}
+
+/** With more photos than this, the last one says how many are left. */
+const TILES = 4;
+
+export type { MediaItem };
+
+export interface BubbleGalleryLabels extends MediaViewerLabels {
+  /** Read out for the "+3" on the last one. */
+  more: (count: number) => string;
+}
+
+export interface BubbleGalleryProps extends Omit<React.ComponentProps<"div">, "children"> {
+  /** The photos and videos of one message, in order. */
+  items: readonly MediaItem[];
+  /** Open them yourself, instead of in the full-screen viewer that comes with it. */
+  onOpen?: (index: number) => void;
+  labels?: Partial<BubbleGalleryLabels>;
+  motion?: MotionProp;
+}
+
+/** Photos and videos: one as it is, more in a grid of up to four. Pressing one opens it in full screen, with the others beside it. */
+export function BubbleGallery({ items, onOpen, labels, motion, className, ref, ...props }: BubbleGalleryProps) {
+  const { align } = React.use(BubbleContext);
+  const group = React.use(GroupContext);
+  const root = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState<number | null>(null);
+  const shown = items.slice(0, TILES);
+  const more = items.length - shown.length;
+  return (
+    <div
+      ref={useComposedRef(root, ref)}
+      data-slot="bubble-media"
+      data-surface=""
+      data-motion={motion}
+      className={cn(surface(align), edgeToEdge, "grid gap-0.5", items.length > 1 && "grid-cols-2", className)}
+      {...props}
+    >
+      {shown.map((item, i) => (
+        <GalleryTile
+          key={i}
+          item={item}
+          label={more > 0 && i === TILES - 1 ? `${item.alt}, ${(labels?.more ?? ((count) => `${count} more`))(more)}` : item.alt}
+          more={i === TILES - 1 ? more : 0}
+          onClick={() => (onOpen ? onOpen(i) : setOpen(i))}
+          className={items.length === 1 ? "min-h-32 *:max-h-80" : items.length === 3 && i === 0 ? "col-span-2 aspect-2/1" : "aspect-square"}
+        />
+      ))}
+      <MediaViewer items={items} open={open} onClose={() => setOpen(null)} origin={(index) => root.current?.querySelectorAll<HTMLElement>("[data-slot=bubble-tile]")[index]} title={group?.name} labels={labels} motion={motion} />
+    </div>
+  );
+}
+
+function GalleryTile({ item, label, more, className, ...props }: { item: MediaItem; label: string; more: number; className: string; onClick: () => void }) {
+  const [seconds, setSeconds] = React.useState<number>();
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-haspopup="dialog"
+      data-slot="bubble-tile"
+      className={cn(
+        "focus-ring relative block cursor-pointer overflow-hidden rounded-shape-extra-small bg-surface-container-highest focus-visible:-outline-offset-4 [&>:is(img,video)]:block [&>:is(img,video)]:size-full [&>:is(img,video)]:object-cover",
+        className,
+      )}
+      {...props}
+    >
+      <MediaPicture item={item} onDuration={setSeconds} />
+      {item.type === "video" && !more && (
+        <span className="absolute start-1.5 bottom-1.5 flex h-6 items-center gap-1 rounded-shape-full bg-surface/85 px-1.5 text-label-medium text-on-surface tabular-nums">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className="size-3.5">
+            <path d="M7 5v14a1 1 0 0 0 1.5.87l12-7a1 1 0 0 0 0-1.74l-12-7A1 1 0 0 0 7 5Z" />
+          </svg>
+          {!!seconds && Number.isFinite(seconds) && `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`}
+        </span>
+      )}
+      {more > 0 && (
+        <span dir="ltr" className="absolute inset-0 grid place-items-center bg-surface/70 text-headline-medium text-on-surface">
+          +{more}
+        </span>
+      )}
+    </button>
   );
 }
 
@@ -416,6 +504,8 @@ export function goToBubble(id: string) {
 export interface BubbleReplyProps extends Omit<useRender.ComponentProps<"div">, "className" | "onClick"> {
   /** Who is being answered. */
   name?: string;
+  /** What that message shows, in small: its photo, or an icon for a file or a voice message. */
+  media?: React.ReactNode;
   /** The `id` of the <Bubble> being answered. Makes this a button that goes there and lights it up. */
   to?: string;
   /** Do something else instead, such as loading that message first. Makes it a button too. */
@@ -424,7 +514,7 @@ export interface BubbleReplyProps extends Omit<useRender.ComponentProps<"div">, 
 }
 
 /** The message this one answers. Goes first in a <BubbleContent>. */
-export function BubbleReply({ name, to, className, children, render, ref, ...props }: BubbleReplyProps) {
+export function BubbleReply({ name, media, to, className, children, render, ref, ...props }: BubbleReplyProps) {
   const pressable = !!render || !!props.onClick || to !== undefined;
   return useRender({
     defaultTagName: "div",
@@ -434,14 +524,22 @@ export function BubbleReply({ name, to, className, children, render, ref, ...pro
       {
         onClick: to === undefined ? undefined : () => void goToBubble(to),
         className: cn(
-          "relative isolate -mx-2 mb-2 block min-w-0 max-w-none rounded-shape-medium bg-current/10 px-3 py-2 text-start whitespace-normal",
+          "relative isolate -mx-2 mb-2 flex min-w-0 max-w-none items-center gap-2.5 rounded-shape-medium bg-current/10 px-3 py-2 text-start whitespace-normal",
+          media && "ps-2",
           pressable && "state-layer focus-ring w-[calc(100%+1rem)] cursor-pointer",
           className,
         ),
         children: (
           <>
-            {name && <span className="block truncate text-label-large">{name}</span>}
-            <span className="line-clamp-2 text-body-medium">{children}</span>
+            {media && (
+              <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-shape-small bg-current/10 *:[grid-area:1/1] [&>:is(img,video)]:size-full [&>:is(img,video)]:object-cover [&>svg]:size-5">
+                {media}
+              </span>
+            )}
+            <span className="min-w-0 flex-1">
+              {name && <span className="block truncate text-label-large">{name}</span>}
+              <span className="line-clamp-2 text-body-medium">{children}</span>
+            </span>
           </>
         ),
         ...({ "data-slot": "bubble-reply" } as object),

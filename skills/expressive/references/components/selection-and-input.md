@@ -452,7 +452,7 @@ Drop, paste or pick files: a zone that swells toward them, and rows or photo til
 - Install (shadcn CLI): `npx shadcn@latest add @expressive/file-upload`
 - Group: Selection & input
 - Files: `components/file-upload.tsx`
-- Expressive dependencies: `utils`, `motion`, `button`, `shape`, `dial`, `use-leaving`, `styles`
+- Expressive dependencies: `utils`, `motion`, `button`, `shape`, `dial`, `files`, `use-leaving`, `styles`
 - npm dependencies: none
 - Docs: https://expressive.grenishrai.pro/docs/components/file-upload
 

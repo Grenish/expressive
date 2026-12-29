@@ -8,6 +8,7 @@ import {
   BubbleAction,
   BubbleActions,
   BubbleContent,
+  BubbleGallery,
   BubbleGroup,
   BubbleMedia,
   BubbleNotice,
@@ -126,6 +127,33 @@ describe("BubbleContent", () => {
   ])("shows %j large: %s", (text, large) => {
     const { container } = render(<BubbleContent>{text}</BubbleContent>);
     expect(container.firstElementChild!.hasAttribute("data-emoji")).toBe(large);
+  });
+
+  it("quotes a photo with its picture, which is part of the button's name", async () => {
+    const { container } = render(
+      <BubbleContent>
+        <BubbleReply name="You" to="message-1" media={<img src="porch.jpg" alt="Photo" />}>
+          From the porch.
+        </BubbleReply>
+        Lovely!
+      </BubbleContent>,
+    );
+    const quote = screen.getByRole("button", { name: /Photo.*You.*From the porch\./ });
+    expect(within(quote).getByRole("img", { name: "Photo" })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it("shows emoji large next to a part that is left out, but not next to one that's there", () => {
+    const Message = ({ quote }: { quote?: string }) => (
+      <BubbleContent data-testid="content">
+        {quote && <BubbleReply>{quote}</BubbleReply>}
+        🎉
+      </BubbleContent>
+    );
+    const { rerender } = render(<Message />);
+    expect(screen.getByTestId("content")).toHaveAttribute("data-emoji");
+    rerender(<Message quote="We got it!" />);
+    expect(screen.getByTestId("content")).not.toHaveAttribute("data-emoji");
   });
 
   it("can be a suggested answer", async () => {
@@ -336,5 +364,96 @@ describe("BubbleStatus", () => {
   it("keeps the word for screen readers when it only shows ticks", () => {
     render(<BubbleStatus status="seen" label="Seen at 18:24" showLabel={false} />);
     expect(screen.getByText("Seen at 18:24")).toBeInTheDocument();
+  });
+});
+
+describe("photos", () => {
+  const photos = (count: number) => Array.from({ length: count }, (_, i) => ({ src: `${i + 1}.jpg`, alt: `Photo ${i + 1}` }));
+  const tiles = () => screen.queryAllByRole("button", { name: /^Photo/ }).map((tile) => [tile.getAttribute("aria-label"), tile.textContent]);
+  const viewer = () => screen.findByRole("dialog");
+
+  it("shows up to four, and how many are left on the last", async () => {
+    const { container, rerender } = render(<BubbleGallery items={photos(4)} />);
+    expect(tiles()).toEqual([["Photo 1", ""], ["Photo 2", ""], ["Photo 3", ""], ["Photo 4", ""]]);
+    rerender(<BubbleGallery items={photos(7)} />);
+    expect(tiles().slice(2)).toEqual([["Photo 3", ""], ["Photo 4, 3 more", "+3"]]);
+    await expectNoAxeViolations(container);
+  });
+
+  it("opens the pressed one in full screen, named after who sent it, and gives the focus back", async () => {
+    const user = userEvent.setup();
+    render(
+      <BubbleGroup name="Maya Chen">
+        <Bubble>
+          <BubbleGallery items={photos(6)} motion="none" />
+        </Bubble>
+      </BubbleGroup>,
+    );
+    await user.click(screen.getByRole("button", { name: "Photo 4, 2 more" }));
+    expect(await viewer()).toHaveAccessibleName("Maya Chen");
+    expect(screen.getByText("4 of 6")).toBeInTheDocument();
+    // The others wait beside it, out of the way of Tab and screen readers.
+    const slides = within(await viewer()).getAllByRole("listitem", { hidden: true });
+    expect(slides.map((slide) => slide.hasAttribute("inert"))).toEqual([true, true, true, false, true, true]);
+    await expectNoAxeViolations(document.body);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Photo 4, 2 more" })).toHaveFocus());
+    expect(screen.getByRole("button", { name: "Photo 4, 2 more" })).toBeVisible();
+  });
+
+  it("moves with the arrow keys, the buttons and the small pictures, and closes beside the photo", async () => {
+    const user = userEvent.setup();
+    const scrollTo = vi.fn();
+    Element.prototype.scrollTo = scrollTo as unknown as typeof Element.prototype.scrollTo;
+    const width = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(100);
+    render(<BubbleGallery items={photos(3)} motion="none" />);
+    await user.click(screen.getByRole("button", { name: "Photo 1" }));
+    const to = () => scrollTo.mock.lastCall![0].left;
+    expect((await viewer()).getAttribute("aria-label")).toBe("Photos and videos");
+    await user.keyboard("{ArrowLeft}");
+    expect(to()).toBe(0);
+    await user.keyboard("{ArrowRight}");
+    expect(to()).toBe(100);
+    // The first one is still under way.
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(to()).toBe(200);
+    await user.click(screen.getByRole("button", { name: "Photo 1" }));
+    expect(to()).toBe(0);
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(to()).toBe(100);
+
+    const track = document.querySelector("[data-slot=media-viewer-track]")!;
+    track.scrollLeft = 200;
+    fireEvent.scroll(track);
+    expect(screen.getByText("3 of 3")).toBeInTheDocument();
+    await user.click(screen.getByRole("img", { name: "Photo 3" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await user.click(screen.getByRole("img", { name: "Photo 3" }).closest("li")!);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    width.mockRestore();
+  });
+
+  it("leaves opening to `onOpen`", async () => {
+    const onOpen = vi.fn();
+    render(<BubbleGallery items={photos(5)} onOpen={onOpen} labels={{ more: (count) => `noch ${count}` }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Photo 4, noch 1" }));
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith(3);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("shows how long a video is, and plays it in the viewer", async () => {
+    const { container } = render(<BubbleGallery items={[{ src: "clip.mp4", alt: "The porch at night", type: "video" }]} motion="none" />);
+    const small = container.querySelector("video")!;
+    Object.defineProperty(small, "duration", { value: 67.4 });
+    fireEvent.loadedMetadata(small);
+    const tile = screen.getByRole("button", { name: "The porch at night" });
+    expect(tile).toHaveTextContent("1:07");
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    await userEvent.click(tile);
+    const video = (await viewer()).querySelector("video")!;
+    expect(video).toHaveAttribute("controls");
+    expect(video.autoplay).toBe(true);
+    expect(within(await viewer()).queryByRole("status")).not.toBeInTheDocument();
   });
 });
