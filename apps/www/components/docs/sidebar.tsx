@@ -54,7 +54,7 @@ export function DocsNavItems({ sections, onNavigate }: { sections?: NavSection[]
               {section.links.map((link) => (
                 <li key={link.href}>
                   <NavigationDrawerItem
-                    render={<Link href={link.href} onClick={onNavigate} />}
+                    render={<Link href={link.href} prefetch={false} onClick={onNavigate} />}
                     active={isActive(link.href)}
                     aria-current={isActive(link.href) ? (pathname === activeHref ? "page" : "location") : undefined}
                     label={link.title}
