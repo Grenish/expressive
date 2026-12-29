@@ -45,7 +45,7 @@ export const changelog: ChangelogRelease[] = [
     tag: "Latest",
     shape: "ghostish",
     summary:
-      "I didn’t want to write this one. Expressive stops here for a few days, maybe a few weeks: no development, and no updates to this site. I’ve put so much of myself into it that stopping makes me really sad. But this isn’t goodbye. The [December 29 update](/docs/changelog#messenger-team-chat-and-text-marker) is the last one until I’m back, and everything you’ve installed is yours to keep. Thank you for being here. It means more than I can say.",
+      "I didn’t want to write this one. Expressive is open source and completely free, but keeping this site running isn’t, and it takes more with everything I add. I’ve come to realize that I can’t support it for long if I keep building, and building, and building. So I’m stopping for a few days, maybe a few weeks: no development, and no updates to this site. I’ve put so much of myself into it that this makes me really sad. But it isn’t goodbye. The [December 29 update](/docs/changelog#messenger-team-chat-and-text-marker) is the last one until I’m back. Expressive is still open source and free, and everything you’ve installed is yours to keep. Thank you for being here. It means more than I can say.",
     changes: [
       {
         kind: "stopped",

@@ -51,7 +51,8 @@ function PauseNotice() {
           <div>
             <h2 id="pause-title" className="font-display text-xl leading-tight font-bold tracking-tight">Expressive is taking a break</h2>
             <p className="mt-1 text-sm leading-snug text-pretty opacity-85 sm:text-base">
-              Development stops for a few days, maybe a few weeks. It makes me sad to write this, but it isn’t goodbye.
+              It’s open source and completely free, but keeping this site running isn’t, and I can’t support it if I keep building.
+              So development stops for a few days, maybe a few weeks. It makes me sad to write this, but it isn’t goodbye.
             </p>
           </div>
           <p className="flex shrink-0 flex-wrap gap-x-5 gap-y-2 text-sm">
