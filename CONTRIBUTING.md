@@ -80,6 +80,7 @@ node packages/cli/dist/index.js add button --registry ./apps/www/public/r --cwd 
    not class names.
 4. Rebuild the registry with `pnpm --filter @expressive/registry build`, so `apps/www/public/r` matches.
 5. Check the component's docs page in light and dark mode, and with reduced motion turned on.
+6. Tag it Updated or Fixed, and clear the older tags. See [Status tags](#status-tags).
 
 ## Adding a component
 
@@ -87,13 +88,40 @@ Everything in "Changing a component", plus the docs site, which needs to know ab
 
 | File | Add |
 | --- | --- |
-| `apps/www/lib/site.ts` | its title, and which group it belongs to |
+| `apps/www/lib/site.ts` | its title, which group it belongs to, and its [New tag](#status-tags) |
 | `apps/www/lib/component-docs.ts` | overview, usage example, props, accessibility notes |
 | `apps/www/components/demos.tsx` | the live demo shown at the top of its page |
 | `apps/www/lib/seo.ts` | its search description and Open Graph subtitle |
 | `apps/www/lib/og/art.tsx` | the artwork on its social card |
 
 The docs site reads the component count dynamically, while hardcoded copy ("94 components and counting") appears in `README.md`, `CONTRIBUTING.md`, `packages/cli/README.md`, `.github/`, and `skills/expressive/`. Bump those in the same PR (`test/skills.test.ts` checks the skill counts).
+
+## Status tags
+
+The docs mark components and blocks with a small tag, so people can see what changed and whether to update their copy.
+
+| Tag | Use it when |
+| --- | --- |
+| New | the component was added |
+| Updated | it has new options, or looks or behaves differently on purpose |
+| Fixed | a bug in it was fixed, whoever found it |
+| Deprecated | something else replaces it; it still works, and its page says what to use instead |
+
+**Every PR that adds, updates or fixes a component clears the older New, Updated and Fixed tags**, from all components and
+blocks, so only its own remain. If one PR covers several components, tag each of them. A PR that doesn't touch a component or
+block, such as a CLI or docs change, leaves the tags alone.
+
+- A component can be both Updated and Fixed. New stands alone: a component added in this PR isn't also Updated or Fixed.
+- Deprecated stays until the component is removed. So does Preview, which marks items that only the Expressive CLI installs,
+  until they reach the shadcn registry.
+- Don't tag refactors, tests or docs edits.
+- When a shared file changes many components at once, such as `ripple.tsx` or a token, don't tag them all. That belongs in
+  the changelog.
+- When someone reported the bug, link their issue in the PR.
+
+The tags are the `newComponents`, `updatedComponents`, `fixedComponents` and `deprecatedComponents` lists in
+`apps/www/lib/site.ts`, and `blockStatuses` in `apps/www/components/blocks-gallery.tsx`. Rebuild the registry after changing
+them, because its index carries New and Deprecated too.
 
 ## Changing tokens
 

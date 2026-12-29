@@ -141,16 +141,22 @@ export const titles: Record<string, string> = {
 };
 
 /*
- * New, Updated and Fixed tags cover the latest release only, or the next one
- * while it's being made. Replace all three lists with each release.
+ * Status tags (the full rule is under "Status tags" in CONTRIBUTING.md):
+ *   New      the component was added
+ *   Updated  it has new options, or looks or behaves differently on purpose
+ *   Fixed    a bug in it was fixed, whoever found it
+ *
+ * They cover the latest PR that added, updated or fixed a component or block. A PR that tags one
+ * clears every older tag from these three lists and from `blockStatuses` in blocks-gallery.tsx.
  */
-export const newComponents = new Set(["color-picker", "command-palette", "empty-state", "file-upload", "mentions", "message-bubble", "otp-field", "questionnaire", "rating", "reaction-button", "rolling-number", "search", "stepper", "swipe-actions", "task-queue"]);
-export const updatedComponents = new Set(["prompt-input", "scroll-area"]);
-const fixedComponents = new Set(["conversation"]);
+export const newComponents = new Set(["message-bubble", "reaction-button"]);
+export const updatedComponents = new Set(["scroll-area"]);
+const fixedComponents = new Set(["conversation", "scroll-area"]);
 
 /**
  * Components marked "Deprecated" in the sidebar and on their page, with what to use instead
- * (inline Markdown: `code` and [links](/docs/…)). They still install and work.
+ * (inline Markdown: `code` and [links](/docs/…)). They still install and work, and keep the tag
+ * when the others are cleared.
  */
 export const deprecatedComponents: Record<string, string> = {
   "icon-button":

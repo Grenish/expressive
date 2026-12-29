@@ -29,8 +29,8 @@ import { type BlockMeta, type BlockSlug } from "@/lib/blocks";
 import { usePlayground } from "@/lib/playground";
 import { titles } from "@/lib/site";
 
-/** Blocks changed in the latest changelog release. Replace the list with each release. */
-const blockStatuses: Partial<Record<BlockSlug, "fixed" | "updated">> = {};
+/** Status tags for blocks. They follow the same rule as components and clear together with them: see `lib/site.ts`. */
+const blockStatuses: Partial<Record<BlockSlug, "new" | "updated" | "fixed">> = {};
 
 function BlockStatus({ slug, size }: { slug: BlockSlug; size?: "sm" | "md" }) {
   const status = blockStatuses[slug];

@@ -64,9 +64,8 @@ A new component touches about ten files. Missing one usually still type-checks, 
 4. **Write tests** in `packages/registry/test/` (see Testing).
 5. **Register it on the docs site:**
    - `apps/www/lib/site.ts`: a title in `titles`, the slug in one of `groups` (`Actions`, `Selection & input`,
-     `Navigation`, `Containment`, `Communication`, `AI`), and add the slug to `newComponents` (or `updatedComponents`
-     for major refreshes; `deprecatedComponents` for deprecated aliases). New, Updated and Fixed tags cover the latest
-     changelog release only, so clear the older ones when you add a release.
+     `Navigation`, `Containment`, `Communication`, `AI`), and the slug in `newComponents`, with all older tags cleared
+     (see Status tags).
    - `apps/www/lib/component-docs.ts`: `overview`, `usage`, `props` (tables per part), `accessibility`, optional
      `notes` and `guides` (long how-tos with code, rendered after Usage).
    - A demo function (in `apps/www/components/demos*.tsx`) and its entry in the `demos` map in `demos.tsx`. **The
@@ -87,6 +86,22 @@ A new component touches about ten files. Missing one usually still type-checks, 
    - `skills/expressive/SKILL.md` (description, component count, picker row), `skills/expressive/references/alternatives.md` (two places), and `skills/expressive/references/setup-and-cli.md` (count).
 8. **Verify** (see Verification), then commit.
 
+## Status tags
+
+- **New:** the component was added. It stands alone, never next to Updated or Fixed.
+- **Updated:** it has new options, or looks or behaves differently on purpose.
+- **Fixed:** a bug in it was fixed, whoever found it. A component can be both Updated and Fixed.
+- **Deprecated:** something else replaces it. It still works, and its page says what to use instead.
+
+Every PR that adds, updates or fixes a component or block clears all older New, Updated and Fixed tags, so only its own
+remain: `newComponents`, `updatedComponents` and `fixedComponents` in `apps/www/lib/site.ts`, and `blockStatuses` in
+`apps/www/components/blocks-gallery.tsx`. Several changes in one PR (or on one branch) keep their tags together, so compare
+with `main` to see which tags are older. PRs that touch no component or block leave the tags alone. Deprecated and Preview
+are never part of this clearing.
+
+Don't tag refactors, tests or docs edits, or every component that a shared file (`ripple.tsx`, a token) changes. Rebuild the
+registry afterwards: its index carries New and Deprecated.
+
 ## Adding a block: the checklist
 
 Blocks are installable multi-component screens (`type: "block"`) published to both the Expressive CLI and the shadcn
@@ -102,7 +117,8 @@ registry (`registry:block`).
 3. **Register metadata in `apps/www/lib/blocks.ts`** (`BlockSlug` union + `BLOCKS` array with `slug`, `title`,
    `category`, `categoryLabel`, `description`, `components`, `layout: "page" | "panel"`, `sourcePath`, `displayPath`,
    `exportName`). `apps/www/lib/block-files.ts` and `/blocks/source` resolve its install tree automatically.
-4. **Wire the live preview** in `apps/www/components/blocks-gallery.tsx` and `apps/www/app/blocks/[slug]/page.tsx`.
+4. **Wire the live preview** in `apps/www/components/blocks-gallery.tsx` and `apps/www/app/blocks/[slug]/page.tsx`, and
+   tag the block in `blockStatuses` (see Status tags).
    Follow the other blocks for search metadata, social artwork and sitemap dates.
 5. **Write tests** in `packages/registry/test/<slug>.test.tsx` (and `test/blocks.test.tsx`).
 6. **Rebuild & sync skills:** run `pnpm --filter @expressive/registry build` (updates `/r/`, `/r/shadcn/`, and

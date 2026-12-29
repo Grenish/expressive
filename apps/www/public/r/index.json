@@ -467,7 +467,6 @@
     "description": "One slot per character for one-time codes and PINs: paste, autofill, and loading, success and error states.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -489,7 +488,6 @@
     "description": "Rate with stars, hearts or any Material shape: press, drag or use the keyboard, in whole or half steps.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -569,7 +567,6 @@
     "description": "Drop, paste or pick files: a zone that swells toward them, and rows or photo tiles that fill as they upload, with cancel and retry.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -719,7 +716,6 @@
     "description": "A number that rolls to its next value digit by digit: prices, counters and stats, in any currency, unit or language.",
     "internal": false,
     "group": "Communication",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -739,7 +735,6 @@
     "description": "For when there's nothing to show: a little character made of Material shapes that changes its mood, a message and a way on.",
     "internal": false,
     "group": "Communication",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -1057,7 +1052,6 @@
     "description": "Steps of a checkout, a setup or a long form: a blob runs from step to step and takes the shape of its number.",
     "internal": false,
     "group": "Navigation",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -1079,7 +1073,6 @@
     "description": "Swipe a row aside for its actions, or all the way to do the first one. Rows in a list hold on to each other until one snaps free.",
     "internal": false,
     "group": "Containment",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -1541,7 +1534,6 @@
     "description": "A field that opens a soft color wheel, and the wheel on its own: hex, brightness, opacity, swatches and the screen eyedropper.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
@@ -1646,7 +1638,6 @@
     "description": "A search bar that opens into results: docked under the bar on large screens, full-screen on phones.",
     "internal": false,
     "group": "Selection & input",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -1670,7 +1661,6 @@
     "description": "Every action and page of an app behind one shortcut, with groups, nested pages and matching by any word or initials.",
     "internal": false,
     "group": "Navigation",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -2085,7 +2075,6 @@
     "description": "Type @ to bring files and people into a prompt, or / to run a command, in any textarea.",
     "internal": false,
     "group": "AI",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -2110,7 +2099,6 @@
     "description": "Let an assistant ask before it starts: one question at a time, answered with choices, cards or text.",
     "internal": false,
     "group": "AI",
-    "status": "new",
     "dependencies": [
       "@base-ui/react@^1.9.0"
     ],
@@ -2340,7 +2328,6 @@
     "description": "Messages waiting for the agent: edit, reorder, remove or send them now, right above the composer.",
     "internal": false,
     "group": "AI",
-    "status": "new",
     "dependencies": [],
     "registryDependencies": [
       "utils",
