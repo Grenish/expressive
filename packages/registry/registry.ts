@@ -689,6 +689,17 @@ export const manifest: ManifestItem[] = [
     registryDependencies: ["utils", "motion", "goo-motion", "button", "tooltip", "styles"],
   },
   {
+    name: "text-marker",
+    type: "component",
+    description: "Highlights, underlines, circles and strikes out words like a pen would. It follows text that wraps, and one mark melts into another.",
+    files: [
+      { path: "components/text-marker.tsx", target: "components" },
+      { path: "lib/ink.ts", target: "lib" },
+    ],
+    dependencies: [BASE_UI],
+    registryDependencies: ["utils", "motion", "styles"],
+  },
+  {
     name: "scroll-area",
     type: "component",
     description: "Native scrolling with slim overlay scrollbars that appear on scroll or hover, and optional faded edges.",

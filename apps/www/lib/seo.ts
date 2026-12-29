@@ -529,6 +529,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React rolling number counter animation",
     description: "Roll prices, totals and stats to their next value digit by digit in React. Springs, currencies, percents and any language, with plain text at rest.",
   },
+  "text-marker": {
+    title: "React text highlighter with hand-drawn marks",
+    description: "Highlight, underline, circle or strike out words in React with ink that draws itself. 11 hand-drawn marks that follow wrapped text and your theme.",
+  },
   "empty-state": {
     title: "React empty state with an animated character",
     description: "Fill empty lists, searches without results, errors and offline pages in React. A small Material 3 character morphs between five scenes.",
@@ -802,6 +806,7 @@ const componentTaglines: Record<string, string> = {
   "file-upload": "Drop files on a soft edge and watch them go up.",
   "color-picker": "A soft wheel that turns with your finger.",
   "rolling-number": "Prices and counts that roll digit by digit.",
+  "text-marker": "Highlight, circle and strike out words like a pen would.",
   "empty-state": "A small character for places with nothing in them.",
   stepper: "One blob that runs from step to step.",
   "swipe-actions": "Actions behind a row, with neighbors that come along.",

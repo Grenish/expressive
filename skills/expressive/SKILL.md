@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 94 components (25 AI), 12 installable blocks, 34 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 95 components (25 AI), 12 installable blocks, 34 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -82,7 +82,7 @@ Complete screens built from Expressive components and tokens. Full props and cal
 | Three-step onboarding with role cards, searchable chips & accent preview | `onboarding` | `OnboardingBlock` |
 | Photo gallery with Memories carousel, bento grid, lightbox & EXIF editor | `photo-gallery` | `PhotoGalleryBlock` |
 
-## Component picker (94 components)
+## Component picker (95 components)
 
 Full APIs are split by category in `references/components/*.md` (indexed in `references/components.md`).
 
@@ -109,6 +109,7 @@ Full APIs are split by category in `references/components/*.md` (indexed in `ref
 | Stars, hearts or another rating; showing an average | `Rating` (`step={0.5}`, `shape`, `readOnly` for averages) | star icons with click handlers |
 | A like with more to choose from, on a post, message or photo | `ReactionButton` (your own `reactions`; `showLabel={false}` in a chat); `ReactionIcon` for one by itself | emoji in a popover |
 | A chat between people: messages, groups, avatars, reactions, typing, sent and seen | `BubbleThread` with `BubbleGroup` and `Bubble` (inside a `Conversation` when it scrolls; `BubbleReactions`, `BubbleActions`, `BubbleStatus`) | `Message` (that's for an assistant's answers) |
+| Words in a sentence to point out or cross off: highlight, underline, circle, strike | `TextMarker` (`variant`, `drawn` to decide when; one or two per screen) | a `<span>` with a background color |
 | Files to upload or send with a form: drop, pick or paste | `FileUpload` (`upload={uploadTo(url)}` or your own function; `layout="grid"` for photos; without `upload` it only collects) | an `<input type="file">` in a dashed box |
 | A color in a form, or an always-open color wheel | `ColorPicker` / `ColorDial` (hex strings; `alpha`, `swatches`) | a raw `<input type="color">` |
 | One or more choices in a dropdown field | `Select` (5 field styles; `multiple` for wrapping chips) | a `Menu` from a button |

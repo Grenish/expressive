@@ -1741,6 +1741,32 @@
     ]
   },
   {
+    "name": "text-marker",
+    "type": "component",
+    "description": "Highlights, underlines, circles and strikes out words like a pen would. It follows text that wraps, and one mark melts into another.",
+    "internal": false,
+    "group": "Communication",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "text-marker.tsx",
+        "target": "components"
+      },
+      {
+        "path": "ink.ts",
+        "target": "lib"
+      }
+    ]
+  },
+  {
     "name": "scroll-area",
     "type": "component",
     "description": "Native scrolling with slim overlay scrollbars that appear on scroll or hover, and optional faded edges.",

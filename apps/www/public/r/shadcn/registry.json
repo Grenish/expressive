@@ -1445,6 +1445,32 @@
       ]
     },
     {
+      "name": "text-marker",
+      "type": "registry:ui",
+      "title": "Text marker",
+      "description": "Highlights, underlines, circles and strikes out words like a pen would. It follows text that wraps, and one mark melts into another.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/text-marker.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/text-marker.tsx"
+        },
+        {
+          "path": "registry/expressive/lib/ink.ts",
+          "type": "registry:lib",
+          "target": "@lib/expressive/ink.ts"
+        }
+      ]
+    },
+    {
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll area",

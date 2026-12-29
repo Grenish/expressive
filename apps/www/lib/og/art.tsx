@@ -5,6 +5,7 @@ import type { ColorRoles, generateScheme } from "@/registry/tokens/colors";
 import { type MaterialShapeName, shapePaths } from "@/registry/tokens/material-shapes";
 import { springAt } from "@/registry/lib/spring";
 import { reachSurface } from "@/registry/lib/reach";
+import { type MarkName, markPath } from "@/registry/lib/ink";
 import { RIM, bodyTransform, drawFace, faces, reactionPath, tearPath } from "@/registry/lib/reaction";
 import { changelog } from "@/lib/changelog";
 import type { OgArt } from "@/lib/seo";
@@ -1285,6 +1286,23 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           ))}
         </div>
       );
+    case "text-marker": {
+      const word = (text: string, mark: MarkName, width: number, ink: string, seed: number) => (
+        <div style={row({ position: "relative", justifyContent: "center", width, height: 96, color: mark === "highlight" ? c.onTertiaryContainer : c.onSurface, ...display(84, 600) })}>
+          <svg width={width + 120} height={176} viewBox={`-60 -112 ${width + 120} 176`} style={{ position: "absolute", left: -60, top: -34 }}>
+            <path d={markPath(mark, { width, em: 84 }, seed)} fill={ink} />
+          </svg>
+          {text}
+        </div>
+      );
+      return (
+        <div style={col({ gap: 44, alignItems: "flex-start" })}>
+          {word("Marked", "highlight", 300, c.tertiaryContainer, 4)}
+          {word("by hand", "circle", 316, c.primary, 2)}
+          {word("with ink", "wavy", 312, c.error, 3)}
+        </div>
+      );
+    }
     case "empty-state":
       return (
         <div style={col({ width: 460, alignItems: "center", gap: 26 })}>

@@ -2794,6 +2794,50 @@ export function ThemeEditor() {
       "On a page rendered on a server, set `locale`. Server and browser may not agree on the reader’s language otherwise.",
     ],
   },
+  "text-marker": {
+    overview:
+      "Text marker marks up words the way you would with a pen: highlight them, underline them, circle them or strike them out. The mark draws itself when it scrolls into view. It’s drawn around the real text, so it fits any length, follows words that wrap onto the next line, and starts from the right in right-to-left. Change the `variant`, and the ink melts into the new mark.",
+    usage: `import { TextMarker } from "@/components/expressive/text-marker";
+
+<p>
+  Water him <TextMarker variant="circle">on Sundays</TextMarker>, and only when{" "}
+  <TextMarker>the soil feels dry</TextMarker>.
+</p>
+
+// You decide when it's there: ticking the task strikes it out.
+<TextMarker variant="strike" drawn={done}>Book the train</TextMarker>
+
+// One after the other.
+<TextMarker variant="scribble" color="error" render={<s />}>$48</TextMarker>
+<TextMarker variant="burst" delay={500}>$36</TextMarker>`,
+    props: {
+      TextMarker: [
+        {
+          name: "variant",
+          type: '"highlight" | "underline" | "double" | "wavy" | "dotted" | "circle" | "box" | "brackets" | "burst" | "strike" | "scribble"',
+          default: '"highlight"',
+          description: "The mark. Change it and the ink moves into the new one.",
+        },
+        { name: "color", type: '"primary" | "secondary" | "tertiary" | "error"', default: '"tertiary"', description: "The ink. A highlight uses the role’s container color, and its text the color that goes on it." },
+        { name: "drawn", type: "boolean", description: "Draw the mark, or take it back. Without it, the mark is drawn once, when it scrolls into view." },
+        { name: "delay", type: "number", default: "0", description: "Milliseconds to wait before drawing, so several marks can follow each other." },
+        { name: "render", type: "ReactElement", default: "<mark>", description: "Another element, like `<s />` for a price that no longer counts, or a link." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "The text is a real `<mark>` and the ink is hidden from screen readers, which rarely announce either. If the mark carries meaning, say it in words too: put a hidden “Was” in front of a price you strike out.",
+      "Under reduced motion the marks are simply there.",
+      "A highlight changes the text to the color made for its background, so it stays readable in light and dark themes.",
+    ],
+    notes: [
+      "Marks don’t take up space. A circle or a box reaches about a third of a letter’s height past the words, so leave some room around them in tight layouts, and don’t cut off what overflows.",
+      "A comma or a full stop right after the words stays readable: a highlight and brackets stop before it, a circle and a box go around it.",
+      "Its thickness goes with the font size. The hand is a little different for every mark, but the same each time the page loads.",
+      "One or two marks per screen say “look here”. Ten say nothing.",
+    ],
+  },
   "empty-state": {
     overview:
       "Empty state fills a place where there is nothing to show yet: an empty list, a search without results, a page that didn’t load. A small character says at a glance what happened. It looks at the pointer, blinks a few times and then keeps still. Change the `scene`, and the same shapes morph into the next one.",
