@@ -3053,10 +3053,12 @@ export function PostActions({ others }: { others: number }) {
         { name: "reactions", type: "(ReactionName | Reaction)[]", default: "all six", description: "What there is to choose from: built-in names, your own, or both. A press gives the first." },
         { name: "count", type: "number", description: "How many people reacted, theirs included. It rolls when it changes." },
         { name: "countFormat", type: "Intl.NumberFormatOptions", description: 'How to print the count, like `{ notation: "compact" }`.' },
+        { name: "others", type: "Record<string, number>", description: "What other people chose, like `{ laugh: 2, love: 1 }`, for the count. Without the word their icons show too, and a press joins the most popular one." },
         { name: "showLabel", type: "boolean", default: "true", description: "Show the word beside the icon. Without it, screen readers still get it." },
         { name: "variant", type: '"tonal" | "outlined" | "text"', default: '"tonal"', description: "The container before anything is chosen. After that, tonal and outlined take the reaction’s color." },
         { name: "size", type: '"xs" | "sm" | "md" | "lg"', default: '"sm"', description: "32, 40, 56 or 96px high, like a [Button](/docs/components/button)." },
         { name: "side / align", type: '"top" | "bottom" / "start" | "center" | "end"', default: '"top" / "start"', description: "Where the tray opens. It moves when there’s no room." },
+        { name: "holdTarget", type: "RefObject<HTMLElement>", description: "Holding this with a finger opens the tray too, such as the photo the button belongs to." },
         { name: "trayLabel", type: "string", default: '"Choose a reaction"', description: "Accessible name of the tray and of the button that opens it from the keyboard." },
         { name: "disabled", type: "boolean", default: "false", description: "No reacting, and no tray." },
         motionProp,
@@ -3086,6 +3088,158 @@ export function PostActions({ others }: { others: number }) {
       "With reduced motion, reactions change at once and stand still.",
     ],
     notes: ["`count` is yours to add up. Include the person’s own reaction, and it rolls when they react."],
+  },
+  "message-bubble": {
+    overview:
+      "Message bubbles show what people say to each other: a group chat, a shop answering a question, comments beside a document. Bubbles from one person sit together, with small corners where they meet. Hover a message, or hold it on a phone, to react to it. For a chat with an assistant, use [Message](/docs/components/message), which is made for long, streamed replies.",
+    usage: `import { Avatar } from "@/components/expressive/avatar";
+import { Bubble, BubbleContent, BubbleGroup, BubbleReactions, BubbleStatus, BubbleThread } from "@/components/expressive/message-bubble";
+
+<BubbleThread aria-label="Chat with Maya">
+  <BubbleGroup name="Maya Chen" time="18:20" avatar={<Avatar size="sm" alt="Maya Chen" />}>
+    <Bubble>
+      <BubbleContent>He’s at the door again.</BubbleContent>
+      <BubbleReactions value={reaction} onValueChange={setReaction} others={{ laugh: 2 }} />
+    </Bubble>
+  </BubbleGroup>
+
+  <BubbleGroup align="end" name="You" footer={<BubbleStatus status="seen" />}>
+    <Bubble>
+      <BubbleContent>That’s the pizza. I think.</BubbleContent>
+    </Bubble>
+  </BubbleGroup>
+</BubbleThread>`,
+    guides: [
+      {
+        title: "A chat that scrolls",
+        intro: [
+          "The thread doesn’t scroll by itself. Put it in a [Conversation](/docs/components/conversation), which opens at the latest message, keeps to it, and lets go when someone scrolls up.",
+          "Put what one person says in a row in one group. A new bubble then springs up at the end, and the ones above make room. Older messages that you load at the top just appear.",
+        ],
+        code: `<Conversation labels={{ log: "Cabin weekend" }}>
+  <BubbleThread className="mt-auto p-4">
+    <BubbleNotice>Friday</BubbleNotice>
+    {runs.map((run) => (
+      <BubbleGroup key={run[0].id} name={run[0].author} avatar={…}>
+        {run.map((message) => (
+          <Bubble key={message.id}>
+            <BubbleContent>{message.text}</BubbleContent>
+          </Bubble>
+        ))}
+      </BubbleGroup>
+    ))}
+  </BubbleThread>
+  <ConversationScrollButton />
+</Conversation>`,
+        tips: ["Leave out the thread’s own `aria-label` here: the Conversation already has the name."],
+      },
+      {
+        title: "Typing",
+        intro: ["Show the dots with `typing`. When the message arrives, turn it off in the same bubble, and the dots grow into the text."],
+        code: `<Bubble key={message.id}>
+  <BubbleContent typing={!message.text} typingLabel="Maya is typing">
+    {message.text}
+  </BubbleContent>
+</Bubble>`,
+        tips: ["Keep the same `key`. With another one it’s a new bubble, and the dots disappear instead."],
+      },
+      {
+        title: "Replies, photos and actions",
+        intro: [
+          "Everything in a message is optional, and goes in this order.",
+          "`to` is the `id` of the Bubble being answered. Pressing the quote goes there and lights that message up for a moment.",
+        ],
+        code: `<Bubble>
+  <BubbleMedia>
+    <img src={photo} alt="The view from the porch" />
+  </BubbleMedia>
+  <BubbleContent>
+    <BubbleReply name="You" to="message-12">Send a photo!</BubbleReply>
+    This is what you see from the porch.
+  </BubbleContent>
+  <BubbleReactions others={{ love: 2, wow: 1 }} />
+  <BubbleActions>
+    <BubbleAction label="Reply" onClick={reply}><ReplyIcon /></BubbleAction>
+  </BubbleActions>
+</Bubble>`,
+        tips: [
+          "Is the answered message not loaded yet? Give BubbleReply an `onClick` that loads it and then calls `goToBubble(id)`, which is also handy for search results.",
+          "There’s room for two actions on a phone. Put more of them in a [Menu](/docs/components/menu).",
+          "A few emoji by themselves are shown large, without a bubble.",
+        ],
+      },
+      {
+        title: "Suggested answers",
+        intro: ["Give the content a `render` and it’s a link or a button that looks like a bubble."],
+        code: `<Bubble align="end" variant="outlined">
+  <BubbleContent render={<button type="button" onClick={accept} />}>
+    Yes, until Saturday
+  </BubbleContent>
+</Bubble>`,
+      },
+    ],
+    props: {
+      BubbleThread: [{ name: "aria-label", type: "string", description: "Names the chat and makes it a log. Leave it out inside a Conversation." }, className],
+      BubbleGroup: [
+        { name: "align", type: '"start" | "end"', default: '"start"', description: "`end` for the person using your app, `start` for everyone else." },
+        { name: "name", type: "string", description: "Who wrote it. On the `end` side it’s only read out." },
+        { name: "time", type: "ReactNode", description: "Beside the name." },
+        { name: "avatar", type: "ReactNode", description: 'Usually an [Avatar](/docs/components/avatar) with `size="sm"`. It keeps to the last bubble, also while a long group scrolls by.' },
+        { name: "footer", type: "ReactNode", description: "Under the last bubble, like a BubbleStatus or the avatars of who has seen it." },
+        motionProp,
+        className,
+      ],
+      Bubble: [
+        { name: "variant", type: '"filled" | "tonal" | "surface" | "outlined" | "plain"', default: '"filled" / "surface"', description: "Filled at the end, surface at the start." },
+        { name: "align", type: '"start" | "end"', default: "the group’s", description: "For a bubble outside a group." },
+        motionProp,
+        className,
+      ],
+      BubbleContent: [
+        { name: "typing", type: "boolean", description: "Shows three dots. Turn it off and they grow into the message." },
+        { name: "typingLabel", type: "string", default: '"Typing"', description: "What screen readers say for the dots." },
+        { name: "render", type: "ReactElement", description: "Makes the bubble a link or a button." },
+        className,
+      ],
+      BubbleReply: [
+        { name: "name", type: "string", description: "Who is being answered." },
+        { name: "to", type: "string", description: "The `id` of the Bubble being answered. Makes this a button that goes there and lights it up." },
+        { name: "onClick", type: "(event) => void", description: "Do something else, such as loading that message first. Makes it a button too." },
+        className,
+      ],
+      BubbleReactions: [
+        { name: "value / defaultValue", type: "string | null", default: "null", description: "The person’s own reaction." },
+        { name: "onValueChange", type: "(value: string | null) => void", description: "Called when they react, change their mind or take it back." },
+        { name: "others", type: "Record<string, number>", description: "What everyone else chose, like `{ laugh: 2, love: 1 }`." },
+        { name: "reactions", type: "(ReactionName | Reaction)[]", default: "all six", description: "What there is to choose from. See [Reaction button](/docs/components/reaction-button)." },
+        { name: "children", type: "ReactNode", description: "Your own content instead, such as emoji. Give it an `aria-label`." },
+        className,
+      ],
+      BubbleAction: [
+        { name: "label", type: "string", description: "Accessible name, also shown as a tooltip." },
+        { name: "onClick", type: "(event) => void", description: "Does it. Other [Button](/docs/components/button) props work too." },
+        motionProp,
+      ],
+      BubbleStatus: [
+        { name: "status", type: '"sending" | "sent" | "delivered" | "seen" | "failed"', description: "Where the message is. The ticks draw themselves as it changes." },
+        { name: "label", type: "string", description: "Your own word, like “Seen at 18:24”." },
+        { name: "showLabel", type: "boolean", default: "true", description: "Show the word beside the ticks. Without it, screen readers still get it." },
+        { name: "onRetry", type: "() => void", description: "Offers to send a failed message again." },
+        { name: "retryLabel", type: "string", default: '"Try again"', description: "The word on that button." },
+        motionProp,
+        className,
+      ],
+    },
+    accessibility: [
+      "Each group is named after who wrote it, and the person’s own as well. Avatars beside a name are skipped, so nobody is announced twice.",
+      "New messages are read out as they arrive. Typing isn’t: the message is marked as busy until it’s there.",
+      "Reactions and actions show up when they get focus, so Tab reaches them without hovering. Arrow up or down opens the tray.",
+      "On a phone, hold a message to react to it, and tap it to see its actions.",
+      "Going to an answered message moves focus there too, so Tab and screen readers go on from it.",
+      "A failed message is announced right away. Other changes of status stay quiet.",
+      "With reduced motion, new messages and reactions are simply there.",
+    ],
+    notes: ["BubbleNotice is for what isn’t a message: a date, or that someone joined."],
   },
   select: {
     overview:

@@ -25,6 +25,7 @@ import { CommandPaletteDemo } from "@/components/demos-command-palette";
 import { OTPFieldDemo } from "@/components/demos-otp-field";
 import { RatingDemo } from "@/components/demos-rating";
 import { ReactionButtonDemo } from "@/components/demos-reaction-button";
+import { MessageBubbleDemo } from "@/components/demos-message-bubble";
 import { RollingNumberDemo } from "@/components/demos-rolling-number";
 import { EmptyStateDemo } from "@/components/demos-empty-state";
 import { StepperDemo } from "@/components/demos-stepper";
@@ -544,6 +545,7 @@ export const demos = {
   "otp-field": OTPFieldDemo,
   rating: RatingDemo,
   "reaction-button": ReactionButtonDemo,
+  "message-bubble": MessageBubbleDemo,
   select: SelectDemo,
   pagination: PaginationDemo,
   sidebar: SidebarDemo,

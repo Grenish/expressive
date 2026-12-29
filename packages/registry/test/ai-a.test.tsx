@@ -194,6 +194,45 @@ describe("Conversation", () => {
     const wrapper = document.querySelector('[data-slot="conversation-scroll-button"]')!;
     expect(wrapper).toHaveAttribute("inert");
   });
+
+  it("lets go when someone jumps to an older message, however slowly they press", () => {
+    vi.useFakeTimers();
+    const resized: (() => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized.push(callback);
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    // Base UI's scroll area asks for them when it's resized, and jsdom has none.
+    Element.prototype.getAnimations = () => [];
+    try {
+      render(<Chat status="ready" />);
+      const log = screen.getByRole("log");
+      Object.defineProperties(log, { scrollHeight: { value: 1000 }, clientHeight: { value: 200 } });
+      const jump = () => {
+        log.scrollTop = 100;
+        fireEvent.scroll(log);
+        act(() => resized.forEach((callback) => callback()));
+        return log.scrollTop;
+      };
+      vi.advanceTimersByTime(1000);
+      expect(jump()).toBe(1000);
+      fireEvent.pointerDown(screen.getByText("Hi"));
+      vi.advanceTimersByTime(400);
+      fireEvent.click(screen.getByText("Hi"));
+      expect(jump()).toBe(100);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+      delete (Element.prototype as Partial<Element>).getAnimations;
+    }
+  });
 });
 
 describe("Message", () => {

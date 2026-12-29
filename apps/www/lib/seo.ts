@@ -273,6 +273,10 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     title: "React star rating with half steps and custom shapes",
     description: "Rate by pressing, dragging or typing a number. A Material 3 React rating with stars, hearts or 35 other shapes, half steps and read-only averages.",
   },
+  "message-bubble": {
+    title: "React chat message bubbles with reactions",
+    description: "Material 3 chat bubbles for React: grouped by sender, with avatars, animated reactions, replies, photos, a typing indicator and delivery status.",
+  },
   "reaction-button": {
     title: "React reaction button with animated faces",
     description: "Like, or hover and hold for more, as on Facebook. A Material 3 reaction button whose icon morphs into the laugh, heart or tear you choose.",
@@ -786,6 +790,7 @@ const componentTaglines: Record<string, string> = {
   "otp-field": "One slot per character for codes and PINs.",
   rating: "Dots that turn into stars, hearts or any shape.",
   "reaction-button": "A like that melts into a laugh, a heart or a tear.",
+  "message-bubble": "Chat bubbles that knit together, react and grow out of typing dots.",
   select: "Pick one option or choose several with chips.",
   pagination: "Move through pages, with collapsing ranges.",
   sidebar: "Collapses to an icon rail, becomes a drawer on phones.",

@@ -138,6 +138,8 @@ export function Conversation({ className, children, status = "ready", labels, th
     el.addEventListener("scroll", onScroll, { passive: true });
     // Dragging the scrollbar (a sibling of the viewport).
     area.addEventListener("pointerdown", markIntent);
+    // Pressing something that goes to an older message, however slowly.
+    area.addEventListener("click", markIntent);
     return () => {
       observer?.disconnect();
       el.removeEventListener("wheel", onWheel);
@@ -145,6 +147,7 @@ export function Conversation({ className, children, status = "ready", labels, th
       el.removeEventListener("keydown", onKeyDown);
       el.removeEventListener("scroll", onScroll);
       area.removeEventListener("pointerdown", markIntent);
+      area.removeEventListener("click", markIntent);
     };
   }, [threshold]);
 

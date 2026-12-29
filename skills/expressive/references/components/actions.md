@@ -552,10 +552,12 @@ import { ReactionButton, reactions } from "@/components/expressive/reaction-butt
 | `reactions` | `(ReactionName \| Reaction)[]` | `all six` | What there is to choose from: built-in names, your own, or both. A press gives the first. |
 | `count` | `number` |  | How many people reacted, theirs included. It rolls when it changes. |
 | `countFormat` | `Intl.NumberFormatOptions` |  | How to print the count, like `{ notation: "compact" }`. |
+| `others` | `Record<string, number>` |  | What other people chose, like `{ laugh: 2, love: 1 }`, for the count. Without the word their icons show too, and a press joins the most popular one. |
 | `showLabel` | `boolean` | `true` | Show the word beside the icon. Without it, screen readers still get it. |
 | `variant` | `"tonal" \| "outlined" \| "text"` | `"tonal"` | The container before anything is chosen. After that, tonal and outlined take the reaction’s color. |
 | `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"sm"` | 32, 40, 56 or 96px high, like a [Button](/docs/components/button). |
 | `side / align` | `"top" \| "bottom" / "start" \| "center" \| "end"` | `"top" / "start"` | Where the tray opens. It moves when there’s no room. |
+| `holdTarget` | `RefObject<HTMLElement>` |  | Holding this with a finger opens the tray too, such as the photo the button belongs to. |
 | `trayLabel` | `string` | `"Choose a reaction"` | Accessible name of the tray and of the button that opens it from the keyboard. |
 | `disabled` | `boolean` | `false` | No reacting, and no tray. |
 | `motion` | `"expressive" \| "standard" \| "tactile" \| "fluid" \| "gooey" \| "none"` | `theme default` | Motion scheme for this component's transitions. `none` turns animation off. |

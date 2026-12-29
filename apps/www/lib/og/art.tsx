@@ -1404,6 +1404,28 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
+    case "message-bubble": {
+      const said = (text: string, radius: string, mine = false) => (
+        <div style={row({ height: 84, padding: "0 32px", borderRadius: radius, backgroundColor: mine ? c.primary : c.surfaceContainerHighest, color: mine ? c.onPrimary : c.onSurface, ...body(30) })}>{text}</div>
+      );
+      return (
+        <div style={col({ width: 470, gap: 34 })}>
+          <div style={row({ gap: 16, alignItems: "flex-end" })}>
+            <div style={row({ justifyContent: "center", width: 64, height: 64, marginBottom: 44, borderRadius: 32, backgroundColor: c.tertiaryContainer, color: c.onTertiaryContainer, ...body(24) })}>MC</div>
+            <div style={col({ alignItems: "flex-start", gap: 6 })}>
+              {said("He’s at the door again.", "36px 36px 36px 10px")}
+              {said("With flowers.", "10px 36px 36px 36px")}
+              <div style={row({ gap: 6, height: 62, marginTop: -24, marginLeft: 22, padding: "0 20px 0 12px", borderRadius: 34, border: `6px solid ${c.surface}`, backgroundColor: c.secondaryContainer, color: c.onSecondaryContainer, ...body(26) })}>
+                <Reacting name="love" size={40} body={c.error} ink={c.onError} />
+                <Reacting name="laugh" size={40} body={c.tertiaryFixedDim} ink={c.onTertiaryFixed} />
+                <span style={{ marginLeft: 4 }}>3</span>
+              </div>
+            </div>
+          </div>
+          <div style={col({ alignItems: "flex-end" })}>{said("That’s the pizza.", "36px 36px 36px 36px", true)}</div>
+        </div>
+      );
+    }
     case "mentions":
       return (
         <div style={col({ width: 480, gap: 16, color: c.onSurface })}>

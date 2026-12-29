@@ -246,6 +246,14 @@ export const manifest: ManifestItem[] = [
     registryDependencies: ["utils", "motion", "button", "morphing", "rolling-number", "material-shapes", "styles"],
   },
   {
+    name: "message-bubble",
+    type: "component",
+    description: "Chat bubbles for people: grouped by sender, with pictures, reactions, replies, photos, typing that grows into the message, and delivery status.",
+    files: [{ path: "components/message-bubble.tsx", target: "components" }],
+    dependencies: [BASE_UI],
+    registryDependencies: ["utils", "motion", "button", "morphing", "reaction-button", "tooltip", "styles"],
+  },
+  {
     name: "file-upload",
     type: "component",
     description: "Drop, paste or pick files: a zone that swells toward them, and rows or photo tiles that fill as they upload, with cancel and retry.",

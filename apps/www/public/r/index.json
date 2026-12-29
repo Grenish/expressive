@@ -538,6 +538,32 @@
     ]
   },
   {
+    "name": "message-bubble",
+    "type": "component",
+    "description": "Chat bubbles for people: grouped by sender, with pictures, reactions, replies, photos, typing that grows into the message, and delivery status.",
+    "internal": false,
+    "group": "Communication",
+    "status": "new",
+    "dependencies": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "registryDependencies": [
+      "utils",
+      "motion",
+      "button",
+      "morphing",
+      "reaction-button",
+      "tooltip",
+      "styles"
+    ],
+    "files": [
+      {
+        "path": "message-bubble.tsx",
+        "target": "components"
+      }
+    ]
+  },
+  {
     "name": "file-upload",
     "type": "component",
     "description": "Drop, paste or pick files: a zone that swells toward them, and rows or photo tiles that fill as they upload, with cancel and retry.",

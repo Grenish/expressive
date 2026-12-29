@@ -165,6 +165,11 @@ export interface ReactionButtonProps {
   count?: number;
   /** How to print the count. Takes the options of `Intl.NumberFormat`. */
   countFormat?: Intl.NumberFormatOptions;
+  /**
+   * What other people chose, as `{ laugh: 2, love: 1 }`. Yours is added to it for the count.
+   * Without the word their icons show too, and a press joins the most popular one.
+   */
+  others?: Partial<Record<string, number>>;
   /** Show the word beside the icon. */
   showLabel?: boolean;
   variant?: keyof typeof variants;
@@ -174,6 +179,8 @@ export interface ReactionButtonProps {
   align?: "start" | "center" | "end";
   /** Accessible name of the tray, and of the button that opens it from the keyboard. */
   trayLabel?: string;
+  /** Holding this with a finger opens the tray too: the message or photo the button belongs to. */
+  holdTarget?: React.RefObject<HTMLElement | null>;
   disabled?: boolean;
   motion?: MotionProp;
   className?: string;
@@ -192,14 +199,16 @@ export function ReactionButton({
   defaultValue = null,
   onValueChange,
   reactions: given = all,
-  count,
+  count: countProp,
   countFormat,
+  others,
   showLabel = true,
   variant = "tonal",
   size = "sm",
   side = "top",
   align = "start",
   trayLabel = "Choose a reaction",
+  holdTarget,
   disabled = false,
   motion,
   className,
@@ -209,13 +218,26 @@ export function ReactionButton({
   const value = valueProp === undefined ? own : valueProp;
   const choices = given.map(find);
   const chosen = choices.find(({ name }) => name === value);
-  const shown = chosen ?? choices[0]!;
+  const known = [...choices, ...all];
+  const theirs = Object.entries(others ?? {})
+    .map(([name, amount = 0]) => ({ reaction: known.find((one) => one.name === name), amount }))
+    .filter((one): one is { reaction: Reaction; amount: number } => !!one.reaction && one.amount > 0)
+    .sort((a, b) => b.amount - a.amount);
+  const icons = showLabel ? [] : theirs.slice(0, 3).map(({ reaction }) => reaction);
+  /** What a press gives. */
+  const shown = chosen ?? choices.find(({ name }) => name === icons[0]?.name) ?? choices[0]!;
+  /** Yours needs an icon of its own, unless other people's already say it. */
+  const single = !icons.length || (!!chosen && !icons.some(({ name }) => name === chosen.name));
+  const total = theirs.reduce((sum, { amount }) => sum + amount, chosen ? 1 : 0);
+  const count = countProp ?? (others && total > 1 ? total : undefined);
 
   const [open, setOpen] = React.useState(false);
   /** The one the pointer, the finger or the keyboard is on. */
   const [active, setActive] = React.useState<string | null>(null);
   const button = React.useRef<HTMLElement>(null);
   const tray = React.useRef<HTMLDivElement>(null);
+  const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
+  const summary = React.useId();
   /** Opened from the keyboard, so focus goes in and comes back. */
   const typed = React.useRef(false);
   /** Just pressed: no tray until the pointer has been away. */
@@ -231,27 +253,16 @@ export function ReactionButton({
     change(name === value ? null : name);
     setOpen(false);
   };
-  const show = (byKeyboard: boolean) => {
+  const show = (byKeyboard: boolean, from: HTMLElement | null = null) => {
     if (disabled) return;
     typed.current = byKeyboard;
+    setAnchor(from);
     setActive(null);
     setOpen(true);
   };
 
-  // While a finger is choosing, the page must not scroll. React's own listeners can't stop that.
-  React.useEffect(() => {
-    const element = button.current;
-    const { current: state } = hold;
-    const stay = (event: TouchEvent) => state.held && event.cancelable && event.preventDefault();
-    element?.addEventListener("touchmove", stay, { passive: false });
-    return () => {
-      element?.removeEventListener("touchmove", stay);
-      clearTimeout(state.timer);
-    };
-  }, []);
-
   /** The reaction nearest to the finger, which covers what's under it. Null when it's far from the tray. */
-  const under = (event: React.PointerEvent) => {
+  const under = (event: PointerEvent) => {
     const box = tray.current?.getBoundingClientRect();
     if (!box || event.clientY < box.top - 48 || event.clientY > box.bottom + 72 || event.clientX < box.left - 24 || event.clientX > box.right + 24) return null;
     const middles = [...tray.current!.querySelectorAll<HTMLElement>("[data-name]")].map((item) => {
@@ -260,16 +271,64 @@ export function ReactionButton({
     });
     return middles.sort((a, b) => a.away - b.away)[0]?.name ?? null;
   };
-  const release = () => {
-    clearTimeout(hold.current.timer);
-    const { held } = hold.current;
-    if (held) {
-      // The click that follows belongs to the hold.
-      quiet.current = true;
-      if (active) choose(active);
-    }
-    setActive(null);
+  const finger = {
+    pointerdown(event: PointerEvent) {
+      const { current: state } = hold;
+      state.held = false;
+      if (disabled || event.pointerType === "mouse") return;
+      clearTimeout(state.timer);
+      const from = button.current?.contains(event.target as Node) ? null : (event.currentTarget as HTMLElement);
+      state.timer = window.setTimeout(() => {
+        state.held = true;
+        show(false, from);
+      }, HOLD);
+    },
+    pointermove(event: PointerEvent) {
+      if (hold.current.held) setActive(under(event));
+    },
+    pointerup() {
+      clearTimeout(hold.current.timer);
+      if (hold.current.held && active) choose(active);
+      setActive(null);
+    },
+    pointercancel() {
+      clearTimeout(hold.current.timer);
+      setActive(null);
+    },
+    // While a finger is choosing, the page must not scroll.
+    touchmove(event: TouchEvent) {
+      if (hold.current.held && event.cancelable) event.preventDefault();
+    },
+    contextmenu(event: Event) {
+      if (hold.current.held) event.preventDefault();
+    },
+    // The click that follows belongs to the hold: no like, and no opening the link that was held.
+    click(event: Event) {
+      if (!hold.current.held) return;
+      hold.current.held = false;
+      event.preventDefault();
+      event.stopPropagation();
+    },
   };
+  const latest = React.useRef(finger);
+  latest.current = finger;
+
+  // Not React's own listeners: those can't keep the page from scrolling, or reach `holdTarget`.
+  React.useEffect(() => {
+    const target = holdTarget?.current;
+    // Listening on both would choose twice when one is inside the other.
+    const elements = (target?.contains(button.current) ? [target] : [button.current, target]).filter((element) => element != null);
+    const { current: state } = hold;
+    const listeners = (Object.keys(latest.current) as (keyof typeof finger)[]).map((type) => {
+      const listener = (event: Event) => (latest.current[type] as (event: Event) => void)(event);
+      return [type, listener] as const;
+    });
+    for (const element of elements) for (const [type, listener] of listeners) element.addEventListener(type, listener, { passive: false, capture: type === "click" });
+    return () => {
+      for (const element of elements) for (const [type, listener] of listeners) element.removeEventListener(type, listener, { capture: type === "click" });
+      clearTimeout(state.timer);
+    };
+  }, [holdTarget]);
 
   /** Is there anything beside the icon? */
   const wordy = showLabel || count !== undefined;
@@ -279,12 +338,23 @@ export function ReactionButton({
       onOpenChange={(next, details) => {
         // A press reacts. Only hovering opens.
         if (details.reason === "trigger-press" || (next && quiet.current)) return details.cancel();
-        if (next) typed.current = false;
+        if (next) {
+          typed.current = false;
+          setAnchor(null);
+        }
         setActive(null);
         setOpen(next);
       }}
     >
-      <span data-slot="reaction-button" data-reaction={chosen?.name} data-motion={motion} className={cn("relative inline-flex max-w-full", className)}>
+      <span
+        data-slot="reaction-button"
+        data-reaction={chosen?.name}
+        // Nobody has reacted yet.
+        data-empty={chosen || theirs.length ? undefined : ""}
+        data-open={open ? "" : undefined}
+        data-motion={motion}
+        className={cn("relative inline-flex max-w-full", className)}
+      >
         <Popover.Trigger
           ref={useComposedRef(button, ref)}
           openOnHover
@@ -296,13 +366,25 @@ export function ReactionButton({
           aria-expanded={undefined}
           aria-controls={undefined}
           aria-pressed={!!chosen}
+          aria-describedby={icons.length ? summary : undefined}
           render={
             <Button
               variant="standard"
               size={size}
               motion={motion}
               shape={chosen ? "square" : "round"}
-              icon={<ReactionIcon reaction={shown} outlined={!chosen} motion={motion} />}
+              icon={
+                <span className="flex items-center gap-0.5">
+                  <span data-hidden={single ? undefined : ""} className="grid grid-cols-[1fr] transition-[grid-template-columns,scale,margin] spring-spatial-fast data-hidden:-me-0.5 data-hidden:scale-0 data-hidden:grid-cols-[0fr]">
+                    <span className="flex min-w-0">
+                      <ReactionIcon reaction={shown} outlined={!chosen} motion={motion} />
+                    </span>
+                  </span>
+                  {icons.map((one) => (
+                    <ReactionIcon key={one.name} reaction={one} motion={motion} className="motion-safe:animate-pop" />
+                  ))}
+                </span>
+              }
               style={colorsOf(shown) as React.CSSProperties}
               className={cn(
                 "min-w-0 touch-manipulation [-webkit-touch-callout:none]",
@@ -316,7 +398,6 @@ export function ReactionButton({
           }
           data-chosen={chosen ? "" : undefined}
           onClick={() => {
-            if (hold.current.held) return void (hold.current.held = false);
             quiet.current = true;
             change(chosen ? null : shown.name);
             setOpen(false);
@@ -326,23 +407,7 @@ export function ReactionButton({
             event.preventDefault();
             show(true);
           }}
-          onPointerDown={(event) => {
-            hold.current.held = false;
-            if (event.pointerType === "mouse") return;
-            clearTimeout(hold.current.timer);
-            hold.current.timer = window.setTimeout(() => {
-              hold.current.held = true;
-              show(false);
-            }, HOLD);
-          }}
-          onPointerMove={(event) => hold.current.held && setActive(under(event))}
-          onPointerUp={release}
-          onPointerCancel={() => {
-            clearTimeout(hold.current.timer);
-            setActive(null);
-          }}
           onPointerLeave={(event) => event.pointerType === "mouse" && (quiet.current = false)}
-          onContextMenu={(event) => hold.current.held && event.preventDefault()}
         >
           {/* Without the word on screen, it's still the button's name. */}
           {!showLabel && <span className="sr-only">{shown.label} </span>}
@@ -353,6 +418,11 @@ export function ReactionButton({
             </span>
           )}
         </Popover.Trigger>
+        {icons.length > 0 && (
+          <span id={summary} hidden>
+            {theirs.map(({ reaction, amount }) => `${reaction.label} ${amount}`).join(", ")}
+          </span>
+        )}
         {/* Hovering and holding need a pointer. This is for everyone else: it shows once it has focus. */}
         <button
           type="button"
@@ -370,7 +440,7 @@ export function ReactionButton({
         </button>
       </span>
       <Popover.Portal>
-        <Popover.Positioner anchor={button} side={side} align={align} sideOffset={8} collisionPadding={8} className="z-50 outline-none">
+        <Popover.Positioner anchor={anchor ?? button} side={side} align={align} sideOffset={8} collisionPadding={8} className="z-50 outline-none">
           <Popover.Popup
             ref={tray}
             aria-label={trayLabel}

@@ -321,6 +321,31 @@
       ]
     },
     {
+      "name": "message-bubble",
+      "type": "registry:ui",
+      "title": "Message bubble",
+      "description": "Chat bubbles for people: grouped by sender, with pictures, reactions, replies, photos, typing that grows into the message, and delivery status.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/morphing.json",
+        "https://expressive.grenishrai.pro/r/shadcn/reaction-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/message-bubble.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/message-bubble.tsx"
+        }
+      ]
+    },
+    {
       "name": "file-upload",
       "type": "registry:ui",
       "title": "File upload",

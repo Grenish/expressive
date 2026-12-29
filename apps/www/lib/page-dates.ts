@@ -90,6 +90,7 @@ export const pageDates: Partial<Record<string, string>> = {
   "/docs/components/otp-field": "2026-12-27",
   "/docs/components/rating": "2026-12-27",
   "/docs/components/reaction-button": "2026-12-29",
+  "/docs/components/message-bubble": "2026-12-29",
   "/docs/components/radio-group": "2026-10-16",
   "/docs/components/select": "2026-12-23",
   "/docs/components/slider": "2026-12-23",
