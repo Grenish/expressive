@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/registry/components/button";
 import { Dialog, DialogActions, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/registry/components/dialog";
 import { Tooltip } from "@/registry/components/tooltip";
 import { ThemeControls } from "@/components/theme-controls";
 import { Icon } from "@/components/icons";
+import { MenuLink } from "@/components/menu-link";
 import { Search } from "@/components/search";
 import { Snowfall, SnowToggle } from "@/components/season/snowfall";
 import { Sprig } from "@/components/season/sprig";
@@ -18,7 +18,7 @@ export { GITHUB_URL };
 
 export function Logo() {
   return (
-    <Link href="/" className="focus-ring relative flex items-center gap-2.5 rounded-shape-medium">
+    <MenuLink href="/" className="focus-ring relative flex items-center gap-2.5 rounded-shape-medium">
       {/* public/expressive-logo.svg as a mask, so the mark takes the theme's text color. */}
       <span
         aria-hidden="true"
@@ -26,7 +26,7 @@ export function Logo() {
       />
       <span className="font-display text-title-large font-semibold tracking-tight max-[360px]:sr-only">Expressive</span>
       <Sprig className="absolute -top-0.5 left-7 h-3 w-[1.125rem] -rotate-6" />
-    </Link>
+    </MenuLink>
   );
 }
 
@@ -52,7 +52,7 @@ export function SiteHeader({ menu }: { menu?: React.ReactNode }) {
   const wide = pathname === "/" || docs || pathname.startsWith("/blocks") || pathname.startsWith("/shaders");
   const { state, update, season } = usePlayground();
   const link = (href: string, label: string, active: boolean) => (
-    <Link
+    <MenuLink
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
@@ -62,7 +62,7 @@ export function SiteHeader({ menu }: { menu?: React.ReactNode }) {
       )}
     >
       {label}
-    </Link>
+    </MenuLink>
   );
 
   const links = (

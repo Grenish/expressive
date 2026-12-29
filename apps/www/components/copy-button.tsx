@@ -6,7 +6,8 @@ import { Icon } from "@/components/icons";
 import { type CopySource, trackCopy } from "@/lib/analytics";
 
 interface CopyButtonProps {
-  value: string;
+  /** The text to copy. Left out, it's the code in the figure around the button, so a long source isn't sent twice. */
+  value?: string;
   label?: string;
   className?: string;
   /** What the code is, for analytics, when the page alone doesn't say. */
@@ -15,12 +16,13 @@ interface CopyButtonProps {
 
 export function CopyButton({ value, label = "Copy code", className, source }: CopyButtonProps) {
   const [copied, setCopied] = React.useState(false);
-  const copy = async () => {
+  const copy = async (event: React.MouseEvent<HTMLElement>) => {
+    const text = value ?? event.currentTarget.closest("figure")?.querySelector("pre")?.textContent ?? "";
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-      trackCopy(value, { label, ...source });
+      trackCopy(text, { label, ...source });
     } catch {}
   };
   return (

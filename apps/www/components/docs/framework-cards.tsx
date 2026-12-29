@@ -100,6 +100,7 @@ export function FrameworkCards() {
         <Link
           key={guide.slug}
           href={`/docs/installation/${guide.slug}`}
+          prefetch={false}
           className={cn(
             "state-layer focus-ring group flex items-center gap-4 rounded-3xl bg-on-surface/5 p-4 sm:p-5",
             "transition-[background-color,border-radius] spring-spatial-fast hover:bg-on-surface/10 active:rounded-shape-medium",
