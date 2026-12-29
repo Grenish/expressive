@@ -366,7 +366,13 @@ function useStore(props: MessengerBlockProps, { measured, compact, wide }: { mea
   const [personId, setPersonId] = React.useState<string | null>(null);
   /** On phones: whether the chat or person covers the list. */
   const [open, setOpen] = React.useState(false);
-  const [details, setDetails] = React.useState(false);
+  /** Opened beside the chat or over it. One that was beside it doesn't jump over it when the window gets narrow. */
+  const [opened, setOpened] = React.useState<false | "beside" | "over">(false);
+  const details = wide ? opened !== false : opened === "over";
+  const setDetails = React.useCallback((next: boolean) => setOpened(next && (wide ? "beside" : "over")), [wide]);
+  React.useLayoutEffect(() => {
+    if (wide) setOpened((now) => now && "beside");
+  }, [wide]);
   const [dialog, setDialog] = React.useState<DialogState | null>(null);
   const [jump, setJump] = React.useState<{ id: string } | null>(null);
 
@@ -595,7 +601,7 @@ function useStore(props: MessengerBlockProps, { measured, compact, wide }: { mea
 
   return {
     ...{ me, setMe, people, chats, chat, clock, compact, live },
-    ...{ section, setSection, chatId, personId, open, setOpen, details, setDetails, dialog, setDialog, jump },
+    ...{ section, setSection, chatId, personId, open, setOpen, details, setDetails, setOpened, dialog, setDialog, jump },
     ...{ person, look, chatWith, openChat, openPerson, startChat },
     ...{ send, urlOf, append, changeChat, addChat, removeChat, archive, removeMessage, changeMessage, retry, edit, setPeople },
     ...{ onCall: props.onCall, onCallEnd: props.onCallEnd, onCallToggle: props.onCallToggle, onPersonAdd: props.onPersonAdd, onPresenceChange: props.onPresenceChange },
@@ -2316,18 +2322,18 @@ function Messenger({ className, ...props }: MessengerBlockProps) {
 
   const store = useStore(props, { measured, compact, wide });
   const calls = useCalls(store);
-  const { section, setSection, chats, chat, person, personId, look, chatWith, open, setOpen, details, setDetails, setDialog } = store;
+  const { section, setSection, chats, chat, person, personId, look, chatWith, open, setOpen, details, setDetails, setOpened, setDialog } = store;
   React.useLayoutEffect(() => {
     const element = root.current;
     setMeasured(true);
     if (!element || typeof ResizeObserver === "undefined") return;
     const measure = () => setWidth(element.clientWidth);
     measure();
-    if (element.clientWidth >= 1240) setDetails(true);
+    if (element.clientWidth >= 1240) setOpened("beside");
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [setDetails]);
+  }, [setOpened]);
   const { call, small, setSmall } = calls;
 
   const unread = chats.filter((one) => one.unread && !one.muted && !one.archived).length;
