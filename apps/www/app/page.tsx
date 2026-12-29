@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/registry/components/accordion";
 import { Button } from "@/registry/components/button";
+import { ReactionIcon } from "@/registry/components/reaction-button";
 import { Tab, Tabs, TabsList, TabsPanel } from "@/registry/components/tabs";
 import { AiShowcase } from "@/components/ai-showcase";
 import { CommandPill } from "@/components/command-tabs";
@@ -15,6 +16,7 @@ import { SeedSwitcher } from "@/components/landing/seed-switcher";
 import { ShaderPoster } from "@/components/landing/shader-poster";
 import { ShapeBoard } from "@/components/landing/shape-board";
 import { canvas, frame } from "@/components/landing/tokens";
+import { MenuLink } from "@/components/menu-link";
 import { PackageCommand } from "@/components/package-command";
 import { SnowCaps } from "@/components/season/snow-caps";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -35,6 +37,30 @@ function Guide({ href, children }: { href: string; children: React.ReactNode }) 
       {children}
       <Icon name="arrow" className="size-5 transition-transform spring-spatial-fast group-hover:translate-x-1" />
     </Link>
+  );
+}
+
+/** Development is on hold since December 30, 2026. Take this out when work starts again. */
+function PauseNotice() {
+  const link = "focus-ring rounded-shape-extra-small font-semibold underline decoration-current/40 underline-offset-4 hover:decoration-current";
+  return (
+    <aside aria-labelledby="pause-title" data-md-skip="" data-pagefind-ignore="all" className={`${frame} pt-2 sm:pt-4`}>
+      <div className="flex items-start gap-4 rounded-[1.75rem] bg-secondary-container px-5 py-4 text-on-secondary-container sm:items-center sm:gap-5 sm:px-6">
+        <ReactionIcon reaction="sad" className="size-11 shrink-0 sm:size-12" />
+        <div className="flex flex-1 flex-col gap-x-8 gap-y-3 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 id="pause-title" className="font-display text-xl leading-tight font-bold tracking-tight">Expressive is taking a break</h2>
+            <p className="mt-1 text-sm leading-snug text-pretty opacity-85 sm:text-base">
+              Development stops for a few days, maybe a few weeks. It makes me sad to write this, but it isn’t goodbye.
+            </p>
+          </div>
+          <p className="flex shrink-0 flex-wrap gap-x-5 gap-y-2 text-sm">
+            <MenuLink href="/docs/changelog#a-pause-for-now" className={link}>Read the note</MenuLink>{" "}
+            <MenuLink href="/docs/changelog#messenger-team-chat-and-text-marker" className={link}>See the December 29 update</MenuLink>
+          </p>
+        </div>
+      </div>
+    </aside>
   );
 }
 
@@ -247,6 +273,7 @@ export default function Landing() {
       <SiteHeader />
       <JsonLd data={[...siteJsonLd(), faqJsonLd(FAQ)]} />
       <main data-pagefind-body="">
+        <PauseNotice />
         <Hero />
         <div className={frame}>
           <section aria-label="Interactive components" className="text-center">

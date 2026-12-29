@@ -26,6 +26,10 @@ const kindStyles: Record<ChangeKind, { label: string; className: string }> = {
     label: "Fixed",
     className: "border border-outline-variant bg-surface-container-low text-on-surface-variant",
   },
+  stopped: {
+    label: "Stop",
+    className: "bg-error-container text-on-error-container",
+  },
 };
 
 /** Client-safe inline Markdown renderer matching prose's `rich()`: `code` and [links](/path). */
