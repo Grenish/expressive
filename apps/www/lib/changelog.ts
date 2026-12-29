@@ -38,11 +38,128 @@ export const CHANGELOG_CATEGORIES: Array<{ value: "all" | ChangeCategory; label:
 
 export const changelog: ChangelogRelease[] = [
   {
+    id: "messenger-team-chat-and-text-marker",
+    date: "2026-12-29",
+    displayDate: "December 29, 2026",
+    title: "Everything for a chat, and a pen for your words",
+    tag: "Latest",
+    shape: "heart",
+    summary:
+      "People can now talk to each other in your app: with message bubbles, a field that takes photos, files and voice messages, and reactions that act out what they mean. Two new blocks put it all together, a messenger and a team chat. Text marker highlights, circles and strikes out words like a pen, and every block has a page of its own with docs. Thanks to [@MazenElsaeed](https://github.com/MazenElsaeed) for suggesting Text marker and a Scroll area without a scrollbar, and for reporting two of the bugs fixed here in [issue #45](https://github.com/Grenish/expressive/issues/45).",
+    highlights: [
+      { label: "Messenger", href: "/blocks/messenger" },
+      { label: "Team chat", href: "/blocks/team-chat" },
+      { label: "Message bubble", href: "/docs/components/message-bubble" },
+      { label: "Message input", href: "/docs/components/message-input" },
+      { label: "Reaction button", href: "/docs/components/reaction-button" },
+      { label: "Text marker", href: "/docs/components/text-marker" },
+    ],
+    changes: [
+      {
+        kind: "added",
+        category: "components",
+        title: "Messenger block",
+        description:
+          "[Messenger](/blocks/messenger) is a whole messaging app, with chats, groups, calls and contacts. Every chat wears a color scheme of its own, and an avatar opens from a circle into its Material shape while that person is online. It starts with sample chats; add `onSend` and `connect` to use your own server.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Team chat block",
+        description:
+          "[Team chat](/blocks/team-chat) gives a team or community spaces, channels, threads and voice rooms, with polls, an activity list and a quick switcher on ⌘K or Ctrl+K. In a voice room, the shape behind a person grows with their voice. Rooms show who’s talking, and the sound comes from your own call provider.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Message bubble",
+        description:
+          "[Message bubble](/docs/components/message-bubble) is for people talking to each other. Bubbles are grouped by sender, with avatars, replies, reactions and delivery status. Typing dots grow into the message when it arrives, and pressing a quote goes to the message it answers. For a chat with an assistant, there’s still [Message](/docs/components/message).",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Photos in full screen",
+        description:
+          "Several photos in a [Message bubble](/docs/components/message-bubble) form a grid, and more than four show how many are left. Press one and it grows out of the chat to fill the screen. Swipe or use the arrow keys for the next one, and pull it down to close it.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Message input",
+        description:
+          "The field grows with the text and takes photos, videos and files from a menu, the clipboard or a drop anywhere on the chat. [Message input](/docs/components/message-input) also mentions people, answers a message and records voice messages. On a touch screen, Enter starts a new line and the button sends.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Reaction button",
+        description:
+          "Press for a like. Hover, or hold on a phone, for love, haha, wow, sad and angry. In a [Reaction button](/docs/components/reaction-button) the icon melts into the one you choose and acts it out: the laugh laughs and the heart beats. Make your own from any Material shape, a face and a color.",
+      },
+      {
+        kind: "added",
+        category: "components",
+        title: "Text marker",
+        description:
+          "Highlight, underline, circle or strike out words in a sentence. The ink of a [Text marker](/docs/components/text-marker) draws itself when it scrolls into view and follows words onto the next line. There are 11 marks, and changing the `variant` melts one into another.",
+      },
+      {
+        kind: "added",
+        category: "docs",
+        title: "A page for every block",
+        description:
+          "Open a [block](/blocks) to use it at full size, or see it as it looks on a tablet or a phone, in your own colors or right-to-left. Its docs are below: what it can do, how to connect your data, every prop, accessibility and the source.",
+      },
+      {
+        kind: "added",
+        category: "registry",
+        title: "96 components and 14 blocks",
+        description:
+          "Run `npx @grenishrai/expressive add messenger`, or `npx shadcn@latest add @expressive/messenger` in a shadcn/ui project, to install a block with everything it needs.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Scroll area without a scrollbar",
+        description:
+          "Set `scrollbar={false}` on a [Scroll area](/docs/components/scroll-area) to leave the scrollbar out. It scrolls the same, and `fade` still shows that there’s more.",
+      },
+      {
+        kind: "improved",
+        category: "components",
+        title: "Know when a Snackbar is gone",
+        description:
+          "Pass `onClose` when you show a [Snackbar](/docs/components/snackbar). It runs once the message is gone, which is the moment to really delete what “Undo” could still bring back.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Squircle and cut corners",
+        description:
+          "Hover, focus and press effects now follow `corner-squircle` and `corner-cut`. They used to stay round and miss the [corners](/docs/shape#corner-styles).",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Right-to-left",
+        description:
+          "The scrollbar and fade of a horizontal [Scroll area](/docs/components/scroll-area) move the right way. Long file names in [File upload](/docs/components/file-upload) are no longer scrambled, and pressing the timeline in the [Music player](/blocks/music-player) goes to the right moment.",
+      },
+      {
+        kind: "fixed",
+        category: "fixes",
+        title: "Scrolling that jumped away",
+        description:
+          "[Conversation](/docs/components/conversation) no longer snaps back to the latest message when you press something that takes you to an older one. Lyrics in the [Music player](/blocks/music-player) scroll by themselves without moving the page.",
+      },
+    ],
+  },
+  {
     id: "search-task-queue-and-paper-crane",
     date: "2026-12-28",
     displayDate: "December 28, 2026",
     title: "13 new components, eight shaders and shadcn without setup",
-    tag: "Latest",
     shape: "clover-8",
     summary:
       "Search an app or run any command from the keyboard, drop files into a zone that reaches for them, or turn a wheel to find a color. An assistant can ask before it starts, and take the next message while it’s still busy. A card from your page can fold itself into a paper crane and fly a lap. Expressive is now in shadcn’s registry directory as well, so any shadcn/ui project can add a component with one command.",
