@@ -149,7 +149,7 @@ export const titles: Record<string, string> = {
  *   Fixed    a bug in it was fixed, whoever found it
  *
  * They cover the latest PR that added, updated or fixed a component or block. A PR that tags one
- * clears every older tag from these three lists and from `blockStatuses` in blocks-gallery.tsx.
+ * clears every older tag from these three lists and from `blockStatuses` in lib/blocks.ts.
  */
 export const newComponents = new Set(["message-bubble", "message-input", "reaction-button", "text-marker"]);
 export const updatedComponents = new Set(["scroll-area", "snackbar"]);

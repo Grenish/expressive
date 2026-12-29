@@ -66,7 +66,7 @@ export interface PageSeo {
   /** Short name for breadcrumbs and cards. */
   name: string;
   description: string;
-  /** Docs section the page belongs to (from the docs navigation). */
+  /** Search section for a docs or block page. */
   section?: string;
   /** `subtitle` overrides the card line derived from the description. */
   og: { seed: Seed; art: OgArt; eyebrow: string; headline: string; subtitle?: string; command?: string };
@@ -1018,7 +1018,7 @@ const blockCopy: Record<BlockSlug, { title: string; description: string; subtitl
 const blockPages: PageSeo[] = BLOCKS.map(({ slug, title: name, categoryLabel }) => {
   const { title, description, subtitle, component, seed } = blockCopy[slug];
   return {
-    path: `/blocks/${slug}`, name, title, description,
+    path: `/blocks/${slug}`, name, title, description, section: "Blocks",
     og: {
       seed, art: { component }, eyebrow: `Block · ${categoryLabel}`, headline: name, subtitle,
       command: `npx @grenishrai/expressive add ${slug}`,
@@ -1110,7 +1110,7 @@ export function pageMetadata(path: string): Metadata {
       alt: `${page.og.headline} · ${page.og.eyebrow} · Expressive`,
     },
   ];
-  const markdown = path === "/" || path === "/blocks" || path.startsWith("/docs");
+  const markdown = path === "/" || path === "/blocks" || path.startsWith("/blocks/") || path.startsWith("/docs");
   return {
     title: path === "/" ? { absolute: page.title } : page.title,
     description: page.description,

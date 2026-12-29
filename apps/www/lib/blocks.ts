@@ -309,6 +309,12 @@ export const BLOCKS: BlockMeta[] = [
   },
 ];
 
+/** Status tags for blocks. They follow the same rule as components and clear together with them: see `lib/site.ts`. */
+export const blockStatuses: Partial<Record<BlockSlug, "new" | "updated" | "fixed">> = { messenger: "new", "team-chat": "new", "music-player": "fixed" };
+
+/** As the gallery shows them, and as Previous and Next go through them: the newest first. */
+export const blockGallery: BlockMeta[] = [...BLOCKS].reverse();
+
 export function getBlock(slug: string): BlockMeta | undefined {
   return BLOCKS.find((block) => block.slug === slug);
 }

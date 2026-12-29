@@ -16,6 +16,8 @@ const config: NextConfig = {
       // Machine-readable files: crawlable, but not search results.
       { source: "/r/:path*", headers: noindex },
       { source: "/blocks/source/:path*", headers: noindex },
+      // A block without its page, for the frame it's shown in.
+      { source: "/blocks/:slug/frame", headers: noindex },
       { source: "/pagefind/:path*", headers: noindex },
       // Markdown copies of pages (for AI tools) point search engines at the HTML original.
       { source: "/:path(.*)\\.md", headers: [{ key: "Link", value: `<${SITE_URL}/:path>; rel="canonical"` }] },

@@ -1,5 +1,3 @@
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import {
   Bricolage_Grotesque,
@@ -9,6 +7,7 @@ import {
   Manrope,
   Roboto_Flex,
 } from "next/font/google";
+import { SiteAnalytics } from "@/components/site-analytics";
 import { Playground } from "@/lib/playground";
 import { PAGES, SITE } from "@/lib/seo";
 import { generateScheme } from "@/registry/tokens/colors";
@@ -75,8 +74,7 @@ export default function RootLayout({
         <Playground season={season}>
           {children}
         </Playground>
-        <Analytics />
-        <SpeedInsights />
+        <SiteAnalytics />
       </body>
     </html>
   );

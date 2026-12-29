@@ -120,7 +120,7 @@ block, such as a CLI or docs change, leaves the tags alone.
 - When someone reported the bug, link their issue in the PR.
 
 The tags are the `newComponents`, `updatedComponents`, `fixedComponents` and `deprecatedComponents` lists in
-`apps/www/lib/site.ts`, and `blockStatuses` in `apps/www/components/blocks-gallery.tsx`. Rebuild the registry after changing
+`apps/www/lib/site.ts`, and `blockStatuses` in `apps/www/lib/blocks.ts`. Rebuild the registry after changing
 them, because its index carries New and Deprecated too.
 
 ## Changing tokens
@@ -132,7 +132,8 @@ CSS transitions sample their `linear()` easing from those springs.
 ## Working on the docs site
 
 The site lives in `apps/www`. `pnpm build` there also runs `scripts/postbuild.mjs`, which writes the search index, a Markdown
-copy of every page, `llms.txt` and `llms-full.txt`. Before opening a PR for a UI change, check:
+copy of the home page, every docs page, the blocks gallery and every block page, plus `llms.txt` and `llms-full.txt`.
+Before opening a PR for a UI change, check:
 
 - light and dark mode
 - a phone-width viewport (390px), with no horizontal scrolling

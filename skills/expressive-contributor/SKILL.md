@@ -95,7 +95,7 @@ A new component touches about ten files. Missing one usually still type-checks, 
 
 Every PR that adds, updates or fixes a component or block clears all older New, Updated and Fixed tags, so only its own
 remain: `newComponents`, `updatedComponents` and `fixedComponents` in `apps/www/lib/site.ts`, and `blockStatuses` in
-`apps/www/components/blocks-gallery.tsx`. Several changes in one PR (or on one branch) keep their tags together, so compare
+`apps/www/lib/blocks.ts`. Several changes in one PR (or on one branch) keep their tags together, so compare
 with `main` to see which tags are older. PRs that touch no component or block leave the tags alone. Deprecated and Preview
 are never part of this clearing.
 
@@ -117,11 +117,16 @@ registry (`registry:block`).
 3. **Register metadata in `apps/www/lib/blocks.ts`** (`BlockSlug` union + `BLOCKS` array with `slug`, `title`,
    `category`, `categoryLabel`, `description`, `components`, `layout: "page" | "panel"`, `sourcePath`, `displayPath`,
    `exportName`). `apps/www/lib/block-files.ts` and `/blocks/source` resolve its install tree automatically.
-4. **Wire the live preview** in `apps/www/components/blocks-gallery.tsx` and `apps/www/app/blocks/[slug]/page.tsx`, and
-   tag the block in `blockStatuses` (see Status tags).
-   Follow the other blocks for search metadata, social artwork and sitemap dates.
-5. **Write tests** in `packages/registry/test/<slug>.test.tsx` (and `test/blocks.test.tsx`).
-6. **Rebuild & sync skills:** run `pnpm --filter @expressive/registry build` (updates `/r/`, `/r/shadcn/`, and
+   Add the slug to `blockStatuses` in `apps/www/lib/blocks.ts` (see Status tags).
+4. **Register the preview** in `apps/www/components/block-preview.tsx`. Add a dynamic import to `previews` and
+   sizing classes to `fill`. Use `h-full` for an app shell or `min-h-full` for a screen that can scroll.
+5. **Write the docs** in `apps/www/lib/block-docs/<slug>.ts` and register the export in `apps/www/lib/block-docs/index.ts`.
+   Follow `messenger.ts` for the overview, features, connected example, guides, prop and data tables, accessibility
+   and notes. Document every prop in `<Name>BlockProps`. Run `packages/registry/test/block-docs.test.ts` to check them.
+6. **Add search and social copy** to `blockCopy` in `apps/www/lib/seo.ts`. Set the dates for `/blocks` and
+   `/blocks/<slug>` in `apps/www/lib/page-dates.ts`.
+7. **Write tests** in `packages/registry/test/<slug>.test.tsx` (and `test/blocks.test.tsx`).
+8. **Rebuild & sync skills:** run `pnpm --filter @expressive/registry build` (updates `/r/`, `/r/shadcn/`, and
    `skills/expressive/references/blocks.md`), then update block counts and tables in `skills/expressive/SKILL.md`,
    `skills/expressive/references/patterns.md`, `skills/expressive/references/alternatives.md`,
    `skills/expressive/references/setup-and-cli.md`, `apps/www/lib/seo.ts`, and `apps/www/lib/changelog.ts`.
@@ -226,8 +231,8 @@ For AI components, check `reasoning.tsx`, `tool-call.tsx`, `plan.tsx`, and `conv
 
 - `rich()` in `apps/www/components/docs/prose.tsx` renders inline `` `code` `` and `[text](url)` in docs strings.
 - `PropRow` tables: `{ name, type, default?, description }`. Reuse the `motionProp` and `className` rows.
-- `pnpm build` in `apps/www` runs `scripts/postbuild.mjs`: Pagefind search index, Markdown copies under `public/docs`,
-  `public/blocks.md`, `public/index.md` (gitignored), `public/llms.txt` and `public/llms-full.txt`.
+- `pnpm build` in `apps/www` runs `scripts/postbuild.mjs`: Pagefind search index, Markdown copies under `public/docs/` and
+  `public/blocks/`, `public/blocks.md`, `public/index.md` (gitignored), `public/llms.txt` and `public/llms-full.txt`.
 - Keep `apps/www/AGENTS.md` committed when Next.js updates it (see the comment inside that file).
 
 ## Pull requests & releases

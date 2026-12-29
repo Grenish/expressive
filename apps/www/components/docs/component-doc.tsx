@@ -4,11 +4,114 @@ import { join } from "node:path";
 import { Code } from "@/components/code";
 import { PackageCommand } from "@/components/package-command";
 import { InstallMethods } from "@/components/docs/install-methods";
-import { C, Callout, H2, H3, LinkTiles, List, P, PropsTable, TextLink, rich } from "@/components/docs/prose";
+import { C, Callout, H2, H3, LinkTiles, List, P, type PropRow, PropsTable, TextLink, rich } from "@/components/docs/prose";
 import { componentDocs } from "@/lib/component-docs";
 import { PAGES } from "@/lib/seo";
-import { manifest } from "@expressive/manifest";
+import { type ManifestItem, manifest } from "@expressive/manifest";
 import { deprecatedComponents, groups, titles } from "@/lib/site";
+
+/** Both ways to install a component or a block, and what each one brings along. */
+export function DocInstall({ item }: { item: ManifestItem }) {
+  const { name, files, registryDependencies: needs = [], dependencies = [], cliOnly } = item;
+  const packages = dependencies.map((dep) => dep.replace(/(?<=.)@[^@]*$/, ""));
+  const expressive = (
+    <>
+      <PackageCommand args={`add ${name}`} />
+      <P>
+        This copies <C>{files.map(({ path }) => path.split("/").pop()).join(", ")}</C> into your components folder
+        {needs.length > 12 ? (
+          `, along with the ${needs.length} components and helpers it uses from Expressive`
+        ) : needs.length ? (
+          <>
+            , along with what it needs from Expressive (<C>{needs.join(", ")}</C>)
+          </>
+        ) : null}
+        {packages.length ? (
+          <>
+            , and installs <C>{packages.join(", ")}</C>
+          </>
+        ) : null}
+        .
+      </P>
+    </>
+  );
+  if (cliOnly) {
+    return (
+      <>
+        <Callout title="Preview">
+          {rich(
+            "Shaders are in preview: they install with the Expressive CLI only, not from the shadcn registry yet, and their props may still change. Run `init` first if your project doesn't have an `expressive.json`.",
+          )}
+        </Callout>
+        {expressive}
+      </>
+    );
+  }
+  return (
+    <InstallMethods
+      expressive={expressive}
+      shadcn={
+        <>
+          <PackageCommand tool="shadcn" args={`add @expressive/${name}`} />
+          <P>
+            The same files land in <C>components/expressive/</C> and <C>lib/expressive/</C>, next to shadcn&apos;s, never over
+            them. The first Expressive component also adds the theme to your global CSS. More in{" "}
+            <TextLink href="/docs/installation#with-the-shadcn-cli">With the shadcn CLI</TextLink>.
+          </P>
+        </>
+      }
+    />
+  );
+}
+
+/** How-tos, each under its own heading. */
+export function DocGuides({ guides }: { guides?: Array<{ title: string; intro: string[]; code?: string; tips?: string[] }> }) {
+  return guides?.map((guide) => (
+    <React.Fragment key={guide.title}>
+      <H2>{guide.title}</H2>
+      {guide.intro.map((line) => (
+        <P key={line}>{rich(line)}</P>
+      ))}
+      {guide.code && <Code code={guide.code} />}
+      {guide.tips && (
+        <List>
+          {guide.tips.map((line) => (
+            <li key={line}>{rich(line)}</li>
+          ))}
+        </List>
+      )}
+    </React.Fragment>
+  ));
+}
+
+export function DocProps({ props }: { props: Record<string, PropRow[]> }) {
+  return (
+    <>
+      <H2>Props</H2>
+      {Object.entries(props).map(([name, rows]) => (
+        <div key={name} className="flex flex-col gap-3">
+          <H3>{name}</H3>
+          <PropsTable rows={rows.map((row) => ({ ...row }))} />
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** A heading with a list under it. Nothing without lines. */
+export function DocLines({ title, lines }: { title: string; lines?: string[] }) {
+  if (!lines?.length) return null;
+  return (
+    <>
+      <H2>{title}</H2>
+      <List>
+        {lines.map((line) => (
+          <li key={line}>{rich(line)}</li>
+        ))}
+      </List>
+    </>
+  );
+}
 
 /**
  * A component's documentation, from the overview to its source: the body of its
@@ -32,7 +135,6 @@ export async function ComponentDoc({ slug, related = true }: { slug: string; rel
         .replaceAll("@/registry/components/", "@/components/expressive/"),
     })),
   );
-  const npmDeps = (item.dependencies ?? []).map((dep) => dep.replace(/(?<=.)@[^@]*$/, ""));
 
   // Same-group siblings first, then the next two components in nav order, for internal linking.
   const order = groups.flatMap((g) => g.items);
@@ -42,26 +144,6 @@ export async function ComponentDoc({ slug, related = true }: { slug: string; rel
     .filter((other) => other !== slug)
     .slice(0, 6)
     .map((other) => ({ slug: other, name: titles[other] ?? other, tagline: PAGES[`/docs/components/${other}`]?.og.subtitle ?? "" }));
-
-  const cliInstall = (
-    <>
-      <PackageCommand args={`add ${slug}`} />
-      <P>
-        This copies <C>{sources.map((s) => s.path.split("/").pop()).join(", ")}</C> into your components folder
-        {item.registryDependencies?.length ? (
-          <>
-            , along with what it needs from Expressive (<C>{item.registryDependencies.join(", ")}</C>)
-          </>
-        ) : null}
-        {npmDeps.length ? (
-          <>
-            , and installs <C>{npmDeps.join(", ")}</C>
-          </>
-        ) : null}
-        .
-      </P>
-    </>
-  );
 
   return (
     <>
@@ -79,76 +161,15 @@ export async function ComponentDoc({ slug, related = true }: { slug: string; rel
       )}
 
       <H2>Installation</H2>
-      {item.cliOnly ? (
-        <>
-          <Callout title="Preview">
-            {rich(
-              "Shaders are in preview: they install with the Expressive CLI only, not from the shadcn registry yet, and their props may still change. Run `init` first if your project doesn't have an `expressive.json`.",
-            )}
-          </Callout>
-          {cliInstall}
-        </>
-      ) : (
-        <InstallMethods
-          expressive={cliInstall}
-          shadcn={
-            <>
-              <PackageCommand tool="shadcn" args={`add @expressive/${slug}`} />
-              <P>
-                The same files land in <C>components/expressive/</C> and <C>lib/expressive/</C>, next to shadcn&apos;s, never over
-                them. The first Expressive component also adds the theme to your global CSS. More in{" "}
-                <TextLink href="/docs/installation#with-the-shadcn-cli">With the shadcn CLI</TextLink>.
-              </P>
-            </>
-          }
-        />
-      )}
+      <DocInstall item={item} />
 
       <H2>Usage</H2>
       <Code code={doc.usage} />
 
-      {doc.guides?.map((guide) => (
-        <React.Fragment key={guide.title}>
-          <H2>{guide.title}</H2>
-          {guide.intro.map((line) => (
-            <P key={line}>{rich(line)}</P>
-          ))}
-          <Code code={guide.code} />
-          {guide.tips && (
-            <List>
-              {guide.tips.map((line) => (
-                <li key={line}>{rich(line)}</li>
-              ))}
-            </List>
-          )}
-        </React.Fragment>
-      ))}
-
-      <H2>Props</H2>
-      {Object.entries(doc.props).map(([name, rows]) => (
-        <div key={name} className="flex flex-col gap-3">
-          <H3>{name}</H3>
-          <PropsTable rows={rows.map((row) => ({ ...row }))} />
-        </div>
-      ))}
-
-      <H2>Accessibility</H2>
-      <List>
-        {doc.accessibility.map((line) => (
-          <li key={line}>{rich(line)}</li>
-        ))}
-      </List>
-
-      {doc.notes && (
-        <>
-          <H2>Notes</H2>
-          <List>
-            {doc.notes.map((line) => (
-              <li key={line}>{rich(line)}</li>
-            ))}
-          </List>
-        </>
-      )}
+      <DocGuides guides={doc.guides} />
+      <DocProps props={doc.props} />
+      <DocLines title="Accessibility" lines={doc.accessibility} />
+      <DocLines title="Notes" lines={doc.notes} />
 
       {related && (
         // Internal links: kept out of search so they don't add incidental matches.

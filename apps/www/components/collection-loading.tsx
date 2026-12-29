@@ -15,10 +15,10 @@ export function CollectionLoading({ title }: { title: "Blocks" | "Shaders" }) {
       </div>
       <div className="flex flex-col gap-6">
         <Skeleton className="h-10 w-2/3 max-w-lg rounded-full" />
-        <div className={`grid gap-5 ${blocks ? "lg:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3"}`}>
-          {Array.from({ length: blocks ? 2 : 3 }, (_, index) => (
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
             <div key={index} className="flex flex-col gap-4">
-              <Skeleton className={`rounded-[1.75rem] ${blocks ? "aspect-[16/10]" : "aspect-[1.4]"}`} />
+              <Skeleton className="aspect-[1.4] rounded-[1.75rem]" />
               <Skeleton variant="text" className="w-1/3" />
             </div>
           ))}

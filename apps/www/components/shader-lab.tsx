@@ -52,8 +52,7 @@ import { useElementSize } from "@/registry/lib/shader";
 import { useReducedMotion } from "@/registry/lib/use-reduced-motion";
 import { cn } from "@/registry/lib/utils";
 import { StatusBadge } from "@/components/docs/status-badge";
-import { DocsShell } from "@/components/docs/docs-shell";
-import { sectionArt } from "@/lib/docs-nav";
+import { ViewerDocs, useDocked, viewerBar, viewerPanel } from "@/components/viewer";
 import { titles } from "@/lib/site";
 import { Icon } from "@/components/icons";
 import { trackCopy, trackOnce, trackSettled } from "@/lib/analytics";
@@ -1347,17 +1346,8 @@ export function ShaderViewer({
   }, [lab]);
   const { state, update } = usePlayground();
   const router = useRouter();
-  const hero = React.useRef<HTMLElement>(null);
   // Only capture the navigation shortcuts while the full-screen preview is in view.
-  const [docked, setDocked] = React.useState(false);
-
-  React.useEffect(() => {
-    const element = hero.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => setDocked(!entry?.isIntersecting), { rootMargin: "-96px 0px 0px 0px" });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+  const { ref: hero, docked } = useDocked();
 
   React.useEffect(() => {
     if (docked) trackOnce(`shader-docs:${slug}`, "shader_docs_viewed", { shader: slug });
@@ -1379,22 +1369,19 @@ export function ShaderViewer({
     return () => window.removeEventListener("keydown", onKey);
   }, [docked, router, previous.slug, next.slug]);
 
-  const chrome = "pointer-events-auto flex items-center rounded-full bg-surface-container-lowest/95 p-1.5 text-on-surface shadow-elevation-2 backdrop-blur-lg dark:bg-surface-container/95";
   const hint = reducedMotion ? undefined : lab.hint?.(settings);
-  const category = genre[slug];
-  const art = sectionArt[category]!;
 
   return (
     <>
       <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-3 p-3 sm:p-5">
-        <div className={cn(chrome, "min-w-0 gap-2 pe-4")}>
+        <div className={cn(viewerBar, "min-w-0 gap-2 pe-4")}>
           <Button size="icon" variant="standard" aria-label="All shaders" render={<Link href="/shaders" />} nativeButton={false}>
             <Icon name="back" />
           </Button>
           <h1 className="truncate font-display text-xl font-bold tracking-tight">{title}</h1>
           <StatusBadge status="preview" className="max-sm:hidden" />
         </div>
-        <nav aria-label="Shaders" className={cn(chrome, "gap-0.5")}>
+        <nav aria-label="Shaders" className={cn(viewerBar, "gap-0.5")}>
           {/* On phones these move to the bottom of the panel, to leave the title room. */}
           <Button size="icon" variant="standard" className="max-sm:hidden" aria-label={`Previous: ${previous.title}`} render={<Link href={`/shaders/${previous.slug}`} />} nativeButton={false}>
             <Icon name="back" />
@@ -1483,7 +1470,7 @@ export function ShaderViewer({
           id="shader-controls"
           aria-label={`${title} controls`}
           hidden={!panel}
-          className="absolute inset-x-3 bottom-3 flex max-h-[58dvh] flex-col gap-5 overflow-y-auto rounded-[2rem] bg-surface-container-lowest/95 p-5 text-on-surface shadow-elevation-3 backdrop-blur-lg dark:bg-surface-container/95 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:max-h-[calc(100dvh-7rem)] sm:w-[22rem]"
+          className={viewerPanel}
         >
           <div>
             <div className="flex items-center justify-between gap-3">
@@ -1512,44 +1499,31 @@ export function ShaderViewer({
         </aside>
       </section>
 
-      <div id="docs">
-        <DocsShell sections={shaderSections}>
-          <article data-pagefind-body="" className="flex min-w-0 flex-col">
-            <header className={cn(
-              "grid items-center gap-5 rounded-[1.75rem] p-3 sm:grid-cols-[minmax(0,1fr)_40%] sm:gap-6 sm:rounded-[2.25rem] sm:p-4",
-              art.surface,
-            )}>
-              <div className="flex min-w-0 flex-col items-start gap-4 px-3 pt-3 sm:py-5 sm:ps-5">
-                <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                  <Link href="/shaders" className="focus-ring rounded-sm opacity-75 hover:opacity-100">Shaders</Link>
-                  <span aria-hidden className="opacity-40">/</span>
-                  <Shape name={art.current} className={cn("size-4", art.color)} />
-                  {category}
-                  <StatusBadge status="preview" className="ms-1 bg-black/8 text-inherit dark:bg-white/12" />
-                </nav>
-                <h2 className="font-display text-[clamp(2.25rem,4.5vw,4rem)] leading-none font-extrabold tracking-[-0.02em] text-balance wrap-anywhere">
-                  {title}
-                </h2>
-                <p className="text-base leading-snug tracking-[-0.015em] text-pretty text-current/80 sm:text-lg">{lead}</p>
-                <div className="mt-1 flex flex-wrap gap-2">
-                  <a href="#preview" onClick={() => setPanel(false)} className={`${collectionAction} bg-(--landing-ink) text-surface-container-lowest dark:text-surface`}>
-                    <Icon name="expand" className="size-4" /> Full screen
-                  </a>
-                  <a href="#preview" onClick={() => setPanel(true)} className={`${collectionAction} bg-black/8 hover:bg-black/15 dark:bg-white/10 dark:hover:bg-white/15`}>
-                    <Icon name="settings" className="size-4" /> Controls
-                  </a>
-                </div>
-              </div>
-              <div aria-hidden="true" className="@container relative aspect-[2/1] overflow-hidden rounded-[1.25rem] sm:aspect-auto sm:min-h-52 sm:self-stretch sm:rounded-[1.5rem]">
-                <div className="absolute inset-0">
-                  <lab.Stage settings={settings} mode="tile" />
-                </div>
-              </div>
-            </header>
-            {docs}
-          </article>
-        </DocsShell>
-      </div>
+      <ViewerDocs
+        root={{ title: "Shaders", href: "/shaders" }}
+        title={title}
+        category={genre[slug]}
+        status="preview"
+        lead={lead}
+        sections={shaderSections}
+        actions={
+          <>
+            <a href="#preview" onClick={() => setPanel(false)} className={`${collectionAction} bg-(--landing-ink) text-surface-container-lowest dark:text-surface`}>
+              <Icon name="expand" className="size-4" /> Full screen
+            </a>
+            <a href="#preview" onClick={() => setPanel(true)} className={`${collectionAction} bg-black/8 hover:bg-black/15 dark:bg-white/10 dark:hover:bg-white/15`}>
+              <Icon name="settings" className="size-4" /> Controls
+            </a>
+          </>
+        }
+        preview={
+          <div className="absolute inset-0">
+            <lab.Stage settings={settings} mode="tile" />
+          </div>
+        }
+      >
+        {docs}
+      </ViewerDocs>
     </>
   );
 }

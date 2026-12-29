@@ -1,8 +1,8 @@
 // Runs after `next build`. Reads the prerendered pages and writes, into public/:
 //   pagefind/        the client-side search index
-//   <page>.md        a Markdown copy of every page (/docs/color.md, /index.md, …)
-//   llms.txt         an llmstxt.org index of the docs, linking the Markdown copies
-//   llms-full.txt    every page's Markdown in one file
+//   <page>.md        Markdown copies of the home, docs and block pages (including /blocks.md)
+//   llms.txt         an llmstxt.org index linking the docs and blocks in Markdown
+//   llms-full.txt    the Markdown copies together, without source listings
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,7 +71,13 @@ function convert(path, html) {
   const body = doc.querySelector("[data-pagefind-body]");
   if (!body) fail(`no [data-pagefind-body] on ${path}`);
   const section = (body.getAttribute("data-pagefind-filter") ?? "").replace(/^section:/, "") || undefined;
-  const heading = body.querySelector("h1")?.text.trim() ?? title;
+  // The full-screen preview owns the page H1, outside the docs article.
+  const mdTitle = body.querySelector("[data-md-title]");
+  const heading = (mdTitle ?? body.querySelector("h1"))?.text.trim() ?? title;
+  if (mdTitle) {
+    mdTitle.remove();
+    for (const h1 of body.querySelectorAll("h1")) h1.tagName = "h2";
+  }
 
   // FAQ questions are buttons inside headings. Keep their text when stripping controls.
   for (const question of body.querySelectorAll("[data-md-question]")) question.replaceWith(escapeHtml(question.text));
@@ -88,13 +94,13 @@ function convert(path, html) {
     figure.replaceWith(`${caption ? `<p><code>${escapeHtml(caption)}</code></p>` : ""}<pre data-lang="${figure.getAttribute("data-lang")}">${escapeHtml(code.replace(/\n$/, ""))}</pre>`);
   }
   // Headings link to themselves on the site; in Markdown they're plain text.
-  for (const link of body.querySelectorAll("h1 a, h2 a, h3 a, h4 a")) link.replaceWith(escapeHtml(link.text));
+  for (const link of body.querySelectorAll("h1 a[href^='#'], h2 a[href^='#'], h3 a[href^='#'], h4 a[href^='#']")) link.replaceWith(escapeHtml(link.text));
   // Absolute links, so the copy works anywhere.
   for (const link of body.querySelectorAll("a[href^='/']")) link.setAttribute("href", SITE + link.getAttribute("href"));
 
   let markdown = turndown.turndown(body.innerHTML).replace(/\n{3,}/g, "\n\n").trim();
   // One H1 per copy: add the page title only if the content has none, then cite the source under it.
-  if (!/^# /m.test(markdown)) markdown = `# ${heading}\n\n${markdown}`;
+  if (mdTitle || !/^# /m.test(markdown)) markdown = `# ${heading}\n\n${markdown}`;
   markdown = markdown.replace(/^(# .+)$/m, `$1\n\nSource: ${SITE}${path === "/" ? "/" : path}`);
   return { path, title, heading, description, section, html, markdown: `${markdown}\n` };
 }
@@ -164,7 +170,7 @@ if (written.errors.length) fail(`pagefind write: ${written.errors.join(", ")}`);
 await pagefind.close();
 
 // --- Markdown copies ----------------------------------------------------------
-await rm(join(pub, "docs"), { recursive: true, force: true });
+for (const dir of ["docs", "blocks"]) await rm(join(pub, dir), { recursive: true, force: true });
 for (const page of pages) {
   const file = join(pub, mdPath(page.path).slice(1));
   await mkdir(dirname(file), { recursive: true });
@@ -173,10 +179,10 @@ for (const page of pages) {
 
 // --- llms.txt -----------------------------------------------------------------
 const home = pages.find((page) => page.path === "/");
-const blocks = pages.find((page) => page.path === "/blocks");
+const blocks = pages.filter((page) => page.path === "/blocks" || page.path.startsWith("/blocks/"));
 const link = (page) => `- [${page.heading}](${SITE}${mdPath(page.path)}): ${page.description}`;
 const sections = [];
-for (const page of pages.filter((p) => p.section)) {
+for (const page of pages.filter((p) => p.section && p.section !== "Blocks")) {
   let group = sections.find((s) => s.title === page.section);
   if (!group) sections.push((group = { title: page.section, pages: [] }));
   group.pages.push(page);
@@ -190,7 +196,7 @@ const llms = [
   "Expressive is a source-first design system: the CLI (`npx @grenishrai/expressive`) or the shadcn registry (`npx shadcn@latest add @expressive/<name>`) copies Material 3 Expressive components, blocks, tokens and the motion layer into a React 19 + Tailwind CSS v4 project, where you own the code. Commands in these docs use npx; `pnpm dlx`, `yarn dlx` and `bunx` work the same.",
   "",
   ...sections.flatMap((s) => [`## ${isComponent(s.title) ? `Components: ${s.title}` : s.title}`, "", ...s.pages.map(link), ""]),
-  ...(blocks ? ["## Blocks", "", link(blocks), ""] : []),
+  ...(blocks.length ? ["## Blocks", "", ...blocks.map(link), ""] : []),
   "## Optional",
   "",
   `- [Overview](${SITE}/index.md): the landing page, with the FAQ`,

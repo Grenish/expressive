@@ -52,6 +52,7 @@ const palette = {
   mint: { color: "text-[#13b68b]", surface: "bg-[#ccf5e6] text-[#004e3c] dark:bg-[#09382e] dark:text-[#ccf5e6]" },
   lilac: { color: "text-[#9970f5]", surface: "bg-[#e9e1ff] text-[#30205c] dark:bg-[#2c2247] dark:text-[#f3edff]" },
   rose: { color: "text-[#eb4f8d]", surface: "bg-[#ffdfeb] text-[#691737] dark:bg-[#411a2b] dark:text-[#ffdfeb]" },
+  peach: { color: "text-[#ec7a3c]", surface: "bg-[#ffdfcd] text-[#5a2a12] dark:bg-[#43230f] dark:text-[#ffdfcd]" },
   sky: { color: "text-[#508bea]", surface: "bg-[#dcebff] text-[#133e73] dark:bg-[#182945] dark:text-[#dcebff]" },
 };
 
@@ -76,6 +77,11 @@ export const sectionArt: Record<string, {
   Backgrounds: { rest: "fan", current: "flower", ...palette.mint },
   Type: { rest: "slanted", current: "puffy-diamond", ...palette.rose },
   Effects: { rest: "soft-burst", current: "sunny", ...palette.sun },
+  Authentication: { rest: "arch", current: "ghostish", ...palette.sky },
+  Dashboard: { rest: "square", current: "cookie-4", ...palette.sun },
+  Media: { rest: "pill", current: "heart", ...palette.rose },
+  Application: { rest: "diamond", current: "gem", ...palette.mint },
+  Productivity: { rest: "clam-shell", current: "clover-4", ...palette.peach },
   AI: { rest: "sunny", current: "very-sunny", sculpture: "speech", ...palette.lilac },
 };
 
