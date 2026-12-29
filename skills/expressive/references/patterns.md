@@ -6,13 +6,14 @@ already has.
 
 ## Start from a block when one fits
 
-Before composing a full screen from scratch, check whether one of Expressive's **12 installable blocks** already covers
+Before composing a full screen from scratch, check whether one of Expressive's **14 installable blocks** already covers
 it (full props and callbacks are in `references/blocks.md`):
 
 - **Auth:** `sign-in` (`SignInBlock`), `sign-up` (`SignUpBlock`)
 - **AI:** `ai-chatbox` (`AiChatboxBlock`), `ai-copilot` (`AiCopilotBlock`), `voice-assistant` (`VoiceAssistantBlock`)
 - **App & productivity:** `analytics-dashboard` (`AnalyticsDashboardBlock`), `settings` (`SettingsBlock`),
-  `file-manager` (`FileManagerBlock`), `calendar-scheduler` (`CalendarSchedulerBlock`), `onboarding` (`OnboardingBlock`)
+  `file-manager` (`FileManagerBlock`), `calendar-scheduler` (`CalendarSchedulerBlock`), `onboarding` (`OnboardingBlock`),
+  `messenger` (`MessengerBlock`), `team-chat` (`TeamChatBlock`)
 - **Media:** `music-player` (`MusicPlayerBlock`), `photo-gallery` (`PhotoGalleryBlock`)
 
 Each block ships working interactive demo state out of the box and exposes typed callbacks (`onSubmit`, `onSend`,

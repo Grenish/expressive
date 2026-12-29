@@ -152,7 +152,7 @@ export const titles: Record<string, string> = {
  * clears every older tag from these three lists and from `blockStatuses` in blocks-gallery.tsx.
  */
 export const newComponents = new Set(["message-bubble", "message-input", "reaction-button", "text-marker"]);
-export const updatedComponents = new Set(["scroll-area"]);
+export const updatedComponents = new Set(["scroll-area", "snackbar"]);
 const fixedComponents = new Set(["conversation", "file-upload", "scroll-area"]);
 
 /**

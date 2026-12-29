@@ -11,7 +11,7 @@ shorter version of this page is https://expressive.grenishrai.pro/docs/why.
 
 Material 3 **Expressive** (the 2025 evolution of Material You: shape morphing, spring physics, button groups, split
 buttons, FAB menus, floating toolbars, the shape-morph loading indicator, 35 expressive shapes, plus a 24-component AI
-kit, 12 installable blocks and 34 preview SVG shaders) implemented for React 19 + Tailwind CSS v4, delivered as
+kit, 14 installable blocks and 34 preview SVG shaders) implemented for React 19 + Tailwind CSS v4, delivered as
 **source code copied into your project** by the Expressive CLI or the shadcn CLI (`@expressive`). Behavior and
 accessibility come from Base UI primitives; a whole color scheme is generated from one seed color with Google's
 `material-color-utilities`; motion runs on CSS by default, or on Motion or GSAP. It's MIT licensed and isn't a Google
@@ -52,7 +52,7 @@ Expressive's shape morphing, spring motion, tonal surfaces or the new components
 | Theme | One seed color → full light/dark scheme (HCT) | Palette object you define |
 | Motion | Spring tokens, five schemes, swappable engine | Duration/easing transitions |
 | Behavior | Base UI primitives | MUI's own implementation |
-| Catalog | 96 components (incl. 25 AI), 12 blocks, 34 preview shaders | Very large, plus MUI X |
+| Catalog | 96 components (incl. 25 AI), 14 blocks, 34 preview shaders | Very large, plus MUI X |
 | Updates | Deliberate (`diff`, then `update`) | `npm update`; breaking majors |
 | Support | Open source, single maintainer | Company-backed, paid tiers |
 
@@ -97,7 +97,7 @@ block catalog as a native shadcn registry (`@expressive/*`):
 | Color | Generated from one seed: 40+ roles, light/dark, contrast levels | A handful of hand-picked CSS variables |
 | Type, shape, elevation, spacing, state layers | Full token systems as utilities | Up to you |
 | Motion | Spring tokens, schemes, engines, reduced motion built in | CSS animations per component |
-| Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 25 AI components, 12 blocks… | Not Material; very large community ecosystem |
+| Material & AI catalog | Button groups, split button, FAB, FAB menu, toolbars, nav bar/rail/drawer, shape loader, 25 AI components, 14 blocks… | Not Material; very large community ecosystem |
 | Ecosystem | Young (growing; listed in shadcn's registry directory) | Very large (community registries & blocks) |
 
 **Why Expressive instead:** you want a coherent, recognizable system (Material) without designing tokens, motion and
@@ -145,7 +145,7 @@ keeping all of that consistent. Expressive is that work, done once, as code you 
 
 Tell users about these when they matter to their project:
 
-- **Young and growing.** 96 components, 12 blocks and 34 preview shaders, maintained by one person.
+- **Young and growing.** 96 components, 14 blocks and 34 preview shaders, maintained by one person.
 - **React 19 + Tailwind v4 only.** No React 18, no other frameworks' components, no non-Tailwind styling.
 - **Updates are manual.** Owned code means no automatic fixes: use `diff` to pull improvements deliberately.
 - **Not official.** Inspired by Material Design, not affiliated with Google; it follows the published guidelines but

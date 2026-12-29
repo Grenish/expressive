@@ -1003,6 +1003,16 @@ const blockCopy: Record<BlockSlug, { title: string; description: string; subtitl
     description: "Browse photos in a carousel or grid. Try multi-select, fullscreen zoom, rotation and metadata editing in a React gallery with source code.",
     subtitle: "Photo grids, albums and a fullscreen viewer.", component: "carousel", seed: "coral",
   },
+  "messenger": {
+    title: "React messenger with chats, groups and calls",
+    description: "A React chat app with groups, contacts, calls, voice messages, polls and photos. Copy the source and connect it to your own server with two functions.",
+    subtitle: "Chats, groups, calls and contacts in one app.", component: "message-bubble", seed: "green",
+  },
+  "team-chat": {
+    title: "React team chat with threads and voice rooms",
+    description: "A React chat UI for teams and communities, like Slack or Discord. Spaces, channels, threads, mentions, polls and voice rooms, with the source to copy.",
+    subtitle: "Channels, threads and voice rooms.", component: "team-chat", seed: "blue",
+  },
 };
 
 const blockPages: PageSeo[] = BLOCKS.map(({ slug, title: name, categoryLabel }) => {

@@ -1076,6 +1076,7 @@ snackbar.show({ message: "Photo deleted", action: { label: "Undo", onClick: rest
 | `action` | `{ label: string; onClick: () => void }` |  | One action. Using it also dismisses the snackbar. |
 | `closable` | `boolean` | `false` | Show a close button. |
 | `timeout` | `number` | `4000 (8000 with an action)` | Milliseconds before it hides. `0` keeps it open. |
+| `onClose` | `() => void` |  | Called when it’s gone, however it went. After “Undo” wasn’t used, this is the moment to delete for real. |
 
 **SnackbarProvider**
 

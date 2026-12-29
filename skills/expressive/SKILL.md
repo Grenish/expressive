@@ -1,6 +1,6 @@
 ---
 name: expressive
-description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 96 components (25 AI), 12 installable blocks, 34 preview SVG shaders, accessibility and troubleshooting."
+description: "Build React 19 and Tailwind CSS v4 interfaces with Expressive, the source-first Material 3 Expressive design system. Use when a project has expressive.json, configures @expressive in components.json, imports components/expressive or lib/expressive, or uses --ex-* tokens. Also use for Material You and M3 Expressive web UI, seed-based themes, spring motion, AI chat and copilot interfaces, app screens and SVG shaders. Covers the @grenishrai/expressive CLI, shadcn registry, Next.js, Vite, TanStack Start, Laravel, React Router, Astro, 96 components (25 AI), 14 installable blocks, 34 preview SVG shaders, accessibility and troubleshooting."
 ---
 
 # Expressive
@@ -63,7 +63,7 @@ These keep code consistent with the system and accessible. Follow them in every 
 9. **Next.js App Router:** component files start with `"use client"` (when `rsc` is true). They can be rendered from Server Components; hooks like `useSnackbar()` and `useToast()` must be called from Client Components.
 10. **Owned code, so edit with care.** Users customize these files. Prefer `update --dry-run --json` before merging. Commit `.expressive-lock.json` alongside installed files. Before replacing a component with `add --overwrite`, run `npx @grenishrai/expressive diff <name>` and tell the user what local changes would be lost.
 
-## Blocks picker (12 installable screens)
+## Blocks picker (14 installable screens)
 
 Complete screens built from Expressive components and tokens. Full props and callbacks are in `references/blocks.md`. Install with `npx @grenishrai/expressive add <slug>` or `npx shadcn@latest add @expressive/<slug>`.
 
@@ -81,6 +81,8 @@ Complete screens built from Expressive components and tokens. Full props and cal
 | Month/week/day/agenda calendar & event scheduler | `calendar-scheduler` | `CalendarSchedulerBlock` |
 | Three-step onboarding with role cards, searchable chips & accent preview | `onboarding` | `OnboardingBlock` |
 | Photo gallery with Memories carousel, bento grid, lightbox & EXIF editor | `photo-gallery` | `PhotoGalleryBlock` |
+| Messenger with chats, groups, calls, contacts, polls & voice messages, each chat in its own color | `messenger` | `MessengerBlock` |
+| Team or community chat with spaces, channels, threads, voice rooms & quick switcher | `team-chat` | `TeamChatBlock` |
 
 ## Component picker (96 components)
 

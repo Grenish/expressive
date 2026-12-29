@@ -7,12 +7,14 @@ import { AiCopilotBlock } from "@/registry/components/blocks/ai-copilot";
 import { AnalyticsDashboardBlock } from "@/registry/components/blocks/analytics-dashboard";
 import { CalendarSchedulerBlock } from "@/registry/components/blocks/calendar-scheduler";
 import { FileManagerBlock } from "@/registry/components/blocks/file-manager";
+import { MessengerBlock } from "@/registry/components/blocks/messenger";
 import { MusicPlayerBlock } from "@/registry/components/blocks/music-player";
 import { OnboardingBlock } from "@/registry/components/blocks/onboarding";
 import { PhotoGalleryBlock } from "@/registry/components/blocks/photo-gallery";
 import { SettingsBlock } from "@/registry/components/blocks/settings";
 import { SignInBlock } from "@/registry/components/blocks/sign-in";
 import { SignUpBlock } from "@/registry/components/blocks/sign-up";
+import { TeamChatBlock } from "@/registry/components/blocks/team-chat";
 import { VoiceAssistantBlock } from "@/registry/components/blocks/voice-assistant";
 import { Button } from "@/registry/components/button";
 import { ConnectedButton, ConnectedButtonGroup } from "@/registry/components/button-group";
@@ -30,7 +32,7 @@ import { usePlayground } from "@/lib/playground";
 import { titles } from "@/lib/site";
 
 /** Status tags for blocks. They follow the same rule as components and clear together with them: see `lib/site.ts`. */
-const blockStatuses: Partial<Record<BlockSlug, "new" | "updated" | "fixed">> = {};
+const blockStatuses: Partial<Record<BlockSlug, "new" | "updated" | "fixed">> = { messenger: "new", "team-chat": "new" };
 
 function BlockStatus({ slug, size }: { slug: BlockSlug; size?: "sm" | "md" }) {
   const status = blockStatuses[slug];
@@ -83,6 +85,11 @@ function renderBlock(slug: BlockSlug, className?: string) {
       return <OnboardingPreview className={className} />;
     case "photo-gallery":
       return <PhotoGalleryBlock className={className} />;
+    case "messenger":
+      return <MessengerBlock className={className} />;
+    case "team-chat":
+      // The site has its own search on ⌘K.
+      return <TeamChatBlock shortcut={null} className={className} />;
   }
 }
 
@@ -148,6 +155,8 @@ const STAGE: Record<BlockSlug, { className?: string; height: number; width: numb
   "file-manager": { className: "h-[46rem]", height: 736, width: 1280 },
   "calendar-scheduler": { className: "h-[46rem]", height: 736, width: 1280 },
   "photo-gallery": { className: "h-[46rem]", height: 736, width: 1280 },
+  messenger: { className: "h-[46rem]", height: 736, width: 1280 },
+  "team-chat": { className: "h-[46rem]", height: 736, width: 1280 },
   settings: { height: 790, width: 1280 },
   onboarding: { className: "min-h-[48rem]", height: 768, width: 1280 },
   "music-player": { height: 891, width: 1440 },
@@ -595,7 +604,9 @@ export function BlockFullViewer({
           ) : block.slug === "analytics-dashboard" ||
             block.slug === "file-manager" ||
             block.slug === "calendar-scheduler" ||
-            block.slug === "photo-gallery" ? (
+            block.slug === "messenger" ||
+            block.slug === "photo-gallery" ||
+            block.slug === "team-chat" ? (
             // An app shell: fill the space under the header, which wraps to two rows on phones.
             renderBlock(block.slug, "h-[calc(100dvh-6rem)] sm:h-[calc(100dvh-3.5rem)]")
           ) : block.slug === "ai-copilot" ? (

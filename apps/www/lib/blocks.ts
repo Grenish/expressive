@@ -12,7 +12,9 @@ export type BlockSlug =
   | "file-manager"
   | "calendar-scheduler"
   | "onboarding"
-  | "photo-gallery";
+  | "photo-gallery"
+  | "messenger"
+  | "team-chat";
 
 export interface BlockMeta {
   slug: BlockSlug;
@@ -237,6 +239,73 @@ export const BLOCKS: BlockMeta[] = [
     sourcePath: "components/blocks/photo-gallery.tsx",
     displayPath: "components/expressive/blocks/photo-gallery.tsx",
     exportName: "PhotoGalleryBlock",
+  },
+  {
+    slug: "messenger",
+    title: "Messenger",
+    category: "application",
+    categoryLabel: "Application",
+    description:
+      "Chats, groups, calls and contacts in one app. Send photos, files, voice messages and polls, reply, react and forward. Every chat wears its own color, and an avatar opens into its Material shape when someone comes online. In the demo people write back. Supply onSend and connect to use your own server.",
+    components: [
+      "message-bubble",
+      "message-input",
+      "conversation",
+      "swipe-actions",
+      "search",
+      "command-palette",
+      "navigation-rail",
+      "navigation-bar",
+      "fab",
+      "list",
+      "badge",
+      "menu",
+      "side-sheet",
+      "dialog",
+      "alert-dialog",
+      "snackbar",
+      "color-picker",
+      "rolling-number",
+      "button-group",
+      "switch",
+      "empty-state",
+      "shape",
+    ],
+    layout: "page",
+    sourcePath: "components/blocks/messenger.tsx",
+    displayPath: "components/expressive/blocks/messenger.tsx",
+    exportName: "MessengerBlock",
+  },
+  {
+    slug: "team-chat",
+    title: "Team chat",
+    category: "productivity",
+    categoryLabel: "Productivity",
+    description:
+      "Chat with a team or a community in spaces and channels. Reply in threads, mention people, react, vote in polls and share photos, code and files. Join a voice room and see who’s talking, jump anywhere with the quick switcher, and catch up in the activity list.",
+    components: [
+      "message-input",
+      "mentions",
+      "reaction-button",
+      "conversation",
+      "command-palette",
+      "navigation-drawer",
+      "message-bubble",
+      "toolbar",
+      "menu",
+      "popover",
+      "avatar",
+      "badge",
+      "collapsible",
+      "dialog",
+      "bottom-sheet",
+      "code-block",
+      "shape",
+    ],
+    layout: "page",
+    sourcePath: "components/blocks/team-chat.tsx",
+    displayPath: "components/expressive/blocks/team-chat.tsx",
+    exportName: "TeamChatBlock",
   },
 ];
 

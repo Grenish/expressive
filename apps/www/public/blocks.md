@@ -56,6 +56,14 @@ Ready-to-use screens built with Expressive. Try each layout, change its theme, a
     
     Media · 15 components
     
+-   [Messenger](#messenger)
+    
+    Application · 22 components
+    
+-   [Team chat](#team-chat)
+    
+    Productivity · 17 components
+    
 
 ## Sign in
 
@@ -152,3 +160,19 @@ Explore a Material 3 Memories carousel and asymmetric editorial bento or compact
 `npx @grenishrai/expressive add photo-gallery`
 
 Built with [Carousel](https://expressive.grenishrai.pro/docs/components/carousel) [Navigation rail](https://expressive.grenishrai.pro/docs/components/navigation-rail) [Navigation bar](https://expressive.grenishrai.pro/docs/components/navigation-bar) [FAB](https://expressive.grenishrai.pro/docs/components/fab) [Toolbar](https://expressive.grenishrai.pro/docs/components/toolbar) [Dialog](https://expressive.grenishrai.pro/docs/components/dialog) [Alert dialog](https://expressive.grenishrai.pro/docs/components/alert-dialog) [Slider](https://expressive.grenishrai.pro/docs/components/slider) [Progress](https://expressive.grenishrai.pro/docs/components/progress) [Checkbox](https://expressive.grenishrai.pro/docs/components/checkbox) [Chips](https://expressive.grenishrai.pro/docs/components/chip) [Menu](https://expressive.grenishrai.pro/docs/components/menu) [Text field](https://expressive.grenishrai.pro/docs/components/text-field) [Button group](https://expressive.grenishrai.pro/docs/components/button-group) [Shape](https://expressive.grenishrai.pro/docs/components/shape)
+
+## Messenger
+
+Chats, groups, calls and contacts in one app. Send photos, files, voice messages and polls, reply, react and forward. Every chat wears its own color, and an avatar opens into its Material shape when someone comes online. In the demo people write back. Supply onSend and connect to use your own server.
+
+`npx @grenishrai/expressive add messenger`
+
+Built with [Message bubble](https://expressive.grenishrai.pro/docs/components/message-bubble) [Message input](https://expressive.grenishrai.pro/docs/components/message-input) [Conversation](https://expressive.grenishrai.pro/docs/components/conversation) [Swipe actions](https://expressive.grenishrai.pro/docs/components/swipe-actions) [Search](https://expressive.grenishrai.pro/docs/components/search) [Command palette](https://expressive.grenishrai.pro/docs/components/command-palette) [Navigation rail](https://expressive.grenishrai.pro/docs/components/navigation-rail) [Navigation bar](https://expressive.grenishrai.pro/docs/components/navigation-bar) [FAB](https://expressive.grenishrai.pro/docs/components/fab) [List](https://expressive.grenishrai.pro/docs/components/list) [Badge](https://expressive.grenishrai.pro/docs/components/badge) [Menu](https://expressive.grenishrai.pro/docs/components/menu) [Side sheet](https://expressive.grenishrai.pro/docs/components/side-sheet) [Dialog](https://expressive.grenishrai.pro/docs/components/dialog) [Alert dialog](https://expressive.grenishrai.pro/docs/components/alert-dialog) [Snackbar](https://expressive.grenishrai.pro/docs/components/snackbar) [Color picker](https://expressive.grenishrai.pro/docs/components/color-picker) [Rolling number](https://expressive.grenishrai.pro/docs/components/rolling-number) [Button group](https://expressive.grenishrai.pro/docs/components/button-group) [Switch](https://expressive.grenishrai.pro/docs/components/switch) [Empty state](https://expressive.grenishrai.pro/docs/components/empty-state) [Shape](https://expressive.grenishrai.pro/docs/components/shape)
+
+## Team chat
+
+Chat with a team or a community in spaces and channels. Reply in threads, mention people, react, vote in polls and share photos, code and files. Join a voice room and see who’s talking, jump anywhere with the quick switcher, and catch up in the activity list.
+
+`npx @grenishrai/expressive add team-chat`
+
+Built with [Message input](https://expressive.grenishrai.pro/docs/components/message-input) [Mentions](https://expressive.grenishrai.pro/docs/components/mentions) [Reaction button](https://expressive.grenishrai.pro/docs/components/reaction-button) [Conversation](https://expressive.grenishrai.pro/docs/components/conversation) [Command palette](https://expressive.grenishrai.pro/docs/components/command-palette) [Navigation drawer](https://expressive.grenishrai.pro/docs/components/navigation-drawer) [Message bubble](https://expressive.grenishrai.pro/docs/components/message-bubble) [Toolbar](https://expressive.grenishrai.pro/docs/components/toolbar) [Menu](https://expressive.grenishrai.pro/docs/components/menu) [Popover](https://expressive.grenishrai.pro/docs/components/popover) [Avatar](https://expressive.grenishrai.pro/docs/components/avatar) [Badge](https://expressive.grenishrai.pro/docs/components/badge) [Collapsible](https://expressive.grenishrai.pro/docs/components/collapsible) [Dialog](https://expressive.grenishrai.pro/docs/components/dialog) [Bottom sheet](https://expressive.grenishrai.pro/docs/components/bottom-sheet) [Code block](https://expressive.grenishrai.pro/docs/components/code-block) [Shape](https://expressive.grenishrai.pro/docs/components/shape)

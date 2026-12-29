@@ -241,6 +241,46 @@ function component(name: string, { c, p }: Omit<ArtProps, "art" | "seed">) {
           </div>
         </div>
       );
+    case "team-chat": {
+      const channel = (label: string, active: boolean) => (
+        <div style={row({ gap: 14, height: 62, padding: "0 22px", borderRadius: 31, backgroundColor: active ? c.secondaryContainer : "transparent", color: active ? c.onSecondaryContainer : c.onSurfaceVariant, ...body(27) })}>
+          <span style={{ opacity: 0.7 }}>#</span>
+          <span>{label}</span>
+        </div>
+      );
+      const person = (letters: string, bg: string, fg: string, talking: boolean) => (
+        <div style={row({ justifyContent: "center", position: "relative", width: 92, height: 92 })}>
+          {talking ? (
+            <div style={{ display: "flex", position: "absolute", left: 0, top: 0 }}>
+              <Glyph name="cookie-9" size={92} color={c.primary} />
+            </div>
+          ) : null}
+          <div style={row({ justifyContent: "center", width: 68, height: 68, borderRadius: 34, backgroundColor: bg, color: fg, ...body(25) })}>{letters}</div>
+        </div>
+      );
+      return (
+        <div style={row({ width: 476, gap: 14, padding: 20, borderRadius: 48, alignItems: "stretch", backgroundColor: c.surfaceContainer })}>
+          <div style={col({ width: 76, gap: 16, alignItems: "center" })}>
+            <Glyph name="cookie-9" size={76} color={c.primary} />
+            <Glyph name="circle" size={66} color={c.surfaceContainerHighest} />
+            <Glyph name="circle" size={66} color={c.surfaceContainerHighest} />
+          </div>
+          <div style={col({ flex: 1, gap: 4, color: c.onSurface })}>
+            <span style={{ ...display(33, 600), padding: "8px 20px 12px" }}>Harbor Radio</span>
+            {channel("morning-show", true)}
+            {channel("gear", false)}
+            <div style={col({ marginTop: 12, padding: "16px 20px", gap: 8, borderRadius: 32, backgroundColor: c.primaryContainer, color: c.onPrimaryContainer })}>
+              <span style={body(24)}>On air</span>
+              <div style={row({ gap: 6 })}>
+                {person("ID", c.tertiaryContainer, c.onTertiaryContainer, true)}
+                {person("TR", c.surface, c.onSurface, false)}
+                {person("KM", c.secondaryContainer, c.onSecondaryContainer, false)}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
     case "file-manager":
       return (
         <div style={col({ width: 450, gap: 12, padding: 28, borderRadius: 36, backgroundColor: c.surfaceContainerLowest })}>

@@ -2481,6 +2481,69 @@
       ]
     },
     {
+      "name": "messenger",
+      "type": "registry:block",
+      "title": "Messenger",
+      "description": "Messaging app with chats, groups, calls and contacts: photos, files, voice messages, polls, reactions, replies and forwarding, a color of its own for every chat, and search across everything. A sample writes back until you connect a server.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/alert-dialog.json",
+        "https://expressive.grenishrai.pro/r/shadcn/avatar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/badge.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/checkbox.json",
+        "https://expressive.grenishrai.pro/r/shadcn/chip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/color-picker.json",
+        "https://expressive.grenishrai.pro/r/shadcn/command-palette.json",
+        "https://expressive.grenishrai.pro/r/shadcn/conversation.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dialog.json",
+        "https://expressive.grenishrai.pro/r/shadcn/empty-state.json",
+        "https://expressive.grenishrai.pro/r/shadcn/fab.json",
+        "https://expressive.grenishrai.pro/r/shadcn/files.json",
+        "https://expressive.grenishrai.pro/r/shadcn/list.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/media-viewer.json",
+        "https://expressive.grenishrai.pro/r/shadcn/mentions.json",
+        "https://expressive.grenishrai.pro/r/shadcn/menu.json",
+        "https://expressive.grenishrai.pro/r/shadcn/message-bubble.json",
+        "https://expressive.grenishrai.pro/r/shadcn/message-input.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-bar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-rail.json",
+        "https://expressive.grenishrai.pro/r/shadcn/popover.json",
+        "https://expressive.grenishrai.pro/r/shadcn/radio-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/rolling-number.json",
+        "https://expressive.grenishrai.pro/r/shadcn/scroll-area.json",
+        "https://expressive.grenishrai.pro/r/shadcn/search.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/side-sheet.json",
+        "https://expressive.grenishrai.pro/r/shadcn/snackbar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/swipe-actions.json",
+        "https://expressive.grenishrai.pro/r/shadcn/switch.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tokens.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-leaving.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/messenger.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/messenger.tsx"
+        },
+        {
+          "path": "registry/expressive/components/blocks/messenger-demo.ts",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/messenger-demo.ts"
+        }
+      ]
+    },
+    {
       "name": "photo-gallery",
       "type": "registry:block",
       "title": "Photo gallery",
@@ -2513,6 +2576,62 @@
           "path": "registry/expressive/components/blocks/photo-gallery.tsx",
           "type": "registry:component",
           "target": "@components/expressive/blocks/photo-gallery.tsx"
+        }
+      ]
+    },
+    {
+      "name": "team-chat",
+      "type": "registry:block",
+      "title": "Team chat",
+      "description": "Team chat with spaces, channels and direct messages, threads, mentions, reactions, polls, photos and files, voice rooms that show who talks, a member list, an activity view and a quick switcher.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://expressive.grenishrai.pro/r/shadcn/avatar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/badge.json",
+        "https://expressive.grenishrai.pro/r/shadcn/bottom-sheet.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/button-group.json",
+        "https://expressive.grenishrai.pro/r/shadcn/checkbox.json",
+        "https://expressive.grenishrai.pro/r/shadcn/code-block.json",
+        "https://expressive.grenishrai.pro/r/shadcn/collapsible.json",
+        "https://expressive.grenishrai.pro/r/shadcn/command-palette.json",
+        "https://expressive.grenishrai.pro/r/shadcn/conversation.json",
+        "https://expressive.grenishrai.pro/r/shadcn/dialog.json",
+        "https://expressive.grenishrai.pro/r/shadcn/divider.json",
+        "https://expressive.grenishrai.pro/r/shadcn/empty-state.json",
+        "https://expressive.grenishrai.pro/r/shadcn/files.json",
+        "https://expressive.grenishrai.pro/r/shadcn/loading.json",
+        "https://expressive.grenishrai.pro/r/shadcn/material-shapes.json",
+        "https://expressive.grenishrai.pro/r/shadcn/mentions.json",
+        "https://expressive.grenishrai.pro/r/shadcn/menu.json",
+        "https://expressive.grenishrai.pro/r/shadcn/message-bubble.json",
+        "https://expressive.grenishrai.pro/r/shadcn/message-input.json",
+        "https://expressive.grenishrai.pro/r/shadcn/motion.json",
+        "https://expressive.grenishrai.pro/r/shadcn/navigation-drawer.json",
+        "https://expressive.grenishrai.pro/r/shadcn/popover.json",
+        "https://expressive.grenishrai.pro/r/shadcn/reaction-button.json",
+        "https://expressive.grenishrai.pro/r/shadcn/rolling-number.json",
+        "https://expressive.grenishrai.pro/r/shadcn/scroll-area.json",
+        "https://expressive.grenishrai.pro/r/shadcn/shape.json",
+        "https://expressive.grenishrai.pro/r/shadcn/snackbar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/switch.json",
+        "https://expressive.grenishrai.pro/r/shadcn/text-field.json",
+        "https://expressive.grenishrai.pro/r/shadcn/toolbar.json",
+        "https://expressive.grenishrai.pro/r/shadcn/tooltip.json",
+        "https://expressive.grenishrai.pro/r/shadcn/use-leaving.json",
+        "https://expressive.grenishrai.pro/r/shadcn/utils.json",
+        "https://expressive.grenishrai.pro/r/shadcn/styles.json"
+      ],
+      "files": [
+        {
+          "path": "registry/expressive/components/blocks/team-chat.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/team-chat.tsx"
+        },
+        {
+          "path": "registry/expressive/components/blocks/team-chat-sample.tsx",
+          "type": "registry:component",
+          "target": "@components/expressive/blocks/team-chat-sample.tsx"
         }
       ]
     }

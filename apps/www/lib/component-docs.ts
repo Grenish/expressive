@@ -695,6 +695,7 @@ snackbar.show({ message: "Photo deleted", action: { label: "Undo", onClick: rest
         { name: "action", type: "{ label: string; onClick: () => void }", description: "One action. Using it also dismisses the snackbar." },
         { name: "closable", type: "boolean", default: "false", description: "Show a close button." },
         { name: "timeout", type: "number", default: "4000 (8000 with an action)", description: "Milliseconds before it hides. `0` keeps it open." },
+        { name: "onClose", type: "() => void", description: "Called when it’s gone, however it went. After “Undo” wasn’t used, this is the moment to delete for real." },
       ],
       SnackbarProvider: [className],
     },
